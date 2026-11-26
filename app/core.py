@@ -1,0 +1,187 @@
+from __future__ import annotations
+
+from pathlib import Path
+import re
+
+FIXED_KEYS = ("engine", "voice", "model", "cover_at", "max_pause", "gap")
+
+
+def next_number(out_dir: Path | None, git_log: str, current_slug: str) -> int:
+    """
+    out_dir içindeki NN-*.mp4, git_log içindeki Video NN ve current_slug'ın
+    NN'inden en büyüğü + 1 değerini döner; out_dir None veya yoksa atlanır.
+    """
+    numbers: list[int] = []
+
+    if out_dir is not None:
+        p_dir = Path(out_dir)
+        if p_dir.is_dir():
+            for p in p_dir.glob("[0-9][0-9]-*.mp4"):
+                m = re.match(r"^(\d{2})-", p.name)
+                if m:
+                    numbers.append(int(m.group(1)))
+
+    if git_log:
+        for m in re.finditer(r"Video\s+(\d+)", git_log):
+            numbers.append(int(m.group(1)))
+
+    if current_slug:
+        m = re.match(r"^(\d+)", current_slug)
+        if m:
+            numbers.append(int(m.group(1)))
+
+    return max(numbers, default=0) + 1
+
+
+def previous_videos(out_dir: Path | None, git_log: str) -> list[str]:
+    """
+    Önceki slug/başlık listesini döndürür (yazar istemine girer).
+    """
+    items: list[str] = []
+
+    if out_dir is not None:
+        p_dir = Path(out_dir)
+        if p_dir.is_dir():
+            for p in sorted(p_dir.glob("[0-9][0-9]-*.mp4")):
+                items.append(p.stem)
+
+    if git_log:
+        for line in git_log.splitlines():
+            line_clean = line.strip()
+            m = re.search(r"(Video\s+\d+.*)", line_clean)
+            if m:
+                items.append(m.group(1).strip())
+
+    seen: set[str] = set()
+    unique_items: list[str] = []
+    for item in items:
+        if item not in seen:
+            seen.add(item)
+            unique_items.append(item)
+
+    return unique_items
+
+
+def apply_fixed(draft: dict, committed: dict) -> dict:
+    """
+    FIXED_KEYS değerlerini committed'dan kopyalar.
+    """
+    result = dict(draft)
+    for key in FIXED_KEYS:
+        if key in committed:
+            result[key] = committed[key]
+    return result
+
+
+def sync_say(draft: dict) -> dict:
+    """
+    Her sahnede say = text eşitler.
+    """
+    result = dict(draft)
+    if "scenes" in draft and isinstance(draft["scenes"], list):
+        new_scenes = []
+        for scene in draft["scenes"]:
+            if isinstance(scene, dict):
+                s = dict(scene)
+                if "text" in s:
+                    s["say"] = s["text"]
+                new_scenes.append(s)
+            else:
+                new_scenes.append(scene)
+        result["scenes"] = new_scenes
+    return result
+
+
+def diff_scenes(old: dict, new: dict) -> list[dict]:
+    """
+    Sahne id'sine göre head, text, ask, note, file, title, items alanlarındaki farklar;
+    silinen/eklenen sahneler için field: "sahne".
+    """
+    diffs: list[dict] = []
+    old_scenes_list = old.get("scenes", []) if isinstance(old, dict) else []
+    new_scenes_list = new.get("scenes", []) if isinstance(new, dict) else []
+
+    old_scenes = {s["id"]: s for s in old_scenes_list if isinstance(s, dict) and "id" in s}
+    new_scenes = {s["id"]: s for s in new_scenes_list if isinstance(s, dict) and "id" in s}
+
+    compare_fields = ("head", "text", "ask", "note", "file", "title", "items")
+
+    for s_id, s_old in old_scenes.items():
+        if s_id not in new_scenes:
+            diffs.append({
+                "scene": s_id,
+                "field": "sahne",
+                "old": s_old,
+                "new": None,
+                "why": "",
+            })
+        else:
+            s_new = new_scenes[s_id]
+            for field in compare_fields:
+                val_old = s_old.get(field)
+                val_new = s_new.get(field)
+                if val_old != val_new:
+                    diffs.append({
+                        "scene": s_id,
+                        "field": field,
+                        "old": val_old,
+                        "new": val_new,
+                        "why": "",
+                    })
+
+    for s_id, s_new in new_scenes.items():
+        if s_id not in old_scenes:
+            diffs.append({
+                "scene": s_id,
+                "field": "sahne",
+                "old": None,
+                "new": s_new,
+                "why": "",
+            })
+
+    return diffs
+
+
+def parse_check(output: str, exit_code: int) -> dict:
+    """
+    Check çıktısındaki hataları ve uyarıları ayrıştırır.
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    for line in output.splitlines():
+        line_clean = line.strip()
+        if line_clean.startswith("HATA:"):
+            errors.append(line_clean)
+        elif line_clean.startswith("UYARI:"):
+            warnings.append(line_clean)
+
+    return {
+        "ok": exit_code == 0,
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def writer_prompt(idea: str, nn: int, previous: list[str], template: str) -> str:
+    """
+    Yazar istemini yer tutucuları doldurarak oluşturur. nn iki haneli formatlanır.
+    """
+    nn_str = f"{nn:02d}"
+    prev_str = "\n".join(str(p) for p in previous) if isinstance(previous, list) else str(previous)
+    return template.replace("{idea}", str(idea)).replace("{nn}", nn_str).replace("{previous}", prev_str)
+
+
+def auditor_prompt(warnings: list[str], template: str) -> str:
+    """
+    Denetçi istemini yer tutucuları doldurarak oluşturur.
+    """
+    warn_str = "\n".join(str(w) for w in warnings) if isinstance(warnings, list) else str(warnings)
+    return template.replace("{warnings}", warn_str)
+
+
+def repair_prompt(errors: list[str], template: str) -> str:
+    """
+    Onarım istemini yer tutucuları doldurarak oluşturur.
+    """
+    err_str = "\n".join(str(e) for e in errors) if isinstance(errors, list) else str(errors)
+    return template.replace("{errors}", err_str)
