@@ -270,7 +270,7 @@ VISUALS = {
       <div class="card lie">
         <div class="bubble">Bu sözü kim söyledi?</div>
         <div class="ai">Kesinlikle Einstein. %100 eminim.</div>
-        <div class="stamp-wrap"><div class="stamp">UYDURMA</div></div>
+        <div class="stamp-wrap"><div class="stamp" data-layout-allow-occlusion>UYDURMA</div></div>
       </div>""",
 }
 
