@@ -3,6 +3,7 @@
 Onur için Avenox (@avenoxyz) tarzı Türkçe, dikey (1080x1920) yapay zekâ/Claude Code anlatım videoları. Maskot Kömür (kara kedi). Konu, metin, seslendirme ve altyazıyı Claude yapar.
 
 - Yeni video: `scenes.json` içine metni ve yeni `slug` yaz (02-, 03-…), sonra `python build.py --render` (Mac'te `python3`). Çıktı `<slug>.mp4` + `<slug>-kapak.png`: `KOMUR_OUT` ortam değişkeni varsa oraya (Windows'ta `D:\Kömür Video`), yoksa `out/`; ara dosyalar kendiliğinden silinir.
+- Uygulama: `Video Yap.bat` (veya `python -m app.server`) http://127.0.0.1:8765 açar; fikri yazınca Gemini senaryoyu yazıp denetler, onaydan sonra render eder, Claude kullanılmaz. Kod `app/`, tasarım `docs/superpowers/specs/2026-11-27-video-uygulamasi-design.md`.
 - Ses: ElevenLabs Starter planı, Alp (`QKYtglm8EuIgEe3ZmvUj`) + `eleven_v4`. Anahtar `.env` içinde (git'e girmez; anahtarı sohbete yazma/yazdırma).
 - Kurallar: metni tek parça seslendir (sahne sahne değil, tonlama kopar); sayıları "Birincisi/İkincisi" gibi yazıyla yaz; sessizlik kesimini gerçek sessizlikle doğrula; loudnorm -14 LUFS.
 - Dosya yığını olmasın: bitmiş videolar `out/` altında kalır, gereksiz ara dosya bırakma; gerekli olanı silme.

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kömür Video</title>
+<style>
+  :root { --bg:#0d1526; --panel:#16213a; --line:#25345a; --text:#eef2fb; --muted:#9aa8c7;
+          --yellow:#ffc928; --red:#ff6b6b; --green:#4ade80; --blue:#3b82f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 80px; }
+  h1 { font-size:28px; letter-spacing:.5px; margin:0 0 4px; }
+  h1 span { color:var(--yellow); }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  textarea, input { width:100%; background:#0f1930; color:var(--text); border:1px solid var(--line); border-radius:8px;
+                    padding:9px 10px; font:inherit; }
+  textarea { resize:vertical; }
+  label { display:block; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.6px; margin:10px 0 4px; }
+  button { background:var(--blue); color:#fff; border:0; border-radius:8px; padding:10px 16px; font:600 15px "Segoe UI", sans-serif; cursor:pointer; }
+  button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
+  button.go { background:var(--yellow); color:#1a1300; }
+  button.del { background:transparent; color:var(--red); padding:4px 8px; font-size:13px; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .status { display:flex; align-items:center; gap:10px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--muted); flex:none; }
+  .dot.busy { background:var(--yellow); animation:pulse 1s infinite alternate; }
+  .dot.ok { background:var(--green); } .dot.err { background:var(--red); }
+  @keyframes pulse { to { opacity:.3; } }
+  .msg { margin-top:8px; color:var(--muted); white-space:pre-wrap; }
+  .msg.err { color:var(--red); }
+  .banner { border-radius:10px; padding:10px 12px; margin-bottom:12px; background:#3a2d0a; color:#ffe08a; border:1px solid #6b5313; }
+  .scene { border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:12px; }
+  .scene h3 { margin:0; font-size:14px; color:var(--yellow); display:flex; justify-content:space-between; align-items:center; }
+  .scene .kind { color:var(--muted); font-weight:400; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  ul.list { margin:6px 0 0; padding-left:18px; }
+  ul.list li { margin:4px 0; }
+  .warn { color:#ffd166; } .error { color:var(--red); }
+  .change { border-left:3px solid var(--yellow); padding:6px 10px; margin:8px 0; background:#0f1930; border-radius:0 8px 8px 0; }
+  .change del { color:#ff9b9b; } .change ins { color:#9bf0b5; text-decoration:none; }
+  .change .why { color:var(--muted); font-size:13px; }
+  pre.log { background:#0a1122; border-radius:8px; padding:10px; max-height:220px; overflow:auto; font-size:12px; color:#b9c4dd; margin:10px 0 0; }
+  video { width:100%; max-height:70vh; background:#000; border-radius:10px; margin-top:10px; }
+  .hidden { display:none !important; }
+  @media (max-width:520px) { .two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kömür <span>Video</span></h1>
+  <p class="sub">Fikrini yaz; Gemini senaryoyu yazar ve denetler, sen onaylayınca video çıkar. Claude kullanılmaz.</p>
+
+  <div id="banners"></div>
+
+  <section class="panel">
+    <label for="idea">Video fikri</label>
+    <textarea id="idea" rows="3" placeholder="Örn: yapay zekâya uzun dosya verince neden saçmalıyor?"></textarea>
+    <div class="row">
+      <button id="btnWrite">Senaryo yaz</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="status"><span id="dot" class="dot"></span><strong id="step">Hazır</strong><span id="elapsed" class="sub" style="margin:0"></span></div>
+    <div id="message" class="msg"></div>
+    <pre id="log" class="log hidden"></pre>
+  </section>
+
+  <section id="review" class="panel hidden">
+    <h2 style="margin:0 0 4px;font-size:18px" id="title"></h2>
+    <div class="sub" id="slug" style="margin:0"></div>
+
+    <div id="changesBox" class="hidden">
+      <label>Denetçinin değişiklikleri</label>
+      <div id="changes"></div>
+    </div>
+    <div id="checkBox" class="hidden">
+      <label>Kural denetimi</label>
+      <ul id="checks" class="list"></ul>
+    </div>
+    <div id="revertedBox" class="hidden">
+      <label>Gemini'nin dokunup geri alınan dosyalar</label>
+      <ul id="reverted" class="list"></ul>
+    </div>
+
+    <label>Sahneler</label>
+    <div id="scenes"></div>
+
+    <div class="row">
+      <button id="btnSave" class="ghost">Kaydet</button>
+      <button id="btnRewrite" class="ghost">Tekrar yaz</button>
+      <button id="btnRender" class="go">Render et</button>
+    </div>
+  </section>
+
+  <section id="result" class="panel hidden">
+    <label>Video</label>
+    <video id="video" controls preload="metadata"></video>
+    <div class="row">
+      <button id="btnFolder" class="ghost">Klasörü aç</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const BUSY = ["writing", "checking", "auditing", "rendering"];
+let st = null;          // son durum
+let draft = null;       // ekranda düzenlenen taslak
+let draftKey = "";      // ekrandaki taslağın sunucudaki hâli (JSON)
+let edited = false;     // kullanıcı kaydetmeden değiştirdi mi
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  if (!r.ok && !data.message) data.message = "İstek başarısız (" + r.status + ").";
+  return data;
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+}
+
+function field(label, value, onInput, rows) {
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `<label>${esc(label)}</label>`;
+  const el = document.createElement(rows ? "textarea" : "input");
+  if (rows) el.rows = rows;
+  el.value = value ?? "";
+  el.addEventListener("input", () => { onInput(el.value); edited = true; updateButtons(); });
+  wrap.appendChild(el);
+  return wrap;
+}
+
+function renderScenes() {
+  const box = $("scenes");
+  box.innerHTML = "";
+  (draft.scenes || []).forEach((s, i) => {
+    const card = document.createElement("div");
+    card.className = "scene";
+    card.innerHTML = `<h3><span>${i + 1}. ${esc(s.id)} <span class="kind">· ${esc(s.visual || "none")}</span></span></h3>`;
+    const del = document.createElement("button");
+    del.className = "del"; del.textContent = "Sil";
+    del.onclick = () => {
+      if (!confirm(`"${s.id}" sahnesi silinsin mi?`)) return;
+      draft.scenes.splice(i, 1); edited = true; renderScenes(); updateButtons();
+    };
+    card.querySelector("h3").appendChild(del);
+
+    const head = Array.isArray(s.head) ? s.head : ["", ""];
+    const two = document.createElement("div");
+    two.className = "two";
+    two.appendChild(field("Başlık 1. satır", head[0], v => { s.head = [v, (s.head || [])[1] || ""]; }));
+    two.appendChild(field("Başlık 2. satır", head[1], v => { s.head = [(s.head || [])[0] || "", v]; }));
+    card.appendChild(two);
+
+    if (s.visual === "ask" || s.visual === "made") card.appendChild(field("Balon", s.ask, v => { s.ask = v; }));
+    if (s.visual === "ask") card.appendChild(field("Not", s.note, v => { s.note = v; }));
+    if (s.visual === "made") card.appendChild(field("Dosya", s.file, v => { s.file = v; }));
+    if (s.visual === "list") {
+      card.appendChild(field("Liste başlığı", s.title, v => { s.title = v; }));
+      card.appendChild(field("Maddeler (her satır bir madde)", (s.items || []).join("\n"),
+        v => { s.items = v.split("\n").map(x => x.trim()).filter(Boolean); }, 3));
+    }
+    card.appendChild(field("Konuşma metni", s.text, v => { s.text = v; s.say = v; }, 3));
+    box.appendChild(card);
+  });
+}
+
+function renderReview() {
+  $("title").textContent = draft.title || "(başlıksız)";
+  $("slug").textContent = draft.slug || "";
+
+  const ch = st.changes || [];
+  $("changesBox").classList.toggle("hidden", !ch.length);
+  $("changes").innerHTML = ch.map(c => {
+    const show = v => typeof v === "string" ? v : JSON.stringify(v);
+    return `<div class="change"><div><b>${esc(c.scene)}</b> · ${esc(c.field)}</div>
+      <div><del>${esc(show(c.old))}</del></div><div><ins>${esc(show(c.new))}</ins></div>
+      ${c.why ? `<div class="why">${esc(c.why)}</div>` : ""}</div>`;
+  }).join("");
+
+  const checks = [...(st.errors || []).map(e => `<li class="error">${esc(e)}</li>`),
+                  ...(st.warnings || []).map(w => `<li class="warn">${esc(w)}</li>`)];
+  $("checkBox").classList.toggle("hidden", !checks.length);
+  $("checks").innerHTML = checks.join("");
+
+  const rv = st.reverted || [];
+  $("revertedBox").classList.toggle("hidden", !rv.length);
+  $("reverted").innerHTML = rv.map(p => `<li>${esc(p)}</li>`).join("");
+
+  renderScenes();
+}
+
+function updateButtons() {
+  const busy = st && BUSY.includes(st.state);
+  const hasErrors = st && (st.errors || []).length > 0;
+  $("btnWrite").disabled = busy;
+  $("btnSave").disabled = busy || !draft;
+  $("btnRewrite").disabled = busy;
+  $("btnRender").disabled = busy || !draft || (hasErrors && !edited);
+  $("btnRender").title = hasErrors && !edited ? "Önce kural hatalarını düzeltip kaydet." : "";
+}
+
+function fmt(sec) {
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m ? `${m} dk ${s} sn` : `${s} sn`;
+}
+
+function showStatus() {
+  const busy = BUSY.includes(st.state);
+  $("dot").className = "dot " + (busy ? "busy" : st.state === "error" ? "err" : st.state === "idle" ? "" : "ok");
+  $("step").textContent = st.step || (st.state === "idle" ? "Hazır" : st.state);
+  $("elapsed").textContent = busy && st.started ? "· " + fmt(Date.now() / 1000 - st.started) : "";
+  $("message").textContent = st.message || (st.state === "writing" ? "Gemini çalışıyor; bu adım birkaç dakika sürer." : "");
+  $("message").className = "msg" + (st.state === "error" ? " err" : "");
+
+  const log = st.log || [];
+  $("log").classList.toggle("hidden", !log.length);
+  $("log").textContent = log.join("\n");
+  $("log").scrollTop = $("log").scrollHeight;
+
+  const banners = [];
+  if (!st.out_ok) banners.push("Çıktı klasörü bulunamadı (KOMUR_OUT). Videolar yazılamayabilir.");
+  if (st.dirty_scenes) banners.push("scenes.json'da kaydedilmemiş bir önceki iş var (örneğin yarıda kalan bir render).");
+  $("banners").innerHTML = banners.map(b => `<div class="banner">${esc(b)}</div>`).join("");
+
+  if (st.draft) {
+    const key = JSON.stringify(st.draft);
+    if (key !== draftKey && !edited) {
+      draft = JSON.parse(key); draftKey = key;
+    }
+    $("review").classList.remove("hidden");
+    if (!busy || !document.activeElement || !$("review").contains(document.activeElement)) {
+      if (!edited) renderReview();
+    }
+  } else {
+    $("review").classList.add("hidden");
+  }
+
+  if (st.state === "done" && st.video) {
+    const name = st.video.split(/[\\/]/).pop();
+    const src = "/video/" + encodeURIComponent(name);
+    if (!$("video").src.endsWith(src)) {
+      $("video").src = src;
+      $("video").poster = "/cover/" + encodeURIComponent(name.replace(/\.mp4$/, "-kapak.png"));
+    }
+    $("result").classList.remove("hidden");
+  } else if (BUSY.includes(st.state)) {
+    $("result").classList.add("hidden");
+  }
+  updateButtons();
+}
+
+async function poll() {
+  try {
+    st = await api("/api/status");
+    showStatus();
+  } catch (e) {
+    $("step").textContent = "Sunucuya ulaşılamıyor";
+    $("dot").className = "dot err";
+  }
+}
+
+async function save() {
+  const res = await api("/api/save", {scenes: draft});
+  if (res.message === "meşgul" || res.ok === undefined && res.message) { alert(res.message); return false; }
+  edited = false; draftKey = "";
+  await poll();
+  return true;
+}
+
+$("btnWrite").onclick = async () => {
+  const idea = $("idea").value.trim();
+  if (!idea) { $("idea").focus(); return; }
+  if (draft && edited && !confirm("Kaydedilmemiş düzenlemeler kaybolacak. Devam edilsin mi?")) return;
+  edited = false;
+  const res = await api("/api/write", {idea});
+  if (!res.ok) alert(res.message);
+  poll();
+};
+
+$("btnRewrite").onclick = async () => {
+  if (!confirm("Senaryo aynı fikirle baştan yazılsın mı? Ekrandaki düzenlemeler kaybolur.")) return;
+  edited = false;
+  const res = await api("/api/rewrite", {});
+  if (!res.ok) alert(res.message);
+  poll();
+};
+
+$("btnSave").onclick = save;
+
+$("btnRender").onclick = async () => {
+  if (edited && !(await save())) return;
+  if (st && (st.errors || []).length) { alert("Kural hataları var; önce düzelt."); return; }
+  if (st && st.rendered_before &&
+      !confirm("Bu video daha önce render edildi. Tekrar render ElevenLabs kredisini yeniden harcar. Devam?")) return;
+  const res = await api("/api/render", {});
+  if (!res.ok) alert(res.message);
+  poll();
+};
+
+$("btnFolder").onclick = () => api("/api/open-folder", {});
+
+poll();
+setInterval(poll, 2000);
+</script>
+</body>
+</html>
