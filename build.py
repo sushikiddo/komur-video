@@ -280,6 +280,12 @@ def visual_html(s):
         <div class="bubble">{html.escape(s['ask'])}</div>
         <div class="note">{html.escape(s['note'])}</div>
       </div>"""
+    if s["visual"] == "list":  # başlık + sırayla gelen maddeler (scenes.json: "title", "items")
+        items = "".join(f'<div class="li"><span>{i + 1}</span>{html.escape(x)}</div>' for i, x in enumerate(s["items"]))
+        return f"""
+      <div class="card list">
+        <div class="list-title">{html.escape(s['title'])}</div>{items}
+      </div>"""
     if s["visual"] == "made":  # istek balonu -> ortaya çıkan dosya (scenes.json: "ask", "file")
         return f"""
       <div class="card chat">
@@ -356,8 +362,10 @@ def scene_js(s):
     v, sp = s["visual"], s["speech"]
     if v != "none":
         # kart, ilk içeriğiyle birlikte gelsin; boş kart ekranda beklemesin
-        first = {"models": 0.42, "chat": 0.45, "skills": 0.35, "ask": 0.3}.get(v)
+        first = {"models": 0.42, "chat": 0.45, "skills": 0.35}.get(v)
         ct = t + sp * first - 0.3 if first else t + 0.25
+        if v == "ask":  # uzun sahnede kart en geç 1,2 sn'de gelsin
+            ct = t + min(sp * 0.3, 1.2) - 0.3
         js.append(f'tl.from("{sid} .card", {{y: 120, opacity: 0, duration: 0.4, ease: "power3.out"}}, {ct:.2f});')
     if v == "meter":
         js += [f'tl.fromTo("{sid} .meter-fill", {{width: "100%"}}, {{width: "2%", duration: {sp * 0.8:.2f}, ease: "power2.in"}}, {t + 0.5});',
@@ -388,8 +396,13 @@ def scene_js(s):
                f'tl.from("{sid} .arrow", {{y: -40, opacity: 0, duration: 0.3}}, {t + sp * 0.4:.2f});',
                f'tl.from("{sid} .doc", {{y: 60, opacity: 0, rotate: -6, duration: 0.4, ease: "back.out(2)"}}, {t + sp * 0.5:.2f});']
     if v == "ask":
-        js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + sp * 0.3:.2f});',
-               f'tl.from("{sid} .note", {{opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}}, {t + sp * 0.68:.2f});']
+        js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + min(sp * 0.3, 1.2):.2f});',
+               f'tl.from("{sid} .note", {{opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}}, {t + sp * 0.62:.2f});']
+    if v == "list":
+        n = len(s["items"])
+        for i in range(n):
+            js.append(f'tl.from("{sid} .li:nth-of-type({i + 2})", {{x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}}, '
+                      f'{t + 0.6 + (sp - 1.2) * i / n:.2f});')
     return "\n      ".join(js)
 
 
@@ -500,6 +513,11 @@ TEMPLATE = """<!doctype html>
       .stamp-wrap {{ position: absolute; right: 30px; bottom: -56px; transform: rotate(-10deg); }}
       .stamp {{ font: 400 96px var(--font-display); color: var(--bad); background: var(--card); border: 9px solid var(--bad);
         padding: 0 28px; border-radius: 18px; letter-spacing: 4px; }}
+      .list {{ display: flex; flex-direction: column; gap: 22px; }}
+      .list-title {{ font: 800 38px var(--font-body); color: #6b6f7a; text-transform: uppercase; letter-spacing: 3px; }}
+      .li {{ display: flex; align-items: center; gap: 26px; font: 700 50px var(--font-body); line-height: 1.15; }}
+      .li span {{ flex: none; width: 70px; height: 70px; border-radius: 35px; background: var(--accent); color: var(--card-ink);
+        font: 400 46px var(--font-display); display: flex; align-items: center; justify-content: center; }}
       .note {{ align-self: center; font: 800 46px var(--font-body); color: #2f8f6b; }}
       .sub {{ position: absolute; left: 50px; right: 50px; top: 1236px; display: flex; justify-content: center; z-index: 10; }}
       .sub.high {{ top: 720px; }}
