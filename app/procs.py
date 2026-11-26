@@ -1,0 +1,238 @@
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from typing import Callable
+
+from app import core
+
+ROOT = Path(__file__).resolve().parent.parent
+DRAFT = ROOT / "app" / "draft"
+
+
+def run_gemini(
+    short_prompt: str,
+    model: str,
+    timeout: int,
+    runner: Path | None = None,
+) -> tuple[int, str]:
+    if runner is None:
+        user_profile = os.environ.get("USERPROFILE", "")
+        runner = Path(user_profile) / ".claude" / "skills" / "gemini-delegate" / "gemini-run.ps1"
+
+    cmd = [
+        "powershell",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        str(runner),
+        "-Dir",
+        str(ROOT),
+        "-Edit",
+        "-HideSecrets",
+        "-Model",
+        str(model),
+        "-Prompt",
+        str(short_prompt),
+    ]
+
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout + 120,
+        )
+        combined_output = (proc.stdout or "") + (proc.stderr or "")
+        return proc.returncode, combined_output
+    except subprocess.TimeoutExpired:
+        return 124, "zaman aşımı"
+
+
+def run_check(path: Path | str) -> dict:
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "check_scenes.py"), str(path)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    out = (proc.stdout or "") + (proc.stderr or "")
+    res = core.parse_check(out, proc.returncode)
+    res["text"] = out
+    return res
+
+
+def run_render(log: Callable[[str], None]) -> int:
+    cmd = [sys.executable, "build.py", "--render"]
+    proc = subprocess.Popen(
+        cmd,
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proc.stdout is not None:
+        for line in iter(proc.stdout.readline, ""):
+            log(line.rstrip())
+        proc.stdout.close()
+    return proc.wait()
+
+
+def git_snapshot() -> set[str]:
+    res = subprocess.run(
+        # core.quotepath=false: Türkçe karakterli yollar kaçış dizisi yerine düz yazılsın.
+        ["git", "-c", "core.quotepath=false", "status", "--porcelain", "--untracked-files=all"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return set(line for line in res.stdout.splitlines() if line)
+
+
+def revert_outside_draft(before: set[str]) -> list[str]:
+    current = git_snapshot()
+    new_lines = current - before
+    reverted: set[str] = set()
+
+    draft_resolved = DRAFT.resolve()
+
+    for line in new_lines:
+        if len(line) < 3:
+            continue
+        status = line[:2]
+        path_str = line[3:].strip()
+        if " -> " in path_str:
+            path_str = path_str.split(" -> ")[-1].strip()
+        path_str = path_str.strip('"')
+
+        norm_rel = path_str.replace("\\", "/")
+        target_path = (ROOT / norm_rel).resolve()
+
+        if norm_rel == "app/draft" or norm_rel.startswith("app/draft/"):
+            continue
+        try:
+            if target_path.is_relative_to(draft_resolved):
+                continue
+        except AttributeError:
+            # Fallback for Python < 3.9
+            try:
+                target_path.relative_to(draft_resolved)
+                continue
+            except ValueError:
+                pass
+
+        if status == "??":
+            target = ROOT / norm_rel
+            if target.is_file() or target.is_symlink():
+                target.unlink(missing_ok=True)
+            elif target.is_dir():
+                shutil.rmtree(target, ignore_errors=True)
+        else:
+            subprocess.run(
+                ["git", "checkout", "--", norm_rel],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+        reverted.add(norm_rel)
+
+    return sorted(reverted)
+
+
+def restore_secrets() -> bool:
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if not local_app_data:
+        return (ROOT / ".env").exists()
+
+    hidden_dir = Path(local_app_data) / "gemini-delegate" / "hidden"
+    if not hidden_dir.is_dir():
+        return (ROOT / ".env").exists()
+
+    def norm(p: str | Path) -> str:
+        return os.path.normcase(os.path.abspath(str(p)).rstrip("\\/"))
+
+    root_norm = norm(ROOT)
+
+    for manifest_path in hidden_dir.glob("*/manifest.json"):
+        try:
+            content = manifest_path.read_text(encoding="utf-8-sig")
+            data = json.loads(content)
+        except Exception:
+            continue
+
+        target_dir = data.get("dir")
+        if not target_dir or norm(target_dir) != root_norm:
+            continue
+
+        stash_dir = manifest_path.parent
+        files_dir = stash_dir / "files"
+        if not files_dir.is_dir():
+            continue
+
+        all_restored = True
+        for src in list(files_dir.rglob("*")):
+            if src.is_file():
+                rel = src.relative_to(files_dir)
+                dst = ROOT / rel
+                if not dst.exists():
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.move(str(src), str(dst))
+                else:
+                    all_restored = False
+
+        if all_restored:
+            shutil.rmtree(stash_dir, ignore_errors=True)
+
+    return (ROOT / ".env").exists()
+
+
+def commit_video(nn: int, title: str) -> str:
+    targets = ["scenes.json", "index.html", "assets/voice.m4a"]
+    subprocess.run(
+        ["git", "add", "--"] + targets,
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    subprocess.run(
+        ["git", "commit", "-m", f"Video {nn:02d}: {title}", "--"] + targets,
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    res = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    return res.stdout.strip()
+
+
+def open_folder(path: Path | str) -> None:
+    subprocess.Popen(["explorer", str(path)])
