@@ -275,10 +275,15 @@ VISUALS = {
 
 def visual_html(s):
     if s["visual"] == "ask":  # kullanıcı balonu + altında kısa not (scenes.json: "ask", "note")
+        # ✓/✕ Inter'de yok: yedek fontla çizilince render işçileri arasında kart boyu değişip titriyor.
+        # İşareti at, ✕ notu kırmızı yap.
+        note = s["note"].strip()
+        bad = note.endswith("✕")
+        note = note.rstrip("✓✕ ").strip()
         return f"""
       <div class="card ask">
         <div class="bubble">{html.escape(s['ask'])}</div>
-        <div class="note">{html.escape(s['note'])}</div>
+        <div class="note{' bad' if bad else ''}">{html.escape(note)}</div>
       </div>"""
     if s["visual"] == "list":  # başlık + sırayla gelen maddeler (scenes.json: "title", "items")
         items = "".join(f'<div class="li"><span>{i + 1}</span>{html.escape(x)}</div>' for i, x in enumerate(s["items"]))
@@ -291,7 +296,7 @@ def visual_html(s):
       <div class="card chat">
         <div class="bubble">{html.escape(s['ask'])}</div>
         <div class="arrow">↓</div>
-        <div class="doc"><b>{html.escape(s['file'])}</b><i></i><i></i><i class="s"></i></div>
+        <div class="doc"><b>{html.escape(s['file'].rstrip('✓✕ ').strip())}</b><i></i><i></i><i class="s"></i></div>
       </div>"""
     return VISUALS[s["visual"]]
 
@@ -527,7 +532,10 @@ TEMPLATE = """<!doctype html>
       .li {{ display: flex; align-items: center; gap: 26px; font: 700 50px var(--font-body); line-height: 1.15; }}
       .li span {{ flex: none; width: 70px; height: 70px; border-radius: 35px; background: var(--accent); color: var(--card-ink);
         font: 400 46px var(--font-display); display: flex; align-items: center; justify-content: center; }}
-      .note {{ align-self: center; font: 800 46px var(--font-body); color: #2f8f6b; }}
+      .note {{ align-self: center; font: 800 46px/56px var(--font-body); color: #2f8f6b; }}
+      .note.bad {{ color: var(--bad); }}
+      .bubble, .ai {{ line-height: 1.25; }}
+      .doc b {{ line-height: 52px; }}
       .sub {{ position: absolute; left: 50px; right: 50px; top: 1236px; display: flex; justify-content: center; z-index: 10; }}
       .sub.high {{ top: 720px; }}
       .sub span {{ background: #000000cc; color: var(--ink); font: 800 64px var(--font-body); padding: 10px 30px;
