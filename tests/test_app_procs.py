@@ -225,3 +225,25 @@ def test_restore_dirty_puts_back_preexisting_modified_file(repo: Path) -> None:
     assert procs.restore_dirty(backup) == ["a.txt"]
     assert f.read_text(encoding="utf-8") == "kullanıcının değişikliği\n"
     assert procs.restore_dirty(procs.backup_dirty()) == []
+
+
+def test_gemini_busy_follows_runner_lock(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    assert procs.gemini_busy() is False  # kilit dosyası yok
+    lock = tmp_path / "gemini-delegate" / "run.lock"
+    lock.parent.mkdir(parents=True)
+    lock.write_text("", encoding="utf-8")
+    assert procs.gemini_busy() is False  # dosya var ama kimse tutmuyor
+    # Runner'ın yaptığı gibi paylaşımsız aç
+    holder = subprocess.Popen(
+        ["powershell", "-NoProfile", "-Command",
+         f"$f=[IO.File]::Open('{lock}','OpenOrCreate','ReadWrite','None'); 'held'; Start-Sleep 20"],
+        stdout=subprocess.PIPE, text=True,
+    )
+    try:
+        assert holder.stdout.readline().strip() == "held"
+        assert procs.gemini_busy() is True
+    finally:
+        holder.kill()
+        holder.wait()
+    assert procs.gemini_busy() is False

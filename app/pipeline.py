@@ -449,6 +449,16 @@ class Pipeline:
         self._status["message"] = ""
         self._status["log"] = []
 
+        if procs.gemini_busy():
+            # Saklanan gizli dosyaları çalışan Gemini'nin elinden geri alma; bitmesini bekle.
+            self._status["state"] = "error"
+            self._status["step"] = "Hata"
+            self._status["message"] = (
+                "Gemini şu an başka bir iş yapıyor ve gizli dosyaları (.env) geçici olarak sakladı. "
+                "Birkaç dakika sonra Render'a tekrar bas."
+            )
+            return
+
         if not procs.restore_secrets():
             self._status["state"] = "error"
             self._status["step"] = "Hata"

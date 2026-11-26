@@ -57,6 +57,7 @@ def pipeline_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
     monkeypatch.setattr(procs, "DRAFT", draft_dir)
     monkeypatch.setattr(procs, "ROOT", tmp_path)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "localappdata"))
 
     # procs varsayılan sahteleri
     monkeypatch.setattr(procs, "git_snapshot", lambda: set())
@@ -516,3 +517,28 @@ def test_gemini_change_to_preexisting_dirty_file_is_restored(pipeline_env: Path,
     pipe.start_write("fikir")
     assert restored and restored[0] == {"scenes.json": b"onceki"}
     assert "scenes.json" in pipe.status()["reverted"]
+
+
+def test_render_waits_while_gemini_runs(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+    draft_path.write_text(
+        json.dumps({
+            "slug": "06-gemini-mesgul",
+            "title": "Gemini Meşgul",
+            "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin", "say": "Metin"}],
+        }),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "gemini_busy", lambda: True)
+    touched = []
+    monkeypatch.setattr(procs, "restore_secrets", lambda: touched.append("restore") or True)
+    monkeypatch.setattr(procs, "run_render", lambda log: touched.append("render") or 0)
+
+    pipe = Pipeline(pipeline_env, sync=True)
+    pipe.save_draft(json.loads(draft_path.read_text(encoding="utf-8")))
+    pipe.start_render()
+    status = pipe.status()
+    assert status["state"] == "error"
+    assert "Gemini" in status["message"]
+    assert touched == []

@@ -185,6 +185,24 @@ def restore_dirty(backup: dict[str, bytes]) -> list[str]:
     return sorted(restored)
 
 
+def gemini_busy() -> bool:
+    """Gemini runner'ı şu an çalışıyor mu? Runner run.lock'u paylaşımsız açık tutar
+    ve çalışırken gizli dosyaları klasör dışına saklar."""
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if not local_app_data:
+        return False
+    lock = Path(local_app_data) / "gemini-delegate" / "run.lock"
+    if not lock.exists():
+        return False
+    try:
+        with open(lock, "rb"):
+            return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
 def restore_secrets() -> bool:
     local_app_data = os.environ.get("LOCALAPPDATA")
     if not local_app_data:
