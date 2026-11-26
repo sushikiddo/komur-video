@@ -5,15 +5,52 @@ Oluşan hataları ve uyarıları standart formatta raporlar.
 """
 
 import json
+import os
 from pathlib import Path
 import re
 import sys
+import unicodedata
 
 
 def setup_encoding():
     """Windows ve Mac ortamlarında utf-8 çıktı desteği sağlar."""
     if sys.stdout and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+
+
+def turkish_lower(text: str) -> str:
+    """Türkçe İ/i ve I/ı harf kurallarını gözeterek metni küçük harfe çevirir."""
+    if not isinstance(text, str):
+        return ""
+    text = unicodedata.normalize("NFC", text)
+    # Türkçe İ -> i, I -> ı dönüşümü (karakter uzunluğu 1-e-1 korunur)
+    text = text.replace("İ", "i").replace("I", "ı")
+    return text.lower()
+
+
+# 1. Kural: Kanal/video/proje hakkında iddia kalıpları
+CLAIM_PATTERNS = [
+    r"\bbu\s+videoyu\b",
+    r"\bbu\s+videonun\b",
+    r"\bbu\s+videoda\b",
+    r"\bbu\s+video\b",
+    r"\bbu\s+kanalın\b",
+    r"\bbu\s+kanalı\b",
+    r"\bbu\s+kanalda\b",
+    r"\bbu\s+kanal\b",
+    r"\bvideoyu\s+yapan\b",
+    r"\bbiz\b(?:\s*\.{3}\s*|[^.!?]*?)\b(?:yaptık|yaptırdık)\b",
+]
+
+# 2. Kural: Kesin / abartılı ifadeler
+ABSOLUTE_PATTERNS = [
+    r"\basla\b",
+    r"\bher\s+zaman\b",
+    r"\bherkes\b",
+    r"\bhiç\s+kimse\b",
+    r"\bgaranti\b",
+    r"\bkesinlikle\b",
+]
 
 
 def validate_root(data):
@@ -50,6 +87,57 @@ def validate_slug(data):
                 f"HATA: slug formatı geçersiz: '{slug}' ('NN-kucuk-harf-tireli' biçiminde olmalı)."
             )
     return errors
+
+
+def validate_output_slug(data, file_path=None):
+    """3. Kontrol: KOMUR_OUT veya out/ klasöründeki mevcut videolarla slug ve NN çakışmalarını denetler."""
+    warnings = []
+    if not isinstance(data, dict):
+        return warnings
+
+    new_slug = data.get("slug")
+    if not isinstance(new_slug, str) or not new_slug:
+        return warnings
+
+    out_env = os.environ.get("KOMUR_OUT")
+    if out_env:
+        out_dir = Path(out_env)
+    else:
+        out_dir = Path("out")
+        if not out_dir.exists() and file_path:
+            alt_out = Path(file_path).resolve().parent / "out"
+            if alt_out.is_dir():
+                out_dir = alt_out
+
+    if not out_dir.is_dir():
+        return warnings
+
+    new_nn_match = re.match(r"^(\d{2})-", new_slug)
+    new_nn = new_nn_match.group(1) if new_nn_match else None
+
+    try:
+        mp4_files = sorted(out_dir.glob("*.mp4"))
+    except Exception:
+        return warnings
+
+    for mp4_file in mp4_files:
+        m = re.match(r"^(\d{2})-(.+)\.mp4$", mp4_file.name)
+        if not m:
+            continue
+
+        file_nn = m.group(1)
+        file_slug = mp4_file.stem
+
+        if file_slug == new_slug:
+            warnings.append(
+                f"UYARI: [slug] Çıktı klasöründe aynı slug'a sahip dosya bulundu: '{file_slug}' ({mp4_file.name})."
+            )
+        elif new_nn and file_nn == new_nn:
+            warnings.append(
+                f"UYARI: [slug] Çıktı klasöründe aynı NN numarasına ('{new_nn}') sahip dosya bulundu: {mp4_file.name}."
+            )
+
+    return warnings
 
 
 def validate_scenes(scenes):
@@ -108,6 +196,41 @@ def validate_scenes(scenes):
             if scene.get("say") != scene.get("text"):
                 warnings.append(f"UYARI: {id_label} 'say' alanı 'text' ile birebir aynı değil.")
 
+        # 7 ve 8. Kontroller: text alanı üzerinde iddia ve kesin ifade denetimleri
+        text_val = scene.get("text")
+        if isinstance(text_val, str) and text_val:
+            text_lower = turkish_lower(text_val)
+
+            # 7. Kontrol: Kanal/video/proje hakkında iddia kalıpları
+            seen_claim_spans = []
+            for pattern in CLAIM_PATTERNS:
+                for m in re.finditer(pattern, text_lower):
+                    span = m.span()
+                    if any(not (span[1] <= s[0] or span[0] >= s[1]) for s in seen_claim_spans):
+                        continue
+                    seen_claim_spans.append(span)
+
+            for span in sorted(seen_claim_spans, key=lambda s: s[0]):
+                matched = text_val[span[0]:span[1]]
+                warnings.append(
+                    f"UYARI: {id_label} 'text' içinde proje hakkında iddia ('{matched}') bulundu: proje hakkındaki iddiayı doğrula."
+                )
+
+            # 8. Kontrol: Kesin / abartılı ifadeler
+            seen_abs_spans = []
+            for pattern in ABSOLUTE_PATTERNS:
+                for m in re.finditer(pattern, text_lower):
+                    span = m.span()
+                    if any(not (span[1] <= s[0] or span[0] >= s[1]) for s in seen_abs_spans):
+                        continue
+                    seen_abs_spans.append(span)
+
+            for span in sorted(seen_abs_spans, key=lambda s: s[0]):
+                matched = text_val[span[0]:span[1]]
+                warnings.append(
+                    f"UYARI: {id_label} 'text' içinde kesin ifade ('{matched}') bulundu: abartılı/kesin ifade."
+                )
+
     return errors, warnings
 
 
@@ -141,7 +264,10 @@ def check_scenes_file(file_path):
     # 2. slug formatı kontrolü
     errors.extend(validate_slug(data))
 
-    # 3-6. Sahne seviyesindeki kontroller
+    # 3. Çıktı klasöründeki mevcut videolarla çakışma (tekrar eden slug / NN) kontrolü
+    warnings.extend(validate_output_slug(data, file_path=path))
+
+    # 4. Sahne seviyesindeki kontroller
     if isinstance(data, dict) and isinstance(data.get("scenes"), list):
         scene_errors, scene_warnings = validate_scenes(data["scenes"])
         errors.extend(scene_errors)
