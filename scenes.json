@@ -1,6 +1,6 @@
 {
-  "title": "Yapay zekâya örnek göster",
-  "slug": "05-yapay-zekaya-ornek-goster",
+  "title": "Claude Opus beş nokta altıda bizi neler bekliyor?",
+  "slug": "06-claude-opus-bes-nokta-alti",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
@@ -10,66 +10,73 @@
   "scenes": [
     {
       "id": "hook",
-      "head": ["DESTAN GİBİ", "KOMUT YAZMA"],
-      "visual": "ask",
-      "ask": "Bana samimi bir yazı yaz.",
-      "note": "yine robot gibi yazdı ✕",
-      "text": "Yapay zekâya sayfalarca komut yazmaktan yorulmadın mı? Ne kadar anlatsan da bildiğini okuyor. Çünkü büyük bir şeyi atlıyorsun.",
-      "say": "Yapay zekâya sayfalarca komut yazmaktan yorulmadın mı? Ne kadar anlatsan da bildiğini okuyor. Çünkü büyük bir şeyi atlıyorsun."
-    },
-    {
-      "id": "mistake",
-      "head": ["EN BÜYÜK HATA", "TARİF ETMEK"],
-      "visual": "ask",
-      "ask": "Samimi olsun ama abartmasın.",
-      "note": "yapay zekânın kafası karıştı ✕",
-      "text": "Herkes aynı hatayı yapıyor: samimi olsun ama ciddi kalsın, esprili olsun ama abartmasın. Yapay zekânın kafası çorba oluyor.",
-      "say": "Herkes aynı hatayı yapıyor: samimi olsun ama ciddi kalsın, esprili olsun ama abartmasın. Yapay zekânın kafası çorba oluyor."
-    },
-    {
-      "id": "secret",
-      "head": ["SIR ŞU:", "ÖRNEK GÖSTER"],
-      "visual": "ask",
-      "ask": "Aynen bu tonda yaz: …",
-      "note": "tek denemede tam isabet",
-      "text": "Sır tarif etmekte değil, göstermekte. Uzun uzun anlatma. Beğendiğin tek bir paragrafı ver ve aynen bu tonda yaz de.",
-      "say": "Sır tarif etmekte değil, göstermekte. Uzun uzun anlatma. Beğendiğin tek bir paragrafı ver ve aynen bu tonda yaz de."
-    },
-    {
-      "id": "rule",
-      "head": ["ÜÇ ADIMDA", "İSTEDİĞİNİ AL"],
-      "visual": "list",
-      "title": "ÖRNEK TAKTİĞİ",
-      "items": [
-        "Beğendiğin metni bul",
-        "Yapay zekâya yapıştır",
-        "Buna benzesin de"
+      "head": [
+        "YENİ MODEL BEKLENTİSİ",
+        "BİZİ NE BEKLİYOR?"
       ],
-      "text": "Kural çok basit. Sevdiğin tarzda bir metin bul, yapay zekâya ver, sonra kendi konunu bu tonda yazdır.",
-      "say": "Kural çok basit. Sevdiğin tarzda bir metin bul, yapay zekâya ver, sonra kendi konunu bu tonda yazdır."
-    },
-    {
-      "id": "why",
-      "head": ["KELİMELER DEĞİL", "ÖRNEKLER KONUŞUR"],
       "visual": "ask",
-      "ask": "Bu örneğe göre devam et.",
-      "note": "artık seni anlıyor",
-      "text": "Yapay zekâ sıfatları zor anlar ama ritmi hemen yakalar. Tek bir örnek, bin kelimelik komuttan daha etkilidir.",
-      "say": "Yapay zekâ sıfatları zor anlar ama ritmi hemen yakalar. Tek bir örnek, bin kelimelik komuttan daha etkilidir."
+      "ask": "Opus 5.6 ne getirebilir?",
+      "note": "yeni sürüm merakı",
+      "text": "Yapay zekâ dünyasında yeni Claude modelleri büyük merak konusu. Peki Opus beş nokta altı gelirse yazılım dünyasında neler değişebilir?",
+      "say": "Yapay zekâ dünyasında yeni Claude modelleri büyük merak konusu. Peki Opus beş nokta altı gelirse yazılım dünyasında neler değişebilir?"
     },
     {
-      "id": "proof",
-      "head": ["BU KANAL DA", "BÖYLE DOĞDU"],
-      "visual": "none",
-      "text": "Bu kanalın tarzı da böyle oturdu. Uzun kurallar yazmak yerine, sevdiğimiz bir kanalı örnek gösterdik.",
-      "say": "Bu kanalın tarzı da böyle oturdu. Uzun kurallar yazmak yerine, sevdiğimiz bir kanalı örnek gösterdik."
+      "id": "reasoning",
+      "head": [
+        "DERİN DÜŞÜNME",
+        "UZUN ODAKLANMA"
+      ],
+      "visual": "models",
+      "text": "Olay sadece hızlı cevap almak değil. Gelecek modeller karmaşık projeleri baştan sona planlayıp uzun süre odaklanarak çalışabilir.",
+      "say": "Olay sadece hızlı cevap almak değil. Gelecek modeller karmaşık projeleri baştan sona planlayıp uzun süre odaklanarak çalışabilir."
+    },
+    {
+      "id": "agents",
+      "head": [
+        "BİRDEN FAZLA AJAN",
+        "BİRLİKTE ÇALIŞABİLİR"
+      ],
+      "visual": "agents",
+      "text": "Asıl büyük değişim otonom ajanlarda yaşanabilir. Sen hedefini verirsin, bir ajan tasarımı yaparken diğeri testleri yazıp hataları çözebilir.",
+      "say": "Asıl büyük değişim otonom ajanlarda yaşanabilir. Sen hedefini verirsin, bir ajan tasarımı yaparken diğeri testleri yazıp hataları çözebilir."
+    },
+    {
+      "id": "prepare",
+      "head": [
+        "BUGÜNDEN HAZIRLAN",
+        "ÖNE GEÇ"
+      ],
+      "visual": "list",
+      "title": "ŞİMDİDEN NE YAPMALI?",
+      "items": [
+        "Büyük görevleri böl",
+        "Testlerini hazır tut",
+        "Ajan mantığına alış"
+      ],
+      "text": "Buna bugünden hazırlanmak mümkün. İşlerini küçük parçalara ayır, testlerini sağlam tut ve Claude Code ile ajan yapısına şimdiden alış.",
+      "say": "Buna bugünden hazırlanmak mümkün. İşlerini küçük parçalara ayır, testlerini sağlam tut ve Claude Code ile ajan yapısına şimdiden alış."
+    },
+    {
+      "id": "control",
+      "head": [
+        "KONTROLÜ",
+        "ELDEN BIRAKMA"
+      ],
+      "visual": "ask",
+      "ask": "Tüm projeyi tek komutla kur.",
+      "note": "önce sınırları çiz",
+      "text": "Yapay zekâ ne kadar gelişirse gelişsin, ipler senin elinde olmalı. Geniş bir sistemi emanet etmeden önce sınırları net çiz.",
+      "say": "Yapay zekâ ne kadar gelişirse gelişsin, ipler senin elinde olmalı. Geniş bir sistemi emanet etmeden önce sınırları net çiz."
     },
     {
       "id": "cta",
-      "head": ["SEN NASIL YAZIYORSUN?", "YORUMA YAZ"],
+      "head": [
+        "SEN NE BEKLİYORSUN?",
+        "YORUMA YAZ"
+      ],
       "visual": "none",
-      "text": "Sen yapay zekâya nasıl yazdırıyorsun? Yoruma yaz, Kömür'ü takip et.",
-      "say": "Sen yapay zekâya nasıl yazdırıyorsun? Yoruma yaz, Kömür'ü takip et."
+      "text": "Sen yeni nesil yapay zekâ modellerinden en çok ne bekliyorsun? Fikrini yoruma yaz, Kömür'ü takip et.",
+      "say": "Sen yeni nesil yapay zekâ modellerinden en çok ne bekliyorsun? Fikrini yoruma yaz, Kömür'ü takip et."
     }
   ]
 }
