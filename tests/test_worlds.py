@@ -49,3 +49,60 @@ def test_unknown_world_raises(demo, out):
     demo["world"] = "yok"
     with pytest.raises(KeyError):
         make(demo, out)
+
+
+import worlds  # noqa: E402
+from worlds import Font, World  # noqa: E402
+
+
+def test_font_face_css_two_subsets():
+    css = worlds.font_face_css((Font("Deneme Sans", "deneme", "400 900"),))
+    assert css.count("@font-face") == 2
+    assert 'url("assets/fonts/deneme-latin.woff2")' in css
+    assert 'url("assets/fonts/deneme-latin-ext.woff2")' in css
+    assert 'font-family: "Deneme Sans"' in css and "font-weight: 400 900" in css
+    assert "U+0131" in css  # ı latin alt kümesinde
+
+
+def test_transition_js_skips_first_scene():
+    js = worlds.transition_js("flash", [(0.0, "#sc-a"), (4.0, "#sc-b"), (8.0, "#sc-c")])
+    assert "3.92" in js and "7.92" in js
+    assert "-0.08" not in js
+
+
+@pytest.mark.parametrize("kind", ["flash", "wipe", "static", "glitch", "iris", "page", "zoom"])
+def test_every_transition_emits_js(kind):
+    assert worlds.transition_js(kind, [(0.0, "#sc-a"), (4.0, "#sc-b")]).strip()
+
+
+def test_none_transition_empty():
+    assert worlds.transition_js("none", [(0.0, "#sc-a"), (4.0, "#sc-b")]) == ""
+
+
+def test_unknown_transition_raises():
+    with pytest.raises(KeyError):
+        worlds.transition_js("yok", [(0.0, "#sc-a"), (4.0, "#sc-b")])
+
+
+def _with_world(monkeypatch, w: World) -> None:
+    monkeypatch.setitem(worlds.WORLDS, w.id, w)
+
+
+def test_accessory_decor_fx_and_fonts_applied(demo, out, monkeypatch):
+    _with_world(monkeypatch, World(
+        id="deneme", name="Deneme", desc="d", fonts=(Font("Deneme Sans", "deneme"),),
+        css=".head { top: 300px; }", transition="flash",
+        decor='<div class="deco-x"></div>', accessory='<circle id="t"/>'))
+    demo["world"] = "deneme"
+    page = make(demo, out)
+    assert '<g id="acc"><circle id="t"/></g></svg>' in page
+    assert '<div class="dots"></div><div class="deco-x"></div>' in page
+    assert '<div id="fx"></div>' in page
+    assert "deneme-latin.woff2" in page and ".head { top: 300px; }" in page
+    assert page.index(".head { top: 300px; }") > page.index("#komur { position")
+
+
+def test_build_deterministic(demo, out, monkeypatch):
+    _with_world(monkeypatch, World(id="deneme", name="D", desc="d", transition="glitch"))
+    demo["world"] = "deneme"
+    assert make(demo, out) == make(demo, out)

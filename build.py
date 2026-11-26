@@ -457,6 +457,12 @@ def komur_js(cfg, total, subs):
     return "\n      ".join(js)
 
 
+def komur_svg(world):
+    if not world.accessory:
+        return KOMUR_SVG
+    return KOMUR_SVG.replace("</svg>", f'<g id="acc">{world.accessory}</g></svg>')
+
+
 def build_html(cfg, total):
     world = worlds.get(cfg.get("world"))
     subs = [c for s in cfg["scenes"] for c in timed_chunks(s)]
@@ -466,9 +472,14 @@ def build_html(cfg, total):
         for i, (p, st, d, hi) in enumerate(subs))
     scenes = "".join(scene_html(s) for s in cfg["scenes"])
     scene_anims = "\n      ".join(scene_js(s, world) for s in cfg["scenes"])
+    fx_js = worlds.transition_js(world.transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
+    if fx_js:
+        fx_js = "\n      " + fx_js
     page = TEMPLATE.format(
         title=html.escape(cfg["title"]), total=total, scenes=scenes, subs=sub_html,
-        komur=KOMUR_SVG, world_css=world.css, scene_anims=scene_anims, komur_anims=komur_js(cfg, total, subs))
+        komur=komur_svg(world), world_css=worlds.world_css(world), decor=world.decor,
+        fx='\n      <div id="fx"></div>' if world.transition != "none" else "",
+        scene_anims=scene_anims + fx_js, komur_anims=komur_js(cfg, total, subs))
     (ROOT / "index.html").write_text(page, encoding="utf-8")
     (TMP / "timings.json").write_text(json.dumps(cfg["scenes"], ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -560,9 +571,9 @@ TEMPLATE = """<!doctype html>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="{total}" data-width="1080" data-height="1920">
-      <div class="dots"></div>
+      <div class="dots"></div>{decor}
       {scenes}
-{subs}
+{subs}{fx}
       {komur}
       <audio id="voice" src="assets/voice.m4a" data-start="0" data-duration="{total}" data-volume="1"></audio>
     </div>
