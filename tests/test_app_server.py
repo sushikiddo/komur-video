@@ -99,3 +99,27 @@ def test_video_path_traversal_rejected(served) -> None:
 def test_bind_is_localhost(served) -> None:
     _, _, srv = served
     assert srv.server_address[0] == "127.0.0.1"
+
+
+def test_post_rejects_non_json_content_type(served) -> None:
+    base, pipe, _ = served
+    req = urllib.request.Request(base + "/api/render", data=b"{}", method="POST", headers={"Content-Type": "text/plain"})
+    with pytest.raises(urllib.error.HTTPError) as e:
+        urllib.request.urlopen(req)
+    assert e.value.code == 415
+
+
+def test_post_rejects_foreign_origin(served) -> None:
+    base, pipe, _ = served
+    req = urllib.request.Request(base + "/api/write", data=b'{"idea": "x"}', method="POST",
+                                 headers={"Content-Type": "application/json", "Origin": "http://evil.example"})
+    with pytest.raises(urllib.error.HTTPError) as e:
+        urllib.request.urlopen(req)
+    assert e.value.code == 403
+    assert pipe.ideas == []
+
+
+def test_media_is_not_cached(served) -> None:
+    base, _, _ = served
+    with urllib.request.urlopen(base + "/video/06-x.mp4") as r:
+        assert r.headers["Cache-Control"] == "no-store"

@@ -171,3 +171,8 @@ def test_previous_videos(tmp_path):
 
     prev_none = previous_videos(None, git_log)
     assert isinstance(prev_none, list)
+
+
+def test_sync_say_trims_stale_cues_to_items():
+    draft = {"scenes": [{"id": "l", "visual": "list", "text": "a", "items": ["x"], "cues": ["x", "y", "z"]}]}
+    assert sync_say(draft)["scenes"][0]["cues"] == ["x"]

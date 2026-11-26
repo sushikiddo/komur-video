@@ -197,3 +197,31 @@ def test_revert_outside_draft_handles_turkish_filenames(repo: Path) -> None:
     reverted = procs.revert_outside_draft(before)
     assert reverted == ["sözlük.txt"]
     assert not new_file.exists()
+
+
+def test_git_snapshot_uses_no_optional_locks(repo: Path, monkeypatch) -> None:
+    import subprocess as sp
+    seen = []
+    real = sp.run
+
+    def spy(cmd, *a, **k):
+        seen.append(cmd)
+        return real(cmd, *a, **k)
+
+    monkeypatch.setattr(procs.subprocess, "run", spy)
+    procs.git_snapshot()
+    assert "--no-optional-locks" in seen[0]
+
+
+def test_restore_dirty_puts_back_preexisting_modified_file(repo: Path) -> None:
+    import subprocess as sp
+    f = repo / "a.txt"
+    f.write_text("commit edilmiş\n", encoding="utf-8")
+    sp.run(["git", "add", "a.txt"], cwd=repo, check=True, capture_output=True)
+    sp.run(["git", "commit", "-m", "a"], cwd=repo, check=True, capture_output=True)
+    f.write_text("kullanıcının değişikliği\n", encoding="utf-8")
+    backup = procs.backup_dirty()
+    f.write_text("gemini bozdu\n", encoding="utf-8")
+    assert procs.restore_dirty(backup) == ["a.txt"]
+    assert f.read_text(encoding="utf-8") == "kullanıcının değişikliği\n"
+    assert procs.restore_dirty(procs.backup_dirty()) == []

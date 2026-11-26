@@ -67,6 +67,14 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self.send_error(404)
 
         def do_POST(self) -> None:
+            # Başka bir sitenin tarayıcı üzerinden istek atıp render (kredi) başlatmasını engelle:
+            # yalnızca JSON (tarayıcı CORS ön kontrolü yapar) ve kendi adresimizden gelen istekler.
+            origin = self.headers.get("Origin")
+            port = self.server.server_address[1]
+            if origin and origin not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
+                return self._json({"ok": False, "message": "İzin verilmeyen kaynak."}, 403)
+            if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+                return self._json({"ok": False, "message": "JSON bekleniyor."}, 415)
             path = urllib.parse.urlsplit(self.path).path
             data = self._body()
             if path == "/api/write":
@@ -121,6 +129,7 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             length = end - start + 1
             self.send_header("Content-Type", MEDIA_TYPES[file.suffix.lower()])
             self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Cache-Control", "no-store")  # aynı slug yeniden render edilince eskisi görünmesin
             self.send_header("Content-Length", str(length))
             self.end_headers()
             with file.open("rb") as f:

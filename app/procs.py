@@ -93,7 +93,8 @@ def run_render(log: Callable[[str], None]) -> int:
 def git_snapshot() -> set[str]:
     res = subprocess.run(
         # core.quotepath=false: Türkçe karakterli yollar kaçış dizisi yerine düz yazılsın.
-        ["git", "-c", "core.quotepath=false", "status", "--porcelain", "--untracked-files=all"],
+        # --no-optional-locks: durum sorgusu commit/checkout ile index.lock için çakışmasın.
+        ["git", "--no-optional-locks", "-c", "core.quotepath=false", "status", "--porcelain", "--untracked-files=all"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -153,6 +154,35 @@ def revert_outside_draft(before: set[str]) -> list[str]:
         reverted.add(norm_rel)
 
     return sorted(reverted)
+
+
+def backup_dirty() -> dict[str, bytes]:
+    """Taslak dışındaki, zaten değişmiş takipli dosyaların içeriği (Gemini'den önce alınır).
+
+    git_snapshot farkı, önceden değişmiş bir dosyanın yeniden değişmesini göremez; bu yedek onu yakalar.
+    """
+    backup: dict[str, bytes] = {}
+    for line in git_snapshot():
+        if line.startswith("??") or len(line) < 4:
+            continue
+        rel = line[3:].strip().strip('"').split(" -> ")[-1].replace("\\", "/")
+        path = ROOT / rel
+        if rel.startswith("app/draft/") or not path.is_file():
+            continue
+        backup[rel] = path.read_bytes()
+    return backup
+
+
+def restore_dirty(backup: dict[str, bytes]) -> list[str]:
+    """Yedekteki dosyalardan içeriği değişmiş olanları geri yazar; geri yazılanların listesi."""
+    restored = []
+    for rel, data in backup.items():
+        path = ROOT / rel
+        if not path.is_file() or path.read_bytes() != data:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+            restored.append(rel)
+    return sorted(restored)
 
 
 def restore_secrets() -> bool:

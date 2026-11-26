@@ -85,6 +85,9 @@ def sync_say(draft: dict) -> dict:
                 s = dict(scene)
                 if "text" in s:
                     s["say"] = s["text"]
+                # build.py her cue için bir madde zamanı bekler; fazla cue render'ı çökertir.
+                if isinstance(s.get("cues"), list) and isinstance(s.get("items"), list):
+                    s["cues"] = s["cues"][: len(s["items"])]
                 new_scenes.append(s)
             else:
                 new_scenes.append(scene)

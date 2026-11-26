@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import os
 from pathlib import Path
@@ -20,7 +21,8 @@ class Pipeline:
         self.root = Path(root)
         self.sync = sync
         self.lock = threading.Lock()
-        self.last_idea: str = ""
+        idea_file = self.draft_dir / "idea.txt"
+        self.last_idea: str = idea_file.read_text(encoding="utf-8") if idea_file.exists() else ""
 
         draft_data = None
         draft_file = self.draft_dir / "scenes.json"
@@ -96,7 +98,7 @@ class Pipeline:
     def check_dirty_scenes(self) -> bool:
         try:
             res = subprocess.run(
-                ["git", "-c", "core.quotepath=false", "status", "--porcelain", "--", "scenes.json"],
+                ["git", "--no-optional-locks", "-c", "core.quotepath=false", "status", "--porcelain", "--", "scenes.json"],
                 cwd=self.root,
                 capture_output=True,
                 text=True,
@@ -123,7 +125,7 @@ class Pipeline:
         return defaults
 
     def status(self) -> dict:
-        st = dict(self._status)
+        st = copy.deepcopy(self._status)  # iş parçacığı listeleri değiştirirken güvenli kopya
         st["out_ok"] = self.out_dir().is_dir()
         st["dirty_scenes"] = self.check_dirty_scenes()
         slug = st["draft"].get("slug") if st.get("draft") else None
@@ -150,8 +152,13 @@ class Pipeline:
         self._status["step"] = "Hata"
         self._status["message"] = message
 
-    def _record_reverted(self, git_before: set[str]) -> None:
-        reverted = procs.revert_outside_draft(git_before)
+    def _snapshot(self) -> tuple[set[str], dict[str, bytes]]:
+        """Gemini öncesi: git durumu + zaten değişmiş takipli dosyaların yedeği."""
+        return procs.git_snapshot(), procs.backup_dirty()
+
+    def _record_reverted(self, snap: tuple[set[str], dict[str, bytes]]) -> None:
+        git_before, dirty_backup = snap
+        reverted = procs.revert_outside_draft(git_before) + procs.restore_dirty(dirty_backup)
         for p in reverted:
             if p not in self._status["reverted"]:
                 self._status["reverted"].append(p)
@@ -195,10 +202,14 @@ class Pipeline:
         return True
 
     def start_rewrite(self) -> bool:
+        if not self.last_idea.strip():
+            return False
         return self.start_write(self.last_idea)
 
     def _run_write(self, idea: str) -> None:
         self.last_idea = idea
+        self.draft_dir.mkdir(parents=True, exist_ok=True)
+        (self.draft_dir / "idea.txt").write_text(idea, encoding="utf-8")
         self._status["state"] = "writing"
         self._status["step"] = "Taslak yazılıyor"
         self._status["started"] = time.time()
@@ -230,7 +241,7 @@ class Pipeline:
 
         draft_path = self.draft_dir / "scenes.json"
         draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
-        git_before = procs.git_snapshot()
+        git_before = self._snapshot()
 
         code, out = procs.run_gemini(SHORT_PROMPT, model=writer_model, timeout=timeout)
         self._record_reverted(git_before)
@@ -279,7 +290,7 @@ class Pipeline:
             task_path.write_text(full_repair_prompt, encoding="utf-8")
 
             draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
-            git_before = procs.git_snapshot()
+            git_before = self._snapshot()
 
             code, out = procs.run_gemini(SHORT_PROMPT, model=writer_model, timeout=timeout)
             self._record_reverted(git_before)
@@ -336,7 +347,7 @@ class Pipeline:
         task_path.write_text(full_auditor_prompt, encoding="utf-8")
 
         draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
-        git_before = procs.git_snapshot()
+        git_before = self._snapshot()
 
         code, out = procs.run_gemini(SHORT_PROMPT, model=auditor_model, timeout=timeout)
         if code != 0 and auditor_model != writer_model:
@@ -345,7 +356,7 @@ class Pipeline:
             self._status["message"] = "Denetçi modeli çalışmadı, varsayılan modelle denetlendi."
 
             draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
-            git_before = procs.git_snapshot()
+            git_before = self._snapshot()
             code, out = procs.run_gemini(SHORT_PROMPT, model=writer_model, timeout=timeout)
 
         self._record_reverted(git_before)
@@ -405,7 +416,14 @@ class Pipeline:
             return False
 
         draft_path = self.draft_dir / "scenes.json"
-        if not draft_path.exists() or bool(self._status.get("errors")):
+        if not draft_path.exists():
+            self.lock.release()
+            return False
+        # Her render öncesi taslağı yeniden denetle (yeniden başlatma sonrası hata listesi boş olabilir).
+        check = procs.run_check(draft_path)
+        self._status["errors"] = check.get("errors", [])
+        self._status["warnings"] = check.get("warnings", [])
+        if self._status["errors"]:
             self.lock.release()
             return False
 

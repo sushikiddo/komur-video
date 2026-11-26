@@ -112,6 +112,7 @@ let st = null;          // son durum
 let draft = null;       // ekranda düzenlenen taslak
 let draftKey = "";      // ekrandaki taslağın sunucudaki hâli (JSON)
 let edited = false;     // kullanıcı kaydetmeden değiştirdi mi
+let reviewKey = "";     // ekrana en son çizilen inceleme içeriği
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : {
@@ -119,6 +120,7 @@ async function api(path, body) {
   let data = {};
   try { data = await r.json(); } catch (e) {}
   if (!r.ok && !data.message) data.message = "İstek başarısız (" + r.status + ").";
+  data._http = r.status;
   return data;
 }
 
@@ -236,8 +238,11 @@ function showStatus() {
       draft = JSON.parse(key); draftKey = key;
     }
     $("review").classList.remove("hidden");
-    if (!busy || !document.activeElement || !$("review").contains(document.activeElement)) {
-      if (!edited) renderReview();
+    // Yalnızca içerik değiştiyse yeniden çiz; kullanıcı bir alandayken veya düzenlerken asla.
+    const rKey = JSON.stringify([st.draft, st.changes, st.errors, st.warnings, st.reverted]);
+    if (rKey !== reviewKey && !edited && !$("review").contains(document.activeElement)) {
+      reviewKey = rKey;
+      renderReview();
     }
   } else {
     $("review").classList.add("hidden");
@@ -245,10 +250,11 @@ function showStatus() {
 
   if (st.state === "done" && st.video) {
     const name = st.video.split(/[\\/]/).pop();
-    const src = "/video/" + encodeURIComponent(name);
+    const v = "?v=" + Math.round(st.started || 0);  // yeniden render edilince yeni dosya gelsin
+    const src = "/video/" + encodeURIComponent(name) + v;
     if (!$("video").src.endsWith(src)) {
       $("video").src = src;
-      $("video").poster = "/cover/" + encodeURIComponent(name.replace(/\.mp4$/, "-kapak.png"));
+      $("video").poster = "/cover/" + encodeURIComponent(name.replace(/\.mp4$/, "-kapak.png")) + v;
     }
     $("result").classList.remove("hidden");
   } else if (BUSY.includes(st.state)) {
@@ -268,9 +274,11 @@ async function poll() {
 }
 
 async function save() {
-  const res = await api("/api/save", {scenes: draft});
-  if (res.message === "meşgul" || res.ok === undefined && res.message) { alert(res.message); return false; }
-  edited = false; draftKey = "";
+  let res;
+  try { res = await api("/api/save", {scenes: draft}); }
+  catch (e) { alert("Kaydedilemedi: sunucuya ulaşılamıyor."); return false; }
+  if (res._http !== 200) { alert(res.message || "Kaydedilemedi."); return false; }
+  edited = false; draftKey = ""; reviewKey = "";
   await poll();
   return true;
 }
@@ -279,17 +287,15 @@ $("btnWrite").onclick = async () => {
   const idea = $("idea").value.trim();
   if (!idea) { $("idea").focus(); return; }
   if (draft && edited && !confirm("Kaydedilmemiş düzenlemeler kaybolacak. Devam edilsin mi?")) return;
-  edited = false;
   const res = await api("/api/write", {idea});
-  if (!res.ok) alert(res.message);
+  if (res.ok) edited = false; else alert(res.message);
   poll();
 };
 
 $("btnRewrite").onclick = async () => {
   if (!confirm("Senaryo aynı fikirle baştan yazılsın mı? Ekrandaki düzenlemeler kaybolur.")) return;
-  edited = false;
   const res = await api("/api/rewrite", {});
-  if (!res.ok) alert(res.message);
+  if (res.ok) edited = false; else alert(res.message || "Önce bir fikir yazıp 'Senaryo yaz'a bas.");
   poll();
 };
 

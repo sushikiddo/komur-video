@@ -61,6 +61,8 @@ def pipeline_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     # procs varsayılan sahteleri
     monkeypatch.setattr(procs, "git_snapshot", lambda: set())
     monkeypatch.setattr(procs, "revert_outside_draft", lambda before: [])
+    monkeypatch.setattr(procs, "backup_dirty", lambda: {})
+    monkeypatch.setattr(procs, "restore_dirty", lambda backup: [])
     monkeypatch.setattr(procs, "restore_secrets", lambda: True)
     monkeypatch.setattr(procs, "run_render", lambda log: 0)
     monkeypatch.setattr(procs, "commit_video", lambda nn, title: "commit_hash_123")
@@ -471,3 +473,46 @@ def test_new_write_resets_reverted_and_rendered_before(pipeline_env: Path, monke
     st = pipe.status()
     assert st["reverted"] == []
     assert st["rendered_before"] is False
+
+
+def test_render_rechecks_draft_before_starting(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _write_draft(pipeline_env)
+    rendered = []
+    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": False, "errors": ["HATA: [a] bozuk"], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "run_render", lambda log: rendered.append(1) or 0)
+    pipe = Pipeline(pipeline_env, sync=True)  # yeniden başlatılmış gibi: _status["errors"] boş
+    assert pipe.start_render() is False
+    assert rendered == []
+    assert pipe.status()["errors"] == ["HATA: [a] bozuk"]
+
+
+def test_rewrite_without_idea_is_rejected_and_idea_survives_restart(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = []
+
+    def fake_gemini(short_prompt, model, timeout, runner=None):
+        calls.append(model)
+        _write_draft(pipeline_env)
+        return 0, "ok"
+
+    monkeypatch.setattr(procs, "run_gemini", fake_gemini)
+    assert Pipeline(pipeline_env, sync=True).start_rewrite() is False
+    assert calls == []
+    Pipeline(pipeline_env, sync=True).start_write("kalıcı fikir")
+    restarted = Pipeline(pipeline_env, sync=True)
+    assert restarted.last_idea == "kalıcı fikir"
+
+
+def test_gemini_change_to_preexisting_dirty_file_is_restored(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    restored = []
+    monkeypatch.setattr(procs, "backup_dirty", lambda: {"scenes.json": b"onceki"})
+    monkeypatch.setattr(procs, "restore_dirty", lambda backup: restored.append(backup) or ["scenes.json"])
+
+    def fake_gemini(short_prompt, model, timeout, runner=None):
+        _write_draft(pipeline_env)
+        return 0, "ok"
+
+    monkeypatch.setattr(procs, "run_gemini", fake_gemini)
+    pipe = Pipeline(pipeline_env, sync=True)
+    pipe.start_write("fikir")
+    assert restored and restored[0] == {"scenes.json": b"onceki"}
+    assert "scenes.json" in pipe.status()["reverted"]
