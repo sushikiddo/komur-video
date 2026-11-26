@@ -27,6 +27,8 @@ foreach ($a in $araclar) {
 }
 # Python dosyalari Turkce karakterleri UTF-8 okusun
 [Environment]::SetEnvironmentVariable('PYTHONUTF8', '1', 'User')
+# Bitmis videolar D diski varsa oraya gitsin (build.py KOMUR_OUT'u okur)
+if (Test-Path 'D:\') { [Environment]::SetEnvironmentVariable('KOMUR_OUT', 'D:\Kömür Video', 'User') }
 
 # 2) settings.json: kota ayarlari (yedek alinir, diger ayarlar korunur)
 Yaz 'settings.json guncelleniyor'

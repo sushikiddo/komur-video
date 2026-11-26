@@ -264,7 +264,23 @@ VISUALS = {
         <div class="sk"><b>handoff</b><span>1 satır</span></div>
         <div class="sk-note">gerisi lazım olunca yüklenir</div>
       </div>""",
+    "lie": """
+      <div class="card lie">
+        <div class="bubble">Bu sözü kim söyledi?</div>
+        <div class="ai">Kesinlikle Einstein. %100 eminim.</div>
+        <div class="stamp-wrap"><div class="stamp">UYDURMA</div></div>
+      </div>""",
 }
+
+
+def visual_html(s):
+    if s["visual"] == "ask":  # kullanıcı balonu + altında kısa not (scenes.json: "ask", "note")
+        return f"""
+      <div class="card ask">
+        <div class="bubble">{html.escape(s['ask'])}</div>
+        <div class="note">{html.escape(s['note'])}</div>
+      </div>"""
+    return VISUALS[s["visual"]]
 
 KOMUR_SVG = """
 <svg id="komur" viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg">
@@ -320,7 +336,7 @@ def scene_html(s):
     return f"""
     <section id="sc-{s['id']}" class="clip scene" data-start="{s['start']}" data-duration="{s['dur']}">
       <h1 class="head"><span class="l1">{h1}</span><span class="l2">{h2}</span></h1>
-      {VISUALS[s['visual']]}
+      {visual_html(s)}
     </section>"""
 
 
@@ -333,7 +349,7 @@ def scene_js(s):
     v, sp = s["visual"], s["speech"]
     if v != "none":
         # kart, ilk içeriğiyle birlikte gelsin; boş kart ekranda beklemesin
-        first = {"models": 0.42, "chat": 0.45, "skills": 0.35}.get(v)
+        first = {"models": 0.42, "chat": 0.45, "skills": 0.35, "ask": 0.3}.get(v)
         ct = t + sp * first - 0.3 if first else t + 0.25
         js.append(f'tl.from("{sid} .card", {{y: 120, opacity: 0, duration: 0.4, ease: "power3.out"}}, {ct:.2f});')
     if v == "meter":
@@ -356,6 +372,13 @@ def scene_js(s):
     if v == "skills":
         js += [f'tl.from("{sid} .sk", {{x: 140, opacity: 0, duration: 0.3, stagger: 0.12}}, {t + sp * 0.35:.2f});',
                f'tl.from("{sid} .sk-note", {{opacity: 0, y: 20, duration: 0.35}}, {t + sp * 0.75:.2f});']
+    if v == "lie":
+        js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + 0.45:.2f});',
+               f'tl.from("{sid} .ai", {{scale: 0, transformOrigin: "left bottom", duration: 0.35, ease: "back.out(2)"}}, {t + sp * 0.35:.2f});',
+               f'tl.from("{sid} .stamp", {{scale: 2.6, opacity: 0, duration: 0.3, ease: "power4.in"}}, {t + sp * 0.72:.2f});']
+    if v == "ask":
+        js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + sp * 0.3:.2f});',
+               f'tl.from("{sid} .note", {{opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}}, {t + sp * 0.68:.2f});']
     return "\n      ".join(js)
 
 
@@ -460,6 +483,13 @@ TEMPLATE = """<!doctype html>
       .sk {{ display: flex; justify-content: space-between; font: 600 46px var(--font-body); padding: 14px 0; }}
       .sk span {{ background: var(--accent); padding: 2px 18px; border-radius: 12px; font-weight: 800; }}
       .sk-note {{ margin-top: 18px; font: 800 44px var(--font-body); color: #2f8f6b; text-align: center; }}
+      .lie, .ask {{ display: flex; flex-direction: column; gap: 28px; }}
+      .ai {{ align-self: flex-start; background: #fff; color: var(--card-ink); border: 4px solid var(--card-ink);
+        font: 800 48px var(--font-body); padding: 24px 36px; border-radius: 40px 40px 40px 8px; }}
+      .stamp-wrap {{ position: absolute; right: 30px; bottom: -56px; transform: rotate(-10deg); }}
+      .stamp {{ font: 400 96px var(--font-display); color: var(--bad); background: var(--card); border: 9px solid var(--bad);
+        padding: 0 28px; border-radius: 18px; letter-spacing: 4px; }}
+      .note {{ align-self: center; font: 800 46px var(--font-body); color: #2f8f6b; }}
       .sub {{ position: absolute; left: 50px; right: 50px; top: 1236px; display: flex; justify-content: center; z-index: 10; }}
       .sub.high {{ top: 720px; }}
       .sub span {{ background: #000000cc; color: var(--ink); font: 800 64px var(--font-body); padding: 10px 30px;
@@ -493,10 +523,12 @@ KEEP = {"eleven.key", "full.mp3", "full.txt", "words.json", "timings.json"}  # s
 
 def render(cfg):
     """Kontrol + render; çıktı out/<slug>.mp4 ve out/<slug>-kapak.png. Sonra geçici dosyaları siler."""
+    import os
     import shutil
     slug = cfg["slug"]
-    out = ROOT / "out"
-    out.mkdir(exist_ok=True)
+    # KOMUR_OUT ayarlıysa videolar oraya (Windows: D:\Kömür Video), yoksa out/
+    out = Path(os.environ.get("KOMUR_OUT") or ROOT / "out")
+    out.mkdir(parents=True, exist_ok=True)
     hf = [shutil.which("npx") or "npx", "--yes", "hyperframes@0.9.40"]  # which: Windows'ta npx.cmd bulur
     chk = subprocess.run(hf + ["check"], cwd=ROOT, capture_output=True, text=True)
     if chk.returncode != 0:
@@ -509,7 +541,7 @@ def render(cfg):
     for f in TMP.iterdir():
         if f.name not in KEEP:
             f.unlink()
-    print(f"video: out/{slug}.mp4")
+    print(f"video: {mp4}")
 
 
 if __name__ == "__main__":

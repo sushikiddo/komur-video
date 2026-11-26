@@ -35,6 +35,7 @@ Bitince Claude uygulamasını kapatıp aç. Code sekmesinde klasör olarak `Proj
 |---|---|
 | Python, ffmpeg, Node.js, Git yoksa kurar | Video üretmek için gerekli |
 | `PYTHONUTF8=1` ayarlar | Türkçe karakterler Windows'ta bozulmasın |
+| D diski varsa `KOMUR_OUT=D:\Kömür Video` ayarlar | Bitmiş videolar C yerine D diskine kaydedilsin |
 | `settings.json`'a 3 ayar ekler (önce yedek alır, diğer ayarlarına dokunmaz) | Kota tasarrufu (aşağıda) |
 | claude-mem ve ECC eklentilerini kapatır | Mac'te de kapalı; her mesaja ekstra yük bindiriyorlardı |
 | `CLAUDE.md`'ye alt ajan kuralını ekler (varsa eklemez) | Alt ajanlar ucuz modelle, en fazla 2 tane |
@@ -56,7 +57,7 @@ Yeni bir oturumda şunu yaz: *"settings.json'daki env ayarlarını ve CLAUDE.md'
 
 ## Yeni video yapmak
 
-Claude'a şöyle de: *"komur-video'da yeni video yap, konu: …"*. Projedeki `CLAUDE.md` bütün kuralları Claude'a anlatıyor, Mac'teki gibi devam eder. Bitmiş videolar `out\` klasörüne düşer.
+Claude'a şöyle de: *"komur-video'da yeni video yap, konu: …"*. Projedeki `CLAUDE.md` bütün kuralları Claude'a anlatıyor, Mac'teki gibi devam eder. Bitmiş videolar Windows'ta `D:\Kömür Video` klasörüne, Mac'te `out/` klasörüne düşer.
 
 Mac ile Windows arasında senkron kalmak için Claude'a işe başlarken *"önce pull yap"*, bitince *"GitHub'a gönder"* demen yeterli.
 

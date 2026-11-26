@@ -1,78 +1,57 @@
 {
-  "title": "Claude Code kotan neden bitiyor?",
-  "slug": "01-kota-bitti",
+  "title": "Yapay zekâ sana uyduruyor",
+  "slug": "02-yapay-zeka-uyduruyor",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
+  "cover_at": 3.1,
   "max_pause": 0.35,
   "gap": 0.08,
   "scenes": [
     {
       "id": "hook",
-      "head": [
-        "CLAUDE CODE'U KURDUM",
-        "KOTAM 2 GÜNDE BİTTİ"
-      ],
-      "visual": "meter",
-      "text": "Claude Code'u kurdum. Kotam iki günde bitti.",
-      "say": "Klod Kod'u kurdum. Kotam iki günde bitti."
+      "head": ["YAPAY ZEKÂ", "SANA UYDURUYOR"],
+      "visual": "lie",
+      "text": "Yapay zekâ sana uyduruyor. Hem de çok emin bir sesle.",
+      "say": "Yapay zekâ sana uyduruyor. Hem de çok emin bir sesle."
     },
     {
       "id": "cause",
-      "head": [
-        "SORUN CLAUDE DEĞİL",
-        "SORUN KURULUM"
-      ],
+      "head": ["BİLMEDİĞİNDE", "SUSMUYOR"],
       "visual": "none",
-      "text": "Sorun Claude değildi. Sorun benim kurulumumdu.",
-      "say": "Sorun Klod değildi. Sorun benim kurulumumdu."
+      "text": "Çünkü bilmediğinde susmuyor. En olası cevabı tahmin ediyor.",
+      "say": "Çünkü bilmediğinde susmuyor. En olası cevabı tahmin ediyor."
     },
     {
-      "id": "models",
-      "head": [
-        "1 · DOĞRU MODEL",
-        "DOĞRU İŞE"
-      ],
-      "visual": "models",
-      "text": "Birincisi: alt ajanlar, ayar yapmazsan ana modelle çalışır. Aramayı Haiku'ya, kodu Sonnet'e ver. Opus sadece zor işe.",
-      "say": "Birincisi: alt ajanlar, ayar yapmazsan ana modelle çalışır. Aramayı Hayku'ya, kodu Sonet'e ver. Opus sadece zor işe."
+      "id": "source",
+      "head": ["1 · KAYNAK İSTE", "KENDİN TIKLA"],
+      "visual": "ask",
+      "ask": "Kaynağını linkiyle ver.",
+      "note": "linke kendin tıkla ✓",
+      "text": "Birincisi: kaynak iste ve linke kendin tıkla. Kaynağı da uydurabilir.",
+      "say": "Birincisi: kaynak iste ve linke kendin tıkla. Kaynağı da uydurabilir."
     },
     {
-      "id": "agents",
-      "head": [
-        "2 · AYNI ANDA",
-        "EN FAZLA 2 AJAN"
-      ],
-      "visual": "agents",
-      "text": "İkincisi: aynı anda en fazla iki alt ajan aç.",
-      "say": "İkincisi: aynı anda en fazla iki alt ajan aç."
+      "id": "idk",
+      "head": ["2 · BİLMİYORUM", "DEMESİNE İZİN VER"],
+      "visual": "ask",
+      "ask": "Emin değilsen bilmiyorum de.",
+      "note": "tahmin yerine dürüstlük ✓",
+      "text": "İkincisi: emin değilsen bilmiyorum de, diye yaz. Uydurmak zorunda hissetmez.",
+      "say": "İkincisi: emin değilsen bilmiyorum de, diye yaz. Uydurmak zorunda hissetmez."
     },
     {
-      "id": "handoff",
-      "head": [
-        "3 · UZADIYSA",
-        "DEVRET"
-      ],
-      "visual": "chat",
-      "text": "Üçüncüsü: konuşma uzayınca yeni sohbete geç. Ben sadece “bu konuşma uzadı” diyorum, özet çıkarıp devrediyor.",
-      "say": "Üçüncüsü: konuşma uzayınca yeni sohbete geç. Ben sadece bu konuşma uzadı diyorum, özet çıkarıp devrediyor."
-    },
-    {
-      "id": "skills",
-      "head": [
-        "BONUS",
-        "SKILL'LERİ SİLME"
-      ],
-      "visual": "skills",
-      "text": "Bonus: skill'leri silme. Her mesajda sadece tek satırlık açıklamaları yükleniyor.",
-      "say": "Bonus: skilleri silme. Her mesajda sadece tek satırlık açıklamaları yükleniyor."
+      "id": "again",
+      "head": ["3 · AYNI SORUYU", "FARKLI SOR"],
+      "visual": "ask",
+      "ask": "Bunu başka açıdan anlat.",
+      "note": "cevap değişiyorsa güvenme ✕",
+      "text": "Üçüncüsü: aynı soruyu farklı sor. Cevap değişiyorsa ona güvenme.",
+      "say": "Üçüncüsü: aynı soruyu farklı sor. Cevap değişiyorsa ona güvenme."
     },
     {
       "id": "cta",
-      "head": [
-        "KOTANI KORU",
-        "KÖMÜR'Ü TAKİP ET"
-      ],
+      "head": ["SORGULA", "KÖMÜR'Ü TAKİP ET"],
       "visual": "none",
       "text": "Daha fazlası için Kömür'ü takip et.",
       "say": "Daha fazlası için Kömür'ü takip et."
