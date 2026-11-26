@@ -1,0 +1,154 @@
+"""Kömür Video uygulamasının yerel web sunucusu (yalnızca 127.0.0.1).
+
+Çalıştırma: python -m app.server  (proje kökünden; "Video Yap.bat" bunu yapar)
+"""
+from __future__ import annotations
+
+import json
+import re
+import urllib.parse
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+STATIC = Path(__file__).resolve().parent / "static"
+PORT = 8765
+MEDIA_TYPES = {".mp4": "video/mp4", ".png": "image/png"}
+
+
+def _media_file(out_dir: Path, raw_name: str) -> Path | None:
+    """Çıktı klasöründeki bir mp4/png'yi döner; klasör dışına çıkan her ad reddedilir."""
+    name = urllib.parse.unquote(raw_name)
+    if not name or "/" in name or "\\" in name or ".." in name:
+        return None
+    path = (out_dir / name).resolve()
+    if path.parent != out_dir.resolve() or path.suffix.lower() not in MEDIA_TYPES or not path.is_file():
+        return None
+    return path
+
+
+def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args) -> None:  # konsolu sessiz tut
+            pass
+
+        def _json(self, data: dict, code: int = 200) -> None:
+            body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _body(self) -> dict:
+            n = int(self.headers.get("Content-Length") or 0)
+            if not n:
+                return {}
+            try:
+                data = json.loads(self.rfile.read(n).decode("utf-8"))
+                return data if isinstance(data, dict) else {}
+            except ValueError:
+                return {}
+
+        def do_GET(self) -> None:
+            path = urllib.parse.urlsplit(self.path).path
+            if path == "/":
+                body = (STATIC / "index.html").read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            elif path == "/api/status":
+                self._json(pipeline.status())
+            elif path.startswith(("/video/", "/cover/")):
+                self._send_media(path.split("/", 2)[2])
+            else:
+                self.send_error(404)
+
+        def do_POST(self) -> None:
+            path = urllib.parse.urlsplit(self.path).path
+            data = self._body()
+            if path == "/api/write":
+                idea = str(data.get("idea", "")).strip()
+                if not idea:
+                    return self._json({"ok": False, "message": "Fikir boş."}, 400)
+                ok = pipeline.start_write(idea)
+            elif path == "/api/rewrite":
+                ok = pipeline.start_rewrite()
+            elif path == "/api/render":
+                ok = pipeline.start_render()
+            elif path == "/api/save":
+                scenes = data.get("scenes")
+                if not isinstance(scenes, dict):
+                    return self._json({"ok": False, "message": "Geçersiz senaryo."}, 400)
+                res = pipeline.save_draft(scenes)
+                return self._json(res, 409 if res.get("message") == "meşgul" else 200)
+            elif path == "/api/open-folder":
+                from app import procs
+
+                procs.open_folder(pipeline.out_dir())
+                ok = True
+            else:
+                return self.send_error(404)
+            if ok:
+                self._json({"ok": True})
+            else:
+                self._json({"ok": False, "message": "Şu an başka bir iş çalışıyor ya da bu adım için koşullar uygun değil."}, 409)
+
+        def _send_media(self, raw_name: str) -> None:
+            file = _media_file(Path(pipeline.out_dir()), raw_name)
+            if file is None:
+                return self.send_error(404)
+            size = file.stat().st_size
+            start, end = 0, size - 1
+            m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
+            if m and (m.group(1) or m.group(2)):
+                if m.group(1):
+                    start = int(m.group(1))
+                    end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+                else:  # son N bayt
+                    start = max(size - int(m.group(2)), 0)
+                if start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.end_headers()
+                    return
+                self.send_response(206)
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            else:
+                self.send_response(200)
+            length = end - start + 1
+            self.send_header("Content-Type", MEDIA_TYPES[file.suffix.lower()])
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(length))
+            self.end_headers()
+            with file.open("rb") as f:
+                f.seek(start)
+                remaining = length
+                while remaining > 0:
+                    chunk = f.read(min(1 << 16, remaining))
+                    if not chunk:
+                        break
+                    try:
+                        self.wfile.write(chunk)
+                    except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                        return  # tarayıcı ileri sarınca bağlantıyı keser
+                    remaining -= len(chunk)
+
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+
+
+def main() -> None:
+    from app.pipeline import Pipeline
+
+    root = Path(__file__).resolve().parent.parent
+    srv = make_server(Pipeline(root))
+    url = f"http://127.0.0.1:{PORT}"
+    print(f"Kömür Video çalışıyor: {url}  (kapatmak için bu pencereyi kapat)")
+    webbrowser.open(url)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
