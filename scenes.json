@@ -1,0 +1,81 @@
+{
+  "title": "Claude Code kotan neden bitiyor?",
+  "slug": "01-kota-bitti",
+  "engine": "elevenlabs",
+  "voice": "QKYtglm8EuIgEe3ZmvUj",
+  "model": "eleven_v4",
+  "max_pause": 0.35,
+  "gap": 0.08,
+  "scenes": [
+    {
+      "id": "hook",
+      "head": [
+        "CLAUDE CODE'U KURDUM",
+        "KOTAM 2 GÜNDE BİTTİ"
+      ],
+      "visual": "meter",
+      "text": "Claude Code'u kurdum. Kotam iki günde bitti.",
+      "say": "Klod Kod'u kurdum. Kotam iki günde bitti."
+    },
+    {
+      "id": "cause",
+      "head": [
+        "SORUN CLAUDE DEĞİL",
+        "SORUN KURULUM"
+      ],
+      "visual": "none",
+      "text": "Sorun Claude değildi. Sorun benim kurulumumdu.",
+      "say": "Sorun Klod değildi. Sorun benim kurulumumdu."
+    },
+    {
+      "id": "models",
+      "head": [
+        "1 · DOĞRU MODEL",
+        "DOĞRU İŞE"
+      ],
+      "visual": "models",
+      "text": "Birincisi: alt ajanlar, ayar yapmazsan ana modelle çalışır. Aramayı Haiku'ya, kodu Sonnet'e ver. Opus sadece zor işe.",
+      "say": "Birincisi: alt ajanlar, ayar yapmazsan ana modelle çalışır. Aramayı Hayku'ya, kodu Sonet'e ver. Opus sadece zor işe."
+    },
+    {
+      "id": "agents",
+      "head": [
+        "2 · AYNI ANDA",
+        "EN FAZLA 2 AJAN"
+      ],
+      "visual": "agents",
+      "text": "İkincisi: aynı anda en fazla iki alt ajan aç.",
+      "say": "İkincisi: aynı anda en fazla iki alt ajan aç."
+    },
+    {
+      "id": "handoff",
+      "head": [
+        "3 · UZADIYSA",
+        "DEVRET"
+      ],
+      "visual": "chat",
+      "text": "Üçüncüsü: konuşma uzayınca yeni sohbete geç. Ben sadece “bu konuşma uzadı” diyorum, özet çıkarıp devrediyor.",
+      "say": "Üçüncüsü: konuşma uzayınca yeni sohbete geç. Ben sadece bu konuşma uzadı diyorum, özet çıkarıp devrediyor."
+    },
+    {
+      "id": "skills",
+      "head": [
+        "BONUS",
+        "SKILL'LERİ SİLME"
+      ],
+      "visual": "skills",
+      "text": "Bonus: skill'leri silme. Her mesajda sadece tek satırlık açıklamaları yükleniyor.",
+      "say": "Bonus: skilleri silme. Her mesajda sadece tek satırlık açıklamaları yükleniyor."
+    },
+    {
+      "id": "cta",
+      "head": [
+        "KOTANI KORU",
+        "KÖMÜR'Ü TAKİP ET"
+      ],
+      "visual": "none",
+      "text": "Daha fazlası için Kömür'ü takip et.",
+      "say": "Daha fazlası için Kömür'ü takip et."
+    }
+  ]
+}

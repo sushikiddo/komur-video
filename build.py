@@ -1,0 +1,518 @@
+#!/usr/bin/env python3
+"""scenes.json -> assets/voice.m4a + index.html (HyperFrames composition).
+
+Kullanım:  python3 build.py --render   (Windows: python build.py --render)
+Sadece stdlib + macOS `say` + ffmpeg/ffprobe.
+"""
+import html
+import json
+import math
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+TMP = ROOT / ".build"
+ASSETS = ROOT / "assets"
+TAIL = 1.3  # son sahneden sonra sessiz kuyruk (sn)
+
+
+def run(*cmd):
+    subprocess.run(cmd, check=True, capture_output=True)
+
+
+def duration(path):
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=nw=1:nk=1", str(path)],
+        check=True, capture_output=True, text=True).stdout
+    return float(out.strip())
+
+
+# ---------- ses ----------
+def elevenlabs_whole(cfg, text, mp3):
+    """ElevenLabs: tüm metni tek seferde seslendirir, harf zamanlarından kelime zamanı çıkarır.
+    Anahtar: ortam değişkeni ELEVENLABS_API_KEY ya da .env dosyası."""
+    import base64
+    import os
+    import urllib.error
+    import urllib.request
+    key = os.environ.get("ELEVENLABS_API_KEY")
+    env = ROOT / ".env"
+    if not key and env.exists():
+        for line in env.read_text().splitlines():
+            if line.startswith("ELEVENLABS_API_KEY="):
+                key = line.split("=", 1)[1].strip().strip('"')
+    if not key:
+        raise SystemExit("ELEVENLABS_API_KEY yok: .env dosyasına ELEVENLABS_API_KEY=... satırını ekle.")
+    body = {"text": text, "model_id": cfg.get("model", "eleven_v4"), "language_code": "tr"}
+    if "voice_settings" in cfg:
+        body["voice_settings"] = cfg["voice_settings"]
+    req = urllib.request.Request(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{cfg['voice']}/with-timestamps"
+        "?output_format=mp3_44100_128",
+        data=json.dumps(body).encode(), headers={"xi-api-key": key, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            d = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"ElevenLabs hatası {e.code}: {e.read()[:300].decode(errors='replace')}")
+    Path(mp3).write_bytes(base64.b64decode(d["audio_base64"]))
+    al = d["alignment"]
+    words, cur = [], None
+    for ch, s, e in zip(al["characters"], al["character_start_times_seconds"],
+                        al["character_end_times_seconds"]):
+        if ch.isspace():
+            cur = None
+            continue
+        if cur is None:
+            cur = {"w": "", "s": s, "e": e}
+            words.append(cur)
+        cur["w"] += ch
+        cur["e"] = e
+    return [w for w in words if re.search(r"\w", w["w"])]
+
+
+
+def display_words(text):
+    return re.sub(r"[“”\"]", "", text).split()
+
+
+def tighten_pauses(src, words, max_pause):
+    """Cümle sonlarındaki uzun sessizlikleri max_pause'a indirir, kelime zamanlarını kaydırır."""
+    half = max_pause / 2
+    cuts = [(a["e"] + half, b["s"] - half) for a, b in zip(words, words[1:])
+            if b["s"] - a["e"] > max_pause]
+    if not cuts:
+        return src
+    keep, t = [], 0.0
+    for cs, ce in cuts:
+        keep.append((t, cs))
+        t = ce
+    keep.append((t, duration(src)))
+    parts = "".join(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS[a{i}];"
+                    for i, (a, b) in enumerate(keep))
+    graph = parts + "".join(f"[a{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1[out]"
+    out = TMP / "tight.wav"
+    run("ffmpeg", "-y", "-i", src, "-filter_complex", graph, "-map", "[out]", out)
+
+    def shift(x):
+        return x - sum(ce - cs for cs, ce in cuts if ce <= x)
+
+    for w in words:
+        w["s"], w["e"] = shift(w["s"]), shift(w["e"])
+    return out
+
+
+def build_voice_whole(cfg):
+    """Tüm metni tek seferde seslendir: tonlama cümleler arasında kopmaz.
+    Sahne ve altyazı zamanları sesin kendi kelime zamanlarından gelir."""
+    full, mp3, wj = TMP / "full.txt", TMP / "full.mp3", TMP / "words.json"
+    eleven = cfg.get("engine") == "elevenlabs"
+    # ElevenLabs İngilizce isimleri doğru okur: ekrandaki metni olduğu gibi seslendir
+    spoken = [" ".join(display_words(s["text"])) if eleven else s["say"] for s in cfg["scenes"]]
+    full.write_text(" ".join(spoken))
+    if eleven:
+        # aynı metin/ses/model ise önceki seslendirmeyi kullan (kredi harcama)
+        stamp = TMP / "eleven.key"
+        key = json.dumps([full.read_text(), cfg["voice"], cfg.get("model"), cfg.get("voice_settings")])
+        if stamp.exists() and stamp.read_text() == key and mp3.exists() and wj.exists():
+            words = json.loads(wj.read_text())
+        else:
+            words = elevenlabs_whole(cfg, full.read_text(), mp3)
+            wj.write_text(json.dumps(words, ensure_ascii=False))
+            stamp.write_text(key)
+    else:
+        run(str(ROOT / ".venv/bin/python"), str(ROOT / "tts_edge.py"), cfg["voice"], cfg["rate"],
+            str(full), str(mp3), str(wj))
+        words = json.loads(wj.read_text())
+    mp3 = tighten_pauses(mp3, words, cfg.get("max_pause", 0.3))
+    k = 0
+    for s, said in zip(cfg["scenes"], spoken):
+        disp = display_words(s["text"])
+        n = len(re.findall(r"\w+(?:'\w+)?", said)) if not eleven else len(disp)
+        mine, k = words[k:k + n], k + n
+        if len(disp) != len(mine):
+            raise SystemExit(f"{s['id']}: ekran metni {len(disp)} kelime, ses {len(mine)} kelime; eşitle.")
+        s["wt"] = [(d, w["s"], w["e"]) for d, w in zip(disp, mine)]
+    scenes = cfg["scenes"]
+    for i, s in enumerate(scenes):
+        s["start"] = 0.0 if i == 0 else round(s["wt"][0][1] - 0.05, 3)
+    total = round(duration(mp3) + TAIL, 3)
+    for i, s in enumerate(scenes):
+        end = scenes[i + 1]["start"] if i + 1 < len(scenes) else total
+        s["dur"] = round(end - s["start"], 3)
+        s["speech"] = round(s["wt"][-1][2] - s["start"], 3)
+    # sosyal medya ses seviyesi (~-14 LUFS)
+    run("ffmpeg", "-y", "-i", mp3, "-af", f"loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur={TAIL}",
+        "-ar", "44100", "-c:a", "aac", "-b:a", "160k", ASSETS / "voice.m4a")
+    return total
+
+
+def build_voice(cfg):
+    TMP.mkdir(exist_ok=True)
+    ASSETS.mkdir(exist_ok=True)
+    if cfg.get("engine") in ("edge", "elevenlabs"):
+        return build_voice_whole(cfg)
+    gap = cfg["gap"]
+    silence = TMP / "gap.wav"
+    run("ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+        "-t", str(gap), silence)
+    parts, t = [], 0.0
+    for i, s in enumerate(cfg["scenes"]):
+        raw, wav = TMP / f"s{i}.raw", TMP / f"s{i}.wav"
+        # macOS yerleşik ses (engine "say"), çevrimdışı
+        run("say", "-v", cfg["voice"], "-r", str(cfg["rate"]), "-o", str(raw) + ".aiff", s["say"])
+        raw = Path(str(raw) + ".aiff")
+        # baştaki/sondaki sessizliği kırp, sahneler arası boşluğu biz ekliyoruz
+        trim = "silenceremove=start_periods=1:start_threshold=-45dB,areverse," \
+               "silenceremove=start_periods=1:start_threshold=-45dB,areverse"
+        run("ffmpeg", "-y", "-i", raw, "-af", trim, "-ar", "44100", "-ac", "1", wav)
+        d = duration(wav)
+        s["start"], s["speech"] = round(t, 3), round(d, 3)
+        s["dur"] = round(d + gap, 3)
+        t += d + gap
+        parts += [wav, silence]
+    cfg["scenes"][-1]["dur"] = round(cfg["scenes"][-1]["dur"] + TAIL, 3)
+    total = round(t + TAIL, 3)
+    lst = TMP / "list.txt"
+    lst.write_text("".join(f"file '{p}'\n" for p in parts))
+    run("ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst,
+        "-af", f"apad=pad_dur={TAIL}", "-c:a", "aac", "-b:a", "160k",
+        ASSETS / "voice.m4a")
+    return total
+
+
+# ---------- altyazı parçaları ----------
+def chunks(text, max_words=4):
+    words, out, cur = re.sub(r"[“”\"]", "", text).split(), [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= max_words or (len(cur) > 1 and re.search(r"[.,:!?]$", w)):
+            out.append(" ".join(cur))
+            cur = []
+    if cur:
+        out.append(" ".join(cur))
+    return out
+
+
+def timed_chunks(scene):
+    hi = scene["visual"] == "none"
+    end = round(scene["start"] + scene["dur"], 3)
+    if "wt" in scene:  # gerçek kelime zamanları
+        groups, cur = [], []
+        for item in scene["wt"]:
+            cur.append(item)
+            if len(cur) >= 4 or (len(cur) > 1 and re.search(r"[.,:!?]$", item[0])):
+                groups.append(cur)
+                cur = []
+        if cur:
+            groups.append(cur)
+        res = []
+        for gi, g in enumerate(groups):
+            st = max(scene["start"], g[0][1] - 0.05) if gi else scene["start"]
+            nxt = groups[gi + 1][0][1] - 0.05 if gi + 1 < len(groups) else end
+            res.append((" ".join(w for w, _, _ in g), round(st, 3), round(nxt - st, 3), hi))
+        return res
+    parts = chunks(scene["text"])
+    weights = [len(p) + 4 for p in parts]
+    total_w, t, res = sum(weights), scene["start"], []
+    for p, w in zip(parts, weights):
+        d = scene["speech"] * w / total_w
+        res.append((p, round(t, 3), round(d, 3), scene["visual"] == "none"))
+        t += d
+    # son parça sahne sonuna kadar ekranda kalsın
+    p, s, _, hi = res[-1]
+    res[-1] = (p, s, round(scene["start"] + scene["dur"] - s, 3), hi)
+    return res
+
+
+# ---------- görseller ----------
+VISUALS = {
+    "none": "",
+    "meter": """
+      <div class="card meter">
+        <div class="meter-label"><span>KOTA</span><span class="meter-pct">%<b>100</b></span></div>
+        <div class="meter-track"><div class="meter-fill"></div></div>
+        <div class="meter-days"><span>Pzt</span><span>Sal</span><span class="dead">Çar ✕</span></div>
+      </div>""",
+    "models": """
+      <div class="card models">
+        <div class="row"><b class="m haiku">HAIKU</b><span>arama · okuma · özet</span></div>
+        <div class="row"><b class="m sonnet">SONNET</b><span>kod · hata · test</span></div>
+        <div class="row"><b class="m opus">OPUS</b><span>sadece zor iş</span></div>
+      </div>""",
+    "agents": """
+      <div class="card agents">
+        <div class="agent on">ajan 1</div><div class="agent on">ajan 2</div>
+        <div class="agent off">ajan 3</div><div class="agent off">ajan 4</div>
+      </div>""",
+    "chat": """
+      <div class="card chat">
+        <div class="bubble">bu konuşma uzadı</div>
+        <div class="arrow">↓</div>
+        <div class="doc"><b>handoff.md</b><i></i><i></i><i class="s"></i></div>
+      </div>""",
+    "skills": """
+      <div class="card skills">
+        <div class="sk"><b>brainstorming</b><span>1 satır</span></div>
+        <div class="sk"><b>debugging</b><span>1 satır</span></div>
+        <div class="sk"><b>handoff</b><span>1 satır</span></div>
+        <div class="sk-note">gerisi lazım olunca yüklenir</div>
+      </div>""",
+}
+
+KOMUR_SVG = """
+<svg id="komur" viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="iris" cx="50%" cy="38%" r="60%">
+      <stop offset="0" stop-color="#f4f56a"/><stop offset="1" stop-color="#9aa51c"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="200" cy="440" rx="175" ry="140" fill="#12141b"/>
+  <path d="M120 330 Q200 300 280 330 L265 430 L135 430 Z" fill="#fffaf0"/>
+  <g id="ears">
+    <polygon points="78,190 62,28 182,118" fill="#171a23"/>
+    <polygon points="98,165 88,72 160,122" fill="#2b303c"/>
+    <polygon points="322,190 338,28 218,118" fill="#171a23"/>
+    <polygon points="302,165 312,72 240,122" fill="#2b303c"/>
+  </g>
+  <ellipse cx="200" cy="215" rx="158" ry="135" fill="#171a23"/>
+  <g transform="translate(200 120)">
+    <polygon points="0,-30 9,-9 31,-9 13,5 20,27 0,14 -20,27 -13,5 -31,-9 -9,-9"
+             fill="#ffd43b" stroke="#fff6d0" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="-6" cy="-2" r="2.6" fill="#3b2f00"/><circle cx="6" cy="-2" r="2.6" fill="#3b2f00"/>
+    <path d="M-6 5 Q0 10 6 5" stroke="#3b2f00" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </g>
+  <g id="eyes">
+    <circle cx="140" cy="215" r="50" fill="#0b0c10"/>
+    <circle cx="260" cy="215" r="50" fill="#0b0c10"/>
+    <circle cx="140" cy="215" r="43" fill="url(#iris)"/>
+    <circle cx="260" cy="215" r="43" fill="url(#iris)"/>
+    <g id="pupils">
+      <ellipse cx="140" cy="218" rx="25" ry="31" fill="#0b0c10"/>
+      <ellipse cx="260" cy="218" rx="25" ry="31" fill="#0b0c10"/>
+      <circle cx="128" cy="202" r="10" fill="#fff"/><circle cx="248" cy="202" r="10" fill="#fff"/>
+      <circle cx="150" cy="232" r="4.5" fill="#fff"/><circle cx="270" cy="232" r="4.5" fill="#fff"/>
+    </g>
+    <ellipse class="lid" cx="140" cy="215" rx="52" ry="52" fill="#171a23"/>
+    <ellipse class="lid" cx="260" cy="215" rx="52" ry="52" fill="#171a23"/>
+  </g>
+  <path d="M188 272 L212 272 L200 286 Z" fill="#3a3f4c"/>
+  <path d="M180 298 Q190 308 200 296 Q210 308 220 298" stroke="#4a5060" stroke-width="5"
+        fill="none" stroke-linecap="round"/>
+  <ellipse id="mouth" cx="200" cy="312" rx="13" ry="11" fill="#5a1d2a"/>
+  <g stroke="#f2f2f2" stroke-width="4.5" stroke-linecap="round">
+    <line x1="150" y1="282" x2="40" y2="262"/><line x1="150" y1="294" x2="34" y2="300"/>
+    <line x1="152" y1="306" x2="48" y2="338"/>
+    <line x1="250" y1="282" x2="360" y2="262"/><line x1="250" y1="294" x2="366" y2="300"/>
+    <line x1="248" y1="306" x2="352" y2="338"/>
+  </g>
+</svg>"""
+
+
+def scene_html(s):
+    h1, h2 = (html.escape(x) for x in s["head"])
+    return f"""
+    <section id="sc-{s['id']}" class="clip scene" data-start="{s['start']}" data-duration="{s['dur']}">
+      <h1 class="head"><span class="l1">{h1}</span><span class="l2">{h2}</span></h1>
+      {VISUALS[s['visual']]}
+    </section>"""
+
+
+def scene_js(s):
+    t, sid = s["start"], f"#sc-{s['id']}"
+    js = [
+        f'tl.from("{sid} .l1", {{y: 80, opacity: 0, duration: 0.35, ease: "back.out(2)"}}, {t});',
+        f'tl.from("{sid} .l2", {{y: 80, opacity: 0, scale: 0.8, duration: 0.4, ease: "back.out(2)"}}, {t + 0.12});',
+    ]
+    v, sp = s["visual"], s["speech"]
+    if v != "none":
+        # kart, ilk içeriğiyle birlikte gelsin; boş kart ekranda beklemesin
+        first = {"models": 0.42, "chat": 0.45, "skills": 0.35}.get(v)
+        ct = t + sp * first - 0.3 if first else t + 0.25
+        js.append(f'tl.from("{sid} .card", {{y: 120, opacity: 0, duration: 0.4, ease: "power3.out"}}, {ct:.2f});')
+    if v == "meter":
+        js += [f'tl.fromTo("{sid} .meter-fill", {{width: "100%"}}, {{width: "2%", duration: {sp * 0.8:.2f}, ease: "power2.in"}}, {t + 0.5});',
+               f'tl.to("{sid} .meter-fill", {{backgroundColor: "#ff4d4d", duration: 0.3}}, {t + sp * 0.6:.2f});',
+               f'tl.fromTo("{sid} .meter-pct b", {{innerText: 100}}, {{innerText: 0, snap: {{innerText: 1}}, '
+               f'duration: {sp * 0.8:.2f}, ease: "power2.in"}}, {t + 0.5});',
+               f'tl.from("{sid} .dead", {{scale: 2, opacity: 0, duration: 0.3, ease: "back.out(3)"}}, {t + sp * 0.8:.2f});']
+    if v == "models":
+        for i in range(3):
+            js.append(f'tl.from("{sid} .row:nth-child({i + 1})", {{x: -160, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}}, '
+                      f'{t + sp * (0.42 + 0.17 * i):.2f});')
+    if v == "agents":
+        js += [f'tl.from("{sid} .agent", {{scale: 0, duration: 0.3, stagger: 0.1, ease: "back.out(2)"}}, {t + 0.35});',
+               f'tl.to("{sid} .agent.off", {{opacity: 0.25, filter: "grayscale(1)", duration: 0.3}}, {t + sp * 0.6:.2f});']
+    if v == "chat":
+        js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + sp * 0.45:.2f});',
+               f'tl.from("{sid} .arrow", {{y: -40, opacity: 0, duration: 0.3}}, {t + sp * 0.68:.2f});',
+               f'tl.from("{sid} .doc", {{y: 60, opacity: 0, rotate: -6, duration: 0.4, ease: "back.out(2)"}}, {t + sp * 0.75:.2f});']
+    if v == "skills":
+        js += [f'tl.from("{sid} .sk", {{x: 140, opacity: 0, duration: 0.3, stagger: 0.12}}, {t + sp * 0.35:.2f});',
+               f'tl.from("{sid} .sk-note", {{opacity: 0, y: 20, duration: 0.35}}, {t + sp * 0.75:.2f});']
+    return "\n      ".join(js)
+
+
+def komur_js(cfg, total, subs):
+    js = []
+    # nefes / hafif sallanma
+    reps = math.ceil(total / 0.7)
+    js.append(f'tl.to("#komur", {{y: -12, duration: 0.7, yoyo: true, repeat: {reps}, ease: "sine.inOut"}}, 0);')
+    # göz kırpma
+    js.append('tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 0);')
+    t = 1.3
+    while t < total - 0.3:
+        js.append(f'tl.to("#komur .lid", {{scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}}, {t:.2f});')
+        t += 2.9
+    # konuşurken ağız
+    js.append('tl.set("#mouth", {scaleY: 0.15, transformOrigin: "50% 0%"}, 0);')
+    for s in cfg["scenes"]:
+        k, end = s["start"], s["start"] + s["speech"]
+        while k < end - 0.1:
+            js.append(f'tl.to("#mouth", {{scaleY: 1, duration: 0.07}}, {k:.2f});')
+            js.append(f'tl.to("#mouth", {{scaleY: 0.15, duration: 0.07}}, {k + 0.12:.2f});')
+            k += 0.26
+    # sahne geçişlerinde bakış ve kulak oynatma
+    for i, s in enumerate(cfg["scenes"]):
+        dx = (-8, 8)[i % 2]
+        js.append(f'tl.to("#pupils", {{x: {dx}, duration: 0.25}}, {s["start"]:.2f});')
+        # görseli olmayan sahnede Kömür büyüyüp öne çıkar
+        scale = 1.55 if s["visual"] == "none" else 1
+        js.append(f'tl.to("#komur", {{scale: {scale}, transformOrigin: "50% 100%", duration: 0.45, '
+                  f'ease: "back.out(1.6)"}}, {s["start"]:.2f});')
+        js.append(f'tl.to("#ears", {{rotate: {dx / 4}, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}}, {s["start"]:.2f});')
+    # altyazı vurgusu
+    for i, (_, st, _, _) in enumerate(subs):
+        js.append(f'tl.from("#sub-{i}", {{scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}}, {st});')
+    return "\n      ".join(js)
+
+
+def build_html(cfg, total):
+    subs = [c for s in cfg["scenes"] for c in timed_chunks(s)]
+    sub_html = "\n".join(
+        f'    <div id="sub-{i}" class="clip sub{" high" if hi else ""}" data-start="{st}" data-duration="{d}">'
+        f'<span>{html.escape(p)}</span></div>'
+        for i, (p, st, d, hi) in enumerate(subs))
+    scenes = "".join(scene_html(s) for s in cfg["scenes"])
+    scene_anims = "\n      ".join(scene_js(s) for s in cfg["scenes"])
+    page = TEMPLATE.format(
+        title=html.escape(cfg["title"]), total=total, scenes=scenes, subs=sub_html,
+        komur=KOMUR_SVG, scene_anims=scene_anims, komur_anims=komur_js(cfg, total, subs))
+    (ROOT / "index.html").write_text(page)
+    (TMP / "timings.json").write_text(json.dumps(cfg["scenes"], ensure_ascii=False, indent=1))
+
+
+TEMPLATE = """<!doctype html>
+<html lang="tr" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@600;800&display=block" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {{
+        --ground: #0d1322; --ground-2: #1b2a4a; --ink: #ffffff; --accent: #ffd43b;
+        --muted: #9fb0d0; --card: #f4efe3; --card-ink: #151821; --good: #3ddc84; --bad: #ff4d4d;
+        --font-display: "Anton", sans-serif; --font-body: "Inter", system-ui, sans-serif;
+      }}
+      * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+      html, body {{ width: 1080px; height: 1920px; overflow: hidden;
+        background: radial-gradient(ellipse 90% 60% at 50% 78%, var(--ground-2), var(--ground) 70%); }}
+      #root {{ position: relative; width: 100%; height: 100%; font-family: var(--font-body); color: var(--ink); }}
+      .dots {{ position: absolute; inset: 0; background-image: radial-gradient(#ffffff14 2px, transparent 2px);
+        background-size: 54px 54px; }}
+      .scene {{ position: absolute; inset: 0; }}
+      .head {{ position: absolute; top: 170px; left: 60px; right: 60px; text-align: center;
+        font-family: var(--font-display); font-weight: 400; line-height: 1.02; text-transform: uppercase; }}
+      .head span {{ display: block; text-shadow: 0 8px 0 #00000066; }}
+      .l1 {{ font-size: 104px; color: var(--ink); }}
+      .l2 {{ font-size: 120px; color: var(--accent); }}
+      .card {{ position: absolute; top: 590px; left: 90px; right: 90px; background: var(--card); color: var(--card-ink);
+        border-radius: 34px; padding: 44px 48px; box-shadow: 0 24px 0 #00000055; }}
+      .meter-label {{ display: flex; justify-content: space-between; font: 800 52px var(--font-body); }}
+      .meter-track {{ margin-top: 26px; height: 64px; border-radius: 32px; background: #d9d2c2; overflow: hidden; }}
+      .meter-fill {{ height: 100%; width: 100%; background: var(--good); border-radius: 32px; }}
+      .meter-days {{ margin-top: 26px; display: flex; justify-content: space-between; font: 600 40px var(--font-body); color: #555; }}
+      .meter-days .dead {{ color: var(--bad); font-weight: 800; }}
+      .models .row {{ display: flex; align-items: center; gap: 30px; padding: 18px 0; font: 600 44px var(--font-body); }}
+      .models .row + .row {{ border-top: 3px dashed #cfc6b2; }}
+      .m {{ font: 400 54px var(--font-display); color: #fff; padding: 8px 24px; border-radius: 16px; min-width: 250px; text-align: center; }}
+      .haiku {{ background: #2f8f6b; }} .sonnet {{ background: #3a6fd8; }} .opus {{ background: #b2442e; }}
+      .agents {{ display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }}
+      .agent {{ font: 800 50px var(--font-body); text-align: center; padding: 46px 0; border-radius: 26px; color: #fff; }}
+      .agent.on {{ background: var(--good); color: #0d3320; }} .agent.off {{ background: #5b6478; }}
+      .chat {{ display: flex; flex-direction: column; align-items: center; gap: 14px; }}
+      .bubble {{ align-self: flex-end; background: #3a6fd8; color: #fff; font: 800 52px var(--font-body);
+        padding: 26px 40px; border-radius: 40px 40px 8px 40px; }}
+      .arrow {{ font: 800 70px var(--font-body); color: var(--card-ink); }}
+      .doc {{ width: 460px; background: #fff; border: 4px solid var(--card-ink); border-radius: 20px; padding: 26px 30px; }}
+      .doc b {{ display: block; font: 800 42px var(--font-body); margin-bottom: 16px; }}
+      .doc i {{ display: block; height: 16px; border-radius: 8px; background: #d9d2c2; margin-top: 14px; }}
+      .doc i.s {{ width: 60%; }}
+      .sk {{ display: flex; justify-content: space-between; font: 600 46px var(--font-body); padding: 14px 0; }}
+      .sk span {{ background: var(--accent); padding: 2px 18px; border-radius: 12px; font-weight: 800; }}
+      .sk-note {{ margin-top: 18px; font: 800 44px var(--font-body); color: #2f8f6b; text-align: center; }}
+      .sub {{ position: absolute; left: 50px; right: 50px; top: 1236px; display: flex; justify-content: center; z-index: 10; }}
+      .sub.high {{ top: 720px; }}
+      .sub span {{ background: #000000cc; color: var(--ink); font: 800 64px var(--font-body); padding: 10px 30px;
+        border-radius: 18px; text-align: center; line-height: 1.15; }}
+      #komur {{ position: absolute; left: 50%; bottom: -30px; width: 560px; margin-left: -280px; overflow: visible; }}
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{total}" data-width="1080" data-height="1920">
+      <div class="dots"></div>
+      {scenes}
+{subs}
+      {komur}
+      <audio id="voice" src="assets/voice.m4a" data-start="0" data-duration="{total}" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {{}};
+      const tl = gsap.timeline({{ paused: true }});
+      {scene_anims}
+      {komur_anims}
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
+"""
+
+
+KEEP = {"eleven.key", "full.mp3", "full.txt", "words.json", "timings.json"}  # seslendirme önbelleği
+
+
+def render(cfg):
+    """Kontrol + render; çıktı out/<slug>.mp4 ve out/<slug>-kapak.png. Sonra geçici dosyaları siler."""
+    import shutil
+    slug = cfg["slug"]
+    out = ROOT / "out"
+    out.mkdir(exist_ok=True)
+    hf = [shutil.which("npx") or "npx", "--yes", "hyperframes@0.9.40"]  # Windows: npx.cmd
+    chk = subprocess.run(hf + ["check"], cwd=ROOT, capture_output=True, text=True)
+    if chk.returncode != 0:
+        raise SystemExit(chk.stdout[-3000:] + chk.stderr[-1000:])
+    mp4 = out / f"{slug}.mp4"
+    subprocess.run(hf + ["render", "-o", str(mp4)], cwd=ROOT, check=True, capture_output=True)
+    run("ffmpeg", "-y", "-ss", str(cfg.get("cover_at", 2.0)), "-i", mp4, "-frames:v", "1",
+        out / f"{slug}-kapak.png")
+    shutil.rmtree(ROOT / ".hyperframes", ignore_errors=True)
+    for f in TMP.iterdir():
+        if f.name not in KEEP:
+            f.unlink()
+    print(f"video: out/{slug}.mp4")
+
+
+if __name__ == "__main__":
+    import sys
+    cfg = json.loads((ROOT / "scenes.json").read_text())
+    total = build_voice(cfg)
+    build_html(cfg, total)
+    print(f"tamam: {len(cfg['scenes'])} sahne, {total:.1f} sn")
+    if "--render" in sys.argv:
+        render(cfg)
