@@ -353,7 +353,7 @@ def scene_html(s):
     h1, h2 = (html.escape(x) for x in s["head"])
     return f"""
     <section id="sc-{s['id']}" class="clip scene" data-start="{s['start']}" data-duration="{s['dur']}">
-      <h1 class="head"><span class="l1">{h1}</span><span class="l2">{h2}</span></h1>
+      <h1 class="head" data-layout-allow-overlap><span class="l1">{h1}</span><span class="l2">{h2}</span></h1>
       {visual_html(s)}
     </section>"""
 
@@ -398,8 +398,8 @@ def scene_js(s):
                f'tl.from("{sid} .stamp", {{scale: 2.6, opacity: 0, duration: 0.3, ease: "power4.in"}}, {t + sp * 0.72:.2f});']
     if v == "made":
         js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + 0.4:.2f});',
-               f'tl.from("{sid} .arrow", {{y: -40, opacity: 0, duration: 0.3}}, {t + sp * 0.4:.2f});',
-               f'tl.from("{sid} .doc", {{y: 60, opacity: 0, rotate: -6, duration: 0.4, ease: "back.out(2)"}}, {t + sp * 0.5:.2f});']
+               f'tl.from("{sid} .arrow", {{y: -40, opacity: 0, duration: 0.3}}, {t + min(sp * 0.4, 1.0):.2f});',
+               f'tl.from("{sid} .doc", {{y: 60, opacity: 0, rotate: -6, duration: 0.4, ease: "back.out(2)"}}, {t + min(sp * 0.5, 1.4):.2f});']
     if v == "ask":
         js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + min(sp * 0.3, 1.2):.2f});',
                f'tl.from("{sid} .note", {{opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}}, {t + sp * 0.62:.2f});']
@@ -475,10 +475,21 @@ TEMPLATE = """<!doctype html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
     <title>{title}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@600;800&display=block" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
+      /* Fontlar projede: render internete bağlı kalmasın (Türkçe harfler latin-ext'te) */
+      @font-face {{ font-family: "Anton"; font-weight: 400; font-display: block;
+        src: url("assets/fonts/anton-latin.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }}
+      @font-face {{ font-family: "Anton"; font-weight: 400; font-display: block;
+        src: url("assets/fonts/anton-latin-ext.woff2") format("woff2");
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }}
+      @font-face {{ font-family: "Inter"; font-weight: 400 900; font-display: block;
+        src: url("assets/fonts/inter-latin.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }}
+      @font-face {{ font-family: "Inter"; font-weight: 400 900; font-display: block;
+        src: url("assets/fonts/inter-latin-ext.woff2") format("woff2");
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }}
       :root {{
         --ground: #0d1322; --ground-2: #1b2a4a; --ink: #ffffff; --accent: #ffd43b;
         --muted: #9fb0d0; --card: #f4efe3; --card-ink: #151821; --good: #3ddc84; --bad: #ff4d4d;
@@ -492,7 +503,7 @@ TEMPLATE = """<!doctype html>
         background-size: 54px 54px; }}
       .scene {{ position: absolute; inset: 0; }}
       .head {{ position: absolute; top: 170px; left: 60px; right: 60px; text-align: center;
-        font-family: var(--font-display); font-weight: 400; line-height: 1.02; text-transform: uppercase; }}
+        font-family: var(--font-display); font-weight: 400; line-height: 1.1; text-transform: uppercase; }}
       .head span {{ display: block; text-shadow: 0 8px 0 #00000066; }}
       .l1 {{ font-size: 104px; color: var(--ink); }}
       .l2 {{ font-size: 120px; color: var(--accent); }}
@@ -533,7 +544,7 @@ TEMPLATE = """<!doctype html>
       .li span {{ flex: none; width: 70px; height: 70px; border-radius: 35px; background: var(--accent); color: var(--card-ink);
         font: 400 46px var(--font-display); display: flex; align-items: center; justify-content: center; }}
       .note {{ align-self: center; font: 800 46px/56px var(--font-body); color: #2f8f6b; }}
-      .note.bad {{ color: var(--bad); }}
+      .note.bad {{ color: #b8322a; }}
       .bubble, .ai {{ line-height: 1.25; }}
       .doc b {{ line-height: 52px; }}
       .sub {{ position: absolute; left: 50px; right: 50px; top: 1236px; display: flex; justify-content: center; z-index: 10; }}
