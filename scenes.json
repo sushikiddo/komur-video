@@ -1,6 +1,6 @@
 {
-  "title": "Kod bilmeden uygulama yaptım",
-  "slug": "03-kod-bilmeden-uygulama",
+  "title": "Yapay zekâya örnek göster",
+  "slug": "05-yapay-zekaya-ornek-goster",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
@@ -10,62 +10,66 @@
   "scenes": [
     {
       "id": "hook",
-      "head": ["KOD BİLMEDEN", "UYGULAMA YAPTIM"],
-      "visual": "made",
-      "ask": "Bana bir uygulama yap.",
-      "file": "uygulama",
-      "text": "Tek satır kod yazmadan uygulama yaptım. Claude Code'a sadece ne istediğimi söyledim. Ama herkesin takıldığı bir yer var.",
-      "say": "Tek satır kod yazmadan uygulama yaptım. Claude Code'a sadece ne istediğimi söyledim. Ama herkesin takıldığı bir yer var."
+      "head": ["DESTAN GİBİ", "KOMUT YAZMA"],
+      "visual": "ask",
+      "ask": "Bana samimi bir yazı yaz.",
+      "note": "yine robot gibi yazdı ✕",
+      "text": "Yapay zekâya sayfalarca komut yazmaktan yorulmadın mı? Ne kadar anlatsan da bildiğini okuyor. Çünkü büyük bir şeyi atlıyorsun.",
+      "say": "Yapay zekâya sayfalarca komut yazmaktan yorulmadın mı? Ne kadar anlatsan da bildiğini okuyor. Çünkü büyük bir şeyi atlıyorsun."
     },
     {
       "id": "mistake",
-      "head": ["HERKES İLK GÜN", "BUNU YAPIYOR"],
+      "head": ["EN BÜYÜK HATA", "TARİF ETMEK"],
       "visual": "ask",
-      "ask": "Bana Instagram gibi bir uygulama yap.",
-      "note": "elinde yarım bir enkaz ✕",
-      "text": "Herkes ilk gün aynı şeyi istiyor: bana Instagram gibi bir uygulama yap. Sonuç? Yarısı çalışan bir enkaz.",
-      "say": "Herkes ilk gün aynı şeyi istiyor: bana Instagram gibi bir uygulama yap. Sonuç? Yarısı çalışan bir enkaz."
+      "ask": "Samimi olsun ama abartmasın.",
+      "note": "yapay zekânın kafası karıştı ✕",
+      "text": "Herkes aynı hatayı yapıyor: samimi olsun ama ciddi kalsın, esprili olsun ama abartmasın. Yapay zekânın kafası çorba oluyor.",
+      "say": "Herkes aynı hatayı yapıyor: samimi olsun ama ciddi kalsın, esprili olsun ama abartmasın. Yapay zekânın kafası çorba oluyor."
     },
     {
-      "id": "small",
-      "head": ["SIR ŞU:", "KÜÇÜK İSTE"],
+      "id": "secret",
+      "head": ["SIR ŞU:", "ÖRNEK GÖSTER"],
       "visual": "ask",
-      "ask": "Önce sadece bir buton yap.",
-      "note": "tuğla tuğla büyüt",
-      "text": "Sır şu: küçük iste. Önce tek bir buton. Çalıştı mı? Şimdi bir tane daha. Uygulama tuğla tuğla büyüyor.",
-      "say": "Sır şu: küçük iste. Önce tek bir buton. Çalıştı mı? Şimdi bir tane daha. Uygulama tuğla tuğla büyüyor."
+      "ask": "Aynen bu tonda yaz: …",
+      "note": "tek denemede tam isabet",
+      "text": "Sır tarif etmekte değil, göstermekte. Uzun uzun anlatma. Beğendiğin tek bir paragrafı ver ve aynen bu tonda yaz de.",
+      "say": "Sır tarif etmekte değil, göstermekte. Uzun uzun anlatma. Beğendiğin tek bir paragrafı ver ve aynen bu tonda yaz de."
     },
     {
-      "id": "error",
-      "head": ["BOZULUNCA", "ANLATMA"],
-      "visual": "ask",
-      "ask": "Bu hatayı aldım: …",
-      "note": "kopyala, yapıştır, bitti",
-      "text": "Bir şey bozulunca uzun uzun anlatma. Ekrandaki kırmızı yazıyı kopyala, yapıştır. Sorunu senden hızlı buluyor.",
-      "say": "Bir şey bozulunca uzun uzun anlatma. Ekrandaki kırmızı yazıyı kopyala, yapıştır. Sorunu senden hızlı buluyor."
+      "id": "rule",
+      "head": ["ÜÇ ADIMDA", "İSTEDİĞİNİ AL"],
+      "visual": "list",
+      "title": "ÖRNEK TAKTİĞİ",
+      "items": [
+        "Beğendiğin metni bul",
+        "Yapay zekâya yapıştır",
+        "Buna benzesin de"
+      ],
+      "text": "Kural çok basit. Sevdiğin tarzda bir metin bul, yapay zekâya ver, sonra kendi konunu bu tonda yazdır.",
+      "say": "Kural çok basit. Sevdiğin tarzda bir metin bul, yapay zekâya ver, sonra kendi konunu bu tonda yazdır."
     },
     {
-      "id": "save",
-      "head": ["ÇALIŞANI", "HEMEN KAYDET"],
+      "id": "why",
+      "head": ["KELİMELER DEĞİL", "ÖRNEKLER KONUŞUR"],
       "visual": "ask",
-      "ask": "Bir önceki hale dön.",
-      "note": "tek cümleyle kurtul",
-      "text": "Çalışan her hali kaydettir. Çünkü bir sonraki istek her şeyi bozabilir. O zaman tek cümle yetiyor: bir önceki hale dön.",
-      "say": "Çalışan her hali kaydettir. Çünkü bir sonraki istek her şeyi bozabilir. O zaman tek cümle yetiyor: bir önceki hale dön."
+      "ask": "Bu örneğe göre devam et.",
+      "note": "artık seni anlıyor",
+      "text": "Yapay zekâ sıfatları zor anlar ama ritmi hemen yakalar. Tek bir örnek, bin kelimelik komuttan daha etkilidir.",
+      "say": "Yapay zekâ sıfatları zor anlar ama ritmi hemen yakalar. Tek bir örnek, bin kelimelik komuttan daha etkilidir."
     },
     {
       "id": "proof",
-      "head": ["BU VİDEO DA", "BÖYLE YAPILDI"],
+      "head": ["BU KANAL DA", "BÖYLE DOĞDU"],
       "visual": "none",
-      "text": "Şu an izlediğin bu video var ya? Onu yapan programı da ben yazmadım. Aynı yöntemle yaptırdım.",
-      "say": "Şu an izlediğin bu video var ya? Onu yapan programı da ben yazmadım. Aynı yöntemle yaptırdım."
+      "text": "Bu kanalın tarzı da böyle oturdu. Uzun kurallar yazmak yerine, sevdiğimiz bir kanalı örnek gösterdik.",
+      "say": "Bu kanalın tarzı da böyle oturdu. Uzun kurallar yazmak yerine, sevdiğimiz bir kanalı örnek gösterdik."
     },
     {
       "id": "cta",
-      "head": ["SEN İLK NE YAPARDIN?", "YORUMA YAZ"],
+      "head": ["SEN NASIL YAZIYORSUN?", "YORUMA YAZ"],
       "visual": "none",
-      "text": "Sen ilk ne yapardın? Yoruma yaz, Kömür'ü takip et.",
-      "say": "Sen ilk ne yapardın? Yoruma yaz, Kömür'ü takip et."
+      "text": "Sen yapay zekâya nasıl yazdırıyorsun? Yoruma yaz, Kömür'ü takip et.",
+      "say": "Sen yapay zekâya nasıl yazdırıyorsun? Yoruma yaz, Kömür'ü takip et."
     }
   ]
 }
