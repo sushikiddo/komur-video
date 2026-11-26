@@ -12,6 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import worlds
+
 ROOT = Path(__file__).resolve().parent
 TMP = ROOT / ".build"
 ASSETS = ROOT / "assets"
@@ -358,11 +360,12 @@ def scene_html(s):
     </section>"""
 
 
-def scene_js(s):
+def scene_js(s, world):
     t, sid = s["start"], f"#sc-{s['id']}"
+    mo = world.motion
     js = [
-        f'tl.from("{sid} .l1", {{y: 80, opacity: 0, duration: 0.35, ease: "back.out(2)"}}, {t});',
-        f'tl.from("{sid} .l2", {{y: 80, opacity: 0, scale: 0.8, duration: 0.4, ease: "back.out(2)"}}, {t + 0.12});',
+        f'tl.from("{sid} .l1", {mo["l1"]}, {t});',
+        f'tl.from("{sid} .l2", {mo["l2"]}, {t + 0.12});',
     ]
     v, sp = s["visual"], s["speech"]
     if v != "none":
@@ -371,7 +374,7 @@ def scene_js(s):
         ct = t + sp * first - 0.3 if first else t + 0.25
         if v == "ask":  # uzun sahnede kart en geç 1,2 sn'de gelsin
             ct = t + min(sp * 0.3, 1.2) - 0.3
-        js.append(f'tl.from("{sid} .card", {{y: 120, opacity: 0, duration: 0.4, ease: "power3.out"}}, {ct:.2f});')
+        js.append(f'tl.from("{sid} .card", {mo["card"]}, {ct:.2f});')
     if v == "meter":
         js += [f'tl.fromTo("{sid} .meter-fill", {{width: "100%"}}, {{width: "2%", duration: {sp * 0.8:.2f}, ease: "power2.in"}}, {t + 0.5});',
                f'tl.to("{sid} .meter-fill", {{backgroundColor: "#ff4d4d", duration: 0.3}}, {t + sp * 0.6:.2f});',
@@ -455,16 +458,17 @@ def komur_js(cfg, total, subs):
 
 
 def build_html(cfg, total):
+    world = worlds.get(cfg.get("world"))
     subs = [c for s in cfg["scenes"] for c in timed_chunks(s)]
     sub_html = "\n".join(
         f'    <div id="sub-{i}" class="clip sub{" high" if hi else ""}" data-start="{st}" data-duration="{d}">'
         f'<span>{html.escape(p)}</span></div>'
         for i, (p, st, d, hi) in enumerate(subs))
     scenes = "".join(scene_html(s) for s in cfg["scenes"])
-    scene_anims = "\n      ".join(scene_js(s) for s in cfg["scenes"])
+    scene_anims = "\n      ".join(scene_js(s, world) for s in cfg["scenes"])
     page = TEMPLATE.format(
         title=html.escape(cfg["title"]), total=total, scenes=scenes, subs=sub_html,
-        komur=KOMUR_SVG, scene_anims=scene_anims, komur_anims=komur_js(cfg, total, subs))
+        komur=KOMUR_SVG, world_css=world.css, scene_anims=scene_anims, komur_anims=komur_js(cfg, total, subs))
     (ROOT / "index.html").write_text(page, encoding="utf-8")
     (TMP / "timings.json").write_text(json.dumps(cfg["scenes"], ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -551,7 +555,7 @@ TEMPLATE = """<!doctype html>
       .sub.high {{ top: 720px; }}
       .sub span {{ background: #000000cc; color: var(--ink); font: 800 64px var(--font-body); padding: 10px 30px;
         border-radius: 18px; text-align: center; line-height: 1.15; }}
-      #komur {{ position: absolute; left: 50%; bottom: -30px; width: 560px; margin-left: -280px; overflow: visible; }}
+      #komur {{ position: absolute; left: 50%; bottom: -30px; width: 560px; margin-left: -280px; overflow: visible; }}{world_css}
     </style>
   </head>
   <body>
