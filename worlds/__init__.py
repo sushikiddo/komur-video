@@ -64,14 +64,13 @@ def _fx(kind: str, t: float, sid: str) -> list[str]:
     if kind == "flash":
         return [f'tl.to("#fx", {{opacity: 1, duration: 0.08}}, {a:.2f});',
                 f'tl.to("#fx", {{opacity: 0, duration: 0.3}}, {t:.2f});']
-    if kind == "wipe":
-        return [f'tl.fromTo("#fx", {{opacity: 1, xPercent: -100}}, {{xPercent: 0, duration: 0.22, ease: "power2.in"}}, {t - 0.22:.2f});',
-                f'tl.to("#fx", {{xPercent: 100, duration: 0.25, ease: "power2.out"}}, {t:.2f});',
-                f'tl.set("#fx", {{opacity: 0}}, {t + 0.26:.2f});']
-    if kind == "page":
-        return [f'tl.fromTo("#fx", {{opacity: 1, yPercent: 100}}, {{yPercent: 0, duration: 0.22, ease: "power2.in"}}, {t - 0.22:.2f});',
-                f'tl.to("#fx", {{yPercent: -100, duration: 0.28, ease: "power2.out"}}, {t:.2f});',
-                f'tl.set("#fx", {{opacity: 0}}, {t + 0.29:.2f});']
+    if kind in ("wipe", "page"):  # örtü bir yandan girip ekranı kapatır, öbür yandan çıkar
+        ax = "xPercent" if kind == "wipe" else "yPercent"
+        sign = -1 if kind == "wipe" else 1
+        return [f'tl.set("#fx", {{opacity: 1, {ax}: {sign * 100}}}, {t - 0.22:.2f});',
+                f'tl.to("#fx", {{{ax}: 0, duration: 0.22, ease: "power2.in"}}, {t - 0.22:.2f});',
+                f'tl.to("#fx", {{{ax}: {-sign * 100}, duration: 0.26, ease: "power2.out"}}, {t:.2f});',
+                f'tl.set("#fx", {{opacity: 0, {ax}: {sign * 100}}}, {t + 0.27:.2f});']
     if kind == "static":
         steps = [(0.0, 1), (0.05, 0.35), (0.1, 0.9), (0.16, 0.5), (0.22, 0)]
         return [f'tl.to("#fx", {{opacity: {o}, duration: 0.04}}, {t - 0.1 + d:.2f});' for d, o in steps]
@@ -80,8 +79,8 @@ def _fx(kind: str, t: float, sid: str) -> list[str]:
                 f'tl.to("#fx", {{opacity: 0, duration: 0.12}}, {t + 0.04:.2f});',
                 f'tl.fromTo("{sid}", {{x: -26, skewX: 8}}, {{x: 0, skewX: 0, duration: 0.24, ease: "steps(5)"}}, {t:.2f});']
     if kind == "iris":
-        return [f'tl.fromTo("#fx", {{opacity: 1, clipPath: "circle(0% at 50% 50%)"}}, '
-                f'{{clipPath: "circle(80% at 50% 50%)", duration: 0.22, ease: "power2.in"}}, {t - 0.22:.2f});',
+        return [f'tl.set("#fx", {{opacity: 1, clipPath: "circle(0% at 50% 50%)"}}, {t - 0.22:.2f});',
+                f'tl.to("#fx", {{clipPath: "circle(80% at 50% 50%)", duration: 0.22, ease: "power2.in"}}, {t - 0.22:.2f});',
                 f'tl.to("#fx", {{clipPath: "circle(0% at 50% 50%)", duration: 0.25, ease: "power2.out"}}, {t:.2f});',
                 f'tl.set("#fx", {{opacity: 0}}, {t + 0.26:.2f});']
     if kind == "zoom":
@@ -110,7 +109,7 @@ WORLD_BASE = """:root { --line: #cfc6b2; --soft: #d9d2c2; --muted-ink: #6b6f7a; 
         --radius: 34px; }
       .head { left: 60px; right: 160px; }
       .card { left: 60px; right: 160px; border-radius: var(--radius); }
-      .sub { left: 60px; right: 160px; }
+      .sub { left: 60px; right: 160px; top: 1300px; }
       .sub span { background: var(--sub-bg); color: var(--sub-ink); }
       .meter-track { background: var(--soft); } .meter-days { color: var(--muted-ink); }
       .models .row + .row { border-top-color: var(--line); }
@@ -141,6 +140,10 @@ def world_css(w: World) -> str:
 # Liste sırası = arayüz ve istemdeki sıra
 ORDER = [
     "gece",
+    "terminal",
+    "defter",
+    "neon",
+    "teknik",
 ]
 
 WORLDS: dict[str, World] = {}

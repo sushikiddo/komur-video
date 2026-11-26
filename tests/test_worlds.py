@@ -113,3 +113,22 @@ def test_new_worlds_get_safe_layout_base():
     assert ".card { left: 60px; right: 160px;" in css
     assert "--bubble:" in css
     assert worlds.world_css(worlds.get("gece")) == ""
+
+
+@pytest.mark.parametrize("wid", list(worlds.WORLDS))
+def test_every_world_builds_all_kinds(wid, demo, out):
+    demo["world"] = wid
+    page = make(demo, out)
+    for s in demo["scenes"]:
+        assert f'id="sc-{s["id"]}"' in page
+    assert 'id="komur"' in page
+    w = worlds.get(wid)
+    for f in w.fonts:
+        for sub in ("latin", "latin-ext"):
+            assert (PROJECT_ROOT / "assets" / "fonts" / f"{f.stem}-{sub}.woff2").is_file()
+    assert w.transition in worlds.TRANSITIONS
+
+
+def test_world_ids_match_files():
+    for wid, w in worlds.WORLDS.items():
+        assert w.id == wid and w.name and w.desc
