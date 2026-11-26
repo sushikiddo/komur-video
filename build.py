@@ -2,13 +2,14 @@
 """scenes.json -> assets/voice.m4a + index.html (HyperFrames composition).
 
 Kullanım:  python3 build.py --render   (Windows: python build.py --render)
-Sadece stdlib + macOS `say` + ffmpeg/ffprobe.
+Sadece stdlib + ffmpeg/ffprobe + npx. Mac ve Windows'ta çalışır; "say" motoru yalnız macOS.
 """
 import html
 import json
 import math
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -40,7 +41,7 @@ def elevenlabs_whole(cfg, text, mp3):
     key = os.environ.get("ELEVENLABS_API_KEY")
     env = ROOT / ".env"
     if not key and env.exists():
-        for line in env.read_text().splitlines():
+        for line in env.read_text(encoding="utf-8").splitlines():
             if line.startswith("ELEVENLABS_API_KEY="):
                 key = line.split("=", 1)[1].strip().strip('"')
     if not key:
@@ -111,21 +112,22 @@ def build_voice_whole(cfg):
     eleven = cfg.get("engine") == "elevenlabs"
     # ElevenLabs İngilizce isimleri doğru okur: ekrandaki metni olduğu gibi seslendir
     spoken = [" ".join(display_words(s["text"])) if eleven else s["say"] for s in cfg["scenes"]]
-    full.write_text(" ".join(spoken))
+    full.write_text(" ".join(spoken), encoding="utf-8")
     if eleven:
         # aynı metin/ses/model ise önceki seslendirmeyi kullan (kredi harcama)
         stamp = TMP / "eleven.key"
-        key = json.dumps([full.read_text(), cfg["voice"], cfg.get("model"), cfg.get("voice_settings")])
-        if stamp.exists() and stamp.read_text() == key and mp3.exists() and wj.exists():
-            words = json.loads(wj.read_text())
+        key = json.dumps([full.read_text(encoding="utf-8"), cfg["voice"], cfg.get("model"), cfg.get("voice_settings")])
+        if stamp.exists() and stamp.read_text(encoding="utf-8") == key and mp3.exists() and wj.exists():
+            words = json.loads(wj.read_text(encoding="utf-8"))
         else:
-            words = elevenlabs_whole(cfg, full.read_text(), mp3)
-            wj.write_text(json.dumps(words, ensure_ascii=False))
-            stamp.write_text(key)
+            words = elevenlabs_whole(cfg, full.read_text(encoding="utf-8"), mp3)
+            wj.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
+            stamp.write_text(key, encoding="utf-8")
     else:
-        run(str(ROOT / ".venv/bin/python"), str(ROOT / "tts_edge.py"), cfg["voice"], cfg["rate"],
+        py = ROOT / (".venv/Scripts/python.exe" if sys.platform == "win32" else ".venv/bin/python")
+        run(str(py), str(ROOT / "tts_edge.py"), cfg["voice"], cfg["rate"],
             str(full), str(mp3), str(wj))
-        words = json.loads(wj.read_text())
+        words = json.loads(wj.read_text(encoding="utf-8"))
     mp3 = tighten_pauses(mp3, words, cfg.get("max_pause", 0.3))
     k = 0
     for s, said in zip(cfg["scenes"], spoken):
@@ -154,6 +156,8 @@ def build_voice(cfg):
     ASSETS.mkdir(exist_ok=True)
     if cfg.get("engine") in ("edge", "elevenlabs"):
         return build_voice_whole(cfg)
+    if sys.platform != "darwin":
+        raise SystemExit("\"say\" motoru sadece macOS'ta var; scenes.json'da \"engine\": \"elevenlabs\" kullan.")
     gap = cfg["gap"]
     silence = TMP / "gap.wav"
     run("ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
@@ -176,7 +180,7 @@ def build_voice(cfg):
     cfg["scenes"][-1]["dur"] = round(cfg["scenes"][-1]["dur"] + TAIL, 3)
     total = round(t + TAIL, 3)
     lst = TMP / "list.txt"
-    lst.write_text("".join(f"file '{p}'\n" for p in parts))
+    lst.write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
     run("ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst,
         "-af", f"apad=pad_dur={TAIL}", "-c:a", "aac", "-b:a", "160k",
         ASSETS / "voice.m4a")
@@ -400,8 +404,8 @@ def build_html(cfg, total):
     page = TEMPLATE.format(
         title=html.escape(cfg["title"]), total=total, scenes=scenes, subs=sub_html,
         komur=KOMUR_SVG, scene_anims=scene_anims, komur_anims=komur_js(cfg, total, subs))
-    (ROOT / "index.html").write_text(page)
-    (TMP / "timings.json").write_text(json.dumps(cfg["scenes"], ensure_ascii=False, indent=1))
+    (ROOT / "index.html").write_text(page, encoding="utf-8")
+    (TMP / "timings.json").write_text(json.dumps(cfg["scenes"], ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 TEMPLATE = """<!doctype html>
@@ -493,7 +497,7 @@ def render(cfg):
     slug = cfg["slug"]
     out = ROOT / "out"
     out.mkdir(exist_ok=True)
-    hf = [shutil.which("npx") or "npx", "--yes", "hyperframes@0.9.40"]  # Windows: npx.cmd
+    hf = [shutil.which("npx") or "npx", "--yes", "hyperframes@0.9.40"]  # which: Windows'ta npx.cmd bulur
     chk = subprocess.run(hf + ["check"], cwd=ROOT, capture_output=True, text=True)
     if chk.returncode != 0:
         raise SystemExit(chk.stdout[-3000:] + chk.stderr[-1000:])
@@ -509,8 +513,7 @@ def render(cfg):
 
 
 if __name__ == "__main__":
-    import sys
-    cfg = json.loads((ROOT / "scenes.json").read_text())
+    cfg = json.loads((ROOT / "scenes.json").read_text(encoding="utf-8"))
     total = build_voice(cfg)
     build_html(cfg, total)
     print(f"tamam: {len(cfg['scenes'])} sahne, {total:.1f} sn")

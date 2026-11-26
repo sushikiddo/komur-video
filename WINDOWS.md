@@ -39,6 +39,7 @@ Bitince Claude uygulamasını kapatıp aç. Code sekmesinde klasör olarak `Proj
 | claude-mem ve ECC eklentilerini kapatır | Mac'te de kapalı; her mesaja ekstra yük bindiriyorlardı |
 | `CLAUDE.md`'ye alt ajan kuralını ekler (varsa eklemez) | Alt ajanlar ucuz modelle, en fazla 2 tane |
 | `handoff` ve `teach` skill'lerini kopyalar | "bu konuşma uzadı" deyince kendiliğinden devretsin |
+| HyperFrames skill'lerini kurar (`npx hyperframes skills update`) | Claude yeni sahne/görsel tasarlarken `/hyperframes` kurallarını bilsin |
 | ElevenLabs anahtarını `.env`'e yazar | Seslendirme için; git'e asla girmez |
 
 Eklenen ayarlar:
@@ -73,6 +74,9 @@ Mac ile Windows arasında senkron kalmak için Claude'a işe başlarken *"önce 
 
 ## Bilinmesi gerekenler
 
-- Betik bu Mac'te test edilemedi (Mac'te PowerShell yok). Hata verirse çıktısını Claude'a yapıştır.
+- Betik Windows'ta çalıştırıldı ve ayarlar doğrulandı (26 Kasım 2026). Hata verirse çıktısını Claude'a yapıştır.
+- Betiği Claude çalıştırırsa anahtar soramaz; `.env` dosyasını sen oluştur: `ELEVENLABS_API_KEY=...` (anahtarı sohbete yazma).
+- `build.py` Mac ve Windows'ta aynı çalışır: Windows'ta `python build.py --render`. Dosyalar UTF-8 okunur/yazılır. Tek fark: `"engine": "say"` yalnız macOS'ta var, Windows'ta `elevenlabs` kullan.
+- Ses önbelleği (`.build\`) git'e girmez. Mac'te seslendirilmiş bir videoyu Windows'ta yeniden kurmak ElevenLabs kredisi harcar; sadece yeniden render için `npx hyperframes render` yeterli (`index.html` + `assets\voice.m4a` repoda).
 - Mac'teki Claude hafızası Windows'a geçmez; proje bilgisi bunun yerine repodaki `CLAUDE.md`'de duruyor.
 - `ANTHROPIC_BASE_URL` (Caveman proxy) ayarına dokunulmadı. Windows'ta Caveman zaten kurulu.
