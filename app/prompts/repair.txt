@@ -1,0 +1,1 @@
+app/draft/scenes.json kural denetiminden şu hatalarla geçemedi: {errors}. Yalnızca hatalı sahneleri düzelt, geri kalanını değiştirme, sadece app/draft/scenes.json'a yaz.

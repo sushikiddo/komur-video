@@ -1,0 +1,480 @@
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import threading
+import time
+
+from app import core
+from app import procs
+
+SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
+
+
+class Pipeline:
+    def __init__(self, root: Path | str, sync: bool = False) -> None:
+        self.root = Path(root)
+        self.sync = sync
+        self.lock = threading.Lock()
+        self.last_idea: str = ""
+
+        draft_data = None
+        draft_file = self.draft_dir / "scenes.json"
+        if draft_file.exists():
+            try:
+                draft_data = json.loads(draft_file.read_text(encoding="utf-8"))
+            except Exception:
+                draft_data = None
+
+        self._status: dict = {
+            "state": "idle",
+            "step": "",
+            "started": None,
+            "draft": draft_data,
+            "changes": [],
+            "warnings": [],
+            "errors": [],
+            "reverted": [],
+            "message": "",
+            "log": [],
+            "video": None,
+            "rendered_before": False,
+            "out_ok": False,
+            "dirty_scenes": False,
+        }
+
+    @property
+    def draft_dir(self) -> Path:
+        return getattr(procs, "DRAFT", self.root / "app" / "draft")
+
+    @property
+    def prompts_dir(self) -> Path:
+        return self.root / "app" / "prompts"
+
+    def out_dir(self) -> Path:
+        out_env = os.environ.get("KOMUR_OUT")
+        if out_env:
+            return Path(out_env)
+        return self.root / "out"
+
+    def read_committed(self) -> dict:
+        try:
+            res = subprocess.run(
+                ["git", "show", "HEAD:scenes.json"],
+                cwd=self.root,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            if res.returncode == 0 and res.stdout.strip():
+                return json.loads(res.stdout)
+        except Exception:
+            pass
+        return {}
+
+    def read_git_log(self) -> str:
+        try:
+            res = subprocess.run(
+                ["git", "log", "--format=%s", "-n", "200"],
+                cwd=self.root,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            if res.returncode == 0:
+                return res.stdout
+        except Exception:
+            pass
+        return ""
+
+    def check_dirty_scenes(self) -> bool:
+        try:
+            res = subprocess.run(
+                ["git", "-c", "core.quotepath=false", "status", "--porcelain", "--", "scenes.json"],
+                cwd=self.root,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            return bool(res.stdout.strip())
+        except Exception:
+            return False
+
+    def load_config(self) -> dict:
+        cfg_path = self.root / "app" / "config.json"
+        defaults = {
+            "writer_model": "gemini-3.8-flash-medium",
+            "auditor_model": "gemini-4-neon-medium",
+            "timeout": 600,
+        }
+        if cfg_path.exists():
+            try:
+                data = json.loads(cfg_path.read_text(encoding="utf-8"))
+                defaults.update(data)
+            except Exception:
+                pass
+        return defaults
+
+    def status(self) -> dict:
+        st = dict(self._status)
+        st["out_ok"] = self.out_dir().is_dir()
+        st["dirty_scenes"] = self.check_dirty_scenes()
+        slug = st["draft"].get("slug") if st.get("draft") else None
+        st["rendered_before"] = self._status.get("rendered_before", False) or bool(
+            slug and (self.out_dir() / f"{slug}.mp4").exists()
+        )
+        return st
+
+    def _restore_draft(self, snapshot: bytes | None) -> None:
+        draft_path = self.draft_dir / "scenes.json"
+        if snapshot is not None:
+            draft_path.write_bytes(snapshot)
+            try:
+                self._status["draft"] = json.loads(snapshot.decode("utf-8"))
+            except Exception:
+                self._status["draft"] = None
+        else:
+            if draft_path.exists():
+                draft_path.unlink(missing_ok=True)
+            self._status["draft"] = None
+
+    def _fail(self, message: str) -> None:
+        self._status["state"] = "error"
+        self._status["step"] = "Hata"
+        self._status["message"] = message
+
+    def _record_reverted(self, git_before: set[str]) -> None:
+        reverted = procs.revert_outside_draft(git_before)
+        for p in reverted:
+            if p not in self._status["reverted"]:
+                self._status["reverted"].append(p)
+
+    def save_draft(self, scenes: dict) -> dict:
+        if not self.lock.acquire(blocking=False):
+            return {"ok": False, "message": "meşgul"}
+        try:
+            committed = self.read_committed()
+            fixed = core.apply_fixed(scenes, committed)
+            synced = core.sync_say(fixed)
+            draft_path = self.draft_dir / "scenes.json"
+            draft_path.parent.mkdir(parents=True, exist_ok=True)
+            draft_path.write_text(json.dumps(synced, ensure_ascii=False, indent=2), encoding="utf-8")
+
+            check_res = procs.run_check(draft_path)
+            self._status["draft"] = synced
+            self._status["errors"] = check_res.get("errors", [])
+            self._status["warnings"] = check_res.get("warnings", [])
+            return check_res
+        finally:
+            self.lock.release()
+
+    def start_write(self, idea: str) -> bool:
+        if not self.lock.acquire(blocking=False):
+            return False
+
+        def worker():
+            try:
+                self._run_write(idea)
+            except Exception as e:  # beklenmeyen hata: durum "çalışıyor"da takılı kalmasın
+                self._fail(f"Beklenmeyen hata: {e}")
+            finally:
+                self.lock.release()
+
+        if self.sync:
+            worker()
+        else:
+            t = threading.Thread(target=worker, daemon=True)
+            t.start()
+        return True
+
+    def start_rewrite(self) -> bool:
+        return self.start_write(self.last_idea)
+
+    def _run_write(self, idea: str) -> None:
+        self.last_idea = idea
+        self._status["state"] = "writing"
+        self._status["step"] = "Taslak yazılıyor"
+        self._status["started"] = time.time()
+        self._status["message"] = ""
+        self._status["changes"] = []
+        self._status["warnings"] = []
+        self._status["errors"] = []
+        self._status["video"] = None
+        self._status["reverted"] = []
+        self._status["rendered_before"] = False
+
+        cfg = self.load_config()
+        writer_model = cfg.get("writer_model", "gemini-3.8-flash-medium")
+        auditor_model = cfg.get("auditor_model", "gemini-4-neon-medium")
+        timeout = cfg.get("timeout", 600)
+
+        committed = self.read_committed()
+        git_log = self.read_git_log()
+        current_slug = committed.get("slug", "")
+        nn = core.next_number(self.out_dir(), git_log, current_slug)
+        previous = core.previous_videos(self.out_dir(), git_log)
+
+        writer_template = (self.prompts_dir / "writer.txt").read_text(encoding="utf-8")
+        full_writer_prompt = core.writer_prompt(idea, nn, previous, writer_template)
+
+        self.draft_dir.mkdir(parents=True, exist_ok=True)
+        task_path = self.draft_dir / "task.md"
+        task_path.write_text(full_writer_prompt, encoding="utf-8")
+
+        draft_path = self.draft_dir / "scenes.json"
+        draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
+        git_before = procs.git_snapshot()
+
+        code, out = procs.run_gemini(SHORT_PROMPT, model=writer_model, timeout=timeout)
+        self._record_reverted(git_before)
+        if code != 0:
+            self._restore_draft(draft_snapshot)
+            self._status["state"] = "error"
+            self._status["step"] = "Hata"
+            self._status["message"] = f"Yazar modeli çalıştırılamadı (kod {code}): {out.strip()}"
+            return
+
+        if not draft_path.exists():
+            self._restore_draft(draft_snapshot)
+            self._status["state"] = "error"
+            self._status["step"] = "Hata"
+            self._status["message"] = "Taslak dosyası (app/draft/scenes.json) oluşturulamadı."
+            return
+
+        try:
+            draft_data = json.loads(draft_path.read_text(encoding="utf-8"))
+            if not isinstance(draft_data, dict):
+                raise ValueError("Taslak nesne değil")
+        except Exception as e:
+            self._restore_draft(draft_snapshot)
+            self._status["state"] = "error"
+            self._status["step"] = "Hata"
+            self._status["message"] = f"Taslak geçerli bir JSON değil: {e}"
+            return
+
+        draft_data = core.apply_fixed(draft_data, committed)
+        draft_data = core.sync_say(draft_data)
+        draft_path.write_text(json.dumps(draft_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        self._status["draft"] = draft_data
+
+        self._status["state"] = "checking"
+        self._status["step"] = "Kural denetimi yapılıyor"
+        check_res = procs.run_check(draft_path)
+        self._status["errors"] = check_res.get("errors", [])
+        self._status["warnings"] = check_res.get("warnings", [])
+
+        # Hata varsa bir kez repair
+        if self._status["errors"]:
+            self._status["state"] = "writing"
+            self._status["step"] = "Taslak onarılıyor"
+            repair_template = (self.prompts_dir / "repair.txt").read_text(encoding="utf-8")
+            full_repair_prompt = core.repair_prompt(self._status["errors"], repair_template)
+            task_path.write_text(full_repair_prompt, encoding="utf-8")
+
+            draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
+            git_before = procs.git_snapshot()
+
+            code, out = procs.run_gemini(SHORT_PROMPT, model=writer_model, timeout=timeout)
+            self._record_reverted(git_before)
+            if code != 0:
+                self._restore_draft(draft_snapshot)
+                self._status["state"] = "error"
+                self._status["step"] = "Hata"
+                self._status["message"] = f"Onarım modeli çalıştırılamadı (kod {code}): {out.strip()}"
+                return
+
+            if not draft_path.exists():
+                self._restore_draft(draft_snapshot)
+                self._status["state"] = "error"
+                self._status["step"] = "Hata"
+                self._status["message"] = "Onarım sonrası taslak dosyası bulunamadı."
+                return
+
+            try:
+                draft_data = json.loads(draft_path.read_text(encoding="utf-8"))
+                if not isinstance(draft_data, dict):
+                    raise ValueError("Taslak nesne değil")
+            except Exception as e:
+                self._restore_draft(draft_snapshot)
+                self._status["state"] = "error"
+                self._status["step"] = "Hata"
+                self._status["message"] = f"Onarılan taslak geçerli bir JSON değil: {e}"
+                return
+
+            draft_data = core.apply_fixed(draft_data, committed)
+            draft_data = core.sync_say(draft_data)
+            draft_path.write_text(json.dumps(draft_data, ensure_ascii=False, indent=2), encoding="utf-8")
+            self._status["draft"] = draft_data
+
+            self._status["state"] = "checking"
+            self._status["step"] = "Onarım sonrası denetim yapılıyor"
+            check_res = procs.run_check(draft_path)
+            self._status["errors"] = check_res.get("errors", [])
+            self._status["warnings"] = check_res.get("warnings", [])
+
+        # Denetçi adımı
+        self._status["state"] = "auditing"
+        self._status["step"] = "Senaryo denetleniyor"
+
+        before_audit_data = json.loads(draft_path.read_text(encoding="utf-8"))
+        audit_path = self.draft_dir / "audit.json"
+        if audit_path.exists():
+            try:
+                audit_path.unlink(missing_ok=True)
+            except Exception:
+                pass
+
+        auditor_template = (self.prompts_dir / "auditor.txt").read_text(encoding="utf-8")
+        full_auditor_prompt = core.auditor_prompt(self._status["warnings"], auditor_template)
+        task_path.write_text(full_auditor_prompt, encoding="utf-8")
+
+        draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
+        git_before = procs.git_snapshot()
+
+        code, out = procs.run_gemini(SHORT_PROMPT, model=auditor_model, timeout=timeout)
+        if code != 0 and auditor_model != writer_model:
+            self._restore_draft(draft_snapshot)
+            self._record_reverted(git_before)
+            self._status["message"] = "Denetçi modeli çalışmadı, varsayılan modelle denetlendi."
+
+            draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
+            git_before = procs.git_snapshot()
+            code, out = procs.run_gemini(SHORT_PROMPT, model=writer_model, timeout=timeout)
+
+        self._record_reverted(git_before)
+        if code != 0:
+            self._restore_draft(draft_snapshot)
+            self._status["state"] = "error"
+            self._status["step"] = "Hata"
+            self._status["message"] = f"Denetçi modeli çalıştırılamadı (kod {code}): {out.strip()}"
+            return
+
+        if not draft_path.exists():
+            self._restore_draft(draft_snapshot)
+            self._status["state"] = "error"
+            self._status["step"] = "Hata"
+            self._status["message"] = "Denetim sonrası taslak dosyası bulunamadı."
+            return
+
+        try:
+            after_audit_data = json.loads(draft_path.read_text(encoding="utf-8"))
+            if not isinstance(after_audit_data, dict):
+                raise ValueError("Taslak nesne değil")
+        except Exception as e:
+            self._restore_draft(draft_snapshot)
+            self._status["state"] = "error"
+            self._status["step"] = "Hata"
+            self._status["message"] = f"Denetlenen taslak geçerli bir JSON değil: {e}"
+            return
+
+        after_audit_data = core.apply_fixed(after_audit_data, committed)
+        after_audit_data = core.sync_say(after_audit_data)
+        draft_path.write_text(json.dumps(after_audit_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        self._status["draft"] = after_audit_data
+
+        changes = None
+        if audit_path.exists():
+            try:
+                loaded = json.loads(audit_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    changes = loaded
+            except Exception:
+                pass
+        if changes is None:
+            changes = core.diff_scenes(before_audit_data, after_audit_data)
+        self._status["changes"] = changes
+
+        self._status["state"] = "checking"
+        self._status["step"] = "Son kontroller yapılıyor"
+        final_check = procs.run_check(draft_path)
+        self._status["errors"] = final_check.get("errors", [])
+        self._status["warnings"] = final_check.get("warnings", [])
+
+        self._status["state"] = "ready"
+        self._status["step"] = "Hazır"
+
+    def start_render(self) -> bool:
+        if not self.lock.acquire(blocking=False):
+            return False
+
+        draft_path = self.draft_dir / "scenes.json"
+        if not draft_path.exists() or bool(self._status.get("errors")):
+            self.lock.release()
+            return False
+
+        def worker():
+            try:
+                self._run_render()
+            except Exception as e:  # beklenmeyen hata: durum "render"da takılı kalmasın
+                self._fail(f"Beklenmeyen hata: {e}")
+            finally:
+                self.lock.release()
+
+        if self.sync:
+            worker()
+        else:
+            t = threading.Thread(target=worker, daemon=True)
+            t.start()
+        return True
+
+    def _run_render(self) -> None:
+        self._status["state"] = "rendering"
+        self._status["step"] = "Render başlatılıyor"
+        self._status["started"] = time.time()
+        self._status["message"] = ""
+        self._status["log"] = []
+
+        if not procs.restore_secrets():
+            self._status["state"] = "error"
+            self._status["step"] = "Hata"
+            self._status["message"] = ".env dosyası bulunamadı."
+            return
+
+        draft_path = self.draft_dir / "scenes.json"
+        root_scenes_path = self.root / "scenes.json"
+        shutil.copy2(draft_path, root_scenes_path)
+
+        def log_line(line: str) -> None:
+            logs = self._status["log"]
+            logs.append(line)
+            if len(logs) > 40:
+                self._status["log"] = logs[-40:]
+
+        self._status["step"] = "Video render ediliyor"
+        code = procs.run_render(log_line)
+
+        if code == 0:
+            draft = self._status.get("draft")
+            if not draft:
+                try:
+                    draft = json.loads(draft_path.read_text(encoding="utf-8"))
+                except Exception:
+                    draft = {}
+            slug = draft.get("slug", "")
+            title = draft.get("title", "")
+            m = re.match(r"^(\d+)", slug)
+            nn = int(m.group(1)) if m else 0
+
+            # Video üretildi; commit başarısız olsa bile iş "tamamlandı" sayılır.
+            try:
+                procs.commit_video(nn, title)
+                message = "Render ve kayıt tamamlandı."
+            except Exception as e:
+                message = f"Video hazır, ama git kaydı (commit) yapılamadı: {e}"
+            video_file = str(self.out_dir() / f"{slug}.mp4")
+            self._status["video"] = video_file
+            self._status["rendered_before"] = True
+            self._status["state"] = "done"
+            self._status["step"] = "Tamamlandı"
+            self._status["message"] = message
+        else:
+            self._status["state"] = "error"
+            self._status["step"] = "Hata"
+            self._status["message"] = f"Render işlemi başarısız oldu (kod {code})."

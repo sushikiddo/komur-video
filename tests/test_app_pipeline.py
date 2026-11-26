@@ -1,0 +1,473 @@
+"""
+tests/test_app_pipeline.py - app/pipeline.py için birim testleri (TDD Adım 1 - RED aşaması).
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+import pytest
+
+# Proje kökünü sys.path'e ekle
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+import app.procs as procs
+from app.pipeline import Pipeline
+
+
+STATUS_KEYS = {
+    "state",
+    "step",
+    "started",
+    "draft",
+    "changes",
+    "warnings",
+    "errors",
+    "reverted",
+    "message",
+    "log",
+    "video",
+    "rendered_before",
+    "out_ok",
+    "dirty_scenes",
+}
+
+
+@pytest.fixture
+def pipeline_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    app_dir = tmp_path / "app"
+    draft_dir = app_dir / "draft"
+    prompts_dir = app_dir / "prompts"
+    draft_dir.mkdir(parents=True, exist_ok=True)
+    prompts_dir.mkdir(parents=True, exist_ok=True)
+
+    (prompts_dir / "writer.txt").write_text("writer: {idea} {nn} {previous}", encoding="utf-8")
+    (prompts_dir / "auditor.txt").write_text("auditor: {warnings}", encoding="utf-8")
+    (prompts_dir / "repair.txt").write_text("repair: {errors}", encoding="utf-8")
+
+    config = {
+        "writer_model": "gemini-3.8-flash-medium",
+        "auditor_model": "gemini-4-neon-medium",
+        "timeout": 30,
+    }
+    (app_dir / "config.json").write_text(json.dumps(config), encoding="utf-8")
+
+    monkeypatch.setattr(procs, "DRAFT", draft_dir)
+    monkeypatch.setattr(procs, "ROOT", tmp_path)
+
+    # procs varsayılan sahteleri
+    monkeypatch.setattr(procs, "git_snapshot", lambda: set())
+    monkeypatch.setattr(procs, "revert_outside_draft", lambda before: [])
+    monkeypatch.setattr(procs, "restore_secrets", lambda: True)
+    monkeypatch.setattr(procs, "run_render", lambda log: 0)
+    monkeypatch.setattr(procs, "commit_video", lambda nn, title: "commit_hash_123")
+    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+
+    # Pipeline metotları için varsayılan sahteler
+    monkeypatch.setattr(
+        Pipeline,
+        "read_committed",
+        lambda self: {
+            "engine": "elevenlabs",
+            "voice": "komur_v2",
+            "model": "eleven_multilingual_v2",
+            "cover_at": 3.0,
+            "max_pause": 0.4,
+            "gap": 0.25,
+            "title": "Eski Video",
+            "slug": "05-eski-video",
+        },
+    )
+    monkeypatch.setattr(Pipeline, "read_git_log", lambda self: "commit abc\nVideo 05: Eski Video")
+    monkeypatch.setattr(Pipeline, "out_dir", lambda self: tmp_path / "out")
+
+    return tmp_path
+
+
+def test_write_flow_reaches_ready_with_changes(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+    audit_path = pipeline_env / "app" / "draft" / "audit.json"
+
+    expected_audit = [
+        {"scene": "s1", "field": "text", "old": "eski metin", "new": "düzeltilmiş metin", "why": "kanıt yok"}
+    ]
+
+    def fake_gemini(short_prompt: str, model: str, timeout: int, runner=None):
+        if not draft_path.exists():
+            draft_path.write_text(
+                json.dumps({
+                    "slug": "06-yeni-video",
+                    "title": "Yeni Video",
+                    "scenes": [
+                        {"id": "s1", "head": ["Başlık 1", "Başlık 2"], "text": "eski metin", "say": "eski metin"}
+                    ],
+                }),
+                encoding="utf-8",
+            )
+        else:
+            audit_path.write_text(json.dumps(expected_audit), encoding="utf-8")
+            draft_path.write_text(
+                json.dumps({
+                    "slug": "06-yeni-video",
+                    "title": "Yeni Video",
+                    "scenes": [
+                        {
+                            "id": "s1",
+                            "head": ["Başlık 1", "Başlık 2"],
+                            "text": "düzeltilmiş metin",
+                            "say": "düzeltilmiş metin",
+                        }
+                    ],
+                }),
+                encoding="utf-8",
+            )
+        return (0, "ok")
+
+    monkeypatch.setattr(procs, "run_gemini", fake_gemini)
+    monkeypatch.setattr(
+        procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": ["UYARI: test"], "text": ""}
+    )
+
+    pipe = Pipeline(pipeline_env, sync=True)
+    res = pipe.start_write("Yeni bir video fikri")
+    assert res is True
+
+    status = pipe.status()
+    assert set(status.keys()) == STATUS_KEYS
+    assert status["state"] == "ready"
+    assert status["changes"] == expected_audit
+    assert status["draft"] is not None
+    assert status["draft"]["slug"] == "06-yeni-video"
+    assert status["errors"] == []
+    assert status["warnings"] == ["UYARI: test"]
+
+
+def test_write_retries_repair_once_on_check_errors(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+    gemini_calls: list[tuple[str, str]] = []
+
+    def fake_gemini(short_prompt: str, model: str, timeout: int, runner=None):
+        gemini_calls.append((short_prompt, model))
+        draft_path.write_text(
+            json.dumps({
+                "slug": "06-tamir-test",
+                "title": "Tamir Test",
+                "scenes": [
+                    {"id": "s1", "head": ["H1", "H2"], "text": "Metin", "say": "Metin"}
+                ],
+            }),
+            encoding="utf-8",
+        )
+        return (0, "ok")
+
+    check_calls = 0
+
+    def fake_check(path):
+        nonlocal check_calls
+        check_calls += 1
+        if check_calls == 1:
+            return {"ok": False, "errors": ["HATA: kural hatası"], "warnings": [], "text": "HATA: kural hatası"}
+        return {"ok": True, "errors": [], "warnings": [], "text": ""}
+
+    monkeypatch.setattr(procs, "run_gemini", fake_gemini)
+    monkeypatch.setattr(procs, "run_check", fake_check)
+
+    pipe = Pipeline(pipeline_env, sync=True)
+    res = pipe.start_write("Tamir gereken fikir")
+    assert res is True
+
+    assert len(gemini_calls) == 3
+    status = pipe.status()
+    assert status["state"] == "ready"
+    assert status["errors"] == []
+
+
+def test_gemini_failure_restores_previous_draft(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+    initial_bytes = b'{"slug": "05-onceki", "title": "Onceki", "scenes": [{"id": "s0", "text": "onceki"}]}'
+    draft_path.write_bytes(initial_bytes)
+
+    def fake_failing_gemini(short_prompt: str, model: str, timeout: int, runner=None):
+        draft_path.write_bytes(b'{"bozuk": true,')
+        return (3, "gemini failed with exit code 3")
+
+    monkeypatch.setattr(procs, "run_gemini", fake_failing_gemini)
+
+    pipe = Pipeline(pipeline_env, sync=True)
+    pipe.start_write("Yeni fikir")
+
+    status = pipe.status()
+    assert status["state"] == "error"
+    assert draft_path.read_bytes() == initial_bytes
+
+
+def test_busy_lock_rejects_second_job(pipeline_env: Path) -> None:
+    pipe = Pipeline(pipeline_env, sync=True)
+    acquired = pipe.lock.acquire(blocking=False)
+    assert acquired is True
+    try:
+        res = pipe.start_write("İkinci iş")
+        assert res is False
+        res_render = pipe.start_render()
+        assert res_render is False
+    finally:
+        pipe.lock.release()
+
+
+def test_render_blocked_when_check_has_errors(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+    draft_path.write_text(
+        json.dumps({"slug": "06-hatali", "title": "Hatali", "scenes": []}),
+        encoding="utf-8",
+    )
+
+    render_called = False
+
+    def fake_render(log):
+        nonlocal render_called
+        render_called = True
+        return 0
+
+    monkeypatch.setattr(procs, "run_render", fake_render)
+    monkeypatch.setattr(
+        procs,
+        "run_check",
+        lambda path: {"ok": False, "errors": ["HATA: sahne listesi boş"], "warnings": [], "text": ""},
+    )
+
+    pipe = Pipeline(pipeline_env, sync=True)
+    pipe.save_draft({"slug": "06-hatali", "title": "Hatali", "scenes": []})
+
+    res = pipe.start_render()
+    assert res is False
+    assert render_called is False
+
+
+def test_render_failure_does_not_commit(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+    draft_path.write_text(
+        json.dumps({
+            "slug": "06-render-hata",
+            "title": "Render Hata",
+            "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin", "say": "Metin"}],
+        }),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "restore_secrets", lambda: True)
+    monkeypatch.setattr(procs, "run_render", lambda log: 1)
+
+    commit_called = False
+
+    def fake_commit(nn: int, title: str):
+        nonlocal commit_called
+        commit_called = True
+        return "sha123"
+
+    monkeypatch.setattr(procs, "commit_video", fake_commit)
+
+    pipe = Pipeline(pipeline_env, sync=True)
+    pipe.save_draft(json.loads(draft_path.read_text(encoding="utf-8")))
+
+    res = pipe.start_render()
+    assert res is True
+    status = pipe.status()
+    assert status["state"] == "error"
+    assert commit_called is False
+
+
+def test_render_refuses_without_env(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+    draft_path.write_text(
+        json.dumps({
+            "slug": "06-env-yok",
+            "title": "Env Yok",
+            "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin", "say": "Metin"}],
+        }),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "restore_secrets", lambda: False)
+
+    render_called = False
+
+    def fake_render(log):
+        nonlocal render_called
+        render_called = True
+        return 0
+
+    monkeypatch.setattr(procs, "run_render", fake_render)
+
+    pipe = Pipeline(pipeline_env, sync=True)
+    pipe.save_draft(json.loads(draft_path.read_text(encoding="utf-8")))
+
+    pipe.start_render()
+    status = pipe.status()
+    assert status["state"] == "error"
+    assert render_called is False
+    assert ".env" in status["message"]
+
+
+def test_save_draft_syncs_say_and_keeps_fixed_keys(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+
+    pipe = Pipeline(pipeline_env, sync=True)
+
+    input_draft = {
+        "title": "Kaydedilen Başlık",
+        "slug": "06-kayit",
+        "voice": "yanlis_ses",
+        "engine": "yanlis_motor",
+        "cover_at": 99.0,
+        "scenes": [
+            {"id": "s1", "head": ["A", "B"], "text": "Doğru metin", "say": "Eski ses"},
+            {"id": "s2", "head": ["C", "D"], "text": "İkinci metin"},
+        ],
+    }
+
+    res = pipe.save_draft(input_draft)
+    assert res.get("ok") is True
+
+    saved = json.loads(draft_path.read_text(encoding="utf-8"))
+    assert saved["voice"] == "komur_v2"
+    assert saved["engine"] == "elevenlabs"
+    assert saved["cover_at"] == 3.0
+    assert saved["max_pause"] == 0.4
+    assert saved["gap"] == 0.25
+    assert saved["title"] == "Kaydedilen Başlık"
+    assert saved["slug"] == "06-kayit"
+    assert saved["scenes"][0]["say"] == "Doğru metin"
+    assert saved["scenes"][1]["say"] == "İkinci metin"
+
+
+def test_auditor_model_fallback(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+    models_called: list[str] = []
+
+    def fake_gemini(short_prompt: str, model: str, timeout: int, runner=None):
+        models_called.append(model)
+        if not draft_path.exists():
+            draft_path.write_text(
+                json.dumps({
+                    "slug": "06-fallback",
+                    "title": "Fallback",
+                    "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin", "say": "Metin"}],
+                }),
+                encoding="utf-8",
+            )
+        if model == "gemini-4-neon-medium":
+            return (1, "model unsupported or rate limited")
+        return (0, "ok")
+
+    monkeypatch.setattr(procs, "run_gemini", fake_gemini)
+    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+
+    pipe = Pipeline(pipeline_env, sync=True)
+    res = pipe.start_write("Fallback testi fikri")
+    assert res is True
+
+    assert "gemini-4-neon-medium" in models_called
+    assert models_called.count("gemini-3.8-flash-medium") >= 2
+    status = pipe.status()
+    assert status["state"] == "ready"
+    msg = status["message"].lower()
+    assert any(term in msg for term in ["fallback", "düştü", "düşüldü", "dusuldu", "gemini-3.8-flash-medium", "model"])
+
+
+def test_render_success_copies_draft_commits_and_sets_done(
+    pipeline_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+    root_scenes_path = pipeline_env / "scenes.json"
+
+    initial_draft = {
+        "slug": "06-basarili-render",
+        "title": "Başarılı Render",
+        "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin", "say": "Metin"}],
+    }
+    draft_path.write_text(json.dumps(initial_draft), encoding="utf-8")
+
+    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "restore_secrets", lambda: True)
+    monkeypatch.setattr(procs, "run_render", lambda log: 0)
+
+    commit_args: list[tuple[int, str]] = []
+
+    def fake_commit(nn: int, title: str):
+        commit_args.append((nn, title))
+        return "sha987654"
+
+    monkeypatch.setattr(procs, "commit_video", fake_commit)
+
+    pipe = Pipeline(pipeline_env, sync=True)
+    pipe.save_draft(initial_draft)
+
+    res = pipe.start_render()
+    assert res is True
+
+    assert root_scenes_path.exists()
+    assert json.loads(root_scenes_path.read_text(encoding="utf-8"))["slug"] == "06-basarili-render"
+
+    assert len(commit_args) == 1
+    assert commit_args[0][0] == 6
+    assert commit_args[0][1] == "Başarılı Render"
+
+    status = pipe.status()
+    assert status["state"] == "done"
+    assert status["video"] is not None
+    assert "06-basarili-render.mp4" in status["video"]
+
+
+def _write_draft(env: Path, slug: str = "06-x", title: str = "X") -> None:
+    d = env / "app" / "draft"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "scenes.json").write_text(
+        json.dumps({"slug": slug, "title": title, "scenes": [{"id": "a", "text": "t", "say": "t"}]}),
+        encoding="utf-8",
+    )
+
+
+def test_unexpected_write_exception_sets_error(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (pipeline_env / "app" / "prompts" / "writer.txt").unlink()
+    pipe = Pipeline(pipeline_env, sync=True)
+    assert pipe.start_write("fikir") is True
+    st = pipe.status()
+    assert st["state"] == "error"
+    assert st["message"]
+    assert pipe.lock.acquire(blocking=False) is True
+
+
+def test_commit_failure_after_render_keeps_video_done(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _write_draft(pipeline_env)
+
+    def boom(nn, title):
+        raise RuntimeError("git yok")
+
+    monkeypatch.setattr(procs, "commit_video", boom)
+    pipe = Pipeline(pipeline_env, sync=True)
+    assert pipe.start_render() is True
+    st = pipe.status()
+    assert st["state"] == "done"
+    assert st["video"].endswith("06-x.mp4")
+    assert "commit" in st["message"].lower() or "kayıt" in st["message"].lower()
+
+
+def test_new_write_resets_reverted_and_rendered_before(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pipe = Pipeline(pipeline_env, sync=True)
+    pipe._status["reverted"] = ["eski.txt"]
+    pipe._status["rendered_before"] = True
+
+    def fake_gemini(short_prompt, model, timeout, runner=None):
+        _write_draft(pipeline_env, slug="06-yeni")
+        return 0, "ok"
+
+    monkeypatch.setattr(procs, "run_gemini", fake_gemini)
+    pipe.start_write("fikir")
+    st = pipe.status()
+    assert st["reverted"] == []
+    assert st["rendered_before"] is False
