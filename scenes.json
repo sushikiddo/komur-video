@@ -1,87 +1,136 @@
 {
-  "title": "Kod bilmeden uygulama yaptım",
-  "slug": "03-kod-bilmeden-uygulama",
+  "title": "Sildiğin fotoğraf nereye gidiyor?",
+  "slug": "04-silinen-fotograflar",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
-  "cover_at": 2.6,
+  "cover_at": 1.2,
   "max_pause": 0.35,
   "gap": 0.08,
   "scenes": [
     {
       "id": "hook",
-      "head": ["KOD BİLMEDEN", "UYGULAMA YAPTIM"],
-      "visual": "made",
-      "ask": "Bana bir uygulama yap.",
-      "file": "uygulama ✓",
-      "text": "Kod bilmeden uygulama yaptım. Tek satır kod yazmadan. Ama bunun dört kuralı var.",
-      "say": "Kod bilmeden uygulama yaptım. Tek satır kod yazmadan. Ama bunun dört kuralı var."
-    },
-    {
-      "id": "how",
-      "head": ["NASIL", "MÜMKÜN?"],
+      "head": [
+        "SİLDİĞİN FOTOĞRAF",
+        "HÂLÂ ORADA"
+      ],
       "visual": "none",
-      "text": "Claude Code diye bir araç var. Bilgisayarında çalışıyor. Sen ne istediğini Türkçe yazıyorsun, o kodu yazıp dosyaları kendisi oluşturuyor.",
-      "say": "Claude Code diye bir araç var. Bilgisayarında çalışıyor. Sen ne istediğini Türkçe yazıyorsun, o kodu yazıp dosyaları kendisi oluşturuyor."
+      "text": "Sildiğin fotoğraf hemen yok olmuyor. Silme tuşuna bastıktan sonra en az üç yerde durabiliyor.",
+      "say": "Sildiğin fotoğraf hemen yok olmuyor. Silme tuşuna bastıktan sonra en az üç yerde durabiliyor."
     },
     {
-      "id": "mistake",
-      "head": ["EN SIK HATA", "HER ŞEYİ İSTEMEK"],
-      "visual": "ask",
-      "ask": "Bana Instagram gibi bir uygulama yap.",
-      "note": "çok büyük, dağılıyor ✕",
-      "text": "Çoğu kişinin ilk hatası her şeyi tek seferde istemek. Koca bir uygulama istersen, yarısı çalışan yarısı bozuk bir yığın çıkar.",
-      "say": "Çoğu kişinin ilk hatası her şeyi tek seferde istemek. Koca bir uygulama istersen, yarısı çalışan yarısı bozuk bir yığın çıkar."
+      "id": "recent",
+      "head": [
+        "1. DURAK",
+        "SON SİLİNENLER"
+      ],
+      "visual": "list",
+      "title": "Galeri › Albümler",
+      "items": [
+        "Son Silinenler",
+        "~30 gün bekler",
+        "sonra kendiliğinden silinir"
+      ],
+      "text": "Birinci durak: Son Silinenler klasörü. Çoğu telefonda fotoğraf burada otuz gün kadar bekler. Yanlışlıkla sildiysen, geri getirmenin en kolay yeri burası.",
+      "say": "Birinci durak: Son Silinenler klasörü. Çoğu telefonda fotoğraf burada otuz gün kadar bekler. Yanlışlıkla sildiysen, geri getirmenin en kolay yeri burası.",
+      "cues": [
+        "son",
+        "otuz",
+        "bekler"
+      ]
     },
     {
-      "id": "small",
-      "head": ["1 · KÜÇÜK", "BAŞLA"],
-      "visual": "ask",
-      "ask": "Önce sadece bir buton yap.",
-      "note": "çalıştı mı? sonra büyüt ✓",
-      "text": "Birincisi: küçük başla. Önce tek bir iş yapan bir şey iste, mesela sadece bir buton. Çalıştığını görünce bir sonraki parçayı ekle.",
-      "say": "Birincisi: küçük başla. Önce tek bir iş yapan bir şey iste, mesela sadece bir buton. Çalıştığını görünce bir sonraki parçayı ekle."
+      "id": "cloud",
+      "head": [
+        "2. DURAK",
+        "BULUT"
+      ],
+      "visual": "list",
+      "title": "Yedekleme açıksa",
+      "items": [
+        "Google Fotoğraflar",
+        "iCloud",
+        "onların da çöp kutusu var"
+      ],
+      "text": "İkinci durak: bulut. Yedekleme açıksa fotoğrafın bir kopyası internette durur. Telefondan silince genelde oradan da silinir, ama o da önce bulutun çöp kutusuna gider.",
+      "say": "İkinci durak: bulut. Yedekleme açıksa fotoğrafın bir kopyası internette durur. Telefondan silince genelde oradan da silinir, ama o da önce bulutun çöp kutusuna gider.",
+      "cues": [
+        "kopyası",
+        "internette",
+        "çöp"
+      ]
     },
     {
-      "id": "error",
-      "head": ["2 · HATAYI", "AYNEN YAPIŞTIR"],
-      "visual": "ask",
-      "ask": "Bu hatayı aldım: …",
-      "note": "anlatma, göster ✓",
-      "text": "İkincisi: hata çıkınca kendi kelimelerinle anlatmaya çalışma. Ekrandaki hata mesajını kopyala, aynen yapıştır. Ne olduğunu o senden iyi anlar.",
-      "say": "İkincisi: hata çıkınca kendi kelimelerinle anlatmaya çalışma. Ekrandaki hata mesajını kopyala, aynen yapıştır. Ne olduğunu o senden iyi anlar."
+      "id": "other",
+      "head": [
+        "3. DURAK",
+        "KARŞI TARAF"
+      ],
+      "visual": "list",
+      "title": "Birine gönderdiysen",
+      "items": [
+        "kopyası onun telefonunda",
+        "kaydetmiş olabilir",
+        "senin silmen yetmez"
+      ],
+      "text": "Üçüncü durak: gönderdiğin kişi. Bir fotoğrafı birine attıysan, kopyası onun telefonunda. Senin kendi galerinden silmen, onunkini silmez.",
+      "say": "Üçüncü durak: gönderdiğin kişi. Bir fotoğrafı birine attıysan, kopyası onun telefonunda. Senin kendi galerinden silmen, onunkini silmez.",
+      "cues": [
+        "kopyası",
+        "telefonunda",
+        "senin"
+      ]
     },
     {
-      "id": "save",
-      "head": ["3 · ÇALIŞANI", "KAYDET"],
-      "visual": "ask",
-      "ask": "Çalışıyor, bunu kaydet.",
-      "note": "bozulursa geri dön ✓",
-      "text": "Üçüncüsü: her çalışan adımı kaydettir. Sonraki değişiklik her şeyi bozarsa, tek cümleyle eski haline dönersin.",
-      "say": "Üçüncüsü: her çalışan adımı kaydettir. Sonraki değişiklik her şeyi bozarsa, tek cümleyle eski haline dönersin."
-    },
-    {
-      "id": "learn",
-      "head": ["4 · NE YAPTIĞINI", "SOR"],
-      "visual": "ask",
-      "ask": "Bunu bana basitçe anlat.",
-      "note": "her adımda öğren ✓",
-      "text": "Dördüncüsü: ne yaptığını sor. Basitçe anlat dersen, her adımda biraz daha öğrenirsin. Kod bilmeden başlarsın, ama öyle kalmazsın.",
-      "say": "Dördüncüsü: ne yaptığını sor. Basitçe anlat dersen, her adımda biraz daha öğrenirsin. Kod bilmeden başlarsın, ama öyle kalmazsın."
-    },
-    {
-      "id": "proof",
-      "head": ["BU VİDEO DA", "BÖYLE YAPILDI"],
+      "id": "disk",
+      "head": [
+        "HEPSİNDEN SİLİNCE",
+        "NE OLUYOR?"
+      ],
       "visual": "none",
-      "text": "Bu videoyu yapan program da böyle yapıldı. Metni, sesi, altyazıyı ve bu kediyi tek komutla birleştiriyor.",
-      "say": "Bu videoyu yapan program da böyle yapıldı. Metni, sesi, altyazıyı ve bu kediyi tek komutla birleştiriyor."
+      "text": "Peki hepsinden silince ne oluyor? Hafıza kartında ve eski tip disklerde dosya hemen kaybolmaz. Yeri boş diye işaretlenir. Üzerine yeni bir şey yazılana kadar kurtarma programlarıyla geri getirilebilir.",
+      "say": "Peki hepsinden silince ne oluyor? Hafıza kartında ve eski tip disklerde dosya hemen kaybolmaz. Yeri boş diye işaretlenir. Üzerine yeni bir şey yazılana kadar kurtarma programlarıyla geri getirilebilir."
+    },
+    {
+      "id": "phone",
+      "head": [
+        "TELEFONDA",
+        "İŞ FARKLI"
+      ],
+      "visual": "none",
+      "text": "Bugünkü telefonlar ise verileri şifreli tutuyor. O yüzden gerçekten silinmiş bir fotoğrafı telefondan geri getirmek çok zor.",
+      "say": "Bugünkü telefonlar ise verileri şifreli tutuyor. O yüzden gerçekten silinmiş bir fotoğrafı telefondan geri getirmek çok zor."
+    },
+    {
+      "id": "sell",
+      "head": [
+        "TELEFONU SATMADAN",
+        "ÖNCE"
+      ],
+      "visual": "list",
+      "title": "Sırasıyla",
+      "items": [
+        "yedeğini al",
+        "hesaplarından çık",
+        "fabrika ayarlarına sıfırla"
+      ],
+      "text": "Bu yüzden telefonunu satmadan önce sadece galeriyi boşaltma. Önce yedeğini al, sonra hesaplarından çık, en son fabrika ayarlarına sıfırla.",
+      "say": "Bu yüzden telefonunu satmadan önce sadece galeriyi boşaltma. Önce yedeğini al, sonra hesaplarından çık, en son fabrika ayarlarına sıfırla.",
+      "cues": [
+        "yedeğini",
+        "hesaplarından",
+        "fabrika"
+      ]
     },
     {
       "id": "cta",
-      "head": ["SEN NE YAPARDIN?", "YORUMA YAZ"],
+      "head": [
+        "BUNU BİLMEYEN",
+        "BİRİNE GÖNDER"
+      ],
       "visual": "none",
-      "text": "İlk uygulaman ne olurdu? Yoruma yaz ve Kömür'ü takip et.",
-      "say": "İlk uygulaman ne olurdu? Yoruma yaz ve Kömür'ü takip et."
+      "text": "Bunu bilmeyen birine gönder. Daha fazlası için Kömür'ü takip et.",
+      "say": "Bunu bilmeyen birine gönder. Daha fazlası için Kömür'ü takip et."
     }
   ]
 }

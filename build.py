@@ -400,9 +400,18 @@ def scene_js(s):
                f'tl.from("{sid} .note", {{opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}}, {t + sp * 0.62:.2f});']
     if v == "list":
         n = len(s["items"])
+        times = [t + 0.6 + (sp - 1.2) * i / n for i in range(n)]
+        # "cues": her madde, seste o kelime söylendiği an gelsin
+        words = [(re.sub(r"\W", "", w).casefold(), st) for w, st, _ in s.get("wt", [])]
+        k = 0
+        for i, cue in enumerate(s.get("cues", [])):
+            c = cue.casefold()
+            hit = next((j for j in range(k, len(words)) if words[j][0].startswith(c)), None)
+            if hit is not None:
+                times[i], k = max(words[hit][1] - 0.15, t + 0.3), hit + 1
         for i in range(n):
             js.append(f'tl.from("{sid} .li:nth-of-type({i + 2})", {{x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}}, '
-                      f'{t + 0.6 + (sp - 1.2) * i / n:.2f});')
+                      f'{times[i]:.2f});')
     return "\n      ".join(js)
 
 
