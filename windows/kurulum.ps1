@@ -65,7 +65,9 @@ Copy-Item -Recurse -Force (Join-Path $here 'skills\*') $sk
 
 # 5) ElevenLabs anahtari (.env yoksa sorar; bos birakirsan atlar)
 $envf = Join-Path $proje '.env'
-if (-not (Test-Path $envf)) {
+if (-not (Test-Path $envf) -and [Console]::IsInputRedirected) {
+  Write-Host '   .env yok: ElevenLabs anahtarini sen ekle (.env icine ELEVENLABS_API_KEY=...)' -ForegroundColor Yellow
+} elseif (-not (Test-Path $envf)) {
   $g = Read-Host 'ElevenLabs API anahtari (elevenlabs.io > API Keys; atlamak icin Enter)' -AsSecureString
   $k = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($g))
   if ($k) { [IO.File]::WriteAllText($envf, "ELEVENLABS_API_KEY=$k`n", $utf8); Write-Host '   .env yazildi' }
