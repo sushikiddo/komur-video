@@ -101,9 +101,36 @@ def transition_js(kind: str, scenes: list[tuple[float, str]]) -> str:
 TRANSITIONS = ("none", "flash", "wipe", "static", "glitch", "iris", "page", "zoom")
 
 
+# gece dışındaki her dünyanın ortak tabanı: güvenli alana uyan yerleşim (sağdan 160 px boş)
+# ve build.py'deki sabit renklerin değişkene bağlanması. Varsayılanlar gece renkleri;
+# dünya kendi :root'unda bunları değiştirir.
+WORLD_BASE = """:root { --line: #cfc6b2; --soft: #d9d2c2; --muted-ink: #6b6f7a; --pill-1: #2f8f6b; --pill-2: #3a6fd8;
+        --pill-3: #b2442e; --pill-ink: #fff; --on-ink: #0d3320; --off: #5b6478; --off-ink: #fff; --bubble: #3a6fd8;
+        --bubble-ink: #fff; --paper: #fff; --accent-ink: #151821; --ok-ink: #2f8f6b; --sub-bg: #000000cc; --sub-ink: #fff;
+        --radius: 34px; }
+      .head { left: 60px; right: 160px; }
+      .card { left: 60px; right: 160px; border-radius: var(--radius); }
+      .sub { left: 60px; right: 160px; }
+      .sub span { background: var(--sub-bg); color: var(--sub-ink); }
+      .meter-track { background: var(--soft); } .meter-days { color: var(--muted-ink); }
+      .models .row + .row { border-top-color: var(--line); }
+      .m { color: var(--pill-ink); } .haiku { background: var(--pill-1); } .sonnet { background: var(--pill-2); }
+      .opus { background: var(--pill-3); }
+      .agent.on { color: var(--on-ink); } .agent.off { background: var(--off); color: var(--off-ink); }
+      .bubble { background: var(--bubble); color: var(--bubble-ink); }
+      .doc { background: var(--paper); color: var(--card-ink); } .doc i { background: var(--soft); }
+      .ai { background: var(--paper); }
+      .sk span, .li span { color: var(--accent-ink); }
+      .sk-note, .note { color: var(--ok-ink); } .note.bad { color: var(--bad); }
+      .list-title { color: var(--muted-ink); }"""
+
+
 def world_css(w: World) -> str:
     """Tabandan sonra eklenecek CSS (gece için boş: çıktı birebir aynı kalır)."""
+    if w.id == "gece":
+        return ""
     parts = [font_face_css(w.fonts)] if w.fonts else []
+    parts.append(WORLD_BASE)
     if w.transition != "none":
         parts.append(FX_CSS)
     if w.css:

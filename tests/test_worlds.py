@@ -106,3 +106,10 @@ def test_build_deterministic(demo, out, monkeypatch):
     _with_world(monkeypatch, World(id="deneme", name="D", desc="d", transition="glitch"))
     demo["world"] = "deneme"
     assert make(demo, out) == make(demo, out)
+
+
+def test_new_worlds_get_safe_layout_base():
+    css = worlds.world_css(World(id="deneme", name="D", desc="d"))
+    assert ".card { left: 60px; right: 160px;" in css
+    assert "--bubble:" in css
+    assert worlds.world_css(worlds.get("gece")) == ""
