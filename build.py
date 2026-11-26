@@ -280,6 +280,13 @@ def visual_html(s):
         <div class="bubble">{html.escape(s['ask'])}</div>
         <div class="note">{html.escape(s['note'])}</div>
       </div>"""
+    if s["visual"] == "made":  # istek balonu -> ortaya çıkan dosya (scenes.json: "ask", "file")
+        return f"""
+      <div class="card chat">
+        <div class="bubble">{html.escape(s['ask'])}</div>
+        <div class="arrow">↓</div>
+        <div class="doc"><b>{html.escape(s['file'])}</b><i></i><i></i><i class="s"></i></div>
+      </div>"""
     return VISUALS[s["visual"]]
 
 KOMUR_SVG = """
@@ -376,6 +383,10 @@ def scene_js(s):
         js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + 0.45:.2f});',
                f'tl.from("{sid} .ai", {{scale: 0, transformOrigin: "left bottom", duration: 0.35, ease: "back.out(2)"}}, {t + sp * 0.35:.2f});',
                f'tl.from("{sid} .stamp", {{scale: 2.6, opacity: 0, duration: 0.3, ease: "power4.in"}}, {t + sp * 0.72:.2f});']
+    if v == "made":
+        js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + 0.4:.2f});',
+               f'tl.from("{sid} .arrow", {{y: -40, opacity: 0, duration: 0.3}}, {t + sp * 0.4:.2f});',
+               f'tl.from("{sid} .doc", {{y: 60, opacity: 0, rotate: -6, duration: 0.4, ease: "back.out(2)"}}, {t + sp * 0.5:.2f});']
     if v == "ask":
         js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + sp * 0.3:.2f});',
                f'tl.from("{sid} .note", {{opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}}, {t + sp * 0.68:.2f});']

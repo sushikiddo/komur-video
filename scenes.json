@@ -1,57 +1,66 @@
 {
-  "title": "Yapay zekâ sana uyduruyor",
-  "slug": "02-yapay-zeka-uyduruyor",
+  "title": "Kod bilmeden uygulama yaptım",
+  "slug": "03-kod-bilmeden-uygulama",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
-  "cover_at": 3.1,
+  "cover_at": 2.6,
   "max_pause": 0.35,
   "gap": 0.08,
   "scenes": [
     {
       "id": "hook",
-      "head": ["YAPAY ZEKÂ", "SANA UYDURUYOR"],
-      "visual": "lie",
-      "text": "Yapay zekâ sana uyduruyor. Hem de çok emin bir sesle.",
-      "say": "Yapay zekâ sana uyduruyor. Hem de çok emin bir sesle."
+      "head": ["KOD BİLMEDEN", "UYGULAMA YAPTIM"],
+      "visual": "made",
+      "ask": "Bana bir uygulama yap.",
+      "file": "uygulama ✓",
+      "text": "Kod bilmeden uygulama yaptım. Tek satır kod yazmadan.",
+      "say": "Kod bilmeden uygulama yaptım. Tek satır kod yazmadan."
     },
     {
-      "id": "cause",
-      "head": ["BİLMEDİĞİNDE", "SUSMUYOR"],
+      "id": "how",
+      "head": ["SIRRI", "TÜRKÇE ANLATMAK"],
       "visual": "none",
-      "text": "Çünkü bilmediğinde susmuyor. En olası cevabı tahmin ediyor.",
-      "say": "Çünkü bilmediğinde susmuyor. En olası cevabı tahmin ediyor."
+      "text": "Claude Code'a ne istediğimi Türkçe anlattım. Kodu o yazdı.",
+      "say": "Claude Code'a ne istediğimi Türkçe anlattım. Kodu o yazdı."
     },
     {
-      "id": "source",
-      "head": ["1 · KAYNAK İSTE", "KENDİN TIKLA"],
+      "id": "small",
+      "head": ["1 · KÜÇÜK", "BAŞLA"],
       "visual": "ask",
-      "ask": "Kaynağını linkiyle ver.",
-      "note": "linke kendin tıkla ✓",
-      "text": "Birincisi: kaynak iste ve linke kendin tıkla. Kaynağı da uydurabilir.",
-      "say": "Birincisi: kaynak iste ve linke kendin tıkla. Kaynağı da uydurabilir."
+      "ask": "Önce sadece bir buton yap.",
+      "note": "önce tek bir iş ✓",
+      "text": "Birincisi: küçük başla. Önce tek bir iş yapan bir şey iste.",
+      "say": "Birincisi: küçük başla. Önce tek bir iş yapan bir şey iste."
     },
     {
-      "id": "idk",
-      "head": ["2 · BİLMİYORUM", "DEMESİNE İZİN VER"],
+      "id": "error",
+      "head": ["2 · HATAYI", "AYNEN YAPIŞTIR"],
       "visual": "ask",
-      "ask": "Emin değilsen bilmiyorum de.",
-      "note": "tahmin yerine dürüstlük ✓",
-      "text": "İkincisi: emin değilsen bilmiyorum de, diye yaz. Uydurmak zorunda hissetmez.",
-      "say": "İkincisi: emin değilsen bilmiyorum de, diye yaz. Uydurmak zorunda hissetmez."
+      "ask": "Bu hatayı aldım: …",
+      "note": "anlatma, göster ✓",
+      "text": "İkincisi: hata çıkınca anlatmaya çalışma. Hata mesajını aynen yapıştır.",
+      "say": "İkincisi: hata çıkınca anlatmaya çalışma. Hata mesajını aynen yapıştır."
     },
     {
-      "id": "again",
-      "head": ["3 · AYNI SORUYU", "FARKLI SOR"],
+      "id": "save",
+      "head": ["3 · ÇALIŞANI", "KAYDET"],
       "visual": "ask",
-      "ask": "Bunu başka açıdan anlat.",
-      "note": "cevap değişiyorsa güvenme ✕",
-      "text": "Üçüncüsü: aynı soruyu farklı sor. Cevap değişiyorsa ona güvenme.",
-      "say": "Üçüncüsü: aynı soruyu farklı sor. Cevap değişiyorsa ona güvenme."
+      "ask": "Çalışıyor, bunu kaydet.",
+      "note": "bozulursa geri dön ✓",
+      "text": "Üçüncüsü: her çalışan adımı kaydettir. Bir şey bozulursa geri dönersin.",
+      "say": "Üçüncüsü: her çalışan adımı kaydettir. Bir şey bozulursa geri dönersin."
+    },
+    {
+      "id": "proof",
+      "head": ["BU VİDEO DA", "BÖYLE YAPILDI"],
+      "visual": "none",
+      "text": "Bu videoyu yapan program da böyle yapıldı.",
+      "say": "Bu videoyu yapan program da böyle yapıldı."
     },
     {
       "id": "cta",
-      "head": ["SORGULA", "KÖMÜR'Ü TAKİP ET"],
+      "head": ["SEN DE DENE", "KÖMÜR'Ü TAKİP ET"],
       "visual": "none",
       "text": "Daha fazlası için Kömür'ü takip et.",
       "say": "Daha fazlası için Kömür'ü takip et."
