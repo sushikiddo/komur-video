@@ -11,6 +11,8 @@ import re
 import sys
 import unicodedata
 
+from tones import strip_tags
+
 
 def setup_encoding():
     """Windows ve Mac ortamlarında utf-8 çıktı desteği sağlar."""
@@ -183,6 +185,7 @@ def validate_scenes(scenes):
         # yanlış okunur ("bir. adım"), onu yazıyla yazdır (Birinci adım).
         text_val = scene.get("text")
         if isinstance(text_val, str):
+            text_val = strip_tags(text_val)  # satır içi ses etiketleri denetime girmez
             for m in re.finditer(r"(?<![\d.,])(\d+)\.\s+\w", text_val):
                 warnings.append(
                     f"UYARI: {id_label} 'text' içinde sıra sayısı rakamla yazılmış: '{m.group(1)}.'; "
@@ -195,7 +198,7 @@ def validate_scenes(scenes):
                 warnings.append(f"UYARI: {id_label} 'say' alanı 'text' ile birebir aynı değil.")
 
         # 7 ve 8. Kontroller: text alanı üzerinde iddia ve kesin ifade denetimleri
-        text_val = scene.get("text")
+        text_val = strip_tags(scene.get("text"))
         if isinstance(text_val, str) and text_val:
             text_lower = turkish_lower(text_val)
 
@@ -249,7 +252,7 @@ def validate_cliches(scenes):
         if not isinstance(scene, dict) or not isinstance(scene.get("text"), str):
             continue
         label = scene.get("id") or f"sahne_{idx + 1}"
-        low = turkish_lower(scene["text"])
+        low = turkish_lower(strip_tags(scene["text"]))
         for phrase in CLICHES:
             if re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", low):
                 errors.append(
@@ -257,6 +260,26 @@ def validate_cliches(scenes):
                     "doğal konuşma diliyle, hikâye geçişiyle yeniden yaz."
                 )
     return errors
+
+
+def validate_inline_tags(scenes):
+    """Metin içi ses etiketleri: bilinmeyen etiket HATA, sahnede çok etiket UYARI."""
+    import tones as tones_mod
+
+    errors, warnings = [], []
+    for idx, scene in enumerate(scenes):
+        if not isinstance(scene, dict) or not isinstance(scene.get("text"), str):
+            continue
+        label = scene.get("id") or f"sahne_{idx + 1}"
+        found = tones_mod.find_tags(scene["text"])
+        for t in dict.fromkeys(found):
+            if t not in tones_mod.INLINE_TAGS:
+                errors.append(f"HATA: [{label}] 'text' içinde bilinmeyen ses etiketi [{t}]; "
+                              f"izin verilenler: {', '.join(tones_mod.INLINE_TAGS)}.")
+        if len(found) > tones_mod.MAX_INLINE_TAGS:
+            warnings.append(f"UYARI: [{label}] 'text' içinde {len(found)} ses etiketi var; "
+                            f"en fazla {tones_mod.MAX_INLINE_TAGS} kullan, her cümleye koyma.")
+    return errors, warnings
 
 
 def validate_tones(scenes):
@@ -463,6 +486,9 @@ def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=(
         errors.extend(variety_errors)
         warnings.extend(variety_warnings)
         errors.extend(validate_cliches(data["scenes"]))
+        tag_errors, tag_warnings = validate_inline_tags(data["scenes"])
+        errors.extend(tag_errors)
+        warnings.extend(tag_warnings)
         tone_errors, tone_warnings = validate_tones(data["scenes"])
         errors.extend(tone_errors)
         warnings.extend(tone_warnings)

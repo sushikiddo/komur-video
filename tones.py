@@ -6,6 +6,8 @@ ElevenLabs Eleven v4'te duygu, cümleden hemen önce köşeli parantezli İngili
 
 from __future__ import annotations
 
+import re
+
 TONES = {
     "heyecanli": "excited",
     "merakli": "curious",
@@ -39,3 +41,28 @@ DEFAULT_VOICE_SETTINGS = {"stability": 0.35, "similarity_boost": 0.75}
 def tag(tone_id) -> str | None:
     """Ton kimliği -> ses etiketi (yoksa/bilinmiyorsa None)."""
     return TONES.get(tone_id) if isinstance(tone_id, str) else None
+
+
+# Satır içi tepki etiketleri: metnin ortasına konur ("[sighs] Saatlerce uğraştım…")
+REACTIONS = ("laughs", "chuckles", "sighs", "gasps", "exhales", "gulps", "pause")
+
+# Metinde izin verilen satır içi etiketler: ton etiketleri + tepkiler
+INLINE_TAGS = tuple(dict.fromkeys([*TONES.values(), *REACTIONS]))
+
+MAX_INLINE_TAGS = 3  # sahne başına bunu aşarsa denetim uyarır
+
+_TAG_RE = re.compile(r"\[([^\[\]]*)\]")
+
+
+def find_tags(text) -> list[str]:
+    """Metindeki köşeli parantezli etiketlerin içeriği (sırayla)."""
+    return [m.strip() for m in _TAG_RE.findall(text)] if isinstance(text, str) else []
+
+
+def strip_tags(text) -> str:
+    """Köşeli parantezli etiketleri siler, boşlukları toplar (ekran/altyazı/denetim için tek yardımcı)."""
+    if not isinstance(text, str) or "[" not in text:
+        return text
+    out = _TAG_RE.sub(" ", text)
+    out = re.sub(r"\s+", " ", out).strip()
+    return re.sub(r"\s+([.,!?…:;])", r"\1", out)

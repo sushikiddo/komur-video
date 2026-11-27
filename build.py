@@ -113,9 +113,13 @@ def spoken_scenes(cfg, eleven):
     out = []
     for s in cfg["scenes"]:
         # ElevenLabs İngilizce isimleri doğru okur: ekrandaki metni seslendir; rakamlar yazıyla okunur
-        text = sayi.spoken(" ".join(display_words(s["text"])) if eleven else s["say"])
-        t = tones.tag(s.get("tone")) if eleven else None
-        out.append(f"[{t}] {text}" if t else text)
+        if eleven:
+            # satır içi etiketler ([sighs]) yalnız ElevenLabs'e gider; metin ekrandaki kelimelerle birebir
+            text = sayi.spoken(" ".join(re.sub(r"[“”\"]", "", s["text"]).split()))
+            t = None if text.lstrip().startswith("[") else tones.tag(s.get("tone"))
+            out.append(f"[{t}] {text}" if t else text)
+        else:
+            out.append(sayi.spoken(tones.strip_tags(s["say"])))
     return out
 
 
@@ -137,14 +141,27 @@ def build_preview(cfg):
 
 
 def display_words(text):
-    return re.sub(r"[“”\"]", "", text).split()
+    return re.sub(r"[“”\"]", "", tones.strip_tags(text)).split()
+
+
+MAX_PAUSE = 0.65           # kelimeler arası en uzun sessizlik (sn); kökteki "max_pause" ezer
+MAX_PAUSE_DRAMATIC = 1.2   # "…" "?" "!" ile biten kelimeden sonra dramatik duraklama sınırı
+
+
+def plan_pause_cuts(words, max_pause):
+    """Kesilecek sessizlikler [(başlangıç, bitiş)]: boşluk sınırı aşarsa sınıra indirilir.
+    "…" / "..." / "?" / "!" ile biten kelimeden sonra sınır MAX_PAUSE_DRAMATIC (dramatik duraklama kalsın)."""
+    cuts = []
+    for a, b in zip(words, words[1:]):
+        limit = max(MAX_PAUSE_DRAMATIC, max_pause) if re.search(r"(…|\.\.\.|[?!])[\"”')\]]*$", a["w"]) else max_pause
+        if b["s"] - a["e"] > limit:
+            cuts.append((a["e"] + limit / 2, b["s"] - limit / 2))
+    return cuts
 
 
 def tighten_pauses(src, words, max_pause):
-    """Cümle sonlarındaki uzun sessizlikleri max_pause'a indirir, kelime zamanlarını kaydırır."""
-    half = max_pause / 2
-    cuts = [(a["e"] + half, b["s"] - half) for a, b in zip(words, words[1:])
-            if b["s"] - a["e"] > max_pause]
+    """Uzun sessizlikleri sınıra indirir (bkz. plan_pause_cuts), kelime zamanlarını kaydırır."""
+    cuts = plan_pause_cuts(words, max_pause)
     if not cuts:
         return src
     keep, t = [], 0.0
@@ -188,7 +205,7 @@ def build_voice_whole(cfg):
         run(str(py), str(ROOT / "tts_edge.py"), cfg["voice"], cfg["rate"],
             str(full), str(mp3), str(wj))
         words = json.loads(wj.read_text(encoding="utf-8"))
-    mp3 = tighten_pauses(mp3, words, cfg.get("max_pause", 0.3))
+    mp3 = tighten_pauses(mp3, words, cfg.get("max_pause", MAX_PAUSE))
     k = 0
     for s in cfg["scenes"]:
         disp = display_words(s["text"])
@@ -232,7 +249,7 @@ def build_voice(cfg):
     for i, s in enumerate(cfg["scenes"]):
         raw, wav = TMP / f"s{i}.raw", TMP / f"s{i}.wav"
         # macOS yerleşik ses (engine "say"), çevrimdışı
-        run("say", "-v", cfg["voice"], "-r", str(cfg["rate"]), "-o", str(raw) + ".aiff", sayi.spoken(s["say"]))
+        run("say", "-v", cfg["voice"], "-r", str(cfg["rate"]), "-o", str(raw) + ".aiff", sayi.spoken(tones.strip_tags(s["say"])))
         raw = Path(str(raw) + ".aiff")
         # baştaki/sondaki sessizliği kırp, sahneler arası boşluğu biz ekliyoruz
         trim = "silenceremove=start_periods=1:start_threshold=-45dB,areverse," \
@@ -255,7 +272,7 @@ def build_voice(cfg):
 
 # ---------- altyazı parçaları ----------
 def chunks(text, max_words=4):
-    words, out, cur = re.sub(r"[“”\"]", "", text).split(), [], []
+    words, out, cur = display_words(text), [], []
     for w in words:
         cur.append(w)
         if len(cur) >= max_words or (len(cur) > 1 and re.search(r"[.,:!?]$", w)):
