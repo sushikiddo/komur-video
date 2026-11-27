@@ -93,6 +93,13 @@
     <label>Sahneler</label>
     <div id="scenes"></div>
 
+    <label>Ses önizleme (kredi harcamadan önce tonu dene)</label>
+    <div class="row">
+      <button id="btnPreview" class="ghost">Sesi dinle (ilk 2 sahne)</button>
+      <span id="previewMsg" class="msg"></span>
+    </div>
+    <audio id="previewAudio" class="hidden" controls></audio>
+
     <div class="row">
       <button id="btnSave" class="ghost">Kaydet</button>
       <button id="btnRewrite" class="ghost">Tekrar yaz</button>
@@ -143,6 +150,25 @@ function field(label, value, onInput, rows) {
   return wrap;
 }
 
+// Sahnenin ses tonu: Eleven v4'e giden duygu etiketi (ekranda görünmez)
+function toneSelect(s) {
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `<label>Ses tonu</label>`;
+  const sel = document.createElement("select");
+  const known = (st.tones || []).map(t => t.id);
+  const opts = [`<option value="">(ton yok, düz okunur)</option>`];
+  if (s.tone && !known.includes(s.tone)) opts.push(`<option value="${esc(s.tone)}" selected>${esc(s.tone)} (geçersiz)</option>`);
+  (st.tones || []).forEach(t => opts.push(
+    `<option value="${esc(t.id)}"${t.id === s.tone ? " selected" : ""}>${esc(t.id)}: ${esc(t.desc)}</option>`));
+  sel.innerHTML = opts.join("");
+  sel.onchange = () => {
+    if (sel.value) s.tone = sel.value; else delete s.tone;
+    edited = true; updateButtons();
+  };
+  wrap.appendChild(sel);
+  return wrap;
+}
+
 function renderScenes() {
   const box = $("scenes");
   box.innerHTML = "";
@@ -174,6 +200,7 @@ function renderScenes() {
         v => { s.items = v.split("\n").map(x => x.trim()).filter(Boolean); }, 3));
     }
     card.appendChild(field("Konuşma metni", s.text, v => { s.text = v; s.say = v; }, 3));
+    card.appendChild(toneSelect(s));
     box.appendChild(card);
   });
 }
@@ -241,6 +268,19 @@ function updateButtons() {
   $("btnRewrite").disabled = busy;
   $("btnRender").disabled = busy || !draft || (hasErrors && !edited);
   $("btnRender").title = hasErrors && !edited ? "Önce kural hatalarını düzeltip kaydet." : "";
+  const pv = (st && st.preview) || {};
+  $("btnPreview").disabled = busy || !draft || st.state !== "ready" || pv.state === "running";
+}
+
+function showPreview() {
+  const pv = st.preview || {};
+  $("previewMsg").textContent = pv.state === "running" ? "Ses hazırlanıyor…" : (pv.state === "error" ? pv.message : "");
+  $("previewMsg").className = "msg" + (pv.state === "error" ? " err" : "");
+  if (pv.state === "ready" && pv.version) {
+    const src = "/preview.mp3?v=" + pv.version;
+    if (!$("previewAudio").src.endsWith(src)) $("previewAudio").src = src;
+    $("previewAudio").classList.remove("hidden");
+  }
 }
 
 function fmt(sec) {
@@ -294,6 +334,7 @@ function showStatus() {
   } else if (BUSY.includes(st.state)) {
     $("result").classList.add("hidden");
   }
+  showPreview();
   updateButtons();
 }
 
@@ -334,6 +375,13 @@ $("btnRewrite").onclick = async () => {
 };
 
 $("btnSave").onclick = save;
+
+$("btnPreview").onclick = async () => {
+  if (edited && !(await save())) return;  // değiştirilen ton/metin önizlemeye girsin
+  const res = await api("/api/preview", {});
+  if (!res.ok) alert(res.message);
+  poll();
+};
 
 $("btnRender").onclick = async () => {
   if (edited && !(await save())) return;
