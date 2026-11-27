@@ -67,7 +67,7 @@ Copy-Item -Recurse -Force (Join-Path $here 'skills\*') $sk
 
 # 4b) HyperFrames skill'leri (/hyperframes vb.; yeni sahne tasarlamak icin)
 Yaz "HyperFrames skill'leri kuruluyor"
-& npx --yes hyperframes@0.9.40 skills update
+& npx --yes hyperframes@0.9.104 skills update
 if ($LASTEXITCODE -ne 0) { Write-Host '   kurulamadi: sonra elle calistir -> npx hyperframes skills update' -ForegroundColor Yellow }
 
 # 5) ElevenLabs anahtari (.env yoksa sorar; bos birakirsan atlar)

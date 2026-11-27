@@ -1,0 +1,11 @@
+# Kömür stüdyosu: metin ve ses kontrolü
+
+Kanal kimliği `brand.py`, kalıcı hikâye/yönetmen rehberi ve iyi/kötü örnekler `app/prompts/` altında tutulur. Bunlar yazma, denetleme ve onarım isteklerine eklenen bağlamdır; model eğitimi değildir. Yazar `gemini-3.8-flash-medium`, denetçi `gemini-4-neon-medium`; ses Alp olarak kalır.
+
+`editorial.review(cfg)` yerel ve ücret harcamayan hazırlık bilgisi verir. `checks` yalnız `pass` veya `warn`, `notes` sahneye bağlı açıklamalar, `word_count` görünen konuşma kelimeleri, `estimated_seconds` ise 150 kelime/dakika varsayımıyla tahmini süredir. Açılış, vaat/cevap bağlantısı, noktalama arası uzun parçalar, tekrar eden kalıplar, görsel destek ve kaynak gerektiren iddia sinyalleri incelenir. Bunlar doğruluk, ses doğallığı, mizah veya viral başarı ölçümü değildir; geçmesi yayın onayı anlamına gelmez. Şema hatalarını mevcut doğrulayıcılar denetler; eski taslaklar isteğe bağlı metadata eksik diye engellenmez.
+
+Ses konusunda aynı üretilmiş kaydı yeniden dinlemek, önbellekten kullanmak veya aynı kayıtla render almak yeni TTS üretmez. Yeni metin ya da yeni bir okuma isteği ElevenLabs TTS üretimi gerektirirse kredi tüketir. Kaydedilmiş okumaları dinleyerek karşılaştır; dinlenmemiş kayıt için “en doğal” veya “kazanan” deme. Üretilmiş ses dosyasının tekrar kullanımı Alp'in sınırsız veya izinsiz bir klonuna sahip olmak anlamına gelmez; yeni metin seslendirmesi sağlayıcının ses erişimi ve kredi koşullarına bağlıdır. Bu işletim bilgisi üretim paneli/dokümantasyona aittir; anlatılan konu gerektirmiyorsa ürün videolarına okunmaz.
+
+Önerilen ana görünümler `gece`, `atolye`, `muze`; 29 dünya kullanılabilir. Son kullanım bayrağı tercih bilgisidir, yasak değildir. Sahne başına ikon, hareket, duygu, efekt veya ses etiketi kotası yoktur. Önemli beat'lerde aynı olayı sürdüren `stage`, etiketli açıklayıcı model veya ilgili yerel medya kullan; görseli kanıt olarak sunuyorsan kaynağını doğrula.
+
+Entegrasyon: `brand.recommended_worlds()` kimlik listesi, `brand.summary()` panel bağlamı ve `brand.training_context()` model bağlamı döndürür. `editorial.review(cfg)` taslağı değiştirmez ve ses/model/ağ çağrısı yapmaz. İstemlerde `{brandguide}` ve `{storyguide}` yer tutucuları `app.core` tarafından bir kez doldurulur; kullanıcı fikrindeki süslü parantezler yeniden yorumlanmaz.

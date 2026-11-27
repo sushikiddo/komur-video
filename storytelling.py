@@ -142,12 +142,12 @@ def choose_hook(cfg, index):
     first["head"] = deepcopy(hook["head"])
     first.pop("emphasis", None)
     first.pop("pause_after", None)
-    support = first.get("support")
-    if isinstance(support, dict):
-        word_count = len(narration.words(hook["text"]))
-        for field in ("at_word", "reveal_word"):
-            if type(support.get(field)) is int:
-                support[field] = max(1, min(word_count, support[field]))
+    for support in (first.get('support'),first.get('stage')):
+        if isinstance(support, dict):
+            word_count = len(narration.words(hook["text"]))
+            for field in ("at_word", "reveal_word"):
+                if type(support.get(field)) is int:
+                    support[field] = max(1, min(word_count, support[field]))
     result["hook_index"] = index
     result.pop("voice_take", None)
     return result

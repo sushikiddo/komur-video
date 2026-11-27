@@ -19,6 +19,7 @@ from app.pipeline import Pipeline
 
 
 STATUS_KEYS = {
+    'brand', 'readiness', 'history', 'draft_revision', 'direction_options',
     'story_options',
     'engagement',
     "styles",
@@ -345,7 +346,7 @@ def test_save_draft_syncs_say_and_keeps_fixed_keys(pipeline_env: Path, monkeypat
     saved = json.loads(draft_path.read_text(encoding="utf-8"))
     assert saved["voice"] == "komur_v2"
     assert saved["engine"] == "elevenlabs"
-    assert saved["cover_at"] == 3.0
+    assert saved["cover_at"] == 99.0  # editor owns the selected cover frame
     assert saved["max_pause"] == 0.4
     assert saved["gap"] == 0.25
     assert saved["title"] == "Kaydedilen Başlık"
@@ -550,7 +551,7 @@ def test_render_waits_while_gemini_runs(pipeline_env: Path, monkeypatch: pytest.
     assert touched == []
 
 
-def test_pipeline_bans_recent_worlds_in_check(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_pipeline_allows_recent_worlds_in_check(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(procs, "video_commits", lambda: [("Video 05: x", '{"world": "neon"}')])
     seen = {}
 
@@ -562,14 +563,15 @@ def test_pipeline_bans_recent_worlds_in_check(pipeline_env: Path, monkeypatch: p
     pipe = Pipeline(pipeline_env, sync=True)
     pipe.save_draft({"slug": "06-x", "title": "X", "world": "defter",
                      "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin", "say": "Metin"}]})
-    assert seen == {"banned": ["neon"], "banned_styles": ["klasik"], "require_world": True}
+    assert seen == {"banned": [], "banned_styles": ["klasik"], "require_world": True}
 
 
 def test_status_lists_worlds(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(procs, "video_commits", lambda: [("Video 05: x", '{"world": "neon"}')])
     st = Pipeline(pipeline_env, sync=True).status()
     by = {w["id"]: w for w in st["worlds"]}
-    assert by["neon"]["allowed"] is False and by["defter"]["allowed"] is True and by["defter"]["name"]
+    assert by["neon"]["allowed"] is True and by['neon']['recent'] is True
+    assert by["defter"]["allowed"] is True and by["defter"]["name"]
 
 
 def test_writer_prompt_gets_allowed_worlds(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -584,7 +586,7 @@ def test_writer_prompt_gets_allowed_worlds(pipeline_env: Path, monkeypatch: pyte
     monkeypatch.setattr(procs, "run_gemini", fake_gemini)
     Pipeline(pipeline_env, sync=True).start_write("fikir")
     task = (pipeline_env / "app" / "draft" / "task.md").read_text(encoding="utf-8")
-    assert "defter:" in task and "neon:" not in task
+    assert "defter:" in task and "neon:" in task
 
 
 def test_pipeline_does_not_cache_empty_banned(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:

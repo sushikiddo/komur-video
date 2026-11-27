@@ -245,4 +245,6 @@ def test_prompts_know_bg():
 
 def test_review_screen_has_bg_field():
     html = (PROJECT_ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    assert '/static/studio.js' in html
+    html += (PROJECT_ROOT / 'app/static/studio.js').read_text(encoding='utf-8')
     assert "Arka plan görseli (İngilizce)" in html and "s.bg" in html

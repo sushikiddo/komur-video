@@ -12,6 +12,8 @@ Yeni taslakta kökte `story` nesnesi gerekli: `series`, `takeaway` (1–240 kara
 
 ## Üç ayrı açılış, tek seçili okuma
 
+Sahneler ayrı örnek slaytları değil, aynı küçük olayın devamıdır: aynı nesne, denenen hamle ve onun sonucu sonraki sahneye taşınır. İlk konuşma tercihen 4–12 kelimelik somut olay/soru olsun; 16 kelimeyi aşarsa kısaltmayı düşün, bu bir doğrulama kotası değildir. Konuşulan Türkçe kullan: “Dosya burada. Ama cevap onu görmüyor.” gibi kısa vuruşun ardından nedenini taşıyan biraz uzun bir cümle gelebilir. Her cümleyi aynı boyda kesme. Anlam değişiminde nokta, sorudan sonra düşünme payı ve cevabın önünde kısa bekleme kullan. `pause_after` mevcut doğal duraklamayı korur, yeni sessizlik üretmez; üç nokta veya etiket ses garantisi değildir. Duygusal dönüş merak → küçük engel → kavrayış → rahatlama gibi olaydan doğar; her duyguyu ayrı etiketlemek gerekmez.
+
 Yeni taslakta `hooks` listesine aynı fikre açılan 3 alternatif koy (sözleşme 2–3 kabul eder): olay/çelişki, somut soru, sonucu tahmin ettiren bir durum. Etiketleri farklı, anlamları dürüst olsun. Her alternatif `{label, text, head:[satır1,satır2]}` yapısında; label en çok 60, text en çok 1000, her head satırı en çok 50 karakter. Başlıklar kısa ve BÜYÜK HARF olsun. Kökte `hook_index: 0` seç; ilk sahnenin `text`, `say`, `head` alanlarını seçili alternatifle eşitle. Alternatifleri konuşmanın içine peş peşe ekleme. Ses yalnız seçili metinden üretilir; yeni alternatif seçilince eski seçili ses geçersizleşir.
 
 ## Tanınabilir seri kimliği
@@ -54,6 +56,27 @@ Her yeni sahneye anlamlı `blocking` seç: `anlat` (izleyiciye açık anlatım),
 
 Denetçi önce ana fikri, vaat/cevap bağını ve kanıtın kaynağını denetlesin. Açıklamanın etiketli görselle anlaşıldığını ve Kömür'ün anlamlı hareket ettiğini kontrol etsin. Güçlü iddiayı doğrulanabilir hale daralt; kanıt eklemek için veri uydurma. Onarım yalnız hatalı alanları düzeltsin. Destek, beat, blocking, hooks ve story alanlarını sebepsiz silme. Metin değişiyorsa text=say eşitliğini, seçili hook metnini ve 1 tabanlı emphasis/pause_after/support bağlantılarını birlikte güncelle; değişen konuşmaya ait voice_take'i kaldır. Sağlam pronunciations ve diğer görsel/ses alanlarını koru. Eski alanlar ve mevcut görsel türleri kullanılmaya devam eder.
 
-Katalog seçeneği: support.kind=catalog, query=1–4 kelimelik somut İngilizce nesne, alt açıklaması. Mevcut katalogdan seçilen ikon ana açıklamayı tek başına kanıtlamaz; gerektiğinde yanında bir model kullan. image/video için src mevcut yerel dosya olmalı; dosya yoksa uydurma yol yazma, açıklayıcı model seç. Arka planlar artık 29 dünya; gerçek liste her üretim isteminde gelir. Tek bir dünyanın rengini veya kutu biçimini her konuya zorla uygulama.
+Katalog seçeneği: support.kind=catalog, query=1–4 kelimelik somut İngilizce nesne, alt açıklaması. Mevcut katalogdan seçilen ikon ana açıklamayı tek başına kanıtlamaz; gerektiğinde yanında bir model kullan. image/video için src mevcut yerel dosya olmalı; dosya yoksa uydurma yol yazma, açıklayıcı model seç. Arka planlar 29 dünya; gerçek liste her üretim isteminde gelir. Kalıcı kanal rehberindeki üç ana görünümü başlangıç kabul et, başka dünyayı olay gerektiriyorsa seç. `bg` isteğe bağlıdır; eksik olması hata değildir. Aynı nesneyi stage, support ve bg ile üç kez göstermeye çalışma.
+
+## Kısa yönetmen rehberi
+
+Önce şu üç kararı ver: Bu olayda hangi nesne değişiyor? Kömür neyi fark ediyor veya deniyor? İzleyici cevabı hangi kelimede görüyor? Kamera ve hareket bu ilişkiye hizmet etsin. Aynı set/nesne olay sürdükçe korunabilir; farklı kadraj bir sonraki bilgiyi açar. Geniş plan durumu kurar, orta plan denemeyi gösterir, yakın plan önemli ayrıntıyı açar. Her sahnede yeni set, nesne veya duygu seçme; olayın ihtiyacı kadarını kullan. Görsel gerçek kayıt değilse bunu açıkça örnek/model olarak etiketle. Sessiz izleyici de eylem ve değişimi görebilsin.
+
+Yeni üretimde önemli beat'ler için tutarlı `stage` planla; her sahneye stage, ikon, efekt veya şaşkınlık kotası yoktur. Eski taslaklarda `stage` isteğe bağlıdır. Sahne sözleşmesi tam olarak şöyledir:
+
+Stage kullanan yeni sahnede `visual: "none"` yaz, eski layout/komur alanlarını belirtme; yerleşim ve nesne/karakter etkileşimini stage yönetir. Aynı sahneye eski kartı veya yinelenen arka plan ikonunu ekleme. Stage olmayan sahnelerde mevcut visual/layout/komur sözleşmesi sürer. Denetim ve onarım eski taslağın sağlam sahne düzenini korur.
+
+`stage: {set, prop, action, emotion, shot, at_word?, reveal_word?, caption?}`
+
+- `set`: `space`, `desk`, `street`, `workshop`, `abstract`.
+- `prop`: `rocket`, `wall`, `lamp`, `phone`, `file`, `box`, `balloon`, `none`.
+- `action`: `enter`, `inspect`, `point`, `try`, `react`, `resolve`.
+- `emotion`: `curious`, `thinking`, `surprised`, `pleased`, `serious`.
+- `shot`: `wide`, `medium`, `close`.
+- `at_word`, `reveal_word`: isteğe bağlı 1 tabanlı görünen konuşma kelimesi; ses etiketleri sayılmaz. `reveal_word` cevabı eylemden önce açmasın. `caption`: isteğe bağlı kısa görünür açıklama; kanıt olmayan sahnede “Açıklayıcı model” denebilir.
+
+Örnek devamlılık: `desk/file/inspect/curious/medium` → aynı `desk/file/try/thinking/close` → aynı `desk/file/resolve/pleased/medium`. Kömür dosyaya bakar, hamleyi dener, sonucu görünür kılar. Bu bir ürün testi kanıtı değil, nesneyle açıklayıcı anlatımdır. Gerçek ekran gerekirse yalnız var olan yerel image/video kullan. Destek görselini stage'nin üstüne ikinci kez yığma; ana mekanizmayı en açık göstereni seç. Elindeki nesneler konuyu anlatmıyorsa ilgisiz nesne eklemek yerine etiketli diyagram kullan.
+
+Denetçi stage'yi olayın devamı, başlık okunurluğu ve kelime bağlantılarıyla birlikte kontrol eder; sağlam sahneleri korur. Onarım yalnız hatalı stage alanlarını düzeltir, eski taslağa sırf eksik diye sahne eklemez. Konuşma değişirse `emphasis`, `pause_after`, `support.at_word/reveal_word` ve `stage.at_word/reveal_word` bağlarını yeni kelimelere göre hesapla. Seçili hook ile ilk sahnenin text/say/head alanlarını eşitle ve eski `voice_take` seçimini kaldır.
 
 Kömür artık tam gövdelidir: küçük kolları ve ayakları vardır. `goster` patisini açıklamaya uzatır; `sor` kollarını hafif açar, `gec` kısa bir adım hareketi verir. Bu jestleri mevcut blocking alanıyla seç; yeni rastgele animasyon veya sürekli kol sallama isteme.

@@ -108,4 +108,6 @@ def test_run_check_passes_banned_styles(monkeypatch):
 # ---------- pipeline ----------
 def test_index_html_shows_style_name():
     page = (PROJECT_ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    assert '/static/studio.js' in page
+    page += (PROJECT_ROOT / 'app/static/studio.js').read_text(encoding='utf-8')
     assert "Anlatım tarzı" in page and "st.styles" in page

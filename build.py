@@ -14,6 +14,7 @@ from pathlib import Path
 
 import bgart
 import captions
+import check_scenes
 import layouts
 import music
 import narration
@@ -25,6 +26,7 @@ import voice_cache
 import supporting
 import blocking
 import storytelling
+import direction
 import worlds
 
 ROOT = Path(__file__).resolve().parent
@@ -148,7 +150,7 @@ def build_preview(cfg, *, mode="final", start_scene=0, end_scene=None, new_take=
     import uuid
     if cfg.get("engine") != "elevenlabs":
         raise SystemExit("Ses önizlemesi yalnız ElevenLabs motorunda var.")
-    errors = narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0]
+    errors = check_scenes.validate_scene_ids(cfg.get('scenes')) + narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg)
     if errors:
         raise ValueError("\n".join(errors))
     n = len(cfg.get("scenes", []))
@@ -223,7 +225,7 @@ def build_voice_whole(cfg, *, scratch=None, output=None, scenes_path=None, fresh
     Sahne ve altyazı zamanları sesin kendi kelime zamanlarından gelir."""
     scratch = scratch or TMP
     scratch.mkdir(parents=True, exist_ok=True)
-    errors = narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0]
+    errors = check_scenes.validate_scene_ids(cfg.get('scenes')) + narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg)
     if errors:
         raise ValueError("\n".join(errors))
     full, mp3, wj = scratch / "full.txt", scratch / "full.mp3", scratch / "words.json"
@@ -655,6 +657,8 @@ def scene_html(s, world):
     cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust") else ""
     if s.get('support'):
         cls += ' with-support'
+    if s.get('stage'):
+        cls += ' with-stage ' + direction.theme_class(s)
     if lay == "yan":  # kart Kömür'ün karşı yanına kayar, kuyruğu Kömür'e doğru
         if layouts.komur_pos(s) in ("sag", "kose"):
             cls += " lay-yan-r"
@@ -666,8 +670,8 @@ def scene_html(s, world):
     body = f'<div class="col">{visual}{head}</div>' if lay in ("ust", "dev") else f"{head}\n      {visual}"
     burst = particles_html(s["id"]) if "parcacik" in fx else ""
     burst = (bgart.art_html(s) if "_bgart" in s else "") + burst  # arka plan ikonları en arkada
-    support = supporting.markup(s)
-    video_support = s.get('support',{}).get('kind') == 'video'
+    support = direction.markup(s) if s.get('stage') else supporting.markup(s)
+    video_support = not s.get('stage') and s.get('support',{}).get('kind') == 'video'
     result = f"""
     <section id="sc-{s['id']}" class="clip scene{cls}" data-start="{s['start']}" data-duration="{s['dur']}">
       {burst}{'' if video_support else support}{body}
@@ -708,6 +712,10 @@ def fx_js(s, sid, t, shake_at):
 def scene_js(s, world, last=False):
     t, sid = s["start"], f"#sc-{s['id']}"
     mo = world.motion
+    if s.get('stage'):
+        js=[f'tl.from("{sid} .l1", {{y: 12, opacity: 0, duration: 0.22}}, {t:.4f});',
+            f'tl.from("{sid} .l2", {{y: 16, opacity: 0, duration: 0.26}}, {t+.08:.4f});',direction.animation(s)]
+        return '\n'.join(js)
     if layouts.layout_of(s) == "dev":  # kelime kelime vurularak gelir
         n = sum(len(x.split()) or 1 for x in s["head"])
         stag = round(min(0.18, max(s["speech"] * 0.45, 0.5) / n), 2)
@@ -790,13 +798,14 @@ def komur_js(cfg, total, subs):
     js = []
     # nefes / hafif sallanma
     reps = max(0, math.ceil(total / 3.4))
-    if not any(s.get('blocking') for s in cfg['scenes']):
+    if not any(s.get('blocking') or s.get('stage') for s in cfg['scenes']):
         js.append(f'tl.to("#komur", {{y: -4, duration: 1.7, yoyo: true, repeat: {reps}, ease: "sine.inOut"}}, 0);')
     # göz kırpma
     js.append('tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 0);')
     t = rng.uniform(1.2, 2.8)
     while t < total - 0.3:
-        js.append(f'tl.to("#komur .lid", {{scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}}, {t:.2f});')
+        if not any(s.get('stage') and s['start']<=t<s['start']+s['dur'] for s in cfg['scenes']):
+            js.append(f'tl.to("#komur .lid", {{scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}}, {t:.2f});')
         t += rng.uniform(2.4, 5.2)
     # konuşurken ağız
     js.append('tl.set("#mouth", {scaleY: 0.03, transformOrigin: "50% 50%"}, 0);')
@@ -811,10 +820,16 @@ def komur_js(cfg, total, subs):
     if envelope:
         js.append(f'tl.to("#mouth", {{scaleY: 0.03, duration: 0.04}}, {min(total-.05, envelope[-1][0]+.04):.4f});')
     # sahne geçişlerinde bakış ve kulak oynatma
-    moving = layouts.komur_active(cfg["scenes"])
-    staged = any(s.get('blocking') for s in cfg['scenes'])
+    moving = layouts.komur_active(cfg["scenes"]) or any(s.get('stage') for s in cfg['scenes'])
+    staged = any(s.get('blocking') or s.get('stage') for s in cfg['scenes'])
+    directed = any(s.get('stage') for s in cfg['scenes'])
     state = (540, 1.0, 1)
     for i, s in enumerate(cfg["scenes"]):
+        if s.get('stage'):
+            js.append(direction.mascot_animation(s,i,first=i==0))
+            continue
+        if directed:
+            js.append(direction.reset_animation(s))
         # Look toward the scene's explanatory card, or gently toward the viewer.
         pos = layouts.komur_pos(s)
         dx = -9 if pos in ("sag", "kose") else 9 if pos == "sol" else rng.choice((-3, 0, 3))
@@ -895,7 +910,7 @@ VS_CSS = """.vs { display: flex; flex-direction: column; gap: 22px; }
       .vs-line { height: 8px; border-radius: 4px; background: var(--line, #cfc6b2); }"""
 
 
-def build_html(cfg, total):
+def build_html(cfg, total, *, output_root=None):
     world = worlds.get(cfg.get("world"))
     subs = [c for s in cfg["scenes"] for c in timed_chunks(s)]
     markup, emphasis_js, sub_index = [], [], 0
@@ -913,7 +928,7 @@ def build_html(cfg, total):
                     emphasis_js.append(f'tl.to("#{ident}", {{color: "var(--accent)", duration: 0.08}}, {at:.3f});')
                 else:
                     content.append(escaped)
-            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
+            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
             sub_index += 1
     sub_html = "\n".join(markup)
     sc = cfg["scenes"]
@@ -925,27 +940,34 @@ def build_html(cfg, total):
     css = []
     if layouts.engine_active(sc):
         css.append(ENGINE_CSS)
-    if layouts.komur_active(sc):
+    if layouts.komur_active(sc) or any(s.get('stage') for s in sc):
         css.append(KOMUR_CSS)
     if any(s["visual"] == "vs" for s in sc):
         css.append(VS_CSS)
     if any("_bgart" in s for s in sc):
         css.append(bgart.ART_CSS)
-    if any(s.get('support') for s in sc):
+    if any(s.get('support') or s.get('stage') for s in sc):
         css.append(supporting.CSS)
+    if any(s.get('stage') for s in sc):
+        css.append(direction.CSS)
+        css.append('#root.story-film .sub.stage-sub {top:1200px;left:120px;right:220px;} #root.story-film .sub.stage-sub span {font-size:46px;line-height:1.2;} #root #komur {z-index:8;} #root.story-film .scene.with-stage .head {top:300px;}')
     engine_css = "".join("\n      " + c for c in css)
     fx_js = worlds.transition_js(world.transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
     if fx_js:
         fx_js = "\n      " + fx_js
     page = TEMPLATE.format(
         title=html.escape(cfg["title"]), total=total, scenes=scenes, subs=sub_html,
-        root_class=' class="story-film"' if any(s.get('support') for s in sc) else '',
+        root_class=' class="story-film"' if any(s.get('support') or s.get('stage') for s in sc) else '',
         komur=komur_svg(world), world_css=worlds.world_css(world) + engine_css, decor=world.decor,
         fx='\n      <div id="fx"></div>' if world.transition != "none" else "",
         scene_anims=scene_anims + fx_js, komur_anims=komur_js(cfg, total, subs) + "\n" + "\n".join(emphasis_js))
     page = "\n".join(line.rstrip() for line in page.splitlines()) + "\n"
-    (ROOT / "index.html").write_text(page, encoding="utf-8")
-    (TMP / "timings.json").write_text(json.dumps(cfg["scenes"], ensure_ascii=False, indent=1), encoding="utf-8")
+    destination = Path(output_root) if output_root is not None else ROOT
+    timings = destination / '.build' if output_root is not None else TMP
+    destination.mkdir(parents=True,exist_ok=True)
+    timings.mkdir(parents=True,exist_ok=True)
+    (destination / "index.html").write_text(page, encoding="utf-8")
+    (timings / "timings.json").write_text(json.dumps(cfg["scenes"], ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 TEMPLATE = """<!doctype html>
@@ -954,7 +976,7 @@ TEMPLATE = """<!doctype html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
     <title>{title}</title>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/vendor/gsap-3.15.0.min.js"></script>
     <style>
       /* Fontlar projede: render internete bağlı kalmasın (Türkçe harfler latin-ext'te) */
       @font-face {{ font-family: "Anton"; font-weight: 400; font-display: block;
@@ -1083,14 +1105,23 @@ def render(cfg):
     # KOMUR_OUT ayarlıysa videolar oraya (Windows: D:\Kömür Video), yoksa out/
     out = Path(os.environ.get("KOMUR_OUT") or ROOT / "out")
     out.mkdir(parents=True, exist_ok=True)
-    hf = [shutil.which("npx") or "npx", "--yes", "hyperframes@0.9.40"]  # which: Windows'ta npx.cmd bulur
+    hf = [shutil.which("npx") or "npx", "--yes", "hyperframes@0.9.104"]  # tested Windows render release
     chk = subprocess.run(hf + ["check"], cwd=ROOT, capture_output=True, text=True)
     if chk.returncode != 0:
         raise SystemExit(chk.stdout[-3000:] + chk.stderr[-1000:])
     mp4 = out / f"{slug}.mp4"
     subprocess.run(hf + ["render", "-o", str(mp4)], cwd=ROOT, check=True, capture_output=True)
-    run("ffmpeg", "-y", "-ss", str(cfg.get("cover_at", 2.0)), "-i", mp4, "-frames:v", "1",
-        out / f"{slug}-kapak.png")
+    length = duration(mp4)
+    if not math.isfinite(length) or length <= 0:
+        raise ValueError('Render edilmiş videonun süresi okunamadı.')
+    requested = cfg.get('cover_at', 2.0)
+    if type(requested) not in (int, float) or not math.isfinite(requested) or requested < 0:
+        raise ValueError('Geçersiz kapak zamanı.')
+    cover_at = min(requested, max(0., length - .08))
+    cover = out / f"{slug}-kapak.png"
+    run("ffmpeg", "-y", "-ss", str(cover_at), "-i", mp4, "-frames:v", "1", cover)
+    if not cover.is_file() or not cover.stat().st_size:
+        raise ValueError('Kapak resmi oluşturulamadı.')
     write_post(cfg, out)
     for f in TMP.iterdir():
         if f.is_file() and f.name not in KEEP:
@@ -1100,8 +1131,11 @@ def render(cfg):
 
 def load_config(path):
     """scenes.json'u okur; görsel dünya geçersizse ses (ElevenLabs kredisi) üretilmeden durur."""
-    cfg = json.loads(Path(path).read_text(encoding="utf-8"))
-    errors = narration.validate(cfg) + supporting.validate(cfg,root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0]
+    cfg = check_scenes.public_config(json.loads(Path(path).read_text(encoding="utf-8")))
+    root_errors = check_scenes.validate_root(cfg)
+    if root_errors:
+        raise ValueError('\n'.join(root_errors))
+    errors = check_scenes.validate_slug(cfg) + check_scenes.validate_scenes(cfg['scenes'])[0] + narration.validate(cfg) + supporting.validate(cfg,root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg)
     if errors:
         raise ValueError('\n'.join(errors))
     try:

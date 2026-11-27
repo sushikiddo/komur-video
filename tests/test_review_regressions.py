@@ -111,6 +111,8 @@ def test_render_cleanup_preserves_preview_directories(tmp_path,monkeypatch):
     history.mkdir(parents=True)
     (history/'keep').write_text('history')
     monkeypatch.setattr(build.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=0,stdout='',stderr=''))
+    monkeypatch.setattr(build,'duration',lambda path:3.)
+    monkeypatch.setattr(build,'run',lambda *args:Path(args[-1]).write_bytes(b'cover'))
     build.render({'slug':'99-test'})
     assert (live/'preview.mp3').read_bytes()==b'audio'
     assert (history/'keep').read_text()=='history'

@@ -38,11 +38,13 @@ def test_save_draft_warns_when_title_similar_to_previous(pipeline_env, monkeypat
         ("Video 04: Başka", json.dumps({"title": "Tamamen Alakasız Bir Konu Burada"})),
     ])
     pipe = Pipeline(pipeline_env, sync=True)
-    res = pipe.save_draft({"slug": "06-x", "title": "Claude Code Kotası Nasıl Kurtarılır?", "scenes": []})
+    data=json.loads(_write_draft(pipeline_env,"Claude Code Kotası Nasıl Kurtarılır?","06-x").read_text(encoding='utf-8'))
+    res = pipe.save_draft(data)
     assert any("Konu son videolardan birine çok benziyor: 'Claude Code Kotası Nasıl Kurtarılır'" in w
                for w in res["warnings"])
     assert res["warnings"] == pipe.status()["warnings"]
-    res = pipe.save_draft({"slug": "06-x", "title": "Bambaşka Bir Hikâye", "scenes": []})
+    data['title']='Bambaşka Bir Hikâye'
+    res = pipe.save_draft(data)
     assert not any("benziyor" in w for w in res["warnings"])
 
 
@@ -50,7 +52,8 @@ def test_similar_title_excludes_current_video_itself(pipeline_env, monkeypatch):
     monkeypatch.setattr(procs, "video_commits", lambda: [
         ("Video 06: Aynı", json.dumps({"title": "Aynı Başlık Yeniden Render"}))])
     pipe = Pipeline(pipeline_env, sync=True)
-    res = pipe.save_draft({"slug": "06-x", "title": "Aynı Başlık Yeniden Render", "scenes": []})
+    data=json.loads(_write_draft(pipeline_env,"Aynı Başlık Yeniden Render","06-x").read_text(encoding='utf-8'))
+    res = pipe.save_draft(data)
     assert not any("benziyor" in w for w in res["warnings"])
 
 
@@ -74,6 +77,9 @@ def test_start_preview_only_when_ready(pipeline_env, monkeypatch):  # noqa: F811
     assert called == [pipeline_env / "app" / "draft" / "scenes.json"]
     st = pipe.status()
     assert st["state"] == "ready" and st["preview"]["state"] == "ready" and st["preview"]["version"] == 1
+    pipe._status['state']='done'
+    assert pipe.start_preview() is True  # a finished video can still audition its cached take
+    assert pipe.status()['state']=='done'
 
 
 def test_preview_failure_sets_error_not_state(pipeline_env, monkeypatch):  # noqa: F811

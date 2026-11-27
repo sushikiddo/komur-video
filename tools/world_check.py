@@ -34,7 +34,7 @@ def main(world: str, fixture: str = "demo_timed") -> int:
     subprocess.run([sys.executable, str(ROOT / "tools" / "world_preview.py"), world, fixture], check=True,
                    capture_output=True)
     npx = shutil.which("npx") or "npx"
-    subprocess.run([npx, "--yes", "hyperframes@0.9.40", "check"], cwd=ROOT, capture_output=True)
+    subprocess.run([npx, "--yes", "hyperframes@0.9.104", "check"], cwd=ROOT, capture_output=True)
     report = max(glob.glob(str(ROOT / ".hyperframes/artifacts/checks/*.json")), key=os.path.getmtime)
     seen, bad = set(), 0
     for f in findings(json.load(open(report, encoding="utf-8"))):

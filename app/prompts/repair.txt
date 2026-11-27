@@ -4,3 +4,5 @@ Doğal anlatım: eksik tone/etiket hata değildir. Asgari ton, tepki, hareket ko
 
 Hikâye/sahne hataları story, hooks, hook_index, beat, support veya blocking ile ilgiliyse yalnız hatalı alanları aşağıdaki sözleşmeyle onar. Yerel medya bulunamıyorsa kanıt uydurma; açıkça etiketli açıklayıcı diyagram kullan. Metin değişince support.at_word/reveal_word bağlantılarını yeniden hesapla; seçili açılışın hooks metni/head'i ile ilk sahneyi eşitle ve konuşma değiştiyse voice_take'i kaldır. Sağlam görselleri, diğer sahneleri ve eski alanları koru. Bu rehber sağlam metni baştan yazma talimatı değildir.
 {storyguide}
+
+{brandguide}

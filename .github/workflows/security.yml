@@ -1,0 +1,26 @@
+name: Repository security
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secret-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out full history without persisted credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test redaction and detection
+        run: python3 -m unittest discover -s tests -p test_secret_guard.py
+      - name: Scan current repository files
+        run: python3 tools/secret_guard.py --tree
+      - name: Scan all reachable history
+        run: python3 tools/secret_guard.py --history

@@ -5,11 +5,13 @@
 from __future__ import annotations
 
 import json
+import mimetypes
 import re
 import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import composition_preview
 
 STATIC = Path(__file__).resolve().parent / "static"
 PORT = 8765
@@ -32,6 +34,18 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
         def log_message(self, *args) -> None:  # konsolu sessiz tut
             pass
 
+        def end_headers(self):
+            self.send_header('X-Content-Type-Options','nosniff')
+            self.send_header('Referrer-Policy','no-referrer')
+            self.send_header('X-Frame-Options','SAMEORIGIN')
+            if urllib.parse.urlsplit(self.path).path=='/':
+                self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'")
+            super().end_headers()
+
+        def _local_host(self):
+            port=self.server.server_address[1]
+            return self.headers.get('Host') in (f'127.0.0.1:{port}',f'localhost:{port}')
+
         def _json(self, data: dict, code: int = 200) -> None:
             body = json.dumps(data, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
@@ -50,6 +64,7 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             return data
 
         def do_GET(self) -> None:
+            if not self._local_host():return self.send_error(403,'Local host required')
             path = urllib.parse.urlsplit(self.path).path
             if path == "/":
                 body = (STATIC / "index.html").read_bytes()
@@ -58,6 +73,16 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+            elif path == '/favicon.ico':
+                self.send_response(204);self.end_headers()
+            elif path in ('/static/studio.css','/static/studio.js'):
+                self._send_file(STATIC/Path(path).name)
+            elif path.startswith('/static/fonts/'):
+                name=path.rsplit('/',1)[-1]
+                if not re.fullmatch(r'[a-z0-9-]+\.woff2',name):return self.send_error(404)
+                file=pipeline.root/'assets/fonts'/name
+                if not file.is_file():return self.send_error(404)
+                self._send_file(file)
             elif path == "/api/status":
                 self._json(pipeline.status())
             elif path == "/preview.mp3":
@@ -75,10 +100,24 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 file = _media_file(STATIC/'worlds',path.split('/',2)[2])
                 if file is None: return self.send_error(404)
                 self._send_file(file)
+            elif path.startswith('/voice-take/'):
+                match=re.fullmatch(r'/voice-take/([a-f0-9]{32})\.mp3',path)
+                file=pipeline.take_file(match[1]) if match else None
+                if file is None:return self.send_error(404)
+                self._send_file(file)
+            elif path.startswith('/draft-preview/'):
+                match=re.fullmatch(r'/draft-preview/([a-f0-9]{32})/(.+)',path)
+                if not match:return self.send_error(404)
+                page=composition_preview.page_file(pipeline.root,f'/draft-preview/{match[1]}/index.html')
+                if page is None:return self.send_error(404)
+                file=page if match[2]=='index.html' else composition_preview.asset_file(pipeline.root,match[2])
+                if file is None:return self.send_error(404)
+                self._send_file(file)
             else:
                 self.send_error(404)
 
         def do_POST(self) -> None:
+            if not self._local_host():return self.send_error(403,'Local host required')
             # Başka bir sitenin tarayıcı üzerinden istek atıp render (kredi) başlatmasını engelle:
             # yalnızca JSON (tarayıcı CORS ön kontrolü yapar) ve kendi adresimizden gelen istekler.
             origin = self.headers.get("Origin")
@@ -119,8 +158,14 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 scenes = data.get("scenes")
                 if not isinstance(scenes, dict):
                     return self._json({"ok": False, "message": "Geçersiz senaryo."}, 400)
-                res = pipeline.save_draft(scenes)
-                return self._json(res, 409 if res.get("message") == "meşgul" else 400 if not res.get("ok") and res.get("message") else 200)
+                res = pipeline.save_draft(scenes,base_revision=data['base_revision']) if 'base_revision' in data else pipeline.save_draft(scenes)
+                return self._json(res, 409 if res.get("message") == "meşgul" or res.get('conflict') else 400 if not res.get("ok") and res.get("message") else 200)
+            elif path == '/api/visual-preview':
+                res=pipeline.visual_preview()
+                return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
+            elif path == '/api/restore':
+                res=pipeline.restore_draft(data.get('id'))
+                return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
             elif path == '/api/hook':
                 index = data.get('index')
                 if type(index) is not int:
@@ -171,7 +216,7 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             else:
                 self.send_response(200)
             length = end - start + 1
-            self.send_header("Content-Type", MEDIA_TYPES[file.suffix.lower()])
+            self.send_header("Content-Type", MEDIA_TYPES.get(file.suffix.lower()) or mimetypes.guess_type(file.name)[0] or 'application/octet-stream')
             self.send_header("Accept-Ranges", "bytes")
             self.send_header("Cache-Control", "no-store")  # aynı slug yeniden render edilince eskisi görünmesin
             self.send_header("Content-Length", str(length))

@@ -36,6 +36,24 @@
     "good": "Uygun gerçek yerel kayıt varsa assets altındaki var olan dosyayı kullan ve bilinen kaynağı credit alanında belirt. Kayıt yoksa title: 'Açıklayıcı model' olan flow diyagramı kur. Başlık 'YANLIŞ KLASÖR', etiketler 'KONUMU KONTROL ET' ve 'SONRA ÇALIŞTIR' ile ses kapalıyken de ana düşünce anlaşılsın."
   },
   {
+    "topic": "Tek olay, sahnelenen eylem ve sıcak callback",
+    "bad": "Sahne 1: roket ikonu. Sahne 2: telefon ikonu. Sahne 3: başarı grafiği. Kömür her sahnede zıplasın, bir kez de gülsün.",
+    "why": "Birbiriyle ilişkisi olmayan nesneler olay oluşturmuyor. Hareket ve duygu kota olarak ekleniyor; başarı grafiği veri olmadan kanıt gibi görünüyor.",
+    "good": "Konuşma: 'Dosya açık. Ama cevap onu görmüyor. Bir bakalım: bu pencere açık dosyayı, bu sınır verilen bağlamı gösteriyor. Dosya sınırın dışında kalmış. Kapıyı tırmalamak yetmiyor; dosyayı bağlama eklemek gerekiyor. Şimdi aynı dosya içeride. Mesele dosyayı açmak değil, doğru yere vermek.' Bu açıklayıcı örnekte dosya aynı nesne olarak sürer. İlk önemli beat: stage {set:'desk',prop:'file',action:'inspect',emotion:'curious',shot:'medium',caption:'Açıklayıcı model'}. Deneme: aynı desk/file, action:'try', emotion:'thinking', shot:'close'. Cevap: aynı desk/file, action:'resolve', emotion:'pleased', shot:'medium'. Sınır mekanizması gerektiğinde etiketli support boundary diyagramıyla anlatılır; aynı sahneye ayrıca bg dosya ikonu eklenmez. Kapanış dosyanın baştaki yerini yeni anlamıyla hatırlatır. Gerçek bir ürün testi yapıldığı iddia edilmez."
+  },
+  {
+    "topic": "Konuşma ritmi ve anlamlı duraklama",
+    "bad": "İşte… şimdi… müthiş! Vay be! Sonra… inanılmaz! Şaşırdın mı? Her sahneye üç nokta ve heyecan etiketi koy.",
+    "why": "Duraklama düşünceye bağlı değil; aynı uzunlukta kopuk vuruşlar sesin doğal duyulacağını garanti etmez.",
+    "good": "'Lamba yanmıyor. Ampul mü bozuk? Önce kutudaki anahtara bakalım; kablo doğru yere bağlı değil. Tamam, şimdi yandı.' Kısa gözlem, soru, biraz uzun açıklama ve kısa rahatlama aynı olayı taşır. Kömür ampulü incelerken meraklı, kabloyu fark edince düşünceli, sonuçta sakin bir memnuniyet içindedir. Ünlem veya ses etiketi şart değil. pause_after soru sonundaki gerçek duraklamayı koruyabilir; sese yeni bekleme eklediği iddia edilmez."
+  },
+  {
+    "topic": "Tanınabilir görünüm ve bilinçli görsel seçimi",
+    "bad": "Gece geçen videoda kullanıldı; bu kez konusu ne olursa olsun rastgele neon seç. Her cümlede yeni büyük ikon çıkar.",
+    "why": "Son kullanım bir yasak değil. Rastgele değişiklikler kanal kimliğini ve aynı olayın devamlılığını zayıflatıyor.",
+    "good": "Bir dosyanın yanlış yere gitmesini anlatırken atolye veya gece ana görünümü kullanılabilir; önceki videoda kullanılmış olması engel değildir. Tek dosya ve konum değişimi hikâyeyi taşır. İncelenecek örnekte muze de uygun olabilir. Diğer 26 dünya olay gerektirirse seçilebilir. Konuyu anlatmayan dekor, ikon ve efekt eklenmez."
+  },
+  {
     "topic": "Ölçülü sonuç ve CTA",
     "bad": "Bu açılış kesin viral olur. Takip et, beğen, kaydet ve yorumlara EVET yaz.",
     "why": "Verisiz başarı iddiası var ve kapanış anlatılan soruyu cevaplamıyor.",

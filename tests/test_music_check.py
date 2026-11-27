@@ -45,4 +45,6 @@ def test_prompts_know_music():
 
 def test_review_screen_has_editable_music_field():
     html = (PROJECT_ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    assert '/static/studio.js' in html
+    html += (PROJECT_ROOT / 'app/static/studio.js').read_text(encoding='utf-8')
     assert 'id="musicField"' in html and "renderMusic" in html and "draft.music" in html

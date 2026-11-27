@@ -5,6 +5,7 @@ Oluşan hataları ve uyarıları standart formatta raporlar.
 """
 
 import json
+import copy
 import os
 from pathlib import Path
 import re
@@ -142,11 +143,40 @@ def validate_output_slug(data, file_path=None):
     return warnings
 
 
+def validate_scene_ids(scenes):
+    """IDs are embedded in HTML and timeline selectors: accept only safe, unique names."""
+    if not isinstance(scenes, list) or not scenes:
+        return ["HATA: scenes boş olmayan bir liste olmalı."]
+    errors, seen = [], set()
+    for idx, scene in enumerate(scenes):
+        ident = scene.get('id') if isinstance(scene, dict) else None
+        if not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_-]{0,79}', ident):
+            errors.append(f"HATA: [sahne_{idx + 1}] Geçersiz sahne kimliği; harfle başlayan en fazla 80 harf/rakam/alt çizgi/tire kullan.")
+        elif ident in seen:
+            errors.append(f"HATA: [{ident}] Aynı 'id' birden fazla sahnede kullanılmış.")
+        else:
+            seen.add(ident)
+    return errors
+
+
+def public_config(data):
+    """Drop derived render metadata from old or externally supplied drafts."""
+    data=copy.deepcopy(data)
+    containers=[data] if isinstance(data,dict) else []
+    if isinstance(data,dict) and isinstance(data.get('scenes'),list):
+        containers.extend(s for s in data['scenes'] if isinstance(s,dict))
+    for item in containers:
+        for key in list(item):
+            if str(key).startswith('_'):del item[key]
+    return data
+
+
 def validate_scenes(scenes):
     """Sahneleri tek tek gezerek zorunlu alan, id tekilliği ve metin kurallarını denetler."""
-    errors = []
+    errors = validate_scene_ids(scenes)
     warnings = []
-    seen_ids = set()
+    if not isinstance(scenes, list):
+        return errors, warnings
 
     for idx, scene in enumerate(scenes):
         if not isinstance(scene, dict):
@@ -173,13 +203,6 @@ def validate_scenes(scenes):
 
         if "text" not in scene or not scene["text"]:
             errors.append(f"HATA: {id_label} 'text' alanı bulunamadı veya boş.")
-
-        # 4. Kontrol: Aynı id birden fazla sahnede var mı?
-        if scene_id is not None:
-            if scene_id in seen_ids:
-                errors.append(f"HATA: [{scene_id}] Aynı 'id' birden fazla sahnede kullanılmış.")
-            else:
-                seen_ids.add(scene_id)
 
         # 5. Kontrol: rakamlar ekranda kalır, seste yazıyla okunur (sayi.py); yalnız sıra sayısı ("1. adım")
         # yanlış okunur ("bir. adım"), onu yazıyla yazdır (Birinci adım).
@@ -494,8 +517,10 @@ def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=(
     import supporting
     import blocking
     import storytelling
+    import direction
     errors.extend(supporting.validate(data))
     errors.extend(blocking.validate(data))
+    errors.extend(direction.validate(data))
     story_errors, story_warnings = storytelling.validate(data)
     errors.extend(story_errors)
     warnings.extend(story_warnings)

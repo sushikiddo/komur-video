@@ -35,7 +35,7 @@ class FakePipeline:
     def start_render(self) -> bool:
         return not self.busy
 
-    def save_draft(self, scenes: dict) -> dict:
+    def save_draft(self, scenes: dict, *, base_revision=None) -> dict:
         return {"ok": True, "errors": [], "warnings": []}
 
 
@@ -138,3 +138,64 @@ def test_world_preview_serves_only_bundled_images(served,tmp_path,monkeypatch):
         with pytest.raises(urllib.error.HTTPError) as error:
             urllib.request.urlopen(base+'/world-preview/'+name)
         assert error.value.code==404
+
+
+def test_foreign_host_cannot_read_local_draft(served):
+    base,_,_=served
+    req=urllib.request.Request(base+'/api/status',headers={'Host':'attacker.example'})
+    with pytest.raises(urllib.error.HTTPError) as error:urllib.request.urlopen(req)
+    assert error.value.code==403
+
+
+def test_studio_has_security_headers(served):
+    base,_,_=served
+    with urllib.request.urlopen(base+'/') as response:
+        assert response.headers['X-Content-Type-Options']=='nosniff'
+        assert "script-src 'self'" in response.headers['Content-Security-Policy']
+        assert response.headers['X-Frame-Options']=='SAMEORIGIN'
+
+
+def test_studio_routes_serve_only_scoped_media(served,tmp_path):
+    base,pipe,_=served;pipe.root=tmp_path
+    key='a'*32
+    folder=tmp_path/'.build/visual-previews'/key;folder.mkdir(parents=True)
+    (folder/'index.html').write_text('<p>rehearsal</p>')
+    assets=tmp_path/'assets/support';assets.mkdir(parents=True)
+    (assets/'proof.png').write_bytes(b'png')
+    raw=tmp_path/'raw.mp3';raw.write_bytes(b'cached take')
+    approved=[]
+    def take(ident):
+        approved.append(ident)
+        return raw if ident==key else None
+    pipe.take_file=take
+    with urllib.request.urlopen(base+f'/voice-take/{key}.mp3') as response:
+        assert response.read()==b'cached take'
+    with urllib.request.urlopen(base+f'/draft-preview/{key}/index.html') as response:
+        assert response.headers['Content-Type'].startswith('text/html')
+    with urllib.request.urlopen(base+f'/draft-preview/{key}/assets/support/proof.png') as response:
+        assert response.read()==b'png'
+    for path in (f'/voice-take/{"b"*32}.mp3','/voice-take/..%2F.env',
+                 f'/draft-preview/{key}/..%2F.env',f'/draft-preview/{key}/assets/%2e%2e/.env',
+                 f'/draft-preview/{"b"*32}/index.html',f'/draft-preview/{key}/assets/voice.m4a'):
+        with pytest.raises(urllib.error.HTTPError) as error:urllib.request.urlopen(base+path)
+        assert error.value.code==404
+    assert approved==[key,'b'*32]
+
+
+def test_studio_actions_preserve_conflict_and_origin_contract(served):
+    base,pipe,_=served;calls=[]
+    def save(data,base_revision=None):
+        calls.append((data,base_revision))
+        return {'ok':False,'conflict':True,'message':'changed'}
+    pipe.save_draft=save
+    with pytest.raises(urllib.error.HTTPError) as error:
+        _post(base+'/api/save',{'scenes':{'title':'x'},'base_revision':'old'})
+    assert error.value.code==409 and calls==[({'title':'x'},'old')]
+    pipe.restore_draft=lambda ident:{'ok':ident=='known'}
+    with _post(base+'/api/restore',{'id':'known'}) as response:assert json.loads(response.read())['ok']
+    pipe.visual_preview=lambda:{'ok':True,'timing':'estimated'}
+    with _post(base+'/api/visual-preview') as response:assert json.loads(response.read())['timing']=='estimated'
+    request=urllib.request.Request(base+'/api/restore',data=b'{"id":"known"}',
+        headers={'Content-Type':'application/json','Origin':'https://evil.example'})
+    with pytest.raises(urllib.error.HTTPError) as error:urllib.request.urlopen(request)
+    assert error.value.code==403

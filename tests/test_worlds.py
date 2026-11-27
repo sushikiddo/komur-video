@@ -153,7 +153,7 @@ def test_clipped_cards_do_not_clip_lie_stamp():
 def test_load_config_rejects_unknown_world_before_voice(tmp_path):
     import build
     p = tmp_path / "scenes.json"
-    p.write_text('{"world": "termnial", "scenes": []}', encoding="utf-8")
+    p.write_text('{"title":"Test", "slug":"99-test", "world": "termnial", "scenes": [{"id":"one", "head":["A","B"], "text":"Merhaba."}]}', encoding="utf-8")
     with pytest.raises(SystemExit):
         build.load_config(p)
 

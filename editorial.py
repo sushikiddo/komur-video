@@ -1,0 +1,109 @@
+"""Local, advisory measurements. Schema validation stays with storytelling et al.
+
+These checks cannot judge whether a story is true, natural, funny or successful.
+They expose observable signals so an operator can review them before production.
+"""
+from __future__ import annotations
+
+from collections import Counter
+import re
+
+import narration
+import tones
+
+_FILLERS = ('işte', 'aslında', 'tam da bu noktada', 'ama asıl ilginç olan',
+            'peki ya', 'vay be', 'hadi gelin', 'sonuç olarak')
+_CLAIMS = re.compile(
+    r'\bben\s+(?:dün\s+)?(?:denedim|yaptım|kullandım|uğraştım|gördüm)\b'
+    r'|\b(?:saatlerce uğraştım|biz denedik|test ettim)\b'
+    r'|\b\d+(?:[.,]\d+)?\s*kat\b|%\s*\d+'
+    r'|\b(?:kesin viral|kesin tutar|en doğal|kazanan (?:hook|açılış))\b'
+)
+
+
+def review(cfg) -> dict:
+    """Return non-blocking pass/warn checks, scene notes and a speech estimate.
+
+    Estimate assumes 150 displayed words/minute; it is not measured audio length.
+    Missing optional fields in legacy drafts invite review, never invalidate them.
+    """
+    cfg = cfg if isinstance(cfg, dict) else {}
+    raw_scenes = cfg.get('scenes')
+    scenes = [s for s in raw_scenes if isinstance(s, dict)] if isinstance(raw_scenes, list) else []
+    texts = [s.get('text') if isinstance(s.get('text'), str) else '' for s in scenes]
+    counts = [len(narration.words(text)) for text in texts]
+    checks, notes = [], []
+
+    def note(scene, kind, message):
+        notes.append({'scene': scene, 'kind': kind, 'message': message})
+
+    def check(identifier, label, warned):
+        checks.append({'id': identifier, 'label': label, 'state': 'warn' if warned else 'pass'})
+
+    def sid(index):
+        value = scenes[index].get('id')
+        return value if isinstance(value, str) else str(index + 1)
+
+    opening = counts[0] if counts else 0
+    opening_warn = not 1 <= opening <= 16
+    check('opening', f'Açılış: {opening} kelime (kısa açılış için 1–16)', opening_warn)
+    if opening_warn:
+        note(sid(0) if scenes else None, 'opening',
+             f'İlk sahne {opening} kelime. Tek somut olayı kısa bir cümleyle açmayı gözden geçir; bu bir üslup önerisidir.')
+
+    story = cfg.get('story')
+    story = story if isinstance(story, dict) else {}
+    promise = story.get('promise')
+    payoff_id = story.get('payoff_scene')
+    payoff = next((s for s in scenes if s.get('id') == payoff_id), None) if isinstance(payoff_id, str) else None
+    promise_ok = (isinstance(promise, str) and bool(promise.strip()) and payoff is not None
+                  and isinstance(payoff.get('text'), str) and bool(payoff['text'].strip()))
+    check('promise_payoff', 'Vaat ve dolu cevap sahnesi bağlantısı', not promise_ok)
+    note(payoff_id if payoff is not None else None, 'promise_payoff',
+         'Vaat bir cevap sahnesine bağlı; cevabın gerçekten açılıştaki soruyu karşıladığını okuyarak kontrol et.'
+         if promise_ok else 'Vaat/cevap bağlantısı tanımlı değil. Eski taslak için zorunlu değildir; açılışın cevabını elle kontrol et.')
+
+    long_clauses = []
+    for i, text in enumerate(texts):
+        lengths = [len(narration.words(part)) for part in re.split(r'[.!?…;,:]+', tones.strip_tags(text)) if part.strip()]
+        if lengths and max(lengths) > 24:
+            long_clauses.append(i)
+            note(sid(i), 'clauses', f'Noktalama arası en uzun parça {max(lengths)} kelime. Tek nefeste söylenmesini kontrol et; anlam değişiyorsa böl.')
+    check('clauses', 'Noktalama arası parçalar en çok 24 kelime', bool(long_clauses))
+
+    lowered = [narration.lower(tones.strip_tags(text)) for text in texts]
+    repeated = [f for f in _FILLERS if sum(len(re.findall(r'\b' + re.escape(f) + r'\b', t)) for t in lowered) >= 2]
+    starts = Counter(' '.join(re.findall(r'\w+', t)[:3]) for t in lowered if len(re.findall(r'\w+', t)) >= 3)
+    formulas = [start for start, count in starts.items() if count >= 3]
+    check('repetition', 'Tekrarlanan dolgu/geçiş ve sahne başlangıçları', bool(repeated or formulas))
+    if repeated or formulas:
+        note(None, 'repetition', 'Konuşmada tekrar: ' + ', '.join(repeated + formulas)
+             + '. Olayı ilerletmiyorsa sadeleştir; gerekli tekrar/callback korunabilir.')
+
+    def supported(scene):
+        support = scene.get('support')
+        if isinstance(support, dict) and support.get('kind') in ('diagram', 'image', 'video'):
+            return True
+        stage = scene.get('stage')
+        return (isinstance(stage, dict) and stage.get('prop') not in (None, 'none')
+                and stage.get('action') in ('inspect', 'point', 'try', 'react', 'resolve'))
+
+    important = [s for s in scenes if s.get('beat') in ('proof', 'reveal', 'payoff')]
+    missing = [s for s in important if not supported(s)]
+    visible_warn = bool(missing) or not any(supported(s) for s in scenes)
+    check('visible_action', 'Önemli anlatımda eylem veya açıklayıcı destek', visible_warn)
+    for scene in missing:
+        note(scene.get('id'), 'visible_action', 'Bu önemli beat için nesneyle eylem, etiketli model veya ilgili yerel görseli gözden geçir. Arka plan ikonu tek başına açıklama sayılmaz.')
+    if visible_warn and not missing:
+        note(None, 'visible_action', 'Açıklayıcı destek veya nesneyle eylem görünmüyor. Eski taslak geçerlidir; önemli değişimi ses kapalıyken de anlaşılır kılmayı kontrol et.')
+
+    claims = []
+    for i, text in enumerate(lowered):
+        if _CLAIMS.search(text):
+            claims.append(i)
+            note(sid(i), 'truthfulness', 'Kişisel deneyim, ölçüm veya başarı iddiası sinyali var. Kaydı/kaynağı elle doğrula; yoksa etiketli örnek veya ölçülü ifadeye dönüştür. Bu kontrol doğruluğa karar vermez.')
+    check('truthfulness', 'Kaynak gerektiren konuşma kalıpları', bool(claims))
+    note(None, 'estimate', 'Süre tahmini 150 kelime/dakika varsayar; dinlenmiş veya ölçülmüş ses değildir. Hazırlık kontrolleri doğallık, mizah ya da izlenme başarısı puanlamaz.')
+    word_count = sum(counts)
+    return {'checks': checks, 'notes': notes, 'word_count': word_count,
+            'estimated_seconds': round(word_count / 2.5, 1)}

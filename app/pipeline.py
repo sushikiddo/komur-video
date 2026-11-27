@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import math
 from pathlib import Path
 import re
 import shutil
@@ -24,6 +25,12 @@ import supporting
 import blocking
 import engagement
 import media_store
+import direction
+import brand
+import editorial
+import draft_store
+import composition_preview
+import check_scenes
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
 
@@ -51,6 +58,10 @@ class Pipeline:
                 draft_data = json.loads(draft_file.read_text(encoding="utf-8"))
             except Exception:
                 draft_data = None
+        try:
+            draft_store.remember(draft_file,'Açılan taslak')
+        except (OSError,ValueError):
+            pass
 
         self._status: dict = {
             "state": "ready" if isinstance(draft_data, dict) and draft_data.get("scenes") else "idle",
@@ -177,7 +188,7 @@ class Pipeline:
         except Exception:
             pass
         nn = self._nn_of(slug)
-        res = procs.run_check(path, banned=self._banned(nn), banned_styles=self._banned_styles(nn),
+        res = procs.run_check(path, banned=[], banned_styles=self._banned_styles(nn),
                               require_world=True)
         previous = []
         for subject, content in procs.video_commits():
@@ -212,13 +223,22 @@ class Pipeline:
         st = copy.deepcopy(self._status)  # iş parçacığı listeleri değiştirirken güvenli kopya
         st["out_ok"] = self.out_dir().is_dir()
         banned = self._banned(self._nn_of(slug_of(st.get("draft"))))
-        st["worlds"] = [{"id": w.id, "name": w.name, "allowed": w.id not in banned} for w in worlds.WORLDS.values()]
+        st["worlds"] = [{"id": w.id, "name": w.name, "allowed": True, 'recent':w.id in banned,
+                         'recommended':w.id in brand.recommended_worlds()} for w in worlds.WORLDS.values()]
         st["styles"] = [{"id": x.id, "name": x.name} for x in styles.STYLES.values()]
         st["tones"] = [{"id": t, "tag": tones.TONES[t], "desc": tones.TONE_DESC[t]} for t in tones.TONES]
         st["dirty_scenes"] = self.check_dirty_scenes()
         st['story_options'] = {'series': storytelling.SERIES, 'beats': storytelling.BEATS,
                                'kinds': supporting.KINDS, 'models': supporting.MODELS, 'blocking': blocking.MODES}
         st['engagement'] = self.measurements()
+        draft_path=self.draft_dir/'scenes.json'
+        # The revision must describe this response's draft, even during a disk save.
+        st['draft_revision']=draft_store.revision_of(st['draft']) if isinstance(st.get('draft'),dict) else None
+        st['history']={'revisions':draft_store.versions(draft_path)}
+        st['readiness']=editorial.review(st.get('draft') or {})
+        st['brand']=brand.summary()
+        st['direction_options']={'sets':direction.SETS,'props':direction.PROPS,'actions':direction.ACTIONS,
+                                 'emotions':direction.EMOTIONS,'shots':direction.SHOTS}
         draft = st.get("draft")
         if isinstance(draft, dict) and not narration.validate(draft) and draft.get("engine") == "elevenlabs":
             st["preview"]["takes"] = voice_cache.list_takes(self.root / ".voice-cache", build.voice_request(draft))
@@ -257,19 +277,29 @@ class Pipeline:
             if p not in self._status["reverted"]:
                 self._status["reverted"].append(p)
 
-    def save_draft(self, scenes: dict) -> dict:
+    def save_draft(self, scenes: dict, *, base_revision=None) -> dict:
         if not self.lock.acquire(blocking=False):
             return {"ok": False, "message": "meşgul"}
         try:
+            if base_revision is not None and (not isinstance(base_revision,str) or base_revision!=draft_store.revision(self.draft_dir/'scenes.json')):
+                return {'ok':False,'conflict':True,'message':'Taslak başka bir sekmede değişti. Düzenlemen korunuyor; güncel sürümü kontrol et.'}
             return self._save_draft_locked(scenes)
+        except (OSError,ValueError) as exc:
+            return {'ok':False,'message':f'Taslak kaydedilemedi: {exc}'}
         finally:
             self.lock.release()
 
     def _save_draft_locked(self, scenes: dict) -> dict:
+        scenes=check_scenes.public_config(scenes)
         committed = self.read_committed()
         fixed = core.apply_fixed(scenes, committed)
+        if 'cover_at' in scenes:
+            cover=scenes['cover_at']
+            if type(cover) not in (int,float) or not math.isfinite(cover) or not 0<=cover<=600:
+                return {'ok':False,'errors':['Kapak zamanı 0–600 saniye arasında olmalı.'],'warnings':[],'message':'Kapak zamanını düzelt.'}
+            fixed['cover_at']=cover
         synced = core.sync_say(fixed)
-        delivery_errors = narration.validate(synced) + supporting.validate(synced, root=self.root) + blocking.validate(synced) + storytelling.validate(synced)[0]
+        delivery_errors = check_scenes.validate_scene_ids(synced.get('scenes')) + narration.validate(synced) + supporting.validate(synced, root=self.root) + blocking.validate(synced) + storytelling.validate(synced)[0] + direction.validate(synced)
         if delivery_errors:
             return {"ok": False, "errors": delivery_errors, "warnings": [], "message": "Anlatım ayarlarını düzelt."}
         old = self._status.get("draft")
@@ -280,14 +310,42 @@ class Pipeline:
             synced.pop("voice_take", None)  # structural check below reports malformed scenes
         draft_path = self.draft_dir / "scenes.json"
         draft_path.parent.mkdir(parents=True, exist_ok=True)
-        draft_path.write_text(json.dumps(synced, ensure_ascii=False, indent=2), encoding="utf-8")
+        draft_store.save(draft_path,synced)
 
         check_res = self._check(draft_path)
         self._status["draft"] = synced
         self._status["errors"] = check_res.get("errors", [])
         self._status["warnings"] = check_res.get("warnings", [])
+        self._status['state']='ready'
         self._status["preview"] = {"state": "idle", "message": "", "version": self._status["preview"]["version"]}
-        return check_res
+        return {**check_res,'draft_revision':draft_store.revision(draft_path)}
+
+    def restore_draft(self, ident) -> dict:
+        if not self.lock.acquire(blocking=False):return {'ok':False,'message':'meşgul'}
+        try:
+            data=draft_store.load(self.draft_dir/'scenes.json',ident)
+            return self._save_draft_locked(data)
+        except (OSError,ValueError) as exc:return {'ok':False,'message':str(exc)}
+        finally:self.lock.release()
+
+    def visual_preview(self) -> dict:
+        if not self.lock.acquire(blocking=False):return {'ok':False,'message':'meşgul'}
+        try:
+            data=json.loads((self.draft_dir/'scenes.json').read_text(encoding='utf-8'))
+            return composition_preview.create(data,self.root)
+        except (OSError,ValueError,KeyError,TypeError) as exc:
+            return {'ok':False,'message':f'Görsel önizleme hazırlanamadı: {exc}'}
+        finally:self.lock.release()
+
+    def take_file(self,ident):
+        if not isinstance(ident,str) or not re.fullmatch(r'[a-f0-9]{32}',ident):return None
+        data=self._status.get('draft')
+        if not isinstance(data,dict) or narration.validate(data):return None
+        try:
+            request=build.voice_request(data)
+            if ident not in {take['id'] for take in voice_cache.list_takes(self.root/'.voice-cache',request)}:return None
+            return self.root/'.voice-cache'/voice_cache.request_key(request)/ident/'raw.mp3'
+        except (KeyError,TypeError,ValueError):return None
 
     def select_hook(self, index: int) -> dict:
         if not self.lock.acquire(blocking=False):
@@ -395,7 +453,7 @@ class Pipeline:
         banned = self._banned(nn)
         banned_styles = self._banned_styles(nn)
         allowed_styles = [(x.id, x.name, x.guide) for x in styles.STYLES.values() if x.id not in banned_styles]
-        allowed = [(w.id, w.desc) for w in worlds.WORLDS.values() if w.id not in banned]
+        allowed = [(w.id, w.desc) for w in worlds.WORLDS.values()]
 
         writer_template = (self.prompts_dir / "writer.txt").read_text(encoding="utf-8")
         full_writer_prompt = core.writer_prompt(idea, nn, previous, writer_template, allowed, allowed_styles)
@@ -408,6 +466,7 @@ class Pipeline:
         task_path.write_text(full_writer_prompt, encoding="utf-8")
 
         draft_path = self.draft_dir / "scenes.json"
+        draft_store.remember(draft_path,'Yeni senaryo öncesi')
         draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
         git_before = self._snapshot()
 
@@ -590,7 +649,7 @@ class Pipeline:
         if not self.lock.acquire(blocking=False):
             return False
         draft_path = self.draft_dir / "scenes.json"
-        if self._status.get("state") != "ready" or not draft_path.exists():
+        if self._status.get("state") not in ("ready", "done") or not draft_path.exists():
             self.lock.release()
             return False
         options = options or {}

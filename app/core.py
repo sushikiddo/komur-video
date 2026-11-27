@@ -8,6 +8,7 @@ import check_scenes
 import layouts
 import tones
 import storytelling
+import brand
 
 FIXED_KEYS = ("engine", "voice", "model", "cover_at", "gap")
 
@@ -116,7 +117,8 @@ def diff_scenes(old: dict, new: dict) -> list[dict]:
     old_scenes = {s["id"]: s for s in old_scenes_list if isinstance(s, dict) and "id" in s}
     new_scenes = {s["id"]: s for s in new_scenes_list if isinstance(s, dict) and "id" in s}
 
-    compare_fields = ("head", "text", "ask", "note", "file", "title", "items", "tone")
+    compare_fields = ("head", "text", "ask", "note", "file", "title", "items", "tone",
+                      "beat", "support", "blocking", "stage", "emphasis", "pause_after")
 
     for s_id, s_old in old_scenes.items():
         if s_id not in new_scenes:
@@ -191,15 +193,21 @@ def writer_prompt(idea: str, nn: int, previous: list[str], template: str,
     prev_str = "\n".join(str(p) for p in previous) if isinstance(previous, list) else str(previous)
     worlds_str = "\n".join(f"{wid}: {desc}" for wid, desc in (worlds or []))
     styles_str = "\n".join(f"{sid}: {name} — {guide}" for sid, name, guide in (styles or []))
-    return (template.replace("{idea}", str(idea)).replace("{nn}", nn_str).replace("{previous}", prev_str)
-            .replace("{worlds}", worlds_str).replace("{styles}", styles_str)
-            .replace("{layouts}", _described(layouts.LAYOUTS, layouts.LAYOUT_DESC))
-            .replace("{komur}", _described(layouts.KOMUR, layouts.KOMUR_DESC))
-            .replace("{fx}", _described(layouts.FX, layouts.FX_DESC))
-            .replace("{cliches}", ", ".join(f"'{c}'" for c in check_scenes.CLICHES))
-            .replace("{tones}", _tones_str())
-            .replace("{tags}", _inline_tags_str())
-            .replace("{storyguide}", storytelling.training_context()))
+    return _fill_prompt(template, {
+        "idea": str(idea), "nn": nn_str, "previous": prev_str,
+        "worlds": worlds_str, "styles": styles_str,
+        "layouts": _described(layouts.LAYOUTS, layouts.LAYOUT_DESC),
+        "komur": _described(layouts.KOMUR, layouts.KOMUR_DESC),
+        "fx": _described(layouts.FX, layouts.FX_DESC),
+        "cliches": ", ".join(f"'{c}'" for c in check_scenes.CLICHES), "tones": _tones_str(),
+    })
+
+
+def _fill_prompt(template: str, values: dict[str, str]) -> str:
+    """Substitute known placeholders once; JSON and user text stay literal."""
+    context = {"storyguide": storytelling.training_context(),
+               "brandguide": brand.training_context(), "tags": _inline_tags_str(), **values}
+    return re.sub(r'\{([a-z_]+)\}', lambda m: context.get(m[1], m[0]), template)
 
 
 def _inline_tags_str() -> str:
@@ -289,7 +297,7 @@ def auditor_prompt(warnings: list[str], template: str) -> str:
     Denetçi istemini yer tutucuları doldurarak oluşturur.
     """
     warn_str = "\n".join(str(w) for w in warnings) if isinstance(warnings, list) else str(warnings)
-    return template.replace("{warnings}", warn_str).replace("{tones}", ", ".join(tones.TONES)).replace("{tags}", _inline_tags_str()).replace("{storyguide}", storytelling.training_context())
+    return _fill_prompt(template, {"warnings": warn_str, "tones": ", ".join(tones.TONES)})
 
 
 def repair_prompt(errors: list[str], template: str) -> str:
@@ -297,4 +305,4 @@ def repair_prompt(errors: list[str], template: str) -> str:
     Onarım istemini yer tutucuları doldurarak oluşturur.
     """
     err_str = "\n".join(str(e) for e in errors) if isinstance(errors, list) else str(errors)
-    return template.replace("{errors}", err_str).replace("{tones}", ", ".join(tones.TONES)).replace("{tags}", _inline_tags_str()).replace("{storyguide}", storytelling.training_context())
+    return _fill_prompt(template, {"errors": err_str, "tones": ", ".join(tones.TONES)})
