@@ -3,6 +3,7 @@ tests/test_app_core.py - app/core.py için birim testleri (TDD Adım 1 - RED aş
 """
 
 from pathlib import Path
+import json
 import sys
 import pytest
 
@@ -176,3 +177,34 @@ def test_previous_videos(tmp_path):
 def test_sync_say_trims_stale_cues_to_items():
     draft = {"scenes": [{"id": "l", "visual": "list", "text": "a", "items": ["x"], "cues": ["x", "y", "z"]}]}
     assert sync_say(draft)["scenes"][0]["cues"] == ["x"]
+
+
+def _sc(world=None):
+    d = {"title": "t", "slug": "x", "scenes": []}
+    if world:
+        d["world"] = world
+    return json.dumps(d)
+
+
+def test_recent_worlds_last_ten_unique_nn():
+    from app.core import recent_worlds
+    entries = [(f"Video {n:02d}: başlık", _sc(w)) for n, w in
+               [(12, "neon"), (11, "uzay"), (11, "eski"), (10, "defter")] + [(n, f"w{n}") for n in range(9, 0, -1)]]
+    got = recent_worlds(entries, n=10)
+    assert got[:3] == ["neon", "uzay", "defter"]  # 11'in eski kaydı sayılmaz
+    assert len(got) == 10 and "w2" not in got
+
+
+def test_recent_worlds_missing_world_is_gece():
+    from app.core import recent_worlds
+    assert recent_worlds([("Video 05: x", _sc()), ("app: başka iş", _sc("neon")), ("Video 04: y", None)]) == ["gece"]
+
+
+def test_recent_worlds_excludes_current_nn():
+    from app.core import recent_worlds
+    assert recent_worlds([("Video 06: x", _sc("neon")), ("Video 05: y", _sc("uzay"))], exclude_nn=6) == ["uzay"]
+
+
+def test_writer_prompt_lists_allowed_worlds():
+    out = writer_prompt("fikir", 6, [], "Dünyalar: {worlds}", worlds=[("terminal", "siyah ekran"), ("defter", "kareli")])
+    assert "terminal: siyah ekran" in out and "defter: kareli" in out and "{worlds}" not in out

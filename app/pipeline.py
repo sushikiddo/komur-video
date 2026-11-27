@@ -12,8 +12,13 @@ import time
 
 from app import core
 from app import procs
+import worlds
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
+
+
+def slug_of(draft: dict | None) -> str | None:
+    return draft.get("slug") if isinstance(draft, dict) else None
 
 
 class Pipeline:
@@ -21,6 +26,7 @@ class Pipeline:
         self.root = Path(root)
         self.sync = sync
         self.lock = threading.Lock()
+        self._banned_cache: dict = {}  # NN -> son 10 videonun dünyaları (git'ten; status her saniye sorulur)
         idea_file = self.draft_dir / "idea.txt"
         self.last_idea: str = idea_file.read_text(encoding="utf-8") if idea_file.exists() else ""
 
@@ -124,9 +130,30 @@ class Pipeline:
                 pass
         return defaults
 
+    @staticmethod
+    def _nn_of(slug: str | None) -> int | None:
+        m = re.match(r"(\d+)-", slug or "")
+        return int(m.group(1)) if m else None
+
+    def _banned(self, nn: int | None) -> list[str]:
+        """Son 10 videonun dünyaları; yeniden render edilen videonun (nn) kendi dünyası hariç."""
+        if nn not in self._banned_cache:
+            self._banned_cache[nn] = core.recent_worlds(procs.video_commits(), 10, exclude_nn=nn)
+        return self._banned_cache[nn]
+
+    def _check(self, path: Path) -> dict:
+        slug = None
+        try:
+            slug = json.loads(Path(path).read_text(encoding="utf-8")).get("slug")
+        except Exception:
+            pass
+        return procs.run_check(path, banned=self._banned(self._nn_of(slug)), require_world=True)
+
     def status(self) -> dict:
         st = copy.deepcopy(self._status)  # iş parçacığı listeleri değiştirirken güvenli kopya
         st["out_ok"] = self.out_dir().is_dir()
+        banned = self._banned(self._nn_of(slug_of(st.get("draft"))))
+        st["worlds"] = [{"id": w.id, "name": w.name, "allowed": w.id not in banned} for w in worlds.WORLDS.values()]
         st["dirty_scenes"] = self.check_dirty_scenes()
         slug = st["draft"].get("slug") if st.get("draft") else None
         st["rendered_before"] = self._status.get("rendered_before", False) or bool(
@@ -174,7 +201,7 @@ class Pipeline:
             draft_path.parent.mkdir(parents=True, exist_ok=True)
             draft_path.write_text(json.dumps(synced, ensure_ascii=False, indent=2), encoding="utf-8")
 
-            check_res = procs.run_check(draft_path)
+            check_res = self._check(draft_path)
             self._status["draft"] = synced
             self._status["errors"] = check_res.get("errors", [])
             self._status["warnings"] = check_res.get("warnings", [])
@@ -231,9 +258,12 @@ class Pipeline:
         current_slug = committed.get("slug", "")
         nn = core.next_number(self.out_dir(), git_log, current_slug)
         previous = core.previous_videos(self.out_dir(), git_log)
+        self._banned_cache.clear()  # yeni video: git geçmişi değişmiş olabilir
+        banned = self._banned(nn)
+        allowed = [(w.id, w.desc) for w in worlds.WORLDS.values() if w.id not in banned]
 
         writer_template = (self.prompts_dir / "writer.txt").read_text(encoding="utf-8")
-        full_writer_prompt = core.writer_prompt(idea, nn, previous, writer_template)
+        full_writer_prompt = core.writer_prompt(idea, nn, previous, writer_template, allowed)
 
         self.draft_dir.mkdir(parents=True, exist_ok=True)
         task_path = self.draft_dir / "task.md"
@@ -277,7 +307,7 @@ class Pipeline:
 
         self._status["state"] = "checking"
         self._status["step"] = "Kural denetimi yapılıyor"
-        check_res = procs.run_check(draft_path)
+        check_res = self._check(draft_path)
         self._status["errors"] = check_res.get("errors", [])
         self._status["warnings"] = check_res.get("warnings", [])
 
@@ -326,7 +356,7 @@ class Pipeline:
 
             self._status["state"] = "checking"
             self._status["step"] = "Onarım sonrası denetim yapılıyor"
-            check_res = procs.run_check(draft_path)
+            check_res = self._check(draft_path)
             self._status["errors"] = check_res.get("errors", [])
             self._status["warnings"] = check_res.get("warnings", [])
 
@@ -404,7 +434,7 @@ class Pipeline:
 
         self._status["state"] = "checking"
         self._status["step"] = "Son kontroller yapılıyor"
-        final_check = procs.run_check(draft_path)
+        final_check = self._check(draft_path)
         self._status["errors"] = final_check.get("errors", [])
         self._status["warnings"] = final_check.get("warnings", [])
 
@@ -420,7 +450,7 @@ class Pipeline:
             self.lock.release()
             return False
         # Her render öncesi taslağı yeniden denetle (yeniden başlatma sonrası hata listesi boş olabilir).
-        check = procs.run_check(draft_path)
+        check = self._check(draft_path)
         self._status["errors"] = check.get("errors", [])
         self._status["warnings"] = check.get("warnings", [])
         if self._status["errors"]:
@@ -493,6 +523,7 @@ class Pipeline:
             # Video üretildi; commit başarısız olsa bile iş "tamamlandı" sayılır.
             try:
                 procs.commit_video(nn, title)
+                self._banned_cache.clear()
                 message = "Render ve kayıt tamamlandı."
             except Exception as e:
                 message = f"Video hazır, ama git kaydı (commit) yapılamadı: {e}"

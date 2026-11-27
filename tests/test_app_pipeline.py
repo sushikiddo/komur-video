@@ -33,6 +33,7 @@ STATUS_KEYS = {
     "rendered_before",
     "out_ok",
     "dirty_scenes",
+    "worlds",
 }
 
 
@@ -67,7 +68,7 @@ def pipeline_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(procs, "restore_secrets", lambda: True)
     monkeypatch.setattr(procs, "run_render", lambda log: 0)
     monkeypatch.setattr(procs, "commit_video", lambda nn, title: "commit_hash_123")
-    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "run_check", lambda path, **k: {"ok": True, "errors": [], "warnings": [], "text": ""})
 
     # Pipeline metotları için varsayılan sahteler
     monkeypatch.setattr(
@@ -131,7 +132,7 @@ def test_write_flow_reaches_ready_with_changes(pipeline_env: Path, monkeypatch: 
 
     monkeypatch.setattr(procs, "run_gemini", fake_gemini)
     monkeypatch.setattr(
-        procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": ["UYARI: test"], "text": ""}
+        procs, "run_check", lambda path, **k: {"ok": True, "errors": [], "warnings": ["UYARI: test"], "text": ""}
     )
 
     pipe = Pipeline(pipeline_env, sync=True)
@@ -168,7 +169,7 @@ def test_write_retries_repair_once_on_check_errors(pipeline_env: Path, monkeypat
 
     check_calls = 0
 
-    def fake_check(path):
+    def fake_check(path, **k):
         nonlocal check_calls
         check_calls += 1
         if check_calls == 1:
@@ -238,7 +239,7 @@ def test_render_blocked_when_check_has_errors(pipeline_env: Path, monkeypatch: p
     monkeypatch.setattr(
         procs,
         "run_check",
-        lambda path: {"ok": False, "errors": ["HATA: sahne listesi boş"], "warnings": [], "text": ""},
+        lambda path, **k: {"ok": False, "errors": ["HATA: sahne listesi boş"], "warnings": [], "text": ""},
     )
 
     pipe = Pipeline(pipeline_env, sync=True)
@@ -260,7 +261,7 @@ def test_render_failure_does_not_commit(pipeline_env: Path, monkeypatch: pytest.
         encoding="utf-8",
     )
 
-    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "run_check", lambda path, **k: {"ok": True, "errors": [], "warnings": [], "text": ""})
     monkeypatch.setattr(procs, "restore_secrets", lambda: True)
     monkeypatch.setattr(procs, "run_render", lambda log: 1)
 
@@ -294,7 +295,7 @@ def test_render_refuses_without_env(pipeline_env: Path, monkeypatch: pytest.Monk
         encoding="utf-8",
     )
 
-    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "run_check", lambda path, **k: {"ok": True, "errors": [], "warnings": [], "text": ""})
     monkeypatch.setattr(procs, "restore_secrets", lambda: False)
 
     render_called = False
@@ -368,7 +369,7 @@ def test_auditor_model_fallback(pipeline_env: Path, monkeypatch: pytest.MonkeyPa
         return (0, "ok")
 
     monkeypatch.setattr(procs, "run_gemini", fake_gemini)
-    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "run_check", lambda path, **k: {"ok": True, "errors": [], "warnings": [], "text": ""})
 
     pipe = Pipeline(pipeline_env, sync=True)
     res = pipe.start_write("Fallback testi fikri")
@@ -395,7 +396,7 @@ def test_render_success_copies_draft_commits_and_sets_done(
     }
     draft_path.write_text(json.dumps(initial_draft), encoding="utf-8")
 
-    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "run_check", lambda path, **k: {"ok": True, "errors": [], "warnings": [], "text": ""})
     monkeypatch.setattr(procs, "restore_secrets", lambda: True)
     monkeypatch.setattr(procs, "run_render", lambda log: 0)
 
@@ -479,7 +480,7 @@ def test_new_write_resets_reverted_and_rendered_before(pipeline_env: Path, monke
 def test_render_rechecks_draft_before_starting(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _write_draft(pipeline_env)
     rendered = []
-    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": False, "errors": ["HATA: [a] bozuk"], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "run_check", lambda path, **k: {"ok": False, "errors": ["HATA: [a] bozuk"], "warnings": [], "text": ""})
     monkeypatch.setattr(procs, "run_render", lambda log: rendered.append(1) or 0)
     pipe = Pipeline(pipeline_env, sync=True)  # yeniden başlatılmış gibi: _status["errors"] boş
     assert pipe.start_render() is False
@@ -529,7 +530,7 @@ def test_render_waits_while_gemini_runs(pipeline_env: Path, monkeypatch: pytest.
         }),
         encoding="utf-8",
     )
-    monkeypatch.setattr(procs, "run_check", lambda path: {"ok": True, "errors": [], "warnings": [], "text": ""})
+    monkeypatch.setattr(procs, "run_check", lambda path, **k: {"ok": True, "errors": [], "warnings": [], "text": ""})
     monkeypatch.setattr(procs, "gemini_busy", lambda: True)
     touched = []
     monkeypatch.setattr(procs, "restore_secrets", lambda: touched.append("restore") or True)
@@ -542,3 +543,40 @@ def test_render_waits_while_gemini_runs(pipeline_env: Path, monkeypatch: pytest.
     assert status["state"] == "error"
     assert "Gemini" in status["message"]
     assert touched == []
+
+
+def test_pipeline_bans_recent_worlds_in_check(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(procs, "video_commits", lambda: [("Video 05: x", '{"world": "neon"}')])
+    seen = {}
+
+    def fake_check(path, **k):
+        seen.update(k)
+        return {"ok": True, "errors": [], "warnings": [], "text": ""}
+
+    monkeypatch.setattr(procs, "run_check", fake_check)
+    pipe = Pipeline(pipeline_env, sync=True)
+    pipe.save_draft({"slug": "06-x", "title": "X", "world": "defter",
+                     "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin", "say": "Metin"}]})
+    assert seen == {"banned": ["neon"], "require_world": True}
+
+
+def test_status_lists_worlds(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(procs, "video_commits", lambda: [("Video 05: x", '{"world": "neon"}')])
+    st = Pipeline(pipeline_env, sync=True).status()
+    by = {w["id"]: w for w in st["worlds"]}
+    assert by["neon"]["allowed"] is False and by["defter"]["allowed"] is True and by["defter"]["name"]
+
+
+def test_writer_prompt_gets_allowed_worlds(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(procs, "video_commits", lambda: [("Video 05: x", '{"world": "neon"}')])
+    (pipeline_env / "app" / "prompts" / "writer.txt").write_text("W {worlds}", encoding="utf-8")
+    prompts = []
+
+    def fake_gemini(short_prompt, model, timeout, runner=None):
+        prompts.append(short_prompt)
+        return 3, "durdu"
+
+    monkeypatch.setattr(procs, "run_gemini", fake_gemini)
+    Pipeline(pipeline_env, sync=True).start_write("fikir")
+    task = (pipeline_env / "app" / "draft" / "task.md").read_text(encoding="utf-8")
+    assert "defter:" in task and "neon:" not in task

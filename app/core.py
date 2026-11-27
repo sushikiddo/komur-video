@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 
@@ -165,13 +166,46 @@ def parse_check(output: str, exit_code: int) -> dict:
     }
 
 
-def writer_prompt(idea: str, nn: int, previous: list[str], template: str) -> str:
+def writer_prompt(idea: str, nn: int, previous: list[str], template: str,
+                  worlds: list[tuple[str, str]] | None = None) -> str:
     """
     Yazar istemini yer tutucuları doldurarak oluşturur. nn iki haneli formatlanır.
+    worlds: seçilebilecek görsel dünyalar (kimlik, tarif); {worlds} yerine satır satır yazılır.
     """
     nn_str = f"{nn:02d}"
     prev_str = "\n".join(str(p) for p in previous) if isinstance(previous, list) else str(previous)
-    return template.replace("{idea}", str(idea)).replace("{nn}", nn_str).replace("{previous}", prev_str)
+    worlds_str = "\n".join(f"{wid}: {desc}" for wid, desc in (worlds or []))
+    return (template.replace("{idea}", str(idea)).replace("{nn}", nn_str).replace("{previous}", prev_str)
+            .replace("{worlds}", worlds_str))
+
+
+def recent_worlds(entries: list[tuple[str, str | None]], n: int = 10, exclude_nn: int | None = None) -> list[str]:
+    """
+    Son n videonun görsel dünyaları (yeniden eskiye). entries: (commit konusu, o committeki scenes.json).
+    Yalnızca "Video NN:" commit'leri sayılır, her NN bir kez (en yenisi); world yoksa "gece".
+    exclude_nn: yeniden render edilen videonun kendi dünyası yasaklanmasın.
+    """
+    seen_nn: set[int] = set()
+    out: list[str] = []
+    for subject, text in entries:
+        m = re.match(r"\s*Video\s+(\d+)\s*:", subject or "")
+        if not m:
+            continue
+        nn = int(m.group(1))
+        if nn in seen_nn or nn == exclude_nn:
+            continue
+        seen_nn.add(nn)
+        world = "gece"
+        if text:
+            try:
+                world = json.loads(text).get("world") or "gece"
+            except Exception:
+                pass
+        if world not in out:
+            out.append(world)
+        if len(seen_nn) >= n:
+            break
+    return out
 
 
 def auditor_prompt(warnings: list[str], template: str) -> str:

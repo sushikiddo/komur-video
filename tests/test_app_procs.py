@@ -247,3 +247,24 @@ def test_gemini_busy_follows_runner_lock(tmp_path: Path, monkeypatch: pytest.Mon
         holder.kill()
         holder.wait()
     assert procs.gemini_busy() is False
+
+
+def test_run_check_passes_banned_and_require(repo: Path, monkeypatch) -> None:
+    seen = []
+
+    class R:
+        returncode = 0
+        stdout = "0 hata, 0 uyarı"
+        stderr = ""
+
+    monkeypatch.setattr(procs.subprocess, "run", lambda cmd, **k: seen.append(cmd) or R())
+    procs.run_check(repo / "x.json", banned=["neon", "uzay"], require_world=True)
+    assert seen[0][-3:] == ["--banned", "neon,uzay", "--require-world"]
+
+
+def test_video_commits_reads_world_at_each_video_commit(repo: Path) -> None:
+    (repo / "scenes.json").write_text('{"world": "neon"}', encoding="utf-8")
+    subprocess.run(["git", "add", "scenes.json"], cwd=repo, check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-m", "Video 06: Başlık"], cwd=repo, check=True, capture_output=True)
+    got = procs.video_commits()
+    assert got[0][0] == "Video 06: Başlık" and '"neon"' in got[0][1]

@@ -57,9 +57,14 @@ def run_gemini(
         return 124, "zaman aşımı"
 
 
-def run_check(path: Path | str) -> dict:
+def run_check(path: Path | str, banned: list[str] | None = None, require_world: bool = False) -> dict:
+    cmd = [sys.executable, str(ROOT / "check_scenes.py"), str(path)]
+    if banned:
+        cmd += ["--banned", ",".join(banned)]
+    if require_world:
+        cmd.append("--require-world")
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "check_scenes.py"), str(path)],
+        cmd,
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -70,6 +75,27 @@ def run_check(path: Path | str) -> dict:
     res = core.parse_check(out, proc.returncode)
     res["text"] = out
     return res
+
+
+def video_commits(limit: int = 15) -> list[tuple[str, str | None]]:
+    """Son "Video NN:" commit'leri (yeniden eskiye): (konu, o committeki scenes.json ya da None)."""
+    git = ["git", "--no-optional-locks", "-c", "core.quotepath=false"]
+    try:
+        log = subprocess.run(git + ["log", "--format=%H%x09%s", "-n", "200"], cwd=ROOT, capture_output=True,
+                             text=True, encoding="utf-8", errors="replace")
+    except Exception:
+        return []
+    out: list[tuple[str, str | None]] = []
+    for line in (log.stdout or "").splitlines():
+        h, _, subject = line.partition("\t")
+        if not subject.lstrip().startswith("Video "):
+            continue
+        show = subprocess.run(git + ["show", f"{h}:scenes.json"], cwd=ROOT, capture_output=True,
+                              text=True, encoding="utf-8", errors="replace")
+        out.append((subject, show.stdout if show.returncode == 0 else None))
+        if len(out) >= limit:
+            break
+    return out
 
 
 def run_render(log: Callable[[str], None]) -> int:

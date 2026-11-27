@@ -14,7 +14,7 @@
   h1 span { color:var(--yellow); }
   .sub { color:var(--muted); margin:0 0 20px; }
   .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
-  textarea, input { width:100%; background:#0f1930; color:var(--text); border:1px solid var(--line); border-radius:8px;
+  textarea, input, select { width:100%; background:#0f1930; color:var(--text); border:1px solid var(--line); border-radius:8px;
                     padding:9px 10px; font:inherit; }
   textarea { resize:vertical; }
   label { display:block; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.6px; margin:10px 0 4px; }
@@ -72,6 +72,8 @@
   <section id="review" class="panel hidden">
     <h2 style="margin:0 0 4px;font-size:18px" id="title"></h2>
     <div class="sub" id="slug" style="margin:0"></div>
+    <label for="world">Görsel dünya</label>
+    <select id="world"></select>
 
     <div id="changesBox" class="hidden">
       <label>Denetçinin değişiklikleri</label>
@@ -177,6 +179,13 @@ function renderScenes() {
 function renderReview() {
   $("title").textContent = draft.title || "(başlıksız)";
   $("slug").textContent = draft.slug || "";
+
+  // İzinli dünyalar + taslağın şu anki dünyası (son videolarda kullanıldıysa işaretli)
+  const ws = (st.worlds || []).filter(w => w.allowed || w.id === draft.world);
+  if (draft.world && !ws.some(w => w.id === draft.world)) ws.unshift({id: draft.world, name: draft.world, allowed: false});
+  $("world").innerHTML = (draft.world ? "" : `<option value="">(seçilmedi)</option>`) + ws.map(w =>
+    `<option value="${esc(w.id)}"${w.id === draft.world ? " selected" : ""}>${esc(w.name)}${w.allowed ? "" : " (son videolarda kullanıldı)"}</option>`).join("");
+  $("world").onchange = () => { draft.world = $("world").value || undefined; edited = true; updateButtons(); };
 
   const ch = st.changes || [];
   $("changesBox").classList.toggle("hidden", !ch.length);
