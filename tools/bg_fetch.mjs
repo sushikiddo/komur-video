@@ -30,7 +30,10 @@ try {
   const files = [];
   for (const [i, r] of items.entries()) {
     const file = path.join(args["out-dir"], `${prefix}-${i}.png`);
-    if (!fs.existsSync(file)) await downloadTo(r.url, file);
+    if (!fs.existsSync(file)) {  // önce geçici dosyaya: yarım indirme önbellek sanılmasın
+      await downloadTo(r.url, `${file}.part`);
+      fs.renameSync(`${file}.part`, file);
+    }
     files.push(file);
   }
   console.log(JSON.stringify({ files }));
