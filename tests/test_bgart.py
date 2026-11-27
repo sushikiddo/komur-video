@@ -234,3 +234,15 @@ def test_validate_bg_bad_scene_value(bad):
 def test_validate_bg_bad_root(bad):
     e, _ = validate_bg({"bg": bad, "scenes": _sc()})
     assert e and e[0].startswith("HATA")
+
+
+# ---- istemler ve arayüz ----
+
+def test_prompts_know_bg():
+    for name in ("writer.txt", "auditor.txt", "repair.txt"):
+        assert '"bg"' in (PROJECT_ROOT / "app" / "prompts" / name).read_text(encoding="utf-8"), name
+
+
+def test_review_screen_has_bg_field():
+    html = (PROJECT_ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    assert "Arka plan görseli (İngilizce)" in html and "s.bg" in html

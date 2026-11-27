@@ -170,6 +170,14 @@ function toneSelect(s) {
   return wrap;
 }
 
+// Sahnenin arka plan ikonu: İngilizce katalog sorgusu (boşsa o sahnede görsel olmaz)
+function bgField(s) {
+  return field("Arka plan görseli (İngilizce)", s.bg, v => {
+    const t = v.trim();
+    if (t) s.bg = t; else delete s.bg;
+  });
+}
+
 function renderScenes() {
   const box = $("scenes");
   box.innerHTML = "";
@@ -202,6 +210,7 @@ function renderScenes() {
     }
     card.appendChild(field("Konuşma metni", s.text, v => { s.text = v; s.say = v; }, 3));
     card.appendChild(toneSelect(s));
+    card.appendChild(bgField(s));
     box.appendChild(card);
   });
 }
