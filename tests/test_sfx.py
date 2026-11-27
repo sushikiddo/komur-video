@@ -59,3 +59,16 @@ def test_fx_rules_and_scene_opt_out():
 def test_vs_whoosh_when_side_b_appears():
     cfg = {"sfx": True, "scenes": [sc(1, 0.0), sc(2, 4.0, speech=4.0, visual="vs"), sc(3, 9.0)]}
     assert ("whoosh.mp3", 6.0, sfx.GAIN_DB["whoosh.mp3"]) in sfx.events(cfg)
+
+
+def test_staged_sound_follows_contact_words_without_template_cut_sounds():
+    from test_direction import changed
+    rocket=changed(prop='rocket',action='enter',at_word=2,reveal_word=4)
+    lamp=changed(prop='lamp',action='try',at_word=2,reveal_word=4)
+    quiet=changed(prop='file',action='inspect')
+    cfg={'sfx':True,'scenes':[rocket,lamp,quiet]}
+    events=sfx.events(cfg)
+    assert events==[('click-soft.mp3',10.8,sfx.GAIN_DB['click-soft.mp3']),
+                    ('whoosh.mp3',12.5,sfx.GAIN_DB['whoosh.mp3'])]
+    lamp['sfx']=False
+    assert sfx.events(cfg)==[('whoosh.mp3',12.5,sfx.GAIN_DB['whoosh.mp3'])]

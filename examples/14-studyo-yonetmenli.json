@@ -1,0 +1,222 @@
+{
+  "cover_at": 1.4,
+  "engine": "elevenlabs",
+  "gap": 0.08,
+  "hook_index": 0,
+  "hooks": [
+    {
+      "head": [
+        "KÖMÜR ROKETE BİNDİ",
+        "YA YOL BİTERSE?"
+      ],
+      "label": "Roketle uçuş çelişkisi",
+      "text": "Kömür rokete bindi. Uzayın ucunda bir duvara çarpar mı?"
+    },
+    {
+      "head": [
+        "UZAYIN SONUNDA",
+        "BİR KAPI MI VAR?"
+      ],
+      "label": "Uzayın sonu sorusu",
+      "text": "Uzayın sonunda bir kapı olsa, arkasında ne olurdu?"
+    },
+    {
+      "head": [
+        "HEP DÜZ UÇSAN",
+        "YOL BİTER Mİ?"
+      ],
+      "label": "Duvar arama tahmini",
+      "text": "Bir roket düşün. Hep düz gidersen uzay bir yerde biter mi?"
+    }
+  ],
+  "max_pause": 0.65,
+  "model": "eleven_v4",
+  "music": {
+    "mood": "mysterious ambient space exploration",
+    "id": "39525679446d45d7b39e99524cf13db2",
+    "name": "Astral Generated Music: 39525679"
+  },
+  "post": {
+    "description": "Gördüğümüz evrenin sınırı neden bir duvar değil? Kömür roketi, hayali bir kapıyı ve lambayı kullanarak görüş ufkunu anlatıyor.\nKaynak: https://www.amnh.org/exhibitions/permanent/scales-of-the-universe/observable\nNASA: https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-does-webb-see-back-in-time/",
+    "tags": {
+      "instagram": [
+        "#uzay",
+        "#evren",
+        "#bilim",
+        "#astronomi",
+        "#space",
+        "#universe",
+        "#fizik",
+        "#komur",
+        "#kozmos"
+      ],
+      "tiktok": [
+        "#uzay",
+        "#bilim",
+        "#evren",
+        "#astronomi",
+        "#komur"
+      ],
+      "youtube": [
+        "#Uzay",
+        "#Evren",
+        "#Bilim",
+        "#Shorts"
+      ]
+    },
+    "title": "Roketle Uzayın Sonundaki Duvara Çarpar mısın? Kozmik Ufuk"
+  },
+  "scenes": [
+    {
+      "beat": "hook",
+      "head": [
+        "KÖMÜR ROKETE BİNDİ",
+        "YA YOL BİTERSE?"
+      ],
+      "id": "hook",
+      "say": "Kömür rokete bindi. Uzayın ucunda bir duvara çarpar mı?",
+      "stage": {
+        "action": "enter",
+        "at_word": 2,
+        "caption": "Açıklayıcı model",
+        "emotion": "curious",
+        "prop": "rocket",
+        "reveal_word": 3,
+        "set": "space",
+        "shot": "wide"
+      },
+      "text": "Kömür rokete bindi. Uzayın ucunda bir duvara çarpar mı?",
+      "tone": "merakli",
+      "visual": "none"
+    },
+    {
+      "beat": "question",
+      "head": [
+        "KAPIYI AÇTI",
+        "UZAY BİTMEDİ"
+      ],
+      "id": "duvar",
+      "say": "Kömür kapıyı itti. Kapı açıldı ama uzay burada bitmedi. Zaten bu duvar, sadece kafamızdaki benzetme.",
+      "stage": {
+        "action": "try",
+        "at_word": 3,
+        "caption": "Hayali duvar",
+        "emotion": "thinking",
+        "prop": "wall",
+        "reveal_word": 5,
+        "set": "space",
+        "shot": "medium"
+      },
+      "text": "Kömür kapıyı itti. Kapı açıldı ama uzay burada bitmedi. Zaten bu duvar, sadece kafamızdaki benzetme.",
+      "tone": "merakli",
+      "visual": "none"
+    },
+    {
+      "beat": "tension",
+      "head": [
+        "IŞIK BİTİNCE",
+        "ODA BİTER Mİ?"
+      ],
+      "id": "lamba",
+      "say": "Kömür lambayı yaktı. Aydınlık dairenin dışında karanlık var. Ama oda, ışığın bittiği yerde bitmiyor. Bu sadece bir benzetme.",
+      "stage": {
+        "action": "try",
+        "at_word": 2,
+        "caption": "Açıklayıcı benzetme",
+        "emotion": "thinking",
+        "prop": "lamp",
+        "reveal_word": 3,
+        "set": "desk",
+        "shot": "medium"
+      },
+      "text": "Kömür lambayı yaktı. Aydınlık dairenin dışında karanlık var. Ama oda, ışığın bittiği yerde bitmiyor. Bu sadece bir benzetme.",
+      "tone": "ciddi",
+      "visual": "none"
+    },
+    {
+      "beat": "reveal",
+      "blocking": "goster",
+      "head": [
+        "GÖRDÜĞÜMÜZ SINIR",
+        "BİR DUVAR DEĞİL"
+      ],
+      "id": "ufuk",
+      "say": "Uzayda da bir görüş sınırımız var. Bazı yerlerden gelen ışığın bize ulaşacak zamanı olmadı. Gördüğümüz sınır, fiziksel bir duvar değil.",
+      "support": {
+        "alt": "Gözlemlenebilir evren sınırı fiziksel bir duvar değil, ışığın bize ulaşabildiği kozmik ufuktur.",
+        "at_word": 4,
+        "kind": "diagram",
+        "labels": [
+          "BİZE ULAŞAN IŞIK",
+          "GÖZLEM SINIRI"
+        ],
+        "model": "boundary",
+        "reveal_word": 19,
+        "title": "Açıklayıcı model"
+      },
+      "text": "Uzayda da bir görüş sınırımız var. Bazı yerlerden gelen ışığın bize ulaşacak zamanı olmadı. Gördüğümüz sınır, fiziksel bir duvar değil.",
+      "visual": "none"
+    },
+    {
+      "beat": "payoff",
+      "head": [
+        "GÖRÜŞÜMÜZ SINIRLI",
+        "PEKİ YA EVREN?"
+      ],
+      "id": "cevap",
+      "say": "O yüzden görebildiğim yer bitti demek, uzay bitti demek değil. Evrenin tamamının ne kadar büyük olduğunu hâlâ bilmiyoruz.",
+      "stage": {
+        "action": "resolve",
+        "at_word": 1,
+        "caption": "Açıklayıcı model",
+        "emotion": "pleased",
+        "prop": "rocket",
+        "reveal_word": 12,
+        "set": "space",
+        "shot": "medium"
+      },
+      "text": "O yüzden görebildiğim yer bitti demek, uzay bitti demek değil. Evrenin tamamının ne kadar büyük olduğunu hâlâ bilmiyoruz.",
+      "tone": "sakin",
+      "visual": "none"
+    },
+    {
+      "beat": "callback",
+      "blocking": "anlat",
+      "head": [
+        "DUVARI BULAMADI",
+        "KAPI ZİLİ GEREKSİZMİŞ"
+      ],
+      "id": "cta",
+      "say": "Kömür tuğla duvar arıyordu. Karşımıza çıkan, ışığın bize yetişebildiği sınır oldu. Rokete kapı zili takmaya gerek yokmuş.",
+      "stage": {
+        "action": "resolve",
+        "at_word": 1,
+        "caption": "Açıklayıcı model",
+        "emotion": "pleased",
+        "prop": "rocket",
+        "reveal_word": 12,
+        "set": "space",
+        "shot": "medium"
+      },
+      "text": "Kömür tuğla duvar arıyordu. Karşımıza çıkan, ışığın bize yetişebildiği sınır oldu. Rokete kapı zili takmaya gerek yokmuş.",
+      "tone": "merakli",
+      "visual": "none"
+    }
+  ],
+  "slug": "14-uzayin-sonundaki-duvar",
+  "story": {
+    "payoff_scene": "cevap",
+    "promise": "Roketle uzayın derinliklerine uçtuğumuzda fiziksel bir duvara ulaşıp ulaşamayacağımızı açıklamak.",
+    "series": "bir-soru",
+    "takeaway": "Gözlemlenebilir evrenin sınırı uzayın fiziksel kenarı değil, ışığın bize ulaşabildiği mesafedir."
+  },
+  "style": "mit-gercek",
+  "title": "Uzayın Sonunda Duvar Var mı?",
+  "voice": "QKYtglm8EuIgEe3ZmvUj",
+  "voice_settings": {
+    "similarity_boost": 0.75,
+    "stability": 0.5
+  },
+  "world": "uzay",
+  "voice_take": "995268711b034899aad9a2e4be13342b"
+}

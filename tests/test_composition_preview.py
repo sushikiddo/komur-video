@@ -63,3 +63,12 @@ def test_preview_resolves_catalog_media_on_copy_and_reports_missing_media(tmp_pa
     monkeypatch.setattr(composition_preview.supporting,'resolve',missing)
     cfg['title']='Uncached'
     with pytest.raises(ValueError,match='katalog'):composition_preview.create(cfg,tmp_path)
+
+
+def test_mixed_staged_story_does_not_flash_a_blank_frame_between_actions(tmp_path):
+    cfg=config();cfg['world']='uzay'
+    cfg['scenes'][0]['stage']={'set':'space','prop':'rocket','action':'enter','emotion':'curious','shot':'wide'}
+    result=composition_preview.create(cfg,tmp_path)
+    source=composition_preview.page_file(tmp_path,result['url']).read_text(encoding='utf-8')
+    assert 'id="fx"' not in source
+    assert 'stage-theme-space' in source and '#sc-son' in source

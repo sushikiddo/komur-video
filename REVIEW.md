@@ -1,4 +1,42 @@
-# Hikâyeli Kömür örneği — 28 Kasım 2026
+# Güncel stüdyo ve örnek 14 · 28 Kasım 2026
+
+Kömür nesneleri dener ve sonucuna tepki verir: roket → hayali kapı → lamba
+benzetmesi → etiketli görüş modeli → ilk rokete dönüş. Model/benzetme olan
+görüntüler öyle adlandırıldı. Evrenin tamamının boyutu veya erişilemeyen ufka
+gerçekten gidilebileceği hakkında kesin iddia kurulmadı. STORYBOARD.md planı verir.
+
+Tam Python koşusu 636 testle geçti. Son sahne kesimi düzeltmesinden sonra 140
+ilgili test ayrıca geçti; eski, zamansız dünyaların golden çıktıları korunuyor.
+Bağımsız incelemedeki kayıt/revision yarışı, eksik katalog önizlemesi ve özel
+metadata üzerinden HTML enjeksiyonu giderildi. Özel render alanları dış taslaktan
+alınmaz, güvenilir hesaplamada yeniden üretilir.
+
+Gerçek 8765 panelinde masaüstü/390 px telefon, ücretsiz prova ve 29 dünya resminin
+yüklenmesi doğrulandı: tarayıcı hatası, başarısız HTTP ve yatay taşma yok. Kayıt
+çakışması, geri dönüş, ses yolu ve host/origin/medya sınırları ayrıca test edildi.
+
+HyperFrames 0.9.104 kontrolünde lint/runtime/layout/contrast/craft/audio sıfır
+hata. Son okunurluk düzeltmesinde yerleşim ve kontrast uyarısı da sıfır. Tutulan
+uyarılar: mevcut tek dosyalı editör yapısı ve iz yoğunluğu, aynı andaki bilinçli
+poz sıfırlamaları ve sesle eşzamanlı dört kısa altyazı parçasının önerilen okuma
+eşiğinin altında kalması. Sağ kenardaki gezegen dekoratif olarak kesilir.
+
+Beat/telefon sayfaları, kapı/lamba teması, roket pilotu, karışık sahne kesimi ve
+son kare incelendi. Model etiketleri koyulaştırıldı; altyazılar dikey platform
+güvenli alanına alındı; yalnız kalan cümle sonları dengelendi. Olayı örten beyaz
+geçiş flaşı kaldırıldı. En zayıf plan küçük ve şematik ufuk modelidir; gerçek
+gözlem kaydı olarak sunulmaz.
+
+Alp A ham kaydı 41,68 sn, B 42 sn; teknik örnekte A seçildi, estetik kazanan
+ilan edilmedi. Kelime/metin eşleşmesi ve zamanları doğrulandı; sesler dinlenmedi.
+İnsan doğallığı, mizah veya izlenme başarısı ölçülmüş gibi puanlanmadı. İki kayıt
+kullanıcının dinlemesi için teslim edilir. Gemini rehberi model ağırlığı eğitimi
+değildir; mevcut yazar/denetçi model kimlikleri ve Alp sağlayıcısı korundu.
+
+TikTok referansında yalnız “viral.exe - orijinal ses” kaydı doğrulandı. Sağlayıcı,
+model ve ücretsiz/ticari kullanım izni doğrulanamadı. Ses indirilmedi/klonlanmadı.
+
+## Önceki örnek 12 incelemesi
 
 Gemini'nin gerçek yazar/denetçi akışı yeni rehberle çalıştırıldı. Üç hook, altı sahne, story/beat/support/blocking alanları üretildi; sonuç ready, errors=[], warnings=[]. Model kimlikleri değiştirilmedi. Örnek, bu taslağın konuşma dili ve bilimsel sınırlar açısından editoryal olarak düzeltilmiş halidir. Kalıcı rehber model ağırlığı eğitimi değildir.
 

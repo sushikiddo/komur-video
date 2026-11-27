@@ -67,7 +67,8 @@ def _number(value, default):
     return float(value) if type(value) in (int, float) and math.isfinite(value) else default
 
 
-def _beats(scene):
+def beats(scene):
+    """Shared word-clock anchors: scene start, contact, reveal, scene end."""
     start = max(0., _number(scene.get('start'), 0.))
     span = max(.0001, _number(scene.get('dur'), 1.))
     end = start + span
@@ -204,7 +205,7 @@ def markup(scene):
 def animation(scene):
     a = _stage(scene)
     if not a: return ''
-    start, cue, reveal, end = _beats(scene)
+    start, cue, reveal, end = beats(scene)
     sel = _selector(scene)
     zoom = _ZOOM[a['shot']]
     lines = [_js('set', sel + ' .stage-camera', f'scale: {zoom}, svgOrigin: "450 520"', start),
@@ -273,7 +274,7 @@ def mascot_animation(scene, index, first=False):
     """
     a = _stage(scene)
     if not a: return ''
-    start, cue, reveal, end = _beats(scene)
+    start, cue, reveal, end = beats(scene)
     zoom = _ZOOM[a['shot']]
     scale = .57 * zoom
     # Same camera origin as the art: global (540,1020). Feet remain on y=1020.
@@ -339,14 +340,14 @@ CSS = '''
       #root.story-film .scene.with-stage::before { content:""; position:absolute; left:0; right:0; top:1020px; bottom:0; background:var(--stage-floor); }
       #root.story-film .scene.with-stage .col { position:absolute; inset:0; display:block; padding:0; }
       #root.story-film .scene.with-stage .card { display:none; }
-      #root.story-film .scene.with-stage .head { top:250px; left:100px; right:100px; width:auto; margin:0 !important; }
+      #root.story-film .scene.with-stage .head { top:250px; left:120px; right:200px; width:auto; margin:0 !important; }
       #root.story-film .scene.with-stage .head .l1 { font-size:40px !important; letter-spacing:3px; }
       #root.story-film .scene.with-stage .head .l2 { font-size:64px !important; line-height:1.1; }
       #root.story-film .scene.with-stage .head span { color:var(--stage-ink); background:none; text-shadow:none; }
       .story-stage { position:absolute; left:90px; top:500px; width:900px; height:560px; pointer-events:none; }
       .story-stage .stage-art { display:block; width:900px; height:560px; overflow:visible; }
       .story-stage .stage-consequence,.story-stage .stage-pilot { opacity:0; }
-      .story-stage .stage-caption { position:absolute; top:562px; left:15px; right:15px; margin:0; font:700 26px/1.18 var(--font-body); text-align:center; color:var(--ink); opacity:0; }
+      .story-stage .stage-caption { position:absolute; top:562px; left:15px; right:15px; margin:0; font:700 28px/1.18 var(--font-body); text-align:center; color:#25383d; opacity:0; }
       #root.story-film .scene.with-stage .sub, #root.story-film .scene.with-stage .sub.high { top:1160px; left:110px; right:110px; }
       #root.story-film .scene.with-stage .sub span { font-size:42px; line-height:1.2; }
       #root.story-film .sub.stage-sub span { background:#17212bea; color:#fff4de; }

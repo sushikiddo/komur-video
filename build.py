@@ -381,7 +381,8 @@ def build_voice(cfg):
 # ---------- altyazı parçaları ----------
 def chunks(text, max_words=5):
     tokens = [(word, i, i + 1) for i, word in enumerate(display_words(text))]
-    return [" ".join(t[0] for t in group) for group in captions.group(tokens, max_words)]
+    # Legacy untimed scenes retain their original character-weighted caption cuts.
+    return [" ".join(t[0] for t in group) for group in captions.group(tokens, max_words, balance_tails=False)]
 
 
 def timed_chunks(scene):
@@ -950,16 +951,18 @@ def build_html(cfg, total, *, output_root=None):
         css.append(supporting.CSS)
     if any(s.get('stage') for s in sc):
         css.append(direction.CSS)
-        css.append('#root.story-film .sub.stage-sub {top:1200px;left:120px;right:220px;} #root.story-film .sub.stage-sub span {font-size:46px;line-height:1.2;} #root #komur {z-index:8;} #root.story-film .scene.with-stage .head {top:300px;}')
+        css.append('#root.story-film .sub.stage-sub {top:1120px;left:120px;right:300px;} #root.story-film .sub.stage-sub span {font-size:44px;line-height:1.15;} #root #komur {z-index:8;} #root.story-film .scene.with-stage .head {top:300px;}')
     engine_css = "".join("\n      " + c for c in css)
-    fx_js = worlds.transition_js(world.transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
+    # Acting scenes cut on the word clock; a world's full-frame flash would hide the action.
+    transition = 'none' if any(s.get('stage') for s in sc) else world.transition
+    fx_js = worlds.transition_js(transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
     if fx_js:
         fx_js = "\n      " + fx_js
     page = TEMPLATE.format(
         title=html.escape(cfg["title"]), total=total, scenes=scenes, subs=sub_html,
         root_class=' class="story-film"' if any(s.get('support') or s.get('stage') for s in sc) else '',
         komur=komur_svg(world), world_css=worlds.world_css(world) + engine_css, decor=world.decor,
-        fx='\n      <div id="fx"></div>' if world.transition != "none" else "",
+        fx='\n      <div id="fx"></div>' if transition != "none" else "",
         scene_anims=scene_anims + fx_js, komur_anims=komur_js(cfg, total, subs) + "\n" + "\n".join(emphasis_js))
     page = "\n".join(line.rstrip() for line in page.splitlines()) + "\n"
     destination = Path(output_root) if output_root is not None else ROOT

@@ -45,3 +45,8 @@ def test_missing_cover_is_render_error(tmp_path, monkeypatch):
     monkeypatch.setattr(build, 'run', lambda *args: None)
     with pytest.raises(ValueError, match='Kapak'):
         build.render({'slug':'99-test'})
+
+
+def test_staged_visuals_do_not_request_redundant_background_icons():
+    scenes=[{'stage':{'set':'space'}},{'support':{'kind':'diagram'}},{'stage':{'set':'desk'}}]
+    assert check_scenes.validate_bg({'scenes':scenes})==([],[])

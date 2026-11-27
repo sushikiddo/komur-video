@@ -6,6 +6,7 @@ sahneyi susturur. Böylece müziksiz eski videolar yeniden üretilince aynı ç�
 from __future__ import annotations
 
 import layouts
+import direction
 
 SFX_DIR = "assets/sfx"
 GAIN_DB = {  # sesin (-14 LUFS) altında; dosyaların kendi seviyesine göre ayarlı
@@ -38,6 +39,14 @@ def events(cfg: dict) -> list[tuple[str, float, float]]:
         if s.get("sfx") is False:
             continue
         t = s["start"]
+        if s.get('stage'):
+            # Acting has sound only when a visible object causes it, not on every cut.
+            stage=s['stage'];_,cue,reveal,_=direction.beats(s)
+            if stage.get('action')=='enter' and stage.get('prop')=='rocket':
+                out.append(('whoosh.mp3',reveal))
+            elif stage.get('action')=='try' and stage.get('prop') in ('wall','lamp','phone'):
+                out.append(('click-soft.mp3',cue))
+            continue
         out.append((FIRST_SCENE, FIRST_AT) if i == 0 else (TRANSITION, t))
         fx = layouts.fx_of(s)
         if "parcacik" in fx:

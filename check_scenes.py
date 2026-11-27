@@ -418,7 +418,7 @@ def validate_bg(data):
             errors.append(f"HATA: [{sid}] 'bg' en fazla 4 kelime olmalı (1-3 kelimelik somut bir nesne yaz).")
         elif not v.isascii():
             errors.append(f"HATA: [{sid}] 'bg' İngilizce olmalı (ASCII dışı harf var): {v!r}.")
-    if len(scenes) >= 3 and not root_off and not any("bg" in s for s in scenes):
+    if len(scenes) >= 3 and not root_off and not any(s.get('bg') or s.get('stage') or s.get('support') for s in scenes):
         warnings.append("UYARI: arka plan görseli yok: hiçbir sahnede 'bg' yok, arka plan konudan habersiz kalacak.")
     return errors, warnings
 
