@@ -15,6 +15,9 @@ from app import procs
 import styles
 import tones
 import worlds
+import build
+import narration
+import voice_cache
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
 
@@ -43,7 +46,7 @@ class Pipeline:
                 draft_data = None
 
         self._status: dict = {
-            "state": "idle",
+            "state": "ready" if isinstance(draft_data, dict) and draft_data.get("scenes") else "idle",
             "step": "",
             "started": None,
             "draft": draft_data,
@@ -160,6 +163,7 @@ class Pipeline:
 
     def _check(self, path: Path) -> dict:
         slug = title = None
+        data = {}
         try:
             data = json.loads(Path(path).read_text(encoding="utf-8"))
             slug, title = data.get("slug"), data.get("title")
@@ -168,6 +172,16 @@ class Pipeline:
         nn = self._nn_of(slug)
         res = procs.run_check(path, banned=self._banned(nn), banned_styles=self._banned_styles(nn),
                               require_world=True)
+        previous = []
+        for subject, content in procs.video_commits():
+            if content and not re.match(rf"\s*Video\s+{nn or -1}\s*:", subject):
+                try:
+                    previous.append(json.loads(content))
+                except ValueError:
+                    pass
+        if isinstance(data, dict):
+            res = dict(res)
+            res["warnings"] = list(dict.fromkeys([*res.get("warnings", []), *narration.editorial_warnings(data, previous)]))
         if isinstance(title, str) and title.strip():
             similar = core.similar_titles(title, self._recent_titles(nn))
             if similar:
@@ -195,6 +209,9 @@ class Pipeline:
         st["styles"] = [{"id": x.id, "name": x.name} for x in styles.STYLES.values()]
         st["tones"] = [{"id": t, "tag": tones.TONES[t], "desc": tones.TONE_DESC[t]} for t in tones.TONES]
         st["dirty_scenes"] = self.check_dirty_scenes()
+        draft = st.get("draft")
+        if isinstance(draft, dict) and not narration.validate(draft) and draft.get("engine") == "elevenlabs":
+            st["preview"]["takes"] = voice_cache.list_takes(self.root / ".voice-cache", build.voice_request(draft))
         slug = st["draft"].get("slug") if st.get("draft") else None
         st["rendered_before"] = self._status.get("rendered_before", False) or bool(
             slug and (self.out_dir() / f"{slug}.mp4").exists()
@@ -237,6 +254,15 @@ class Pipeline:
             committed = self.read_committed()
             fixed = core.apply_fixed(scenes, committed)
             synced = core.sync_say(fixed)
+            delivery_errors = narration.validate(synced)
+            if delivery_errors:
+                return {"ok": False, "errors": delivery_errors, "warnings": [], "message": "Anlatım ayarlarını düzelt."}
+            old = self._status.get("draft")
+            try:
+                if isinstance(old, dict) and build.voice_request(old) != build.voice_request(synced):
+                    synced.pop("voice_take", None)
+            except (KeyError, TypeError):
+                synced.pop("voice_take", None)  # structural check below reports malformed scenes
             draft_path = self.draft_dir / "scenes.json"
             draft_path.parent.mkdir(parents=True, exist_ok=True)
             draft_path.write_text(json.dumps(synced, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -245,6 +271,7 @@ class Pipeline:
             self._status["draft"] = synced
             self._status["errors"] = check_res.get("errors", [])
             self._status["warnings"] = check_res.get("warnings", [])
+            self._status["preview"] = {"state": "idle", "message": "", "version": self._status["preview"]["version"]}
             return check_res
         finally:
             self.lock.release()
@@ -298,6 +325,14 @@ class Pipeline:
         current_slug = committed.get("slug", "")
         nn = core.next_number(self.out_dir(), git_log, current_slug)
         previous = core.previous_videos(self.out_dir(), git_log)
+        for subject, content in procs.video_commits()[:10]:
+            try:
+                old = json.loads(content) if content else {}
+                old_scenes = old.get("scenes", [])
+                if old_scenes:
+                    previous.append(f"{subject}: açılış={tones.strip_tags(old_scenes[0].get('text', ''))}; kapanış={tones.strip_tags(old_scenes[-1].get('text', ''))}")
+            except (ValueError, AttributeError, TypeError, KeyError):
+                pass
         self._banned_cache.clear()  # yeni video: git geçmişi değişmiş olabilir
         self._banned_styles_cache.clear()
         self._titles_cache.clear()
@@ -491,7 +526,7 @@ class Pipeline:
         f = self.root / ".build" / "preview.mp3"
         return f if f.is_file() else None
 
-    def start_preview(self) -> bool:
+    def start_preview(self, options: dict | None = None) -> bool:
         """Yalnız inceleme ekranında ("ready"): taslağın ilk 2 sahnesinin sesini üretir. Ana durum değişmez;
         sonuç status()["preview"] içinde (state: running/ready/error, version: dosya sürümü)."""
         if not self.lock.acquire(blocking=False):
@@ -500,11 +535,30 @@ class Pipeline:
         if self._status.get("state") != "ready" or not draft_path.exists():
             self.lock.release()
             return False
+        options = options or {}
+        try:
+            data = json.loads(draft_path.read_text(encoding="utf-8"))
+            n = len(data.get("scenes", []))
+            start, end = options.get("start_scene", 0), options.get("end_scene", n)
+            if (set(options) - {"mode", "start_scene", "end_scene", "new_take"} or
+                options.get("mode", "final") not in ("final", "raw") or
+                type(start) is not int or type(end) is not int or not 0 <= start < end <= n or
+                type(options.get("new_take", False)) is not bool or narration.validate(data)):
+                self.lock.release()
+                return False
+        except (ValueError, AttributeError, TypeError):
+            self.lock.release()
+            return False
+        check = self._check(draft_path)
+        if check.get("errors"):
+            self._status["errors"] = check["errors"]
+            self.lock.release()
+            return False
         self._status["preview"] = {"state": "running", "message": "", "version": self._status["preview"]["version"]}
 
         def worker():
             try:
-                self._run_preview(draft_path)
+                self._run_preview(draft_path, options)
             except Exception as e:
                 self._set_preview("error", f"Beklenmeyen hata: {e}")
             finally:
@@ -520,7 +574,7 @@ class Pipeline:
         version = self._status["preview"]["version"] + (1 if state == "ready" else 0)
         self._status["preview"] = {"state": state, "message": message, "version": version}
 
-    def _run_preview(self, draft_path: Path) -> None:
+    def _run_preview(self, draft_path: Path, options: dict | None = None) -> None:
         if procs.gemini_busy():
             return self._set_preview(
                 "error", "Gemini şu an başka bir iş yapıyor ve .env'i geçici olarak sakladı; birkaç dakika sonra tekrar dene.")
@@ -532,9 +586,18 @@ class Pipeline:
             tail.append(line)
             del tail[:-5]
 
-        code = procs.run_preview(draft_path, keep)
+        code = procs.run_preview(draft_path, keep, options) if options else procs.run_preview(draft_path, keep)
         if code == 0:
             self._set_preview("ready")
+            report_path = self.root / ".build" / "preview.json"
+            if report_path.is_file():
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+                self._status["preview"].update(report)
+                draft = json.loads(draft_path.read_text(encoding="utf-8"))
+                if report.get("take"):
+                    draft["voice_take"] = report["take"]
+                    draft_path.write_text(json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8")
+                self._status["draft"] = draft
         else:
             self._set_preview("error", f"Ses önizlemesi başarısız (kod {code}). " + " ".join(tail[-3:]))
 

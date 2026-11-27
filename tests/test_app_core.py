@@ -44,7 +44,7 @@ def test_next_number_without_out_dir(tmp_path):
 
 def test_apply_fixed_overrides_gemini_values():
     """draft voice='X' -> committed voice değeri; FIXED_KEYS kopyalanır, diğer alanlar dokunulmaz."""
-    assert FIXED_KEYS == ("engine", "voice", "model", "cover_at", "max_pause", "gap")
+    assert FIXED_KEYS == ("engine", "voice", "model", "cover_at", "gap")
 
     draft = {
         "engine": "gemini-engine",

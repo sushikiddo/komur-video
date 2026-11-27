@@ -8,7 +8,7 @@ import check_scenes
 import layouts
 import tones
 
-FIXED_KEYS = ("engine", "voice", "model", "cover_at", "max_pause", "gap")
+FIXED_KEYS = ("engine", "voice", "model", "cover_at", "gap")
 
 
 def next_number(out_dir: Path | None, git_log: str, current_slug: str) -> int:
@@ -74,6 +74,9 @@ def apply_fixed(draft: dict, committed: dict) -> dict:
     result = dict(draft)
     for key in FIXED_KEYS:
         if key in committed:
+            result[key] = committed[key]
+    for key in ("max_pause", "voice_settings", "pronunciations"):
+        if key not in result and key in committed:
             result[key] = committed[key]
     return result
 

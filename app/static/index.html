@@ -94,12 +94,26 @@
     <label>Sahneler</label>
     <div id="scenes"></div>
 
-    <label>Ses önizleme (kredi harcamadan önce tonu dene)</label>
-    <div class="row">
-      <button id="btnPreview" class="ghost">Sesi dinle (ilk 2 sahne)</button>
-      <span id="previewMsg" class="msg"></span>
+    <fieldset style="border:1px solid var(--line);border-radius:10px;margin-top:16px;padding:12px">
+    <legend>Konuşma ve ses</legend>
+    <div id="voiceFields"></div>
+    <label for="voiceTake">Saklanan okumalar</label>
+    <select id="voiceTake"></select>
+    <p class="sub" style="margin:8px 0">İlk okuma ve “Yeni okuma üret” ses kredisi kullanır. Saklanan okumayı dinlemek ve aynı kaydı render etmek yeniden ses üretmez.</p>
+    <div class="two">
+      <div><label for="previewStart">İlk sahne</label><select id="previewStart"></select></div>
+      <div><label for="previewEnd">Son sahne</label><select id="previewEnd"></select></div>
     </div>
-    <audio id="previewAudio" class="hidden" controls></audio>
+    <label for="previewMode">Dinleme</label>
+    <select id="previewMode"><option value="final">Finaldeki gibi (duraklamalar, ses seviyesi ve müzik)</option><option value="raw">Ham okuma</option></select>
+    <div class="row">
+      <button id="btnPreview" class="ghost">Seçili bölümü dinle</button>
+      <button id="btnNewTake" class="ghost">Yeni okuma üret</button>
+      <span id="previewMsg" class="msg" role="status" aria-live="polite"></span>
+    </div>
+    <audio id="previewAudio" class="hidden" controls style="width:100%;margin-top:10px" aria-label="Ses önizlemesi"></audio>
+    <ul id="voiceWarnings" class="list warn" aria-live="polite"></ul>
+    </fieldset>
 
     <div class="row">
       <button id="btnSave" class="ghost">Kaydet</button>
@@ -125,6 +139,8 @@ let draft = null;       // ekranda düzenlenen taslak
 let draftKey = "";      // ekrandaki taslağın sunucudaki hâli (JSON)
 let edited = false;     // kullanıcı kaydetmeden değiştirdi mi
 let reviewKey = "";     // ekrana en son çizilen inceleme içeriği
+let fieldId = 0;
+let lexiconError = "";
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : {
@@ -144,6 +160,8 @@ function field(label, value, onInput, rows) {
   const wrap = document.createElement("div");
   wrap.innerHTML = `<label>${esc(label)}</label>`;
   const el = document.createElement(rows ? "textarea" : "input");
+  el.id = "field-" + (++fieldId);
+  wrap.querySelector("label").htmlFor = el.id;
   if (rows) el.rows = rows;
   el.value = value ?? "";
   el.addEventListener("input", () => { onInput(el.value); edited = true; updateButtons(); });
@@ -157,11 +175,12 @@ function toneSelect(s) {
   wrap.innerHTML = `<label>Ses tonu</label>`;
   const sel = document.createElement("select");
   const known = (st.tones || []).map(t => t.id);
-  const opts = [`<option value="">(ton yok, düz okunur)</option>`];
+  const opts = [`<option value="">Doğal anlatım (özel ton yönlendirmesi yok)</option>`];
   if (s.tone && !known.includes(s.tone)) opts.push(`<option value="${esc(s.tone)}" selected>${esc(s.tone)} (geçersiz)</option>`);
   (st.tones || []).forEach(t => opts.push(
     `<option value="${esc(t.id)}"${t.id === s.tone ? " selected" : ""}>${esc(t.id)}: ${esc(t.desc)}</option>`));
   sel.innerHTML = opts.join("");
+  sel.id = "tone-" + (++fieldId); wrap.querySelector("label").htmlFor = sel.id;
   sel.onchange = () => {
     if (sel.value) s.tone = sel.value; else delete s.tone;
     edited = true; updateButtons();
@@ -210,6 +229,16 @@ function renderScenes() {
     }
     card.appendChild(field("Konuşma metni", s.text, v => { s.text = v; s.say = v; }, 3));
     card.appendChild(toneSelect(s));
+    const tokens = String(s.text || "").replace(/\[[^\]]*\]/g, " ").replace(/[“”"]/g, "").trim().split(/\s+/).filter(Boolean);
+    const tokenHelp = document.createElement("div");
+    tokenHelp.className = "sub";
+    tokenHelp.textContent = tokens.map((w, i) => `${i + 1}: ${w}`).join(" · ");
+    card.appendChild(tokenHelp);
+    for (const [key, label] of [["emphasis", "Vurgulanacak kelime numaraları"], ["pause_after", "Ardındaki duraklama korunacak kelime numaraları"]]) {
+      card.appendChild(field(label + " (virgülle, isteğe bağlı)", (s[key] || []).join(", "), v => {
+        s[key] = v.trim() ? v.split(",").map(x => Number(x.trim())) : [];
+      }));
+    }
     card.appendChild(bgField(s));
     box.appendChild(card);
   });
@@ -243,6 +272,48 @@ function renderMusic() {
   });
   if (m.name) f.appendChild(Object.assign(document.createElement("div"), {className: "sub", textContent: "Önceki parça: " + m.name}));
   box.appendChild(f);
+}
+
+function renderVoice() {
+  const box = $("voiceFields"); box.innerHTML = "";
+  for (const [key, label, fallback, max] of [["stability", "Okuma tutarlılığı", .35, 1], ["similarity_boost", "Ses kimliğini koruma", .75, 1], ["max_pause", "Normal duraklama sınırı (saniye)", .65, 3]]) {
+    const value = key === "max_pause" ? draft[key] : (draft.voice_settings || {})[key];
+    const f = field(label, value ?? fallback, v => {
+      const number = v.trim() ? Number(v) : null;
+      if (key === "max_pause") draft[key] = number;
+      else { draft.voice_settings = draft.voice_settings || {}; draft.voice_settings[key] = number; }
+    });
+    const input = f.querySelector("input"); input.type = "number"; input.step = ".05"; input.min = key === "max_pause" ? ".15" : "0"; input.max = String(max);
+    box.appendChild(f);
+  }
+  lexiconError = "";
+  box.appendChild(field("Telaffuz (her satır: yazım = okunuş)", Object.entries(draft.pronunciations || {}).map(([a,b]) => `${a} = ${b}`).join("\n"), v => {
+    const entries = {}; lexiconError = "";
+    for (const line of v.split("\n").filter(x => x.trim())) {
+      const i = line.indexOf("=");
+      if (i < 1 || !line.slice(i + 1).trim()) { lexiconError = "Telaffuzu yazım = okunuş biçiminde yaz."; continue; }
+      const key = line.slice(0, i).trim();
+      if (Object.hasOwn(entries, key)) lexiconError = "Aynı yazım için tek okunuş kullan.";
+      Object.defineProperty(entries, key, {value:line.slice(i + 1).trim(), enumerable:true, configurable:true});
+    }
+    draft.pronunciations = entries;
+  }, 3));
+  renderTakes();
+  for (const id of ["previewStart", "previewEnd"]) {
+    const old = $(id).value;
+    $(id).innerHTML = (draft.scenes || []).map((s,i) => `<option value="${i}">${i+1}. ${esc(s.id)}</option>`).join("");
+    $(id).value = old && Number(old) < draft.scenes.length ? old : id === "previewEnd" ? String(draft.scenes.length-1) : "0";
+  }
+}
+
+function renderTakes() {
+  if (!draft) return;
+  const takes = (st.preview || {}).takes || [];
+  const select = $("voiceTake");
+  const markup = `<option value="">Son uygun okuma / henüz yoksa üret</option>` + takes.map(t => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join("");
+  if (select.innerHTML !== markup) select.innerHTML = markup;
+  select.value = draft.voice_take || "";
+  select.onchange = () => { if (select.value) draft.voice_take = select.value; else delete draft.voice_take; edited = true; updateButtons(); };
 }
 
 function renderReview() {
@@ -283,10 +354,11 @@ function renderReview() {
   $("reverted").innerHTML = rv.map(p => `<li>${esc(p)}</li>`).join("");
 
   renderScenes();
+  renderVoice();
 }
 
 function updateButtons() {
-  const busy = st && BUSY.includes(st.state);
+  const busy = st && (BUSY.includes(st.state) || (st.preview || {}).state === "running");
   const hasErrors = st && (st.errors || []).length > 0;
   $("btnWrite").disabled = busy;
   $("btnSave").disabled = busy || !draft;
@@ -295,6 +367,8 @@ function updateButtons() {
   $("btnRender").title = hasErrors && !edited ? "Önce kural hatalarını düzeltip kaydet." : "";
   const pv = (st && st.preview) || {};
   $("btnPreview").disabled = busy || !draft || st.state !== "ready" || pv.state === "running";
+  $("btnNewTake").disabled = $("btnPreview").disabled;
+  $("voiceTake").disabled = busy;
 }
 
 function showPreview() {
@@ -305,7 +379,11 @@ function showPreview() {
     const src = "/preview.mp3?v=" + pv.version;
     if (!$("previewAudio").src.endsWith(src)) $("previewAudio").src = src;
     $("previewAudio").classList.remove("hidden");
+  } else if (pv.state !== "running") {
+    $("previewAudio").pause(); $("previewAudio").classList.add("hidden");
   }
+  $("voiceWarnings").innerHTML = (pv.warnings || []).map(w => `<li>${esc(w)}</li>`).join("");
+  renderTakes();
 }
 
 function fmt(sec) {
@@ -374,10 +452,11 @@ async function poll() {
 }
 
 async function save() {
+  if (lexiconError) { alert(lexiconError); return false; }
   let res;
   try { res = await api("/api/save", {scenes: draft}); }
   catch (e) { alert("Kaydedilemedi: sunucuya ulaşılamıyor."); return false; }
-  if (res._http !== 200) { alert(res.message || "Kaydedilemedi."); return false; }
+  if (res._http !== 200) { alert((res.errors || []).join("\n") || res.message || "Kaydedilemedi."); return false; }
   edited = false; draftKey = ""; reviewKey = "";
   await poll();
   return true;
@@ -401,18 +480,22 @@ $("btnRewrite").onclick = async () => {
 
 $("btnSave").onclick = save;
 
-$("btnPreview").onclick = async () => {
+async function preview(newTake) {
   if (edited && !(await save())) return;  // değiştirilen ton/metin önizlemeye girsin
-  const res = await api("/api/preview", {});
+  const first = Number($("previewStart").value), last = Number($("previewEnd").value);
+  if (first > last) { alert("Son sahne ilk sahneden önce olamaz."); return; }
+  const res = await api("/api/preview", {mode:$("previewMode").value, start_scene:first, end_scene:last+1, new_take:newTake});
   if (!res.ok) alert(res.message);
   poll();
-};
+}
+$("btnPreview").onclick = () => preview(false);
+$("btnNewTake").onclick = () => preview(true);
 
 $("btnRender").onclick = async () => {
   if (edited && !(await save())) return;
   if (st && (st.errors || []).length) { alert("Kural hataları var; önce düzelt."); return; }
   if (st && st.rendered_before &&
-      !confirm("Bu video daha önce render edildi. Tekrar render ElevenLabs kredisini yeniden harcar. Devam?")) return;
+      !confirm("Bu videonun çıktısı yeniden yazılacak. Devam?")) return;
   const res = await api("/api/render", {});
   if (!res.ok) alert(res.message);
   poll();

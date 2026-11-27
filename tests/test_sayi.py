@@ -46,16 +46,20 @@ def test_spoken_never_leaves_digits():
 def test_voice_reads_digits_as_words_and_subtitles_keep_digits(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "TMP", tmp_path / ".build")
     monkeypatch.setattr(build, "ASSETS", tmp_path / "assets")
+    monkeypatch.setattr(build, "ROOT", tmp_path)
     (tmp_path / ".build").mkdir()
     (tmp_path / "assets").mkdir()
     sent = {}
 
     def fake_eleven(cfg, text, mp3):
         sent["text"] = text
+        mp3.write_bytes(b"test-audio")
         return [{"w": w, "s": i * 1.0, "e": i * 1.0 + 0.5} for i, w in enumerate(text.split())]
 
     monkeypatch.setattr(build, "elevenlabs_whole", fake_eleven)
-    monkeypatch.setattr(build, "tighten_pauses", lambda src, words, mp: src)
+    monkeypatch.setattr(build, "tighten_pauses", lambda src, words, mp, **kw: src)
+    from array import array
+    monkeypatch.setattr(build.speech_audio, "read_pcm", lambda path: array('h', [1000]*44100))
     monkeypatch.setattr(build, "duration", lambda p: 10.0)
     monkeypatch.setattr(build, "run", lambda *a: None)
     cfg = {"engine": "elevenlabs", "voice": "v", "model": "m",

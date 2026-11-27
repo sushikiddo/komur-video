@@ -298,10 +298,6 @@ def validate_tones(scenes):
             errors.append(f"HATA: [{label}] bilinmeyen 'tone' ({t!r}); seçenekler: {', '.join(tones_mod.TONES)}.")
         else:
             used.add(t)
-    if scene_list and not any("tone" in s for s in scene_list):
-        warnings.append("UYARI: Hiçbir sahnede 'tone' yok: ses düz okunur; sahnelere duygu tonu ekle.")
-    elif len(scene_list) >= 5 and len(used) < 3:
-        warnings.append(f"UYARI: Videoda {len(used)} farklı ton var; en az 3 farklı ton kullan, ton hikâyeyle değişsin.")
     return errors, warnings
 
 
@@ -362,23 +358,6 @@ def validate_variety(scenes):
             errors.extend(_vs_errors(label, "a", s.get("a")))
             errors.extend(_vs_errors(label, "b", s.get("b")))
 
-    if valid:
-        names = [layout_of(s) for s in valid]
-        ids = [str(s.get("id")) for s in valid]
-        i = 0
-        while i < len(names):
-            j = i
-            while j + 1 < len(names) and names[j + 1] == names[i]:
-                j += 1
-            if j - i + 1 >= 3:
-                warnings.append(
-                    f"UYARI: [düzen] {j - i + 1} sahne üst üste aynı düzen ('{names[i]}'): {', '.join(ids[i:j + 1])}; "
-                    "araya farklı düzen koy.")
-            i = j + 1
-        if len(valid) >= 2 and len(set(names)) == 1:
-            warnings.append(f"UYARI: [düzen] Tüm sahneler aynı düzen ('{names[0]}'): sahne düzenlerini karıştır.")
-        if not any(s.get("fx") for s in valid):
-            warnings.append("UYARI: [fx] Hiçbir sahnede 'fx' yok: en az bir sahneye efekt ekle.")
     return errors, warnings
 
 
@@ -510,6 +489,10 @@ def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=(
 
     # 1. Kök kontrolleri
     errors.extend(validate_root(data))
+    import narration
+    errors.extend(narration.validate(data))
+    if isinstance(data, dict):
+        warnings.extend(narration.editorial_warnings(data))
 
     # 2. slug formatı kontrolü
     errors.extend(validate_slug(data))

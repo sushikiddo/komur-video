@@ -48,7 +48,7 @@ def test_vs_alanlari_eksik_hata():
 def test_ust_uste_uc_ayni_duzen_uyari():
     sc = [_s(1, layout="yan", fx=["itis"]), _s(2, layout="yan"), _s(3, layout="yan"), _s(4, layout="dev")]
     _, warn = validate_variety(sc)
-    assert any("üst üste" in w and w.startswith("UYARI:") for w in warn)
+    assert warn == []  # layout follows the explanation, not a quota
 
 
 def test_iki_ayni_duzen_uyari_degil():
@@ -59,10 +59,10 @@ def test_iki_ayni_duzen_uyari_degil():
 
 def test_tum_sahneler_ayni_duzen_uyari():
     _, warn = validate_variety([_s(i, layout="yan", fx=["itis"]) for i in range(1, 3)])
-    assert any("tüm sahneler" in w.lower() for w in warn)
+    assert warn == []
     # düzen alanı yok = hepsi varsayılan düzen: aynı sayılır
     _, warn = validate_variety([_s(1, visual="meter", fx=["itis"]), _s(2, visual="meter")])
-    assert any("tüm sahneler" in w.lower() for w in warn)
+    assert warn == []
 
 
 def test_tek_sahne_icin_ayni_duzen_uyarisi_yok():
@@ -72,7 +72,7 @@ def test_tek_sahne_icin_ayni_duzen_uyarisi_yok():
 
 def test_hic_fx_yok_uyari():
     _, warn = validate_variety([_s(1, layout="yan"), _s(2, layout="dev")])
-    assert any("fx" in w for w in warn)
+    assert warn == []  # no effects is a valid editorial choice
     _, warn = validate_variety([_s(1, layout="yan", fx=["vurgu"]), _s(2, layout="dev")])
     assert not any("fx" in w for w in warn)
 

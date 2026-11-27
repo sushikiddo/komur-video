@@ -92,13 +92,13 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             elif path == "/api/render":
                 ok = pipeline.start_render()
             elif path == "/api/preview":
-                ok = pipeline.start_preview()
+                ok = pipeline.start_preview(data) if data else pipeline.start_preview()
             elif path == "/api/save":
                 scenes = data.get("scenes")
                 if not isinstance(scenes, dict):
                     return self._json({"ok": False, "message": "Geçersiz senaryo."}, 400)
                 res = pipeline.save_draft(scenes)
-                return self._json(res, 409 if res.get("message") == "meşgul" else 200)
+                return self._json(res, 409 if res.get("message") == "meşgul" else 400 if not res.get("ok") and res.get("message") else 200)
             elif path == "/api/open-folder":
                 from app import procs
 

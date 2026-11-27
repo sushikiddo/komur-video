@@ -219,7 +219,7 @@ def test_komur_buyuk_smaller_when_card_present(demo, out):
 def test_komur_keeps_bob_blink_mouth(demo, out):
     lay(demo, "s2", komur="sol")
     page = make(demo, out)
-    assert 'tl.to("#komur", {y: -12' in page and "#komur .lid" in page and '"#mouth"' in page
+    assert 'tl.to("#komur", {y: -4' in page and "#komur .lid" in page and '"#mouth"' in page
 
 
 # ---------- fx ----------

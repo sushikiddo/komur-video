@@ -76,12 +76,25 @@ class FakeResp:
 @pytest.fixture
 def fake_net(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "TMP", tmp_path)
+    monkeypatch.setattr(build, "ROOT", tmp_path)
     monkeypatch.setenv("ELEVENLABS_API_KEY", "test-key")
     calls = []
 
     def fake_urlopen(req, timeout=None):
         calls.append((req.full_url, json.loads(req.data.decode())))
-        return FakeResp(b"ID3fakemp3")
+        import base64
+        import io
+        import wave
+        from array import array
+        text = json.loads(req.data.decode())["text"]
+        display = tones.strip_tags(text)
+        # Real PCM behind the fake provider: preview/render exercise actual ffmpeg.
+        buf = io.BytesIO()
+        with wave.open(buf, 'wb') as wav:
+            wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(44100)
+            wav.writeframes(array('h', [int(4000 * __import__('math').sin(i*.05)) for i in range(max(44100, len(display)*4410))]).tobytes())
+        return FakeResp(json.dumps({"audio_base64":base64.b64encode(buf.getvalue()).decode(),
+                                   "alignment":_alignment(display)}).encode())
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
     return calls
@@ -94,10 +107,10 @@ def preview_cfg():
 
 def test_preview_uses_first_two_scenes_with_tags(fake_net, tmp_path):
     path = build.build_preview(preview_cfg())
-    assert path == tmp_path / "preview.mp3" and path.read_bytes() == b"ID3fakemp3"
+    assert path == tmp_path / "preview.mp3" and path.stat().st_size > 100
     url, body = fake_net[0]
-    assert "/text-to-speech/VOICE1" in url and "with-timestamps" not in url
-    assert body["text"] == "[curious] Bir. [serious] İki."
+    assert "/text-to-speech/VOICE1" in url and "with-timestamps" in url
+    assert body["text"] == "[curious] Bir. [serious] İki. [calm] Üç."
     assert body["model_id"] == "eleven_v4" and body["voice_settings"] == tones.DEFAULT_VOICE_SETTINGS
 
 
@@ -109,9 +122,9 @@ def test_preview_is_cached_and_invalidated(fake_net):
     cfg["scenes"][0]["tone"] = "alayci"
     build.build_preview(cfg)
     assert len(fake_net) == 2
-    cfg["scenes"][2]["text"] = "Değişti."  # 3. sahne önizlemede yok: yeniden üretme
+    cfg["scenes"][2]["text"] = "Değişti."  # whole-script context is shared with final render
     build.build_preview(cfg)
-    assert len(fake_net) == 2
+    assert len(fake_net) == 3
 
 
 def test_preview_rejects_non_eleven_engine(fake_net):

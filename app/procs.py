@@ -123,10 +123,16 @@ def run_render(log: Callable[[str], None]) -> int:
     return proc.wait()
 
 
-def run_preview(draft_path: Path | str, log: Callable[[str], None]) -> int:
+def run_preview(draft_path: Path | str, log: Callable[[str], None], options: dict | None = None) -> int:
     """İlk 2 sahnenin ses önizlemesi (.build/preview.mp3); kökteki scenes.json'a dokunmaz, taslağı okur."""
+    cmd = [sys.executable, "build.py", "--preview", str(draft_path)]
+    for field, flag in (("mode", "--preview-mode"), ("start_scene", "--from-scene"), ("end_scene", "--to-scene")):
+        if options and field in options:
+            cmd += [flag, str(options[field])]
+    if options and options.get("new_take"):
+        cmd.append("--new-take")
     proc = subprocess.Popen(
-        [sys.executable, "build.py", "--preview", str(draft_path)],
+        cmd,
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
