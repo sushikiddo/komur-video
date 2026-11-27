@@ -132,3 +132,11 @@ def test_every_world_builds_all_kinds(wid, demo, out):
 def test_world_ids_match_files():
     for wid, w in worlds.WORLDS.items():
         assert w.id == wid and w.name and w.desc
+
+
+@pytest.mark.parametrize("wid", list(worlds.WORLDS))
+def test_motion_uses_only_smooth_properties(wid):
+    # HyperFrames: yerleşim özellikleri piksele oturur ve render'da titrer
+    for v in worlds.get(wid).motion.values():
+        for bad in ("letterSpacing", "width", "height", "top:", "left:", "fontSize", "padding", "margin"):
+            assert bad not in v, (wid, bad)

@@ -144,6 +144,10 @@ ORDER = [
     "defter",
     "neon",
     "teknik",
+    "gazete",
+    "tuptv",
+    "cizgiroman",
+    "uzay",
 ]
 
 WORLDS: dict[str, World] = {}
