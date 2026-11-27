@@ -926,10 +926,12 @@ def load_config(path):
 
 
 if __name__ == "__main__":
-    cfg = load_config(ROOT / "scenes.json")
-    if "--preview" in sys.argv:
-        print(f"önizleme: {build_preview(cfg)}")
+    if "--preview" in sys.argv:  # --preview [scenes.json yolu]: yalnız ilk 2 sahnenin sesi
+        i = sys.argv.index("--preview") + 1
+        path = sys.argv[i] if i < len(sys.argv) and not sys.argv[i].startswith("--") else ROOT / "scenes.json"
+        print(f"önizleme: {build_preview(load_config(path))}")
         sys.exit(0)
+    cfg = load_config(ROOT / "scenes.json")
     total = build_voice(cfg)
     build_html(cfg, total)
     print(f"tamam: {len(cfg['scenes'])} sahne, {total:.1f} sn")

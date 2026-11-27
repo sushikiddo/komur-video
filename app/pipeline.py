@@ -13,6 +13,7 @@ import time
 from app import core
 from app import procs
 import styles
+import tones
 import worlds
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
@@ -29,6 +30,7 @@ class Pipeline:
         self.lock = threading.Lock()
         self._banned_styles_cache: dict = {}  # NN -> son 3 videonun tarzları
         self._banned_cache: dict = {}  # NN -> son 10 videonun dünyaları (git'ten; status her saniye sorulur)
+        self._titles_cache: dict = {}  # NN -> son 10 videonun başlıkları
         idea_file = self.draft_dir / "idea.txt"
         self.last_idea: str = idea_file.read_text(encoding="utf-8") if idea_file.exists() else ""
 
@@ -55,6 +57,7 @@ class Pipeline:
             "rendered_before": False,
             "out_ok": False,
             "dirty_scenes": False,
+            "preview": {"state": "idle", "message": "", "version": 0},
         }
 
     @property
@@ -156,14 +159,33 @@ class Pipeline:
         return banned
 
     def _check(self, path: Path) -> dict:
-        slug = None
+        slug = title = None
         try:
-            slug = json.loads(Path(path).read_text(encoding="utf-8")).get("slug")
+            data = json.loads(Path(path).read_text(encoding="utf-8"))
+            slug, title = data.get("slug"), data.get("title")
         except Exception:
             pass
         nn = self._nn_of(slug)
-        return procs.run_check(path, banned=self._banned(nn), banned_styles=self._banned_styles(nn),
-                               require_world=True)
+        res = procs.run_check(path, banned=self._banned(nn), banned_styles=self._banned_styles(nn),
+                              require_world=True)
+        if isinstance(title, str) and title.strip():
+            similar = core.similar_titles(title, self._recent_titles(nn))
+            if similar:
+                res = dict(res)
+                res["warnings"] = list(res.get("warnings", [])) + [
+                    f"UYARI: Konu son videolardan birine çok benziyor: '{old}'. Daha somut, farklı bir açı seç."
+                    for old in similar
+                ]
+        return res
+
+    def _recent_titles(self, nn: int | None) -> list[str]:
+        """Son 10 videonun başlıkları (git'ten); yeniden render edilen videonun (nn) kendisi hariç."""
+        if nn in self._titles_cache:
+            return self._titles_cache[nn]
+        titles = core.recent_titles(procs.video_commits(), 10, exclude_nn=nn)
+        if titles:
+            self._titles_cache[nn] = titles
+        return titles
 
     def status(self) -> dict:
         st = copy.deepcopy(self._status)  # iş parçacığı listeleri değiştirirken güvenli kopya
@@ -171,6 +193,7 @@ class Pipeline:
         banned = self._banned(self._nn_of(slug_of(st.get("draft"))))
         st["worlds"] = [{"id": w.id, "name": w.name, "allowed": w.id not in banned} for w in worlds.WORLDS.values()]
         st["styles"] = [{"id": x.id, "name": x.name} for x in styles.STYLES.values()]
+        st["tones"] = [{"id": t, "tag": tones.TONES[t], "desc": tones.TONE_DESC[t]} for t in tones.TONES]
         st["dirty_scenes"] = self.check_dirty_scenes()
         slug = st["draft"].get("slug") if st.get("draft") else None
         st["rendered_before"] = self._status.get("rendered_before", False) or bool(
@@ -277,6 +300,8 @@ class Pipeline:
         previous = core.previous_videos(self.out_dir(), git_log)
         self._banned_cache.clear()  # yeni video: git geçmişi değişmiş olabilir
         self._banned_styles_cache.clear()
+        self._titles_cache.clear()
+        self._status["preview"] = {"state": "idle", "message": "", "version": self._status["preview"]["version"]}
         banned = self._banned(nn)
         banned_styles = self._banned_styles(nn)
         allowed_styles = [(x.id, x.name, x.guide) for x in styles.STYLES.values() if x.id not in banned_styles]
@@ -461,6 +486,58 @@ class Pipeline:
         self._status["state"] = "ready"
         self._status["step"] = "Hazır"
 
+    def preview_file(self) -> Path | None:
+        """Son ses önizlemesi (.build/preview.mp3), yoksa None."""
+        f = self.root / ".build" / "preview.mp3"
+        return f if f.is_file() else None
+
+    def start_preview(self) -> bool:
+        """Yalnız inceleme ekranında ("ready"): taslağın ilk 2 sahnesinin sesini üretir. Ana durum değişmez;
+        sonuç status()["preview"] içinde (state: running/ready/error, version: dosya sürümü)."""
+        if not self.lock.acquire(blocking=False):
+            return False
+        draft_path = self.draft_dir / "scenes.json"
+        if self._status.get("state") != "ready" or not draft_path.exists():
+            self.lock.release()
+            return False
+        self._status["preview"] = {"state": "running", "message": "", "version": self._status["preview"]["version"]}
+
+        def worker():
+            try:
+                self._run_preview(draft_path)
+            except Exception as e:
+                self._set_preview("error", f"Beklenmeyen hata: {e}")
+            finally:
+                self.lock.release()
+
+        if self.sync:
+            worker()
+        else:
+            threading.Thread(target=worker, daemon=True).start()
+        return True
+
+    def _set_preview(self, state: str, message: str = "") -> None:
+        version = self._status["preview"]["version"] + (1 if state == "ready" else 0)
+        self._status["preview"] = {"state": state, "message": message, "version": version}
+
+    def _run_preview(self, draft_path: Path) -> None:
+        if procs.gemini_busy():
+            return self._set_preview(
+                "error", "Gemini şu an başka bir iş yapıyor ve .env'i geçici olarak sakladı; birkaç dakika sonra tekrar dene.")
+        if not procs.restore_secrets():
+            return self._set_preview("error", ".env dosyası bulunamadı.")
+        tail: list[str] = []
+
+        def keep(line: str) -> None:
+            tail.append(line)
+            del tail[:-5]
+
+        code = procs.run_preview(draft_path, keep)
+        if code == 0:
+            self._set_preview("ready")
+        else:
+            self._set_preview("error", f"Ses önizlemesi başarısız (kod {code}). " + " ".join(tail[-3:]))
+
     def start_render(self) -> bool:
         if not self.lock.acquire(blocking=False):
             return False
@@ -545,6 +622,7 @@ class Pipeline:
                 procs.commit_video(nn, title)
                 self._banned_cache.clear()
                 self._banned_styles_cache.clear()
+                self._titles_cache.clear()
                 message = "Render ve kayıt tamamlandı."
             except Exception as e:
                 message = f"Video hazır, ama git kaydı (commit) yapılamadı: {e}"

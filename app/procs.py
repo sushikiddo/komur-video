@@ -123,6 +123,24 @@ def run_render(log: Callable[[str], None]) -> int:
     return proc.wait()
 
 
+def run_preview(draft_path: Path | str, log: Callable[[str], None]) -> int:
+    """İlk 2 sahnenin ses önizlemesi (.build/preview.mp3); kökteki scenes.json'a dokunmaz, taslağı okur."""
+    proc = subprocess.Popen(
+        [sys.executable, "build.py", "--preview", str(draft_path)],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proc.stdout is not None:
+        for line in iter(proc.stdout.readline, ""):
+            log(line.rstrip())
+        proc.stdout.close()
+    return proc.wait()
+
+
 def git_snapshot() -> set[str]:
     res = subprocess.run(
         # core.quotepath=false: Türkçe karakterli yollar kaçış dizisi yerine düz yazılsın.

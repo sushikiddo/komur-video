@@ -35,6 +35,8 @@ STATUS_KEYS = {
     "out_ok",
     "dirty_scenes",
     "worlds",
+    "tones",
+    "preview",
 }
 
 

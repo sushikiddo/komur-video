@@ -4,7 +4,9 @@ import json
 from pathlib import Path
 import re
 
+import check_scenes
 import layouts
+import tones
 
 FIXED_KEYS = ("engine", "voice", "model", "cover_at", "max_pause", "gap")
 
@@ -110,7 +112,7 @@ def diff_scenes(old: dict, new: dict) -> list[dict]:
     old_scenes = {s["id"]: s for s in old_scenes_list if isinstance(s, dict) and "id" in s}
     new_scenes = {s["id"]: s for s in new_scenes_list if isinstance(s, dict) and "id" in s}
 
-    compare_fields = ("head", "text", "ask", "note", "file", "title", "items")
+    compare_fields = ("head", "text", "ask", "note", "file", "title", "items", "tone")
 
     for s_id, s_old in old_scenes.items():
         if s_id not in new_scenes:
@@ -189,7 +191,37 @@ def writer_prompt(idea: str, nn: int, previous: list[str], template: str,
             .replace("{worlds}", worlds_str).replace("{styles}", styles_str)
             .replace("{layouts}", _described(layouts.LAYOUTS, layouts.LAYOUT_DESC))
             .replace("{komur}", _described(layouts.KOMUR, layouts.KOMUR_DESC))
-            .replace("{fx}", _described(layouts.FX, layouts.FX_DESC)))
+            .replace("{fx}", _described(layouts.FX, layouts.FX_DESC))
+            .replace("{cliches}", ", ".join(f"'{c}'" for c in check_scenes.CLICHES))
+            .replace("{tones}", _tones_str()))
+
+
+def _tones_str() -> str:
+    return _described(tones.TONES, tones.TONE_DESC)
+
+
+def _tokens(title: str) -> set[str]:
+    """Başlıktaki içerik sözcükleri: Türkçe küçük harf, 2 harften kısa/eşit olanlar ve rakamlar atılır."""
+    words = re.findall(r"\w+", check_scenes.turkish_lower(title or ""))
+    return {w for w in words if len(w) > 2 and not w.isdigit()}
+
+
+def similar_titles(title: str, previous_titles: list[str], threshold: float = 0.5) -> list[str]:
+    """Önceki başlıklardan içerik sözcüklerinin Jaccard benzerliği >= threshold olanlar (konu tekrarı uyarısı)."""
+    mine = _tokens(title)
+    if not mine:
+        return []
+    out = []
+    for old in previous_titles:
+        theirs = _tokens(old)
+        if theirs and len(mine & theirs) / len(mine | theirs) >= threshold:
+            out.append(old)
+    return out
+
+
+def recent_titles(entries: list[tuple[str, str | None]], n: int = 10, exclude_nn: int | None = None) -> list[str]:
+    """Son n videonun scenes.json başlıkları (title); başlığı olmayanlar atlanır."""
+    return [t for t in recent_values(entries, "title", "", n, exclude_nn) if t]
 
 
 def recent_values(entries: list[tuple[str, str | None]], key: str, default: str, n: int = 10,
@@ -239,7 +271,7 @@ def auditor_prompt(warnings: list[str], template: str) -> str:
     Denetçi istemini yer tutucuları doldurarak oluşturur.
     """
     warn_str = "\n".join(str(w) for w in warnings) if isinstance(warnings, list) else str(warnings)
-    return template.replace("{warnings}", warn_str)
+    return template.replace("{warnings}", warn_str).replace("{tones}", ", ".join(tones.TONES))
 
 
 def repair_prompt(errors: list[str], template: str) -> str:
@@ -247,4 +279,4 @@ def repair_prompt(errors: list[str], template: str) -> str:
     Onarım istemini yer tutucuları doldurarak oluşturur.
     """
     err_str = "\n".join(str(e) for e in errors) if isinstance(errors, list) else str(errors)
-    return template.replace("{errors}", err_str)
+    return template.replace("{errors}", err_str).replace("{tones}", ", ".join(tones.TONES))

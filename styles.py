@@ -17,13 +17,13 @@ class Style:
 
 ORDER = [
     Style("klasik", "Klasik",
-          "Kanca, ardından 'Birincisi, İkincisi...' diye sıralanan maddeler, sonda yorum çağrısı. "
+          "Kanca, ardından 'ama asıl ilginç olan' gibi geçişlerle akan hikâye gibi bir anlatım, sonda yorum çağrısı; maddeleri sayma. "
           "Görsel olarak list, models, agents, skills; düzenlerde kart ağırlıklı, araya yan ve ust."),
     Style("geri-sayim", "Geri sayım",
-          "En iyiden en iyiye doğru '3... 2... 1...' diye sayarak ilerle; her sahne bir sıra, son madde en çarpıcı olsun. "
+          "'3... 2... 1...' diye geri sayarak ilerle ama sıra sözcükleri yerine hikâye geçişleri kullan ('tam o sırada', 've en çarpıcısı'); son sahne en çarpıcı olsun. "
           "Başlıklarda numarayı öne çıkar; list ve models görselleri, itis ve parcacik efektleri, düzenlerde dev ile kart karışımı uyar."),
     Style("soru-cevap", "Soru-cevap",
-          "İzleyicinin merak ettiği bir soruyla aç, sonra Kömür'ün cevaplarını sırayla ver; her sahne bir soru ya da bir cevap. "
+          "İzleyicinin merak ettiği bir soruyla aç, sonra Kömür'ün cevaplarını akan bir sohbet gibi ver; her cevap bir sonraki soruyu doğurur ('peki sonra?'). "
           "ask ve chat ağırlıklı görseller, yan ve kart düzenleri, sarsinti ve vurgu efektleri uyar."),
     Style("mit-gercek", "Mit mi gerçek mi",
           "Yaygın bir inanışı söyle, hemen ardından gerçeği göster; mit ve gerçek sahneleri art arda ya da dönüşümlü gelsin. "

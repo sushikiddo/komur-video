@@ -13,7 +13,7 @@ from pathlib import Path
 
 STATIC = Path(__file__).resolve().parent / "static"
 PORT = 8765
-MEDIA_TYPES = {".mp4": "video/mp4", ".png": "image/png"}
+MEDIA_TYPES = {".mp4": "video/mp4", ".png": "image/png", ".mp3": "audio/mpeg"}
 
 
 def _media_file(out_dir: Path, raw_name: str) -> Path | None:
@@ -61,6 +61,11 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self.wfile.write(body)
             elif path == "/api/status":
                 self._json(pipeline.status())
+            elif path == "/preview.mp3":
+                f = pipeline.preview_file()
+                if f is None:
+                    return self.send_error(404)
+                self._send_file(Path(f))
             elif path.startswith(("/video/", "/cover/")):
                 self._send_media(path.split("/", 2)[2])
             else:
@@ -86,6 +91,8 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 ok = pipeline.start_rewrite()
             elif path == "/api/render":
                 ok = pipeline.start_render()
+            elif path == "/api/preview":
+                ok = pipeline.start_preview()
             elif path == "/api/save":
                 scenes = data.get("scenes")
                 if not isinstance(scenes, dict):
@@ -108,6 +115,9 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             file = _media_file(Path(pipeline.out_dir()), raw_name)
             if file is None:
                 return self.send_error(404)
+            self._send_file(file)
+
+        def _send_file(self, file: Path) -> None:
             size = file.stat().st_size
             start, end = 0, size - 1
             m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
