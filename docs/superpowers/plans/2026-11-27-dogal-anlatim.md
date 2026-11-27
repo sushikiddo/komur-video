@@ -62,4 +62,8 @@ Files: app/pipeline.py, app/procs.py, app/server.py, app/static/index.html, test
 - [x] Update CLAUDE.md and usage documentation. Run full suite and ffmpeg integration checks.
 - [x] Build a local fixture composition, run HyperFrames checks, inspect snapshots; preserve current episode assets.
 - [x] Commit, independent review, fix material findings and rerun relevant proof.
-- [ ] Push feature branch and open a draft PR if connection permits; provide installable source artifact and honest validation limits.
+- [x] Push feature branch and open a draft PR if connection permits; provide installable source artifact and honest validation limits.
+
+## Completion evidence
+
+403 tests passed; 156 relevant tests passed again after HTML whitespace normalization. Browser checked final/raw preview, alternative selection, edit retention and updated word hints. Independent review findings were fixed with regression coverage. HyperFrames 0.9.104 check: zero errors. Real sample: 41.0 s, 1080x1920, 30 fps, H.264/AAC. Draft PR: https://github.com/sushikiddo/komur-video/pull/1. Main and the original local checkout remain unchanged.
