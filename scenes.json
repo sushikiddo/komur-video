@@ -1,77 +1,83 @@
 {
-  "title": "Ezgi Onur'a neden GTA 6 almalı?",
-  "slug": "07-ezgi-onura-neden-gta-alti-almali",
+  "title": "Claude Opus 5.6 Neler Yapabilir?",
+  "slug": "08-claude-opus-bes-nokta-alti-neler-yapabilir",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
   "cover_at": 2.6,
   "max_pause": 0.35,
   "gap": 0.08,
-  "world": "neon",
+  "world": "piksel",
   "scenes": [
     {
       "id": "hook",
       "head": [
-        "EZGİ DİKKAT",
-        "BÜYÜK AŞK"
+        "OPUS 5.6",
+        "NELER YAPAR?"
       ],
-      "visual": "ask",
-      "ask": "Onur'a GTA 6 alayım mı?",
-      "note": "aşk dolu bir yatırım",
-      "text": "Onur gün boyu Claude Code başında, ajanlar ve kodlarla boğuşuyor. Peki Ezgi sevgilisine neden GTA 6 almalı?",
-      "say": "Onur gün boyu Claude Code başında, ajanlar ve kodlarla boğuşuyor. Peki Ezgi sevgilisine neden GTA 6 almalı?"
+      "visual": "models",
+      "text": "Yeni nesil Claude Opus 5.6 ufukta göründü. Peki bu güçlü yapay zekâ modeli hayatımızda neleri değiştirecek?",
+      "say": "Yeni nesil Claude Opus 5.6 ufukta göründü. Peki bu güçlü yapay zekâ modeli hayatımızda neleri değiştirecek?"
     },
     {
-      "id": "stress",
+      "id": "reasoning",
       "head": [
-        "BİRİNCİ SEBEP",
-        "ZİHNİ DİNLENSİN"
+        "BİRİNCİ ADIM",
+        "DERİN DÜŞÜNCE"
       ],
       "visual": "ask",
-      "ask": "Bütün gün kod yazdı.",
-      "note": "kafa dağıtma vakti",
-      "text": "Birincisi, yapay zekâyla proje üretmek zihni yorar. Yorulan sevgilin Vice City sokaklarında biraz turlasın, akşam sana dinç dönsün.",
-      "say": "Birincisi, yapay zekâyla proje üretmek zihni yorar. Yorulan sevgilin Vice City sokaklarında biraz turlasın, akşam sana dinç dönsün."
+      "ask": "Büyük projede kayboldum.",
+      "note": "büyük mimariyi hızla analiz eder",
+      "text": "Birincisi, saatlerce süren zorlu mimari kararları ve karmaşık kod hatalarını çok daha hızlı çözebilecek.",
+      "say": "Birincisi, saatlerce süren zorlu mimari kararları ve karmaşık kod hatalarını çok daha hızlı çözebilecek."
     },
     {
       "id": "agents",
       "head": [
         "İKİNCİ ADIM",
-        "AJANLARA DEVRET"
+        "OTONOM AJAN"
       ],
-      "visual": "made",
-      "ask": "İşi ajanlara devret.",
-      "file": "birlikte_surus.py",
-      "text": "İkincisi, rutin görevleri arka planda ajanlar halledebilir. Onur bilgisayardan kalkar, sen yan koltuğa oturursun, radyoyu açıp şehri birlikte gezersiniz.",
-      "say": "İkincisi, rutin görevleri arka planda ajanlar halledebilir. Onur bilgisayardan kalkar, sen yan koltuğa oturursun, radyoyu açıp şehri birlikte gezersiniz."
+      "visual": "agents",
+      "text": "İkincisi, terminalde birden fazla görevi kendi kendine yürüten otonom ajanları çok daha tutarlı şekilde yönetebilecek.",
+      "say": "İkincisi, terminalde birden fazla görevi kendi kendine yürüten otonom ajanları çok daha tutarlı şekilde yönetebilecek."
     },
     {
-      "id": "romance",
+      "id": "context",
       "head": [
         "ÜÇÜNCÜ ADIM",
-        "ORTAK HEYECAN"
+        "GENİŞ BAĞLAM"
       ],
-      "visual": "list",
-      "title": "BİRLİKTE OYNAMAK",
-      "items": [
-        "Vice City sahilleri",
-        "Radyoda nostaljik şarkılar",
-        "Lucia ve Jason gibi ikili"
-      ],
-      "text": "Üçüncüsü, bu oyun ikinizin ortak heyecanı olabilir. Lucia ve Jason'ın heyecanlı görevlerini sırayla oynayıp birlikte keyifli akşamlar geçirebilirsiniz.",
-      "say": "Üçüncüsü, bu oyun ikinizin ortak heyecanı olabilir. Lucia ve Jason'ın heyecanlı görevlerini sırayla oynayıp birlikte keyifli akşamlar geçirebilirsiniz."
+      "visual": "chat",
+      "text": "Üçüncüsü, büyük kod depolarını geniş bağlamla tarayabilecek. Böylece eksik parçaları bulup tamamlamana hızla yardımcı olabilecek.",
+      "say": "Üçüncüsü, büyük kod depolarını geniş bağlamla tarayabilecek. Böylece eksik parçaları bulup tamamlamana hızla yardımcı olabilecek."
     },
     {
-      "id": "peace",
+      "id": "coding",
       "head": [
-        "MUTLU YAZILIMCI",
-        "HUZURLU İLİŞKİ"
+        "DÖRDÜNCÜ ADIM",
+        "KOD ÜRETİMİ"
       ],
-      "visual": "ask",
-      "ask": "En tatlı hediye nedir?",
-      "note": "kalbini fetheder",
-      "text": "Dinlenmiş bir yazılımcı, çok daha keyifli bir sevgilidir. Bu sürprizle hem stresini azaltabilir hem de onu mutlu edebilirsin.",
-      "say": "Dinlenmiş bir yazılımcı, çok daha keyifli bir sevgilidir. Bu sürprizle hem stresini azaltabilir hem de onu mutlu edebilirsin."
+      "visual": "made",
+      "ask": "Uygulamayı baştan sona kur.",
+      "file": "tam_surum_v1.py",
+      "text": "Dördüncüsü, yeni bir projenin temel iskeletini hızla kurabilecek. İlk testlerini de yazarak incelemene hazır taslak sunabilecek.",
+      "say": "Dördüncüsü, yeni bir projenin temel iskeletini hızla kurabilecek. İlk testlerini de yazarak incelemene hazır taslak sunabilecek."
+    },
+    {
+      "id": "tip",
+      "head": [
+        "AKILLI SEÇİM",
+        "KOTAYI KORU"
+      ],
+      "visual": "list",
+      "title": "OPUS KULLANIRKEN",
+      "items": [
+        "Basit işe Haiku",
+        "Geliştirmeye Sonnet",
+        "Zor karara Opus 5.6"
+      ],
+      "text": "Küçük işlerde hızlı modelleri çalıştırıp asıl ağır görevleri Opus 5.6 modeline devretmek en akılcı ve verimli yol.",
+      "say": "Küçük işlerde hızlı modelleri çalıştırıp asıl ağır görevleri Opus 5.6 modeline devretmek en akılcı ve verimli yol."
     },
     {
       "id": "cta",
@@ -80,8 +86,8 @@
         "YORUMA YAZ"
       ],
       "visual": "none",
-      "text": "Sence Ezgi Onur'a bu hediyeyi almalı mı? Fikrini yoruma yaz, aşk kazansın. Kömür'ü takip et.",
-      "say": "Sence Ezgi Onur'a bu hediyeyi almalı mı? Fikrini yoruma yaz, aşk kazansın. Kömür'ü takip et."
+      "text": "Sence Opus 5.6 gelecekte yazılımcıların yerini alabilir mi? Kendi fikrini hemen yoruma yaz. Kömür'ü takip et.",
+      "say": "Sence Opus 5.6 gelecekte yazılımcıların yerini alabilir mi? Kendi fikrini hemen yoruma yaz. Kömür'ü takip et."
     }
   ]
 }
