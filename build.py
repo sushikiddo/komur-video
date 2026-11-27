@@ -597,19 +597,14 @@ def scene_js(s, world, last=False):
             f'tl.from("{sid} .l2", {mo["l2"]}, {t + 0.12});',
         ]
     v, sp = (s["visual"] if layouts.has_card(s) else "none"), s["speech"]
-    shake_at = t + 0.6  # kartsız sahnede başlık
+    shake_at = layouts.shake_time(s)  # kartsız sahnede başlık; kartlıda kart yerleşince / damga vurulunca
     if v != "none":
         # kart, ilk içeriğiyle birlikte gelsin; boş kart ekranda beklemesin
-        first = {"models": 0.42, "chat": 0.45, "skills": 0.35}.get(v)
-        ct = t + sp * first - 0.3 if first else t + 0.25
-        if v == "ask":  # uzun sahnede kart en geç 1,2 sn'de gelsin
-            ct = t + min(sp * 0.3, 1.2) - 0.3
-        js.append(f'tl.from("{sid} .card", {mo["card"]}, {ct:.2f});')
-        shake_at = t + sp * 0.72 + 0.3 if v == "lie" else ct + 0.5  # damga vurulunca / kart yerleşince
+        js.append(f'tl.from("{sid} .card", {mo["card"]}, {layouts.card_time(s):.2f});')
     if v == "vs":  # b sonradan gelir, aradaki çizgi süpürülür
         js += [f'tl.from("{sid} .vs-line", {{scaleX: 0, transformOrigin: "left center", duration: 0.4, '
                f'ease: "power3.out"}}, {t + sp * 0.45:.2f});',
-               f'tl.from("{sid} .vs-b", {{y: 50, opacity: 0, duration: 0.4, ease: "power3.out"}}, {t + sp * 0.5:.2f});']
+               f'tl.from("{sid} .vs-b", {{y: 50, opacity: 0, duration: 0.4, ease: "power3.out"}}, {layouts.vs_b_time(s):.2f});']
     if v == "meter":
         js += [f'tl.fromTo("{sid} .meter-fill", {{width: "100%"}}, {{width: "2%", duration: {sp * 0.8:.2f}, ease: "power2.in"}}, {t + 0.5});',
                f'tl.to("{sid} .meter-fill", {{backgroundColor: "#ff4d4d", duration: 0.3}}, {t + sp * 0.6:.2f});',

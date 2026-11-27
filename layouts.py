@@ -127,3 +127,34 @@ def particles(sid: str) -> list[dict]:
             "delay": round(rnd() * 0.12, 2),
         })
     return out
+
+
+# ---- sahne olay zamanları (build.py animasyonları ve sfx.py ortak kullanır; tek kaynak) ----
+CARD_FIRST = {"models": 0.42, "chat": 0.45, "skills": 0.35}  # kart, ilk içeriğiyle gelsin
+
+
+def card_visual(scene: dict) -> str:
+    """Kartlı düzende sahnenin görseli, aksi halde "none"."""
+    return scene["visual"] if has_card(scene) else "none"
+
+
+def card_time(scene: dict) -> float:
+    """Kartın geliş zamanı (yalnız kartlı sahne için anlamlı)."""
+    t, sp, v = scene["start"], scene["speech"], card_visual(scene)
+    if v == "ask":  # uzun sahnede kart en geç 1,2 sn'de gelsin
+        return t + min(sp * 0.3, 1.2) - 0.3
+    first = CARD_FIRST.get(v)
+    return t + sp * first - 0.3 if first else t + 0.25
+
+
+def shake_time(scene: dict) -> float:
+    """Sarsıntı anı: kartsız sahnede başlık, kartlıda kart yerleşince (lie: damga vurulunca)."""
+    t, sp, v = scene["start"], scene["speech"], card_visual(scene)
+    if v == "none":
+        return t + 0.6
+    return t + sp * 0.72 + 0.3 if v == "lie" else card_time(scene) + 0.5
+
+
+def vs_b_time(scene: dict) -> float:
+    """vs görselinde b tarafının geldiği an."""
+    return scene["start"] + scene["speech"] * 0.5
