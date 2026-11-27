@@ -1,0 +1,111 @@
+"""Anlatım çeşitliliği: sahne düzenleri, Kömür konumları, efektler (build.py ve check_scenes.py ortak).
+
+Hepsi isteğe bağlıdır: scenes.json'da `layout`, `komur`, `fx` yoksa video bugünkü gibi görünür.
+"""
+
+from __future__ import annotations
+
+import zlib
+
+LAYOUTS = ("kart", "yan", "dev", "yakin", "ust")
+KOMUR = ("orta", "sol", "sag", "kose", "buyuk", "gizli")
+FX = ("itis", "kayma", "parcacik", "sarsinti", "vurgu")
+MAX_FX = 2
+
+DEFAULT_KOMUR = {"kart": "orta", "yan": "sol", "dev": "kose", "yakin": "buyuk", "ust": "sag"}
+
+# Kömür tek bir global öğe (genişlik 480 px, sol kenardan x ile konumlanır, altta durur).
+# konum: (merkez x, ölçek, yön). Sağda duran merkeze bakar (scaleX eksi).
+KOMUR_W = 480
+KOMUR_POS = {
+    "orta": (540, 1.0, 1),
+    "sol": (232, 0.8, 1),
+    "sag": (700, 0.8, -1),
+    "kose": (800, 0.5, -1),
+    "buyuk": (540, 1.55, 1),
+}
+KOMUR_BUYUK_KARTLI = 1.15  # kartlı sahnede dev Kömür kartı örtmesin
+OFFSCREEN = 80  # gizli: kenardan bu kadar dışarı
+
+PARTICLES = 16
+PARTICLE_COLORS = ("var(--accent)", "var(--ink)", "var(--good, #3ddc84)", "var(--bad, #ff4d4d)")
+
+
+def layout_of(scene: dict) -> str:
+    """Sahnenin etkin düzeni. Geçersiz değer kart'a düşer; görselsiz kart/yan/ust sahne yakin görünür."""
+    lay = scene.get("layout")
+    if lay not in LAYOUTS:
+        lay = "kart"
+    if lay == "dev":
+        return "dev"
+    if lay == "yakin" or scene.get("visual", "none") == "none":
+        return "yakin"
+    return lay
+
+
+def has_card(scene: dict) -> bool:
+    return layout_of(scene) in ("kart", "yan", "ust")
+
+
+def fx_of(scene: dict) -> list[str]:
+    """Geçerli efektler, en fazla MAX_FX (denetim fazlasını zaten hata sayar)."""
+    fx = scene.get("fx")
+    if not isinstance(fx, list):
+        return []
+    return [f for f in fx if f in FX][:MAX_FX]
+
+
+def komur_pos(scene: dict) -> str:
+    pos = scene.get("komur")
+    return pos if pos in KOMUR else DEFAULT_KOMUR[layout_of(scene)]
+
+
+def komur_active(scenes: list[dict]) -> bool:
+    """Kömür konum hareketi yalnız bir sahne düzen ya da konum isterse devreye girer."""
+    return any(s.get("layout") or s.get("komur") for s in scenes)
+
+
+def engine_active(scenes: list[dict]) -> bool:
+    return any(s.get("layout") or s.get("komur") or s.get("fx") for s in scenes)
+
+
+def komur_state(scene: dict, prev: tuple[float, float, int]) -> tuple[float, float, int]:
+    """Sahne başında Kömür'ün hedefi: (x, ölçek, yön). gizli: önceki ölçekle en yakın kenarın dışına."""
+    pos = komur_pos(scene)
+    cx0, sc0, flip0 = prev
+    if pos == "gizli":
+        right = cx0 >= 540
+        return ((1080 + OFFSCREEN + KOMUR_W / 2) if right else (-OFFSCREEN - KOMUR_W / 2), sc0, flip0)
+    cx, sc, flip = KOMUR_POS[pos]
+    if pos == "buyuk" and has_card(scene):
+        sc = KOMUR_BUYUK_KARTLI
+    return (cx, sc, flip)
+
+
+def seed_of(sid: str) -> int:
+    return zlib.crc32(str(sid).encode("utf-8")) or 1
+
+
+def particles(sid: str) -> list[dict]:
+    """Sahne kimliğinden tohumlanan parçacıklar (rastgelelik yok: aynı id hep aynı sonuç)."""
+    state = seed_of(sid)
+
+    def rnd() -> float:  # xorshift32
+        nonlocal state
+        state ^= (state << 13) & 0xFFFFFFFF
+        state ^= state >> 17
+        state ^= (state << 5) & 0xFFFFFFFF
+        return state / 0xFFFFFFFF
+
+    import math
+    out = []
+    for k in range(PARTICLES):
+        ang = (k + rnd() * 0.8) / PARTICLES * 2 * math.pi
+        dist = 280 + rnd() * 360
+        out.append({
+            "dx": round(math.cos(ang) * dist), "dy": round(math.sin(ang) * dist),
+            "size": 16 + round(rnd() * 20), "round": rnd() < 0.6,
+            "color": PARTICLE_COLORS[(k + seed_of(sid)) % len(PARTICLE_COLORS)],
+            "delay": round(rnd() * 0.12, 2),
+        })
+    return out
