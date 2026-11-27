@@ -144,8 +144,8 @@
     "KURAL"
    ],
    "visual": "list",
-   "text": "Birincisi kısa yaz, ikincisi örnek göster, üçüncüsü kontrol et.",
-   "say": "Birincisi kısa yaz, ikincisi örnek göster, üçüncüsü kontrol et.",
+   "text": "Kısa yaz, sonra örnek göster, en sonda kontrol et.",
+   "say": "Kısa yaz, sonra örnek göster, en sonda kontrol et.",
    "title": "Üç kural",
    "items": [
     "Kısa yaz",
