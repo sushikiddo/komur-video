@@ -1,42 +1,44 @@
 {
-  "title": "Yapay Zekâ Hakkında 3 Yanlış",
-  "slug": "09-yapay-zeka-hakkinda-3-yanlis",
+  "title": "Onur Ezgi'yi Çok Seviyor",
+  "slug": "10-onur-ezgiyi-seviyor",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
   "cover_at": 2.6,
   "max_pause": 0.35,
   "gap": 0.08,
-  "world": "gazete",
-  "style": "mit-gercek",
+  "world": "sinema",
+  "style": "hikaye",
   "post": {
-    "title": "Yapay Zekâ Hakkında Doğru Sanılan 3 Yanlış",
-    "description": "Yapay zekânın gerçekte nasıl çalıştığını ve en sık inanılan 3 yanılgıyı inceliyoruz. Düşünce mi yoksa olasılık hesabı mı? Gerçekleri ve daha verimli kullanma yollarını keşfet.",
+    "title": "Onur Ezgi'yi Çok Seviyor: Aşkını Kodla Anlatan Adam",
+    "description": "Onur'un Ezgi'ye olan sevgisini ve aşkını anlatmak için yapay zekâyla hazırladığı romantik hikâyeyi keşfedin. Sevgi ve teknolojinin buluştuğu sıcacık bir anlatım.",
     "tags": {
       "youtube": [
+        "#OnurVeEzgi",
+        "#AskHikayesi",
+        "#Romantik",
         "#YapayZeka",
-        "#Teknoloji",
-        "#AI",
         "#Shorts"
       ],
       "tiktok": [
+        "#onurveezgi",
+        "#askhikayesi",
+        "#romantik",
         "#yapayzeka",
-        "#teknoloji",
-        "#yazilim",
-        "#bilgi",
-        "#komur"
+        "#komur",
+        "#kesfet"
       ],
       "instagram": [
+        "#onurveezgi",
+        "#askhikayesi",
+        "#romantik",
         "#yapayzeka",
-        "#yapayzekaegitimi",
-        "#ai",
+        "#sevgi",
+        "#hediye",
+        "#komur",
         "#teknoloji",
-        "#yazilim",
-        "#llm",
-        "#makineogrenimi",
-        "#machinelearning",
-        "#bilisim",
-        "#tech"
+        "#kodlama",
+        "#ask"
       ]
     }
   },
@@ -51,97 +53,85 @@
         "itis"
       ],
       "head": [
-        "BÜYÜK YANILGI",
-        "3 YANLIŞ"
+        "BÜYÜK AŞK",
+        "ONUR VE EZGİ"
       ],
-      "text": "Yapay zekâ hakkında doğru sanılan pek çok bilgi aslında bir yanılgı. İşte en yaygın 3 yanlış.",
-      "say": "Yapay zekâ hakkında doğru sanılan pek çok bilgi aslında bir yanılgı. İşte en yaygın 3 yanlış."
+      "text": "Onur Ezgi'yi gerçekten çok ve içten seviyor. Ama bu sevgiyi anlatmak için sıradan kelimeler yetmedi.",
+      "say": "Onur Ezgi'yi gerçekten çok ve içten seviyor. Ama bu sevgiyi anlatmak için sıradan kelimeler yetmedi."
     },
     {
-      "id": "dusunce",
+      "id": "arayis",
       "layout": "kart",
-      "visual": "vs",
-      "a": {
-        "label": "MİT",
-        "text": "İnsan gibi düşünür ve anlar."
-      },
-      "b": {
-        "label": "GERÇEK",
-        "text": "Olası sonraki kelimeyi tahmin eder."
-      },
+      "visual": "ask",
+      "ask": "Ezgi için unutulmaz bir sürpriz hazırla.",
+      "note": "çiçekler yerine kalıcı ve anlamlı bir anı",
       "komur": "sol",
       "fx": [
         "sarsinti"
       ],
       "head": [
-        "BİRİNCİ MİT",
-        "DÜŞÜNMEZ"
+        "FARKLI BİR YOL",
+        "ARAYIŞ BAŞLADI"
       ],
-      "text": "Modeller insan gibi düşünmez. Sadece öğrendiği kalıplara göre en olası bir sonraki parçayı matematiksel olarak tahmin eder.",
-      "say": "Modeller insan gibi düşünmez. Sadece öğrendiği kalıplara göre en olası bir sonraki parçayı matematiksel olarak tahmin eder."
+      "text": "Gidip pahalı bir hediye almak kolaydı. Onur ise Ezgi'ye kendi emeğiyle unutulmaz bir hatıra bırakmak istedi.",
+      "say": "Gidip pahalı bir hediye almak kolaydı. Onur ise Ezgi'ye kendi emeğiyle unutulmaz bir hatıra bırakmak istedi."
     },
     {
-      "id": "hafiza",
-      "layout": "ust",
-      "visual": "vs",
-      "a": {
-        "label": "MİT",
-        "text": "Geçmişi ve seni hatırlar."
-      },
-      "b": {
-        "label": "GERÇEK",
-        "text": "Her mesajda baştan okur."
-      },
+      "id": "cozum",
+      "layout": "yan",
+      "visual": "made",
+      "ask": "Ezgi'ye özel aşk mektubu sayfası hazırla.",
+      "file": "ezgiye-ozel.html",
       "komur": "sag",
       "fx": [
         "kayma"
       ],
       "head": [
-        "İKİNCİ MİT",
-        "HATIRLAMAZ"
+        "KODLARLA GELEN",
+        "BÜYÜK SÜRPRİZ"
       ],
-      "text": "Yapay zekânın zihinsel bir hafızası yoktur. Her yeni iletide bağlam penceresine sığan konuşma metnini alıp baştan okur.",
-      "say": "Yapay zekânın zihinsel bir hafızası yoktur. Her yeni iletide bağlam penceresine sığan konuşma metnini alıp baştan okur."
+      "text": "Sonunda yapay zekânın başına geçti. İkisinin en güzel fotoğraflarını, dinledikleri şarkıları ve özel notları tek sayfada topladı.",
+      "say": "Sonunda yapay zekânın başına geçti. İkisinin en güzel fotoğraflarını, dinledikleri şarkıları ve özel notları tek sayfada topladı."
     },
     {
-      "id": "dogruluk",
-      "layout": "yan",
+      "id": "karsilastirma",
+      "layout": "ust",
       "visual": "vs",
       "a": {
-        "label": "MİT",
-        "text": "Her cevabı doğrudur."
+        "label": "SIRADAN HEDİYE",
+        "text": "Çoğu zaman sıradan kalır."
       },
       "b": {
-        "label": "GERÇEK",
-        "text": "Emin görünerek uydurabilir."
+        "label": "ÖZEL TASARIM",
+        "text": "Yıllar boyu saklanan dijital bir anı."
       },
       "komur": "sol",
       "fx": [
         "sarsinti"
       ],
       "head": [
-        "ÜÇÜNCÜ MİT",
-        "UYDURABİLİR"
+        "GERÇEK EMEK",
+        "FARK YARATIR"
       ],
-      "text": "Model bir bilgi arama motoru değildir. Cevaptan emin olmadığında bile kulağa çok mantıklı gelen uydurma veriler üretebilir.",
-      "say": "Model bir bilgi arama motoru değildir. Cevaptan emin olmadığında bile kulağa çok mantıklı gelen uydurma veriler üretebilir."
+      "text": "Çünkü birine hazır bir eşya vermekle, onun için özenle emek verip bir şey üretmek aynı hissi yaratmaz.",
+      "say": "Çünkü birine hazır bir eşya vermekle, onun için özenle emek verip bir şey üretmek aynı hissi yaratmaz."
     },
     {
       "id": "ipucu",
       "layout": "kart",
       "visual": "ask",
-      "ask": "Projeyi hatasız çalıştır.",
-      "note": "net bağlam ver ve adımları böl",
+      "ask": "Sevdiğin için kişisel bir web sayfası kur.",
+      "note": "ortak anıları dijital bir deftere dönüştür",
       "komur": "orta",
       "fx": [
         "vurgu"
       ],
       "head": [
-        "GERÇEK İPUCU",
-        "NET BAĞLAM"
+        "SOMUT ADIM",
+        "SEN DE DENE"
       ],
-      "text": "Ondan en iyi sonucu almak için net bağlam sunmalı, adımları bölmeli ve sunduğu çıktıları dikkatle kontrol etmelisin.",
-      "say": "Ondan en iyi sonucu almak için net bağlam sunmalı, adımları bölmeli ve sunduğu çıktıları dikkatle kontrol etmelisin."
+      "text": "Sen de sevgine modern bir dokunuş katmak istersen, ortak hatıralarını yapay zekâ desteğiyle yaşayan bir projeye dönüştürebilirsin.",
+      "say": "Sen de sevgine modern bir dokunuş katmak istersen, ortak hatıralarını yapay zekâ desteğiyle yaşayan bir projeye dönüştürebilirsin."
     },
     {
       "id": "cta",
@@ -155,8 +145,8 @@
         "SEN NE DERSİN?",
         "YORUMA YAZ"
       ],
-      "text": "Sence yapay zekâda en çok düşülen yanılgı hangisi? Fikrini yoruma yaz. Kömür'ü takip et.",
-      "say": "Sence yapay zekâda en çok düşülen yanılgı hangisi? Fikrini yoruma yaz. Kömür'ü takip et."
+      "text": "Sen sevgini göstermek için böyle bir hediye hazırlar mıydın? Fikrini yoruma yaz. Kömür'ü takip et.",
+      "say": "Sen sevgini göstermek için böyle bir hediye hazırlar mıydın? Fikrini yoruma yaz. Kömür'ü takip et."
     }
   ]
 }
