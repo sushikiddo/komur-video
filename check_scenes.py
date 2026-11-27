@@ -397,6 +397,30 @@ def validate_style(data, banned):
     return []
 
 
+def validate_bg(data):
+    """Arka plan görseli: sahnede 'bg' (İngilizce, en çok 4 kelime, ASCII); kökte yalnız 'bg': false olabilir."""
+    if not isinstance(data, dict):
+        return [], []
+    errors, warnings = [], []
+    root_off = data.get("bg") is False
+    if "bg" in data and not root_off:
+        errors.append("HATA: Kökteki 'bg' yalnızca false olabilir (arka plan görsellerini kapatır); görseli sahnelere yaz.")
+    scenes = [s for s in (data.get("scenes") if isinstance(data.get("scenes"), list) else []) if isinstance(s, dict)]
+    for s in scenes:
+        if "bg" not in s:
+            continue
+        v, sid = s["bg"], s.get("id", "?")
+        if not isinstance(v, str) or not v.strip():
+            errors.append(f"HATA: [{sid}] 'bg' boş olmayan bir metin (İngilizce ikon sorgusu) olmalı.")
+        elif len(v.split()) > 4:
+            errors.append(f"HATA: [{sid}] 'bg' en fazla 4 kelime olmalı (1-3 kelimelik somut bir nesne yaz).")
+        elif not v.isascii():
+            errors.append(f"HATA: [{sid}] 'bg' İngilizce olmalı (ASCII dışı harf var): {v!r}.")
+    if len(scenes) >= 3 and not root_off and not any("bg" in s for s in scenes):
+        warnings.append("UYARI: arka plan görseli yok: hiçbir sahnede 'bg' yok, arka plan konudan habersiz kalacak.")
+    return errors, warnings
+
+
 def validate_music(data):
     """Arka plan müziği: kökte music.mood (İngilizce arama sorgusu) zorunlu değil ama beklenir; varsa geçerli olmalı."""
     if not isinstance(data, dict):
@@ -497,6 +521,10 @@ def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=(
     music_errors, music_warnings = validate_music(data)
     errors.extend(music_errors)
     warnings.extend(music_warnings)
+
+    bg_errors, bg_warnings = validate_bg(data)
+    errors.extend(bg_errors)
+    warnings.extend(bg_warnings)
 
     # 2c. Paylaşım metni (başlık, açıklama, platform etiketleri)
     post_errors, post_warnings = validate_post(data)

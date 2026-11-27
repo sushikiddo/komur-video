@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import bgart
 import layouts
 import music
 import sayi
@@ -578,6 +579,7 @@ def scene_html(s, world):
         visual = re.sub(r'(<div class="card[^"]*")', rf'\1 style="margin:0 {cr}px 0 {cl}px"', visual, count=1)
     body = f'<div class="col">{visual}{head}</div>' if lay in ("ust", "dev") else f"{head}\n      {visual}"
     burst = particles_html(s["id"]) if "parcacik" in fx else ""
+    burst = (bgart.art_html(s) if "_bgart" in s else "") + burst  # arka plan ikonları en arkada
     return f"""
     <section id="sc-{s['id']}" class="clip scene{cls}" data-start="{s['start']}" data-duration="{s['dur']}">
       {burst}{body}
@@ -678,6 +680,8 @@ def scene_js(s, world, last=False):
             js.append(f'tl.from("{sid} .li:nth-of-type({i + 2})", {{x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}}, '
                       f'{times[i]:.2f});')
     js += fx_js(s, sid, t, shake_at)
+    if "_bgart" in s:
+        js += bgart.art_js(s)
     if not last:  # çıkış: bitişten 0,25 sn önce yukarı kayıp solar (son sahne kapanış karesi olarak kalır)
         out = t + s["dur"] - 0.25
         for sel in (".head", ".card") if layouts.has_card(s) else (".head",):
@@ -790,6 +794,8 @@ def build_html(cfg, total):
         css.append(KOMUR_CSS)
     if any(s["visual"] == "vs" for s in sc):
         css.append(VS_CSS)
+    if any("_bgart" in s for s in sc):
+        css.append(bgart.ART_CSS)
     engine_css = "".join("\n      " + c for c in css)
     fx_js = worlds.transition_js(world.transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
     if fx_js:
@@ -972,6 +978,7 @@ if __name__ == "__main__":
         sys.exit(0)
     cfg = load_config(ROOT / "scenes.json")
     total = build_voice(cfg)
+    bgart.ensure_icons(cfg)
     build_html(cfg, total)
     print(f"tamam: {len(cfg['scenes'])} sahne, {total:.1f} sn")
     if "--render" in sys.argv:
