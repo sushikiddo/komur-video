@@ -5,7 +5,7 @@ benzetmesi → etiketli görüş modeli → ilk rokete dönüş. Model/benzetme 
 görüntüler öyle adlandırıldı. Evrenin tamamının boyutu veya erişilemeyen ufka
 gerçekten gidilebileceği hakkında kesin iddia kurulmadı. STORYBOARD.md planı verir.
 
-Tam Python koşusu 636 testle geçti. Son sahne kesimi düzeltmesinden sonra 140
+Son kaynak sürümünün tam Python koşusu 638 testle geçti. Sahne kesimi düzeltmesinden sonra 140
 ilgili test ayrıca geçti; eski, zamansız dünyaların golden çıktıları korunuyor.
 Bağımsız incelemedeki kayıt/revision yarışı, eksik katalog önizlemesi ve özel
 metadata üzerinden HTML enjeksiyonu giderildi. Özel render alanları dış taslaktan
@@ -32,6 +32,13 @@ ilan edilmedi. Kelime/metin eşleşmesi ve zamanları doğrulandı; sesler dinle
 İnsan doğallığı, mizah veya izlenme başarısı ölçülmüş gibi puanlanmadı. İki kayıt
 kullanıcının dinlemesi için teslim edilir. Gemini rehberi model ağırlığı eğitimi
 değildir; mevcut yazar/denetçi model kimlikleri ve Alp sağlayıcısı korundu.
+
+Gerçek panel renderinde bulunan açık Windows günlük dosyasını silme hatası
+giderildi: temizlik yalnız renderin kendi geçici dosyalarına uygulanır, açık
+dosya temizlenememesi hazır videoyu başarısız saymaz. Yeni isteğe ait mevcut
+geçerli ses seçiminin kaydetmede korunması da düzeltildi. Son gerçek panel
+sonucu done/“Render ve kayıt tamamlandı”; seçili A kaydı, MP4/kapak indirmeleri,
+iki sesin aralıklı okunması ve telefon görünümü tekrar doğrulandı.
 
 TikTok referansında yalnız “viral.exe - orijinal ses” kaydı doğrulandı. Sağlayıcı,
 model ve ücretsiz/ticari kullanım izni doğrulanamadı. Ses indirilmedi/klonlanmadı.
