@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import re
 
+import layouts
+
 FIXED_KEYS = ("engine", "voice", "model", "cover_at", "max_pause", "gap")
 
 
@@ -166,24 +168,36 @@ def parse_check(output: str, exit_code: int) -> dict:
     }
 
 
+def _described(values, desc: dict) -> str:
+    return "\n".join(f"{v}: {desc[v]}" for v in values)
+
+
 def writer_prompt(idea: str, nn: int, previous: list[str], template: str,
-                  worlds: list[tuple[str, str]] | None = None) -> str:
+                  worlds: list[tuple[str, str]] | None = None,
+                  styles: list[tuple[str, str, str]] | None = None) -> str:
     """
     Yazar istemini yer tutucuları doldurarak oluşturur. nn iki haneli formatlanır.
     worlds: seçilebilecek görsel dünyalar (kimlik, tarif); {worlds} yerine satır satır yazılır.
+    styles: seçilebilecek anlatım tarzları (kimlik, ad, yapı tarifi); {styles} satırları "kimlik: ad — tarif".
+    {layouts}, {komur}, {fx}: izin verilen değerler layouts.py'den üretilir.
     """
     nn_str = f"{nn:02d}"
     prev_str = "\n".join(str(p) for p in previous) if isinstance(previous, list) else str(previous)
     worlds_str = "\n".join(f"{wid}: {desc}" for wid, desc in (worlds or []))
+    styles_str = "\n".join(f"{sid}: {name} — {guide}" for sid, name, guide in (styles or []))
     return (template.replace("{idea}", str(idea)).replace("{nn}", nn_str).replace("{previous}", prev_str)
-            .replace("{worlds}", worlds_str))
+            .replace("{worlds}", worlds_str).replace("{styles}", styles_str)
+            .replace("{layouts}", _described(layouts.LAYOUTS, layouts.LAYOUT_DESC))
+            .replace("{komur}", _described(layouts.KOMUR, layouts.KOMUR_DESC))
+            .replace("{fx}", _described(layouts.FX, layouts.FX_DESC)))
 
 
-def recent_worlds(entries: list[tuple[str, str | None]], n: int = 10, exclude_nn: int | None = None) -> list[str]:
+def recent_values(entries: list[tuple[str, str | None]], key: str, default: str, n: int = 10,
+                  exclude_nn: int | None = None) -> list[str]:
     """
-    Son n videonun görsel dünyaları (yeniden eskiye). entries: (commit konusu, o committeki scenes.json).
-    Yalnızca "Video NN:" commit'leri sayılır, her NN bir kez (en yenisi); world yoksa "gece".
-    exclude_nn: yeniden render edilen videonun kendi dünyası yasaklanmasın.
+    Son n videonun scenes.json kök alanı `key` değerleri (yeniden eskiye, tekrarsız). entries: (commit konusu,
+    o committeki scenes.json). Yalnızca "Video NN:" commit'leri sayılır, her NN bir kez (en yenisi);
+    alan yoksa ya da metin değilse default. exclude_nn: yeniden render edilen videonun kendi değeri yasaklanmasın.
     """
     seen_nn: set[int] = set()
     out: list[str] = []
@@ -195,19 +209,29 @@ def recent_worlds(entries: list[tuple[str, str | None]], n: int = 10, exclude_nn
         if nn in seen_nn or nn == exclude_nn:
             continue
         seen_nn.add(nn)
-        world = "gece"
+        value = default
         if text:
             try:
-                world = json.loads(text).get("world") or "gece"
+                value = json.loads(text).get(key) or default
             except Exception:
                 pass
-            if not isinstance(world, str):
-                world = "gece"
-        if world not in out:
-            out.append(world)
+            if not isinstance(value, str):
+                value = default
+        if value not in out:
+            out.append(value)
         if len(seen_nn) >= n:
             break
     return out
+
+
+def recent_worlds(entries: list[tuple[str, str | None]], n: int = 10, exclude_nn: int | None = None) -> list[str]:
+    """Son n videonun görsel dünyaları; world yoksa "gece"."""
+    return recent_values(entries, "world", "gece", n, exclude_nn)
+
+
+def recent_styles(entries: list[tuple[str, str | None]], n: int = 3, exclude_nn: int | None = None) -> list[str]:
+    """Son n videonun anlatım tarzları; style yoksa "klasik"."""
+    return recent_values(entries, "style", "klasik", n, exclude_nn)
 
 
 def auditor_prompt(warnings: list[str], template: str) -> str:

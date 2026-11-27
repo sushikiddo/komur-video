@@ -58,10 +58,13 @@ def run_gemini(
         return 124, "zaman aşımı"
 
 
-def run_check(path: Path | str, banned: list[str] | None = None, require_world: bool = False) -> dict:
+def run_check(path: Path | str, banned: list[str] | None = None, require_world: bool = False,
+              banned_styles: list[str] | None = None) -> dict:
     cmd = [sys.executable, str(ROOT / "check_scenes.py"), str(path)]
     if banned:
         cmd += ["--banned", ",".join(banned)]
+    if banned_styles:
+        cmd += ["--banned-styles", ",".join(banned_styles)]
     if require_world:
         cmd.append("--require-world")
     proc = subprocess.run(

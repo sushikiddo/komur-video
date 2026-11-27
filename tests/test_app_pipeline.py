@@ -19,6 +19,7 @@ from app.pipeline import Pipeline
 
 
 STATUS_KEYS = {
+    "styles",
     "state",
     "step",
     "started",
@@ -557,7 +558,7 @@ def test_pipeline_bans_recent_worlds_in_check(pipeline_env: Path, monkeypatch: p
     pipe = Pipeline(pipeline_env, sync=True)
     pipe.save_draft({"slug": "06-x", "title": "X", "world": "defter",
                      "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin", "say": "Metin"}]})
-    assert seen == {"banned": ["neon"], "require_world": True}
+    assert seen == {"banned": ["neon"], "banned_styles": ["klasik"], "require_world": True}
 
 
 def test_status_lists_worlds(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -593,3 +594,42 @@ def test_pipeline_does_not_cache_empty_banned(pipeline_env: Path, monkeypatch: p
     p = Pipeline(pipeline_env)
     assert p._banned(None) == []
     assert p._banned(None) == ["neon"]
+
+
+def _style_commits():
+    return [("Video 08: a", '{"style": "hikaye"}'), ("Video 07: b", '{"style": "soru-cevap"}'),
+            ("Video 06: c", None), ("Video 05: d", '{"style": "once-sonra"}')]
+
+
+def test_pipeline_bans_last_three_styles_in_check(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(procs, "video_commits", _style_commits)
+    seen = {}
+
+    def fake_check(path, **k):
+        seen.update(k)
+        return {"ok": True, "errors": [], "warnings": [], "text": ""}
+
+    monkeypatch.setattr(procs, "run_check", fake_check)
+    pipe = Pipeline(pipeline_env, sync=True)
+    pipe.save_draft({"slug": "09-x", "title": "X", "world": "defter", "style": "geri-sayim",
+                     "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin", "say": "Metin"}]})
+    assert seen["banned_styles"] == ["hikaye", "soru-cevap", "klasik"]
+    assert seen["require_world"] is True
+
+
+def test_status_lists_styles(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(procs, "video_commits", lambda: [])
+    st = Pipeline(pipeline_env, sync=True).status()
+    assert [s["id"] for s in st["styles"]][:2] == ["klasik", "geri-sayim"] and all(s["name"] for s in st["styles"])
+
+
+def test_writer_prompt_gets_allowed_styles_and_values(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(procs, "video_commits", _style_commits)
+    (pipeline_env / "app" / "prompts" / "writer.txt").write_text("S {styles} L {layouts} K {komur}", encoding="utf-8")
+    monkeypatch.setattr(procs, "run_gemini", lambda *a, **k: (3, "durdu"))
+    Pipeline(pipeline_env, sync=True).start_write("fikir")
+    task = (pipeline_env / "app" / "draft" / "task.md").read_text(encoding="utf-8")
+    # sıradaki video 06: kendi (Video 06) tarzı yasak sayılmaz; son 3 = 05, 07, 08
+    assert "geri-sayim:" in task and "mit-gercek:" in task and "klasik:" in task
+    assert "hikaye:" not in task and "soru-cevap:" not in task and "once-sonra:" not in task
+    assert "yakin:" in task and "gizli:" in task

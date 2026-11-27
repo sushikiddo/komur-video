@@ -74,6 +74,7 @@
     <div class="sub" id="slug" style="margin:0"></div>
     <label for="world">Görsel dünya</label>
     <select id="world"></select>
+    <div class="sub" id="styleName" style="margin:8px 0 0"></div>
     <div id="post"></div>
 
     <div id="changesBox" class="hidden">
@@ -204,6 +205,10 @@ function renderReview() {
   $("world").innerHTML = (draft.world ? "" : `<option value="">(seçilmedi)</option>`) + ws.map(w =>
     `<option value="${esc(w.id)}"${w.id === draft.world ? " selected" : ""}>${esc(w.name)}${w.allowed ? "" : " (son videolarda kullanıldı)"}</option>`).join("");
   $("world").onchange = () => { draft.world = $("world").value || undefined; edited = true; updateButtons(); };
+
+  // Anlatım tarzı yalnız okunur; değiştirmek için "Tekrar yaz"
+  const sty = (st.styles || []).find(x => x.id === draft.style);
+  $("styleName").textContent = "Anlatım tarzı: " + (sty ? sty.name : (draft.style || "Klasik"));
 
   renderPost();
 

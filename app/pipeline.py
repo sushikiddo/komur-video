@@ -12,6 +12,7 @@ import time
 
 from app import core
 from app import procs
+import styles
 import worlds
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
@@ -26,6 +27,7 @@ class Pipeline:
         self.root = Path(root)
         self.sync = sync
         self.lock = threading.Lock()
+        self._banned_styles_cache: dict = {}  # NN -> son 3 videonun tarzları
         self._banned_cache: dict = {}  # NN -> son 10 videonun dünyaları (git'ten; status her saniye sorulur)
         idea_file = self.draft_dir / "idea.txt"
         self.last_idea: str = idea_file.read_text(encoding="utf-8") if idea_file.exists() else ""
@@ -144,19 +146,31 @@ class Pipeline:
             self._banned_cache[nn] = banned
         return banned
 
+    def _banned_styles(self, nn: int | None) -> list[str]:
+        """Son 3 videonun anlatım tarzları (yoksa klasik); yeniden render edilen videonun (nn) kendisi hariç."""
+        if nn in self._banned_styles_cache:
+            return self._banned_styles_cache[nn]
+        banned = core.recent_styles(procs.video_commits(), 3, exclude_nn=nn)
+        if banned:  # boş sonuç git hatası olabilir; önbelleğe yapıştırma
+            self._banned_styles_cache[nn] = banned
+        return banned
+
     def _check(self, path: Path) -> dict:
         slug = None
         try:
             slug = json.loads(Path(path).read_text(encoding="utf-8")).get("slug")
         except Exception:
             pass
-        return procs.run_check(path, banned=self._banned(self._nn_of(slug)), require_world=True)
+        nn = self._nn_of(slug)
+        return procs.run_check(path, banned=self._banned(nn), banned_styles=self._banned_styles(nn),
+                               require_world=True)
 
     def status(self) -> dict:
         st = copy.deepcopy(self._status)  # iş parçacığı listeleri değiştirirken güvenli kopya
         st["out_ok"] = self.out_dir().is_dir()
         banned = self._banned(self._nn_of(slug_of(st.get("draft"))))
         st["worlds"] = [{"id": w.id, "name": w.name, "allowed": w.id not in banned} for w in worlds.WORLDS.values()]
+        st["styles"] = [{"id": x.id, "name": x.name} for x in styles.STYLES.values()]
         st["dirty_scenes"] = self.check_dirty_scenes()
         slug = st["draft"].get("slug") if st.get("draft") else None
         st["rendered_before"] = self._status.get("rendered_before", False) or bool(
@@ -262,11 +276,14 @@ class Pipeline:
         nn = core.next_number(self.out_dir(), git_log, current_slug)
         previous = core.previous_videos(self.out_dir(), git_log)
         self._banned_cache.clear()  # yeni video: git geçmişi değişmiş olabilir
+        self._banned_styles_cache.clear()
         banned = self._banned(nn)
+        banned_styles = self._banned_styles(nn)
+        allowed_styles = [(x.id, x.name, x.guide) for x in styles.STYLES.values() if x.id not in banned_styles]
         allowed = [(w.id, w.desc) for w in worlds.WORLDS.values() if w.id not in banned]
 
         writer_template = (self.prompts_dir / "writer.txt").read_text(encoding="utf-8")
-        full_writer_prompt = core.writer_prompt(idea, nn, previous, writer_template, allowed)
+        full_writer_prompt = core.writer_prompt(idea, nn, previous, writer_template, allowed, allowed_styles)
 
         self.draft_dir.mkdir(parents=True, exist_ok=True)
         task_path = self.draft_dir / "task.md"
@@ -527,6 +544,7 @@ class Pipeline:
             try:
                 procs.commit_video(nn, title)
                 self._banned_cache.clear()
+                self._banned_styles_cache.clear()
                 message = "Render ve kayıt tamamlandı."
             except Exception as e:
                 message = f"Video hazır, ama git kaydı (commit) yapılamadı: {e}"

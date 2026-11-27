@@ -249,6 +249,81 @@ def validate_world(data, banned, require):
     return []
 
 
+def _vs_errors(label, side, val):
+    if not isinstance(val, dict):
+        return [f"HATA: {label} 'vs' görselinde '{side}' alanı yok ya da nesne değil ({{\"label\": ..., \"text\": ...}} olmalı)."]
+    errors = []
+    for key in ("label", "text"):
+        v = val.get(key)
+        if not isinstance(v, str) or not v.strip():
+            errors.append(f"HATA: {label} 'vs' görselinde '{side}' alanının '{key}' değeri boş ya da yok.")
+    return errors
+
+
+def validate_variety(scenes):
+    """Anlatım çeşitliliği: layout/komur/fx/vs değerleri (hata) ve tekdüzelik (uyarı)."""
+    from layouts import FX, KOMUR, LAYOUTS, MAX_FX, layout_of
+
+    errors, warnings = [], []
+    valid = [s for s in scenes if isinstance(s, dict)]
+    for idx, s in enumerate(scenes):
+        if not isinstance(s, dict):
+            continue
+        sid = s.get("id")
+        label = f"[{sid}]" if sid is not None else f"[sahne_{idx + 1}]"
+        if "layout" in s and s["layout"] not in LAYOUTS:
+            errors.append(f"HATA: {label} Bilinmeyen layout {s['layout']!r}. Seçenekler: {', '.join(LAYOUTS)}.")
+        if "komur" in s and s["komur"] not in KOMUR:
+            errors.append(f"HATA: {label} Bilinmeyen komur {s['komur']!r}. Seçenekler: {', '.join(KOMUR)}.")
+        if "fx" in s:
+            fx = s["fx"]
+            if not isinstance(fx, list):
+                errors.append(f"HATA: {label} 'fx' bir liste olmalı (en fazla {MAX_FX} efekt).")
+            else:
+                for f in fx:
+                    if f not in FX:
+                        errors.append(f"HATA: {label} Bilinmeyen fx {f!r}. Seçenekler: {', '.join(FX)}.")
+                if len(fx) > MAX_FX:
+                    errors.append(f"HATA: {label} 'fx' en fazla {MAX_FX} efekt içerebilir ({len(fx)} verilmiş).")
+        if s.get("visual") == "vs":
+            errors.extend(_vs_errors(label, "a", s.get("a")))
+            errors.extend(_vs_errors(label, "b", s.get("b")))
+
+    if valid:
+        names = [layout_of(s) for s in valid]
+        ids = [str(s.get("id")) for s in valid]
+        i = 0
+        while i < len(names):
+            j = i
+            while j + 1 < len(names) and names[j + 1] == names[i]:
+                j += 1
+            if j - i + 1 >= 3:
+                warnings.append(
+                    f"UYARI: [düzen] {j - i + 1} sahne üst üste aynı düzen ('{names[i]}'): {', '.join(ids[i:j + 1])}; "
+                    "araya farklı düzen koy.")
+            i = j + 1
+        if len(valid) >= 2 and len(set(names)) == 1:
+            warnings.append(f"UYARI: [düzen] Tüm sahneler aynı düzen ('{names[0]}'): sahne düzenlerini karıştır.")
+        if not any(s.get("fx") for s in valid):
+            warnings.append("UYARI: [fx] Hiçbir sahnede 'fx' yok: en az bir sahneye efekt ekle.")
+    return errors, warnings
+
+
+def validate_style(data, banned):
+    """Anlatım tarzı: yoksa hata değil (eski taslaklar); varsa bilinen ve son videolarda kullanılmamış olmalı."""
+    from styles import STYLES  # check_scenes.py ile aynı klasörde
+
+    if not isinstance(data, dict) or "style" not in data:
+        return []
+    style = data["style"]
+    options = ", ".join(s for s in STYLES if s not in banned)
+    if not isinstance(style, str) or style not in STYLES:
+        return [f"HATA: Bilinmeyen tarz {style!r}. Seçenekler: {options}."]
+    if style in banned:
+        return [f"HATA: '{style}' tarzı son videolarda kullanıldı; başka bir tarz seç. Seçenekler: {options}."]
+    return []
+
+
 PLATFORMS = ("youtube", "tiktok", "instagram")
 
 
@@ -287,7 +362,7 @@ def validate_post(data):
     return errors, warnings
 
 
-def check_scenes_file(file_path, banned=(), require_world=False):
+def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=()):
     """scenes.json dosyasını okuyup tüm kontrolleri yürütür."""
     path = Path(file_path)
     if not path.is_file():
@@ -319,6 +394,7 @@ def check_scenes_file(file_path, banned=(), require_world=False):
 
     # 2b. Görsel dünya
     errors.extend(validate_world(data, list(banned), require_world))
+    errors.extend(validate_style(data, list(banned_styles)))
 
     # 2c. Paylaşım metni (başlık, açıklama, platform etiketleri)
     post_errors, post_warnings = validate_post(data)
@@ -333,6 +409,9 @@ def check_scenes_file(file_path, banned=(), require_world=False):
         scene_errors, scene_warnings = validate_scenes(data["scenes"])
         errors.extend(scene_errors)
         warnings.extend(scene_warnings)
+        variety_errors, variety_warnings = validate_variety(data["scenes"])
+        errors.extend(variety_errors)
+        warnings.extend(variety_warnings)
 
     for err in errors:
         print(err)
@@ -350,10 +429,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path", nargs="?", default=str(Path(__file__).resolve().parent / "scenes.json"))
     ap.add_argument("--banned", default="", help="virgülle ayrılmış yasaklı dünyalar (son videolar)")
+    ap.add_argument("--banned-styles", default="", help="virgülle ayrılmış yasaklı anlatım tarzları (son videolar)")
     ap.add_argument("--require-world", action="store_true", help="world alanı zorunlu")
     args = ap.parse_args()
     banned = [b for b in args.banned.split(",") if b]
-    exit_code = check_scenes_file(Path(args.path), banned, args.require_world)
+    banned_styles = [b for b in args.banned_styles.split(",") if b]
+    exit_code = check_scenes_file(Path(args.path), banned, args.require_world, banned_styles)
     sys.exit(exit_code)
 
 
