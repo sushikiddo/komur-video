@@ -13,7 +13,9 @@ import sys
 from pathlib import Path
 
 import layouts
+import music
 import sayi
+import sfx
 import tones
 import worlds
 
@@ -228,10 +230,35 @@ def build_voice_whole(cfg):
         end = scenes[i + 1]["start"] if i + 1 < len(scenes) else total
         s["dur"] = round(end - s["start"], 3)
         s["speech"] = round(s["wt"][-1][2] - s["start"], 3)
-    # sosyal medya ses seviyesi (~-14 LUFS)
-    run("ffmpeg", "-y", "-i", mp3, "-af", f"loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur={TAIL}",
-        "-ar", "44100", "-c:a", "aac", "-b:a", "160k", ASSETS / "voice.m4a")
+    master_voice(cfg, mp3, total)
     return total
+
+
+def _recent_music_ids(slug):
+    """Son 10 videonun müzik kimlikleri (commit'lenmiş scenes.json'dan); bu videonun kendisi hariç."""
+    try:
+        from app import core, procs
+        m = re.match(r"\d+", slug or "")
+        return core.recent_music_ids(procs.video_commits(), 10, exclude_nn=int(m.group()) if m else None)
+    except Exception:
+        return []
+
+
+def master_voice(cfg, mp3, total):
+    """Son ses (assets/voice.m4a): -14 LUFS konuşma; kökte music/sfx varsa müzik (ducking) + efektler karışır."""
+    track = None
+    if isinstance(cfg.get("music"), dict) and cfg["music"].get("mood"):
+        track = music.ensure_track(cfg, total, ROOT / "scenes.json", _recent_music_ids(cfg.get("slug", "")), root=ROOT)
+    events = [e for e in sfx.events(cfg) if (ROOT / sfx.SFX_DIR / e[0]).exists()]
+    track_len = duration(track) if track else None
+    offset = music.start_offset(cfg.get("slug", ""), track_len, total) if track else 0.0
+    vol = cfg["music"].get("volume_db", music.MUSIC_DB) if track else music.MUSIC_DB
+    graph = music.mix_graph(total, track_len, offset, vol, events, tail=TAIL)
+    if graph is None:  # müzik de efekt de yok: eski tek adımlı komut
+        run("ffmpeg", "-y", "-i", mp3, "-af", f"loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur={TAIL}",
+            "-ar", "44100", "-c:a", "aac", "-b:a", "160k", ASSETS / "voice.m4a")
+        return
+    run(*music.mix_command(mp3, track, [ROOT / sfx.SFX_DIR / e[0] for e in events], graph, ASSETS / "voice.m4a"))
 
 
 def build_voice(cfg):
