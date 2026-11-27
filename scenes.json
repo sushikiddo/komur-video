@@ -1,93 +1,162 @@
 {
-  "title": "Claude Opus 5.6 Neler Yapabilir?",
-  "slug": "08-claude-opus-bes-nokta-alti-neler-yapabilir",
+  "title": "Yapay Zekâ Hakkında 3 Yanlış",
+  "slug": "09-yapay-zeka-hakkinda-3-yanlis",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
   "cover_at": 2.6,
   "max_pause": 0.35,
   "gap": 0.08,
-  "world": "piksel",
+  "world": "gazete",
+  "style": "mit-gercek",
+  "post": {
+    "title": "Yapay Zekâ Hakkında Doğru Sanılan 3 Yanlış",
+    "description": "Yapay zekânın gerçekte nasıl çalıştığını ve en sık inanılan 3 yanılgıyı inceliyoruz. Düşünce mi yoksa olasılık hesabı mı? Gerçekleri ve daha verimli kullanma yollarını keşfet.",
+    "tags": {
+      "youtube": [
+        "#YapayZeka",
+        "#Teknoloji",
+        "#AI",
+        "#Shorts"
+      ],
+      "tiktok": [
+        "#yapayzeka",
+        "#teknoloji",
+        "#yazilim",
+        "#bilgi",
+        "#komur"
+      ],
+      "instagram": [
+        "#yapayzeka",
+        "#yapayzekaegitimi",
+        "#ai",
+        "#teknoloji",
+        "#yazilim",
+        "#llm",
+        "#makineogrenimi",
+        "#machinelearning",
+        "#bilisim",
+        "#tech"
+      ]
+    }
+  },
   "scenes": [
     {
       "id": "hook",
-      "head": [
-        "OPUS 5.6",
-        "NELER YAPAR?"
+      "layout": "dev",
+      "visual": "none",
+      "komur": "kose",
+      "fx": [
+        "vurgu",
+        "itis"
       ],
-      "visual": "models",
-      "text": "Yeni nesil Claude Opus 5.6 ufukta göründü. Peki bu güçlü yapay zekâ modeli hayatımızda neleri değiştirecek?",
-      "say": "Yeni nesil Claude Opus 5.6 ufukta göründü. Peki bu güçlü yapay zekâ modeli hayatımızda neleri değiştirecek?"
+      "head": [
+        "BÜYÜK YANILGI",
+        "3 YANLIŞ"
+      ],
+      "text": "Yapay zekâ hakkında doğru sanılan pek çok bilgi aslında bir yanılgı. İşte en yaygın 3 yanlış.",
+      "say": "Yapay zekâ hakkında doğru sanılan pek çok bilgi aslında bir yanılgı. İşte en yaygın 3 yanlış."
     },
     {
-      "id": "reasoning",
-      "head": [
-        "BİRİNCİ ADIM",
-        "DERİN DÜŞÜNCE"
+      "id": "dusunce",
+      "layout": "kart",
+      "visual": "vs",
+      "a": {
+        "label": "MİT",
+        "text": "İnsan gibi düşünür ve anlar."
+      },
+      "b": {
+        "label": "GERÇEK",
+        "text": "Olası sonraki kelimeyi tahmin eder."
+      },
+      "komur": "sol",
+      "fx": [
+        "sarsinti"
       ],
+      "head": [
+        "BİRİNCİ MİT",
+        "DÜŞÜNMEZ"
+      ],
+      "text": "Modeller insan gibi düşünmez. Sadece öğrendiği kalıplara göre en olası bir sonraki parçayı matematiksel olarak tahmin eder.",
+      "say": "Modeller insan gibi düşünmez. Sadece öğrendiği kalıplara göre en olası bir sonraki parçayı matematiksel olarak tahmin eder."
+    },
+    {
+      "id": "hafiza",
+      "layout": "ust",
+      "visual": "vs",
+      "a": {
+        "label": "MİT",
+        "text": "Geçmişi ve seni hatırlar."
+      },
+      "b": {
+        "label": "GERÇEK",
+        "text": "Her mesajda baştan okur."
+      },
+      "komur": "sag",
+      "fx": [
+        "kayma"
+      ],
+      "head": [
+        "İKİNCİ MİT",
+        "HATIRLAMAZ"
+      ],
+      "text": "Yapay zekânın zihinsel bir hafızası yoktur. Her yeni iletide bağlam penceresine sığan konuşma metnini alıp baştan okur.",
+      "say": "Yapay zekânın zihinsel bir hafızası yoktur. Her yeni iletide bağlam penceresine sığan konuşma metnini alıp baştan okur."
+    },
+    {
+      "id": "dogruluk",
+      "layout": "yan",
+      "visual": "vs",
+      "a": {
+        "label": "MİT",
+        "text": "Her cevabı doğrudur."
+      },
+      "b": {
+        "label": "GERÇEK",
+        "text": "Emin görünerek uydurabilir."
+      },
+      "komur": "sol",
+      "fx": [
+        "sarsinti"
+      ],
+      "head": [
+        "ÜÇÜNCÜ MİT",
+        "UYDURABİLİR"
+      ],
+      "text": "Model bir bilgi arama motoru değildir. Cevaptan emin olmadığında bile kulağa çok mantıklı gelen uydurma veriler üretebilir.",
+      "say": "Model bir bilgi arama motoru değildir. Cevaptan emin olmadığında bile kulağa çok mantıklı gelen uydurma veriler üretebilir."
+    },
+    {
+      "id": "ipucu",
+      "layout": "kart",
       "visual": "ask",
-      "ask": "Büyük projede kayboldum.",
-      "note": "büyük mimariyi hızla analiz eder",
-      "text": "Birincisi, saatlerce süren zorlu mimari kararları ve karmaşık kod hatalarını çok daha hızlı çözebilecek.",
-      "say": "Birincisi, saatlerce süren zorlu mimari kararları ve karmaşık kod hatalarını çok daha hızlı çözebilecek."
-    },
-    {
-      "id": "agents",
+      "ask": "Projeyi hatasız çalıştır.",
+      "note": "net bağlam ver ve adımları böl",
+      "komur": "orta",
+      "fx": [
+        "vurgu"
+      ],
       "head": [
-        "İKİNCİ ADIM",
-        "OTONOM AJAN"
+        "GERÇEK İPUCU",
+        "NET BAĞLAM"
       ],
-      "visual": "agents",
-      "text": "İkincisi, terminalde birden fazla görevi kendi kendine yürüten otonom ajanları çok daha tutarlı şekilde yönetebilecek.",
-      "say": "İkincisi, terminalde birden fazla görevi kendi kendine yürüten otonom ajanları çok daha tutarlı şekilde yönetebilecek."
-    },
-    {
-      "id": "context",
-      "head": [
-        "ÜÇÜNCÜ ADIM",
-        "GENİŞ BAĞLAM"
-      ],
-      "visual": "chat",
-      "text": "Üçüncüsü, büyük kod depolarını geniş bağlamla tarayabilecek. Böylece eksik parçaları bulup tamamlamana hızla yardımcı olabilecek.",
-      "say": "Üçüncüsü, büyük kod depolarını geniş bağlamla tarayabilecek. Böylece eksik parçaları bulup tamamlamana hızla yardımcı olabilecek."
-    },
-    {
-      "id": "coding",
-      "head": [
-        "DÖRDÜNCÜ ADIM",
-        "KOD ÜRETİMİ"
-      ],
-      "visual": "made",
-      "ask": "Uygulamayı baştan sona kur.",
-      "file": "tam_surum_v1.py",
-      "text": "Dördüncüsü, yeni bir projenin temel iskeletini hızla kurabilecek. İlk testlerini de yazarak incelemene hazır taslak sunabilecek.",
-      "say": "Dördüncüsü, yeni bir projenin temel iskeletini hızla kurabilecek. İlk testlerini de yazarak incelemene hazır taslak sunabilecek."
-    },
-    {
-      "id": "tip",
-      "head": [
-        "AKILLI SEÇİM",
-        "KOTAYI KORU"
-      ],
-      "visual": "list",
-      "title": "OPUS KULLANIRKEN",
-      "items": [
-        "Basit işe Haiku",
-        "Geliştirmeye Sonnet",
-        "Zor karara Opus 5.6"
-      ],
-      "text": "Küçük işlerde hızlı modelleri çalıştırıp asıl ağır görevleri Opus 5.6 modeline devretmek en akılcı ve verimli yol.",
-      "say": "Küçük işlerde hızlı modelleri çalıştırıp asıl ağır görevleri Opus 5.6 modeline devretmek en akılcı ve verimli yol."
+      "text": "Ondan en iyi sonucu almak için net bağlam sunmalı, adımları bölmeli ve sunduğu çıktıları dikkatle kontrol etmelisin.",
+      "say": "Ondan en iyi sonucu almak için net bağlam sunmalı, adımları bölmeli ve sunduğu çıktıları dikkatle kontrol etmelisin."
     },
     {
       "id": "cta",
+      "layout": "yakin",
+      "visual": "none",
+      "komur": "buyuk",
+      "fx": [
+        "parcacik"
+      ],
       "head": [
         "SEN NE DERSİN?",
         "YORUMA YAZ"
       ],
-      "visual": "none",
-      "text": "Sence Opus 5.6 gelecekte yazılımcıların yerini alabilir mi? Kendi fikrini hemen yoruma yaz. Kömür'ü takip et.",
-      "say": "Sence Opus 5.6 gelecekte yazılımcıların yerini alabilir mi? Kendi fikrini hemen yoruma yaz. Kömür'ü takip et."
+      "text": "Sence yapay zekâda en çok düşülen yanılgı hangisi? Fikrini yoruma yaz. Kömür'ü takip et.",
+      "say": "Sence yapay zekâda en çok düşülen yanılgı hangisi? Fikrini yoruma yaz. Kömür'ü takip et."
     }
   ]
 }
