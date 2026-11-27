@@ -41,3 +41,8 @@ def test_sfx_flags_must_be_bool():
 def test_prompts_know_music():
     for name in ("writer.txt", "auditor.txt", "repair.txt"):
         assert "music" in (PROMPTS / name).read_text(encoding="utf-8"), name
+
+
+def test_review_screen_has_editable_music_field():
+    html = (PROJECT_ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    assert 'id="musicField"' in html and "renderMusic" in html and "draft.music" in html

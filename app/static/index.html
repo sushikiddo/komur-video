@@ -74,6 +74,7 @@
     <div class="sub" id="slug" style="margin:0"></div>
     <label for="world">Görsel dünya</label>
     <select id="world"></select>
+    <div id="musicField"></div>
     <div class="sub" id="styleName" style="margin:8px 0 0"></div>
     <div id="post"></div>
 
@@ -222,6 +223,19 @@ function renderPost() {
   }
 }
 
+// Müzik: İngilizce arama sorgusu; değişince önceki parça kimliği silinir (render yeni parça seçer)
+function renderMusic() {
+  const box = $("musicField");
+  box.innerHTML = "";
+  const m = draft.music || {};
+  const f = field("Müzik (İngilizce arama sorgusu)", m.mood, v => {
+    const t = v.trim();
+    draft.music = t ? {mood: t} : undefined;
+  });
+  if (m.name) f.appendChild(Object.assign(document.createElement("div"), {className: "sub", textContent: "Önceki parça: " + m.name}));
+  box.appendChild(f);
+}
+
 function renderReview() {
   $("title").textContent = draft.title || "(başlıksız)";
   $("slug").textContent = draft.slug || "";
@@ -232,6 +246,8 @@ function renderReview() {
   $("world").innerHTML = (draft.world ? "" : `<option value="">(seçilmedi)</option>`) + ws.map(w =>
     `<option value="${esc(w.id)}"${w.id === draft.world ? " selected" : ""}>${esc(w.name)}${w.allowed ? "" : " (son videolarda kullanıldı)"}</option>`).join("");
   $("world").onchange = () => { draft.world = $("world").value || undefined; edited = true; updateButtons(); };
+
+  renderMusic();
 
   // Anlatım tarzı yalnız okunur; değiştirmek için "Tekrar yaz"
   const sty = (st.styles || []).find(x => x.id === draft.style);
