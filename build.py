@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import layouts
 import sayi
 import worlds
 
@@ -210,7 +211,7 @@ def chunks(text, max_words=4):
 
 
 def timed_chunks(scene):
-    hi = scene["visual"] == "none"
+    hi = layouts.layout_of(scene) == "yakin"  # kart yok, Kömür büyük: altyazı yukarıda
     end = round(scene["start"] + scene["dur"], 3)
     if "wt" in scene:  # gerçek kelime zamanları
         groups, cur = [], []
@@ -232,7 +233,7 @@ def timed_chunks(scene):
     total_w, t, res = sum(weights), scene["start"], []
     for p, w in zip(parts, weights):
         d = scene["speech"] * w / total_w
-        res.append((p, round(t, 3), round(d, 3), scene["visual"] == "none"))
+        res.append((p, round(t, 3), round(d, 3), hi))
         t += d
     # son parça sahne sonuna kadar ekranda kalsın
     p, s, _, hi = res[-1]
@@ -307,6 +308,16 @@ def visual_html(s):
         <div class="arrow">↓</div>
         <div class="doc"><b>{html.escape(s['file'].rstrip('✓✕ ').strip())}</b><i></i><i></i><i class="s"></i></div>
       </div>"""
+    if s["visual"] == "vs":  # önce/sonra ya da mit/gerçek (scenes.json: "a", "b" = {"label", "text"})
+        def side(k):
+            return (f'<div class="vs-{k}"><b>{html.escape(s[k]["label"])}</b>'
+                    f'<p>{html.escape(s[k]["text"])}</p></div>')
+        return f"""
+      <div class="card vs">
+        {side("a")}
+        <div class="vs-line"></div>
+        {side("b")}
+      </div>"""
     return VISUALS[s["visual"]]
 
 KOMUR_SVG = """
@@ -358,29 +369,97 @@ KOMUR_SVG = """
 </svg>"""
 
 
-def head_span(cls, text, cap):
-    """Sığmayan başlık satırını zoom ile küçült: iki satıra taşarsa altındaki kartın arkasında kalır."""
+def head_span(cls, text, cap, hl=False):
+    """Sığmayan başlık satırını zoom ile küçült: iki satıra taşarsa altındaki kartın arkasında kalır.
+    hl: satırın altına süpürülen vurgu şeridi (fx "vurgu")."""
     fit = f' style="zoom:{cap / len(text):.3f}"' if len(text) > cap else ""
-    return f'<span class="{cls}"{fit}>{html.escape(text)}</span>'
+    inner = html.escape(text)
+    if hl:
+        inner = f'<em class="hlw">{inner}<i class="hl"></i></em>'
+    return f'<span class="{cls}"{fit}>{inner}</span>'
+
+
+DEV_ZOOM = 1.5  # dev düzen: başlık satırı bu kadar büyür (en uzun kelime sığacak kadar)
+
+
+def dev_span(cls, text, cap, hl=False):
+    """dev düzen: kelimeler ayrı öğe (tek tek vurularak gelir), satır dünyanın sığma payına göre büyütülür."""
+    words = text.split() or [text]
+    z = min(DEV_ZOOM, 0.95 * cap / max(len(w) for w in words))
+    inner = " ".join(f'<i class="dw">{html.escape(w)}</i>' for w in words)
+    if hl:
+        inner += '<i class="hl"></i>'
+    return f'<span class="{cls}" style="zoom:{z:.3f}">{inner}</span>'
+
+
+def particles_html(sid):
+    pts = "".join(
+        f'<i class="pt" data-layout-allow-occlusion style="width:{p["size"]}px;height:{p["size"]}px;'
+        f'margin:{-p["size"] // 2}px 0 0 {-p["size"] // 2}px;background:{p["color"]};'
+        f'border-radius:{"50%" if p["round"] else "22%"}"></i>' for p in layouts.particles(sid))
+    return f'<div class="pxs" data-layout-allow-occlusion>{pts}</div>'
 
 
 def scene_html(s, world):
-    h1, h2 = (head_span(c, x, cap) for c, x, cap in zip(("l1", "l2"), s["head"], world.head_chars))
+    lay, fx = layouts.layout_of(s), layouts.fx_of(s)
+    hl = "vurgu" in fx
+    make = dev_span if lay == "dev" else head_span
+    h1, h2 = (make(c, x, cap, hl and c == "l2") for c, x, cap in zip(("l1", "l2"), s["head"], world.head_chars))
+    head = f'<h1 class="head" data-layout-allow-overlap>{h1}{h2}</h1>'
+    visual = visual_html(s) if layouts.has_card(s) else ""
+    cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust") else ""
+    if lay == "yan":  # kart Kömür'e doğru konuşma balonu kuyruğu taşır
+        body, _, close = visual.rpartition("</div>")
+        visual = f'{body}<i class="tail"></i></div>{close}'
+    body = f'<div class="col">{visual}{head}</div>' if lay == "ust" else f"{head}\n      {visual}"
+    burst = particles_html(s["id"]) if "parcacik" in fx else ""
     return f"""
-    <section id="sc-{s['id']}" class="clip scene" data-start="{s['start']}" data-duration="{s['dur']}">
-      <h1 class="head" data-layout-allow-overlap>{h1}{h2}</h1>
-      {visual_html(s)}
+    <section id="sc-{s['id']}" class="clip scene{cls}" data-start="{s['start']}" data-duration="{s['dur']}">
+      {burst}{body}
     </section>"""
 
 
-def scene_js(s, world):
+def fx_js(s, sid, t, shake_at):
+    """Sahne efektleri: kamera (#cam), parçacık, sarsıntı, vurgu şeridi."""
+    sp, fx, js = s["speech"], layouts.fx_of(s), []
+    if "itis" in fx or "kayma" in fx:
+        x0, x1 = (40, -40) if "kayma" in fx else (0, 0)
+        sc1 = 1.08 if "itis" in fx else 1
+        js.append(f'tl.fromTo("#cam", {{scale: 1, x: {x0}}}, {{scale: {sc1}, x: {x1}, duration: {s["dur"]}, '
+                  f'ease: "none", immediateRender: false}}, {t});')
+        js.append(f'tl.set("#cam", {{scale: 1, x: 0}}, {t + s["dur"]:.2f});')  # sahne sonunda sıfırla
+    if "parcacik" in fx:
+        b = t + 0.05
+        js.append(f'tl.set("{sid} .pt", {{opacity: 1}}, {b:.2f});')
+        for k, p in enumerate(layouts.particles(s["id"])):
+            js.append(f'tl.fromTo("{sid} .pt:nth-child({k + 1})", {{x: 0, y: 0, scale: 0.4}}, '
+                      f'{{x: {p["dx"]}, y: {p["dy"]}, scale: 1, duration: 0.9, ease: "power3.out", immediateRender: false}}, '
+                      f'{b + p["delay"]:.2f});')
+        js.append(f'tl.to("{sid} .pt", {{opacity: 0, duration: 0.5, ease: "power1.in"}}, {b + 0.45:.2f});')
+    if "sarsinti" in fx:
+        target = f"{sid} .card" if layouts.has_card(s) else f"{sid} .head"
+        steps = ", ".join(f"{{x: {x}, duration: 0.06}}" for x in (-18, 16, -11, 7, 0))
+        js.append(f'tl.to("{target}", {{keyframes: [{steps}]}}, {shake_at:.2f});')
+    if "vurgu" in fx:
+        js.append(f'tl.from("{sid} .hl", {{scaleX: 0, transformOrigin: "left center", duration: 0.45, '
+                  f'ease: "power3.out"}}, {t + 0.6:.2f});')
+    return js
+
+
+def scene_js(s, world, last=False):
     t, sid = s["start"], f"#sc-{s['id']}"
     mo = world.motion
-    js = [
-        f'tl.from("{sid} .l1", {mo["l1"]}, {t});',
-        f'tl.from("{sid} .l2", {mo["l2"]}, {t + 0.12});',
-    ]
-    v, sp = s["visual"], s["speech"]
+    if layouts.layout_of(s) == "dev":  # kelime kelime vurularak gelir
+        n = sum(len(x.split()) or 1 for x in s["head"])
+        stag = round(min(0.18, max(s["speech"] * 0.45, 0.5) / n), 2)
+        js = [f'tl.from("{sid} .dw", {{scale: 1.9, opacity: 0, duration: 0.3, ease: "power4.out", stagger: {stag}}}, {t});']
+    else:
+        js = [
+            f'tl.from("{sid} .l1", {mo["l1"]}, {t});',
+            f'tl.from("{sid} .l2", {mo["l2"]}, {t + 0.12});',
+        ]
+    v, sp = (s["visual"] if layouts.has_card(s) else "none"), s["speech"]
+    shake_at = t + 0.6  # kartsız sahnede başlık
     if v != "none":
         # kart, ilk içeriğiyle birlikte gelsin; boş kart ekranda beklemesin
         first = {"models": 0.42, "chat": 0.45, "skills": 0.35}.get(v)
@@ -388,6 +467,11 @@ def scene_js(s, world):
         if v == "ask":  # uzun sahnede kart en geç 1,2 sn'de gelsin
             ct = t + min(sp * 0.3, 1.2) - 0.3
         js.append(f'tl.from("{sid} .card", {mo["card"]}, {ct:.2f});')
+        shake_at = t + sp * 0.72 + 0.3 if v == "lie" else ct + 0.5  # damga vurulunca / kart yerleşince
+    if v == "vs":  # b sonradan gelir, aradaki çizgi süpürülür
+        js += [f'tl.from("{sid} .vs-line", {{scaleX: 0, transformOrigin: "left center", duration: 0.4, '
+               f'ease: "power3.out"}}, {t + sp * 0.45:.2f});',
+               f'tl.from("{sid} .vs-b", {{y: 50, opacity: 0, duration: 0.4, ease: "power3.out"}}, {t + sp * 0.5:.2f});']
     if v == "meter":
         js += [f'tl.fromTo("{sid} .meter-fill", {{width: "100%"}}, {{width: "2%", duration: {sp * 0.8:.2f}, ease: "power2.in"}}, {t + 0.5});',
                f'tl.to("{sid} .meter-fill", {{backgroundColor: "#ff4d4d", duration: 0.3}}, {t + sp * 0.6:.2f});',
@@ -433,6 +517,11 @@ def scene_js(s, world):
         for i in range(n):
             js.append(f'tl.from("{sid} .li:nth-of-type({i + 2})", {{x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}}, '
                       f'{times[i]:.2f});')
+    js += fx_js(s, sid, t, shake_at)
+    if not last:  # çıkış: bitişten 0,25 sn önce yukarı kayıp solar (son sahne kapanış karesi olarak kalır)
+        out = t + s["dur"] - 0.25
+        for sel in (".head", ".card") if layouts.has_card(s) else (".head",):
+            js.append(f'tl.to("{sid} {sel}", {{opacity: 0, y: -40, duration: 0.25, ease: "power2.in"}}, {out:.2f});')
     return "\n      ".join(js)
 
 
@@ -456,13 +545,24 @@ def komur_js(cfg, total, subs):
             js.append(f'tl.to("#mouth", {{scaleY: 0.15, duration: 0.07}}, {k + 0.12:.2f});')
             k += 0.26
     # sahne geçişlerinde bakış ve kulak oynatma
+    moving = layouts.komur_active(cfg["scenes"])
+    state = (540, 1.0, 1)
     for i, s in enumerate(cfg["scenes"]):
         dx = (-8, 8)[i % 2]
         js.append(f'tl.to("#pupils", {{x: {dx}, duration: 0.25}}, {s["start"]:.2f});')
-        # görseli olmayan sahnede Kömür büyüyüp öne çıkar
-        scale = 1.55 if s["visual"] == "none" else 1
-        js.append(f'tl.to("#komur", {{scale: {scale}, transformOrigin: "50% 100%", duration: 0.45, '
-                  f'ease: "back.out(1.6)"}}, {s["start"]:.2f});')
+        if moving:  # sahne düzeni/konumu istenmiş: Kömür yeni yere kayar (gizli: kenardan çıkar, sonra girer)
+            state = layouts.komur_state(s, state)
+            cx, sc, flip = state
+            props = f'x: {cx - layouts.KOMUR_W / 2:g}, scaleX: {flip * sc:g}, scaleY: {sc:g}, transformOrigin: "50% 100%"'
+            if i == 0:
+                js.append(f'tl.set("#komur", {{{props}}}, {s["start"]:.2f});')
+            else:
+                js.append(f'tl.to("#komur", {{{props}, duration: 0.5, ease: "power3.inOut"}}, {s["start"]:.2f});')
+        else:
+            # görseli olmayan sahnede Kömür büyüyüp öne çıkar
+            scale = 1.55 if s["visual"] == "none" else 1
+            js.append(f'tl.to("#komur", {{scale: {scale}, transformOrigin: "50% 100%", duration: 0.45, '
+                      f'ease: "back.out(1.6)"}}, {s["start"]:.2f});')
         js.append(f'tl.to("#ears", {{rotate: {dx / 4}, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}}, {s["start"]:.2f});')
     # altyazı vurgusu
     for i, (_, st, _, _) in enumerate(subs):
@@ -476,6 +576,35 @@ def komur_svg(world):
     return KOMUR_SVG.replace("</svg>", f'<g id="acc">{world.accessory}</g></svg>')
 
 
+# Düzen kuralları dünya CSS'inden sonra gelir ve daha özeldir (#root .scene.lay-*): dünyanın
+# renk ve yazı tipini korur, yalnız yerleşimi ezer.
+ENGINE_CSS = """#cam { position: absolute; inset: 0; }
+      .pxs { position: absolute; left: 540px; top: 820px; width: 0; height: 0; z-index: 5; pointer-events: none; }
+      .pt { position: absolute; left: 0; top: 0; opacity: 0; }
+      .dw { display: inline-block; }
+      .hlw { position: relative; display: inline-block; font-style: inherit; }
+      .hl { position: absolute; left: 0; right: 0; bottom: -6px; height: 14px; border-radius: 7px; background: var(--accent); }
+      #root .scene.lay-dev .head { top: 250px; left: 50px; right: 110px; line-height: 1.02; }
+      #root .scene.lay-dev .l2 { position: relative; }
+      #root .scene.lay-yan .card { left: 190px; right: 140px; padding: 40px 36px; }
+      #root .scene.lay-yan .tail { position: absolute; left: 40px; bottom: -40px; width: 0; height: 0;
+        border-right: 46px solid transparent; border-top: 42px solid var(--card); }
+      #root .scene.lay-ust .col { position: absolute; inset: 0; display: flex; flex-direction: column;
+        padding: 150px 160px 0 60px; gap: 80px; }
+      #root .scene.lay-ust .col > .card, #root .scene.lay-ust .col > .head { position: relative; top: 0; left: 0;
+        right: 0; margin: 0; width: auto; }"""
+
+# Kömür tek öğe: dünyanın kendi konumunu bırakıp x ile yerleştirilir (GSAP x/scaleX/scaleY)
+KOMUR_CSS = f"#root #komur {{ left: 0; right: auto; margin-left: 0; width: {layouts.KOMUR_W}px; bottom: -30px; }}"
+
+VS_CSS = """.vs { display: flex; flex-direction: column; gap: 22px; }
+      .vs b { display: inline-block; font: 400 46px var(--font-display); padding: 6px 22px; border-radius: 14px;
+        color: var(--pill-ink, #fff); }
+      .vs-a b { background: var(--pill-3, #b2442e); } .vs-b b { background: var(--pill-1, #2f8f6b); }
+      .vs p { margin-top: 12px; font: 700 48px/1.2 var(--font-body); }
+      .vs-line { height: 8px; border-radius: 4px; background: var(--line, #cfc6b2); }"""
+
+
 def build_html(cfg, total):
     world = worlds.get(cfg.get("world"))
     subs = [c for s in cfg["scenes"] for c in timed_chunks(s)]
@@ -483,14 +612,26 @@ def build_html(cfg, total):
         f'    <div id="sub-{i}" class="clip sub{" high" if hi else ""}" data-start="{st}" data-duration="{d}">'
         f'<span>{html.escape(p)}</span></div>'
         for i, (p, st, d, hi) in enumerate(subs))
-    scenes = "".join(scene_html(s, world) for s in cfg["scenes"])
-    scene_anims = "\n      ".join(scene_js(s, world) for s in cfg["scenes"])
+    sc = cfg["scenes"]
+    scenes = "".join(scene_html(s, world) for s in sc)
+    scene_anims = "\n      ".join(scene_js(s, world, last=i == len(sc) - 1) for i, s in enumerate(sc))
+    if any({"itis", "kayma"} & set(layouts.fx_of(s)) for s in sc):  # kamera sarmalayıcısı (Kömür ve altyazı dışında)
+        scenes = f'<div id="cam">{scenes}\n    </div>'
+        scene_anims = 'tl.set("#cam", {transformOrigin: "50% 45%"}, 0);\n      ' + scene_anims
+    css = []
+    if layouts.engine_active(sc):
+        css.append(ENGINE_CSS)
+    if layouts.komur_active(sc):
+        css.append(KOMUR_CSS)
+    if any(s["visual"] == "vs" for s in sc):
+        css.append(VS_CSS)
+    engine_css = "".join("\n      " + c for c in css)
     fx_js = worlds.transition_js(world.transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
     if fx_js:
         fx_js = "\n      " + fx_js
     page = TEMPLATE.format(
         title=html.escape(cfg["title"]), total=total, scenes=scenes, subs=sub_html,
-        komur=komur_svg(world), world_css=worlds.world_css(world), decor=world.decor,
+        komur=komur_svg(world), world_css=worlds.world_css(world) + engine_css, decor=world.decor,
         fx='\n      <div id="fx"></div>' if world.transition != "none" else "",
         scene_anims=scene_anims + fx_js, komur_anims=komur_js(cfg, total, subs))
     (ROOT / "index.html").write_text(page, encoding="utf-8")

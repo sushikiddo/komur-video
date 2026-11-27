@@ -1,0 +1,310 @@
+{
+ "title": "Anlatım motoru deneme",
+ "slug": "00-anlatim-demo",
+ "scenes": [
+  {
+   "id": "s1",
+   "head": [
+    "ĞÜŞİÖÇ",
+    "ğüşıöç"
+   ],
+   "visual": "none",
+   "text": "Türkçe harfler: ğüşıöç ĞÜŞİÖÇ, hepsi doğru görünmeli.",
+   "say": "Türkçe harfler: ğüşıöç ĞÜŞİÖÇ, hepsi doğru görünmeli.",
+   "start": 0.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "dev",
+   "fx": [
+    "vurgu"
+   ]
+  },
+  {
+   "id": "s2",
+   "head": [
+    "KOTAN",
+    "BİTİYOR"
+   ],
+   "visual": "meter",
+   "text": "Kotan haftanın ortasında bitiyor.",
+   "say": "Kotan haftanın ortasında bitiyor.",
+   "start": 4.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "kart",
+   "komur": "orta",
+   "fx": [
+    "itis"
+   ]
+  },
+  {
+   "id": "s3",
+   "head": [
+    "DOĞRU",
+    "MODEL"
+   ],
+   "visual": "models",
+   "text": "Her işe doğru modeli seç.",
+   "say": "Her işe doğru modeli seç.",
+   "start": 8.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "yan",
+   "fx": [
+    "sarsinti"
+   ]
+  },
+  {
+   "id": "s4",
+   "head": [
+    "İKİ AJAN",
+    "YETER"
+   ],
+   "visual": "agents",
+   "text": "Aynı anda en fazla iki ajan çalıştır.",
+   "say": "Aynı anda en fazla iki ajan çalıştır.",
+   "start": 12.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "ust",
+   "fx": [
+    "parcacik"
+   ]
+  },
+  {
+   "id": "s5",
+   "head": [
+    "KONUŞMA",
+    "UZADI"
+   ],
+   "visual": "chat",
+   "text": "Konuşma uzayınca devir dosyası yaz.",
+   "say": "Konuşma uzayınca devir dosyası yaz.",
+   "start": 16.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "yan",
+   "komur": "gizli"
+  },
+  {
+   "id": "s6",
+   "head": [
+    "BECERİLER",
+    "HAFİF"
+   ],
+   "visual": "skills",
+   "text": "Beceriler sadece bir satır yer kaplar.",
+   "say": "Beceriler sadece bir satır yer kaplar.",
+   "start": 20.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "ust",
+   "komur": "sol"
+  },
+  {
+   "id": "s7",
+   "head": [
+    "YAPAY ZEKÂ",
+    "UYDURUR"
+   ],
+   "visual": "lie",
+   "text": "Bazen çok emin bir şekilde uydurur.",
+   "say": "Bazen çok emin bir şekilde uydurur.",
+   "start": 24.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "kart",
+   "komur": "sag",
+   "fx": [
+    "sarsinti",
+    "vurgu"
+   ]
+  },
+  {
+   "id": "s8",
+   "head": [
+    "SOR",
+    "ÖĞREN"
+   ],
+   "visual": "ask",
+   "text": "Kısa ve net sor.",
+   "say": "Kısa ve net sor.",
+   "ask": "Bu dosyayı özetler misin, kısa olsun?",
+   "note": "Özet hazır ✓",
+   "start": 28.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "yan",
+   "komur": "kose"
+  },
+  {
+   "id": "s9",
+   "head": [
+    "ÜÇ",
+    "KURAL"
+   ],
+   "visual": "list",
+   "text": "Birincisi kısa yaz, ikincisi örnek göster, üçüncüsü kontrol et.",
+   "say": "Birincisi kısa yaz, ikincisi örnek göster, üçüncüsü kontrol et.",
+   "title": "Üç kural",
+   "items": [
+    "Kısa yaz",
+    "Örnek göster",
+    "Sonucu kontrol et"
+   ],
+   "start": 32.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "kart",
+   "komur": "buyuk",
+   "fx": [
+    "kayma"
+   ]
+  },
+  {
+   "id": "s10",
+   "head": [
+    "UZUN",
+    "LİSTE"
+   ],
+   "visual": "list",
+   "text": "Uzun maddeler de kartın içinde kalmalı.",
+   "say": "Uzun maddeler de kartın içinde kalmalı.",
+   "title": "Uzun maddeler",
+   "items": [
+    "Çok uzun bir madde metni burada duruyor",
+    "İkinci uzun madde de satır kaydırmalı",
+    "Üçüncü madde biraz daha uzun olabilir mi",
+    "Dördüncü madde son madde"
+   ],
+   "start": 36.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "ust",
+   "fx": [
+    "itis",
+    "parcacik"
+   ]
+  },
+  {
+   "id": "s11",
+   "head": [
+    "İSTE",
+    "GELSİN"
+   ],
+   "visual": "made",
+   "text": "İste, dosya hazır gelsin.",
+   "say": "İste, dosya hazır gelsin.",
+   "ask": "Bana bir giriş sayfası yap",
+   "file": "giris-sayfasi.html",
+   "start": 40.0,
+   "dur": 4.0,
+   "speech": 3.6,
+   "layout": "yan",
+   "komur": "gizli"
+  },
+  {
+   "id": "s12",
+   "head": [
+    "YANLIŞ",
+    "DOĞRU"
+   ],
+   "text": "Uzun istem iyidir sanılır, kısası yeter.",
+   "say": "Uzun istem iyidir sanılır, kısası yeter.",
+   "speech": 3.6,
+   "dur": 4.0,
+   "visual": "vs",
+   "layout": "kart",
+   "komur": "orta",
+   "fx": [
+    "parcacik"
+   ],
+   "a": {
+    "label": "MİT",
+    "text": "Uzun istem her zaman daha iyi sonuç verir"
+   },
+   "b": {
+    "label": "GERÇEK",
+    "text": "Kısa ve net istem yeter"
+   },
+   "start": 44.0
+  },
+  {
+   "id": "s13",
+   "head": [
+    "ÖNCE",
+    "SONRA"
+   ],
+   "text": "Önce dağınık, sonra derli toplu.",
+   "say": "Önce dağınık, sonra derli toplu.",
+   "speech": 3.6,
+   "dur": 4.0,
+   "visual": "vs",
+   "layout": "ust",
+   "a": {
+    "label": "ÖNCE",
+    "text": "Yüz satır karışık not, hiçbir yapı yok, aranan şey bulunmuyor"
+   },
+   "b": {
+    "label": "SONRA",
+    "text": "Üç başlık, her başlıkta kısa maddeler ve net sonuç"
+   },
+   "fx": [
+    "sarsinti"
+   ],
+   "start": 48.0
+  },
+  {
+   "id": "s14",
+   "head": [
+    "TEK KELİME",
+    "YETERLİ"
+   ],
+   "text": "Bazen tek kelime yeter.",
+   "say": "Bazen tek kelime yeter.",
+   "speech": 3.6,
+   "dur": 4.0,
+   "visual": "none",
+   "layout": "yakin",
+   "komur": "buyuk",
+   "fx": [
+    "vurgu"
+   ],
+   "start": 52.0
+  },
+  {
+   "id": "s15",
+   "head": [
+    "ASİSTANLARIN",
+    "BİRLEŞTİRİLMESİ"
+   ],
+   "text": "Uzun kelimeler de ekrana sığmalı.",
+   "say": "Uzun kelimeler de ekrana sığmalı.",
+   "speech": 3.6,
+   "dur": 4.0,
+   "visual": "none",
+   "layout": "dev",
+   "fx": [
+    "kayma",
+    "sarsinti"
+   ],
+   "start": 56.0
+  },
+  {
+   "id": "s16",
+   "head": [
+    "SON",
+    "KARE"
+   ],
+   "text": "Son sahne kartlı kalır.",
+   "say": "Son sahne kartlı kalır.",
+   "speech": 3.6,
+   "dur": 4.0,
+   "visual": "meter",
+   "layout": "kart",
+   "komur": "orta",
+   "start": 60.0
+  }
+ ],
+ "total": 64.0
+}
