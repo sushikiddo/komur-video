@@ -371,3 +371,57 @@ def test_digits_on_screen_are_allowed():
 def test_ordinal_digit_warns_to_write_in_words():
     _, warnings = validate_scenes(_scene("1. adım kolay."))
     assert any("sıra sayısı" in w for w in warnings)
+
+
+# ============================================================================
+# Paylaşım metni (post): tek başlık + açıklama, platforma göre etiketler
+# ============================================================================
+
+from check_scenes import validate_post  # noqa: E402
+
+GOOD_POST = {
+    "title": "Claude Code'da ajanlara iş devretmek",
+    "description": "Kömür anlatıyor: büyük işi küçük ajanlara böl, sen sadece kontrol et.",
+    "tags": {"youtube": ["#Shorts", "#ClaudeCode"], "tiktok": ["#yapayzeka", "#keşfet"],
+             "instagram": ["#yapayzeka", "#ai", "#reels"]},
+}
+
+
+def test_post_valid_has_no_errors_or_warnings():
+    assert validate_post({"post": GOOD_POST}) == ([], [])
+
+
+def test_post_missing_only_warns():
+    errors, warnings = validate_post({})
+    assert errors == []
+    assert any("açıklama dosyası" in w for w in warnings)
+
+
+def test_post_title_over_100_chars_is_error():
+    errors, _ = validate_post({"post": {**GOOD_POST, "title": "a" * 101}})
+    assert any("100" in e for e in errors)
+
+
+def test_post_empty_description_is_error():
+    errors, _ = validate_post({"post": {**GOOD_POST, "description": "  "}})
+    assert any("description" in e for e in errors)
+
+
+def test_post_each_platform_needs_tag_list():
+    tags = {"youtube": ["#Shorts"], "tiktok": "#yapayzeka"}
+    errors, _ = validate_post({"post": {**GOOD_POST, "tags": tags}})
+    assert any("tiktok" in e for e in errors)
+    assert any("instagram" in e for e in errors)
+
+
+def test_post_tag_with_space_is_error():
+    tags = {**GOOD_POST["tags"], "youtube": ["#claude code"]}
+    errors, _ = validate_post({"post": {**GOOD_POST, "tags": tags}})
+    assert any("boşluk" in e for e in errors)
+
+
+def test_post_duplicate_tag_on_same_platform_warns():
+    tags = {**GOOD_POST["tags"], "tiktok": ["#ai", "ai"]}
+    errors, warnings = validate_post({"post": {**GOOD_POST, "tags": tags}})
+    assert errors == []
+    assert any("tekrar" in w for w in warnings)

@@ -74,6 +74,7 @@
     <div class="sub" id="slug" style="margin:0"></div>
     <label for="world">Görsel dünya</label>
     <select id="world"></select>
+    <div id="post"></div>
 
     <div id="changesBox" class="hidden">
       <label>Denetçinin değişiklikleri</label>
@@ -176,6 +177,23 @@ function renderScenes() {
   });
 }
 
+// Paylaşım metni: tek başlık + açıklama, etiketler platforma göre (boşlukla ayrılmış)
+function renderPost() {
+  const box = $("post");
+  box.innerHTML = "";
+  const post = () => (draft.post = draft.post || {title: "", description: "", tags: {}});
+  const p = draft.post || {};
+  box.appendChild(field("Paylaşım başlığı (tüm platformlar)", p.title, v => { post().title = v; }));
+  box.appendChild(field("Açıklama", p.description, v => { post().description = v; }, 3));
+  for (const [key, name] of [["youtube", "YouTube Shorts"], ["tiktok", "TikTok"], ["instagram", "Instagram Reels"]]) {
+    const tags = (p.tags || {})[key] || [];
+    box.appendChild(field(`${name} etiketleri`, tags.join(" "), v => {
+      const t = post(); t.tags = t.tags || {};
+      t.tags[key] = v.split(/\s+/).filter(Boolean);
+    }));
+  }
+}
+
 function renderReview() {
   $("title").textContent = draft.title || "(başlıksız)";
   $("slug").textContent = draft.slug || "";
@@ -186,6 +204,8 @@ function renderReview() {
   $("world").innerHTML = (draft.world ? "" : `<option value="">(seçilmedi)</option>`) + ws.map(w =>
     `<option value="${esc(w.id)}"${w.id === draft.world ? " selected" : ""}>${esc(w.name)}${w.allowed ? "" : " (son videolarda kullanıldı)"}</option>`).join("");
   $("world").onchange = () => { draft.world = $("world").value || undefined; edited = true; updateButtons(); };
+
+  renderPost();
 
   const ch = st.changes || [];
   $("changesBox").classList.toggle("hidden", !ch.length);

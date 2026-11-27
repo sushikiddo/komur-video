@@ -249,6 +249,44 @@ def validate_world(data, banned, require):
     return []
 
 
+PLATFORMS = ("youtube", "tiktok", "instagram")
+
+
+def validate_post(data):
+    """Paylaşım metni: tek başlık (≤100, YouTube sınırı) + açıklama, platform başına etiket listesi.
+    Yoksa yalnız uyarı (eski taslaklar render olabilsin); bozuksa hata."""
+    if not isinstance(data, dict) or "post" not in data:
+        return [], ["UYARI: Kökte 'post' yok: başlık/açıklama dosyası yazılmayacak."]
+    post = data["post"]
+    if not isinstance(post, dict):
+        return ["HATA: 'post' bir nesne değil."], []
+    errors, warnings = [], []
+    title = post.get("title")
+    if not isinstance(title, str) or not title.strip():
+        errors.append("HATA: [post] 'title' boş.")
+    elif len(title) > 100:
+        errors.append(f"HATA: [post] 'title' {len(title)} karakter; en fazla 100 olmalı.")
+    desc = post.get("description")
+    if not isinstance(desc, str) or not desc.strip():
+        errors.append("HATA: [post] 'description' boş.")
+    tags = post.get("tags")
+    tags = tags if isinstance(tags, dict) else {}
+    for p in PLATFORMS:
+        lst = tags.get(p)
+        if not isinstance(lst, list) or not lst or not all(isinstance(t, str) and t.strip("# ") for t in lst):
+            errors.append(f"HATA: [post] '{p}' etiketleri boş olmayan bir liste olmalı.")
+            continue
+        seen = set()
+        for t in lst:
+            if " " in t.strip():
+                errors.append(f"HATA: [post] '{p}' etiketinde boşluk var: '{t}'.")
+            key = turkish_lower(t.strip().lstrip("#"))
+            if key in seen:
+                warnings.append(f"UYARI: [post] '{p}' etiketlerinde tekrar: '{t}'.")
+            seen.add(key)
+    return errors, warnings
+
+
 def check_scenes_file(file_path, banned=(), require_world=False):
     """scenes.json dosyasını okuyup tüm kontrolleri yürütür."""
     path = Path(file_path)
@@ -281,6 +319,11 @@ def check_scenes_file(file_path, banned=(), require_world=False):
 
     # 2b. Görsel dünya
     errors.extend(validate_world(data, list(banned), require_world))
+
+    # 2c. Paylaşım metni (başlık, açıklama, platform etiketleri)
+    post_errors, post_warnings = validate_post(data)
+    errors.extend(post_errors)
+    warnings.extend(post_warnings)
 
     # 3. Çıktı klasöründeki mevcut videolarla çakışma (tekrar eden slug / NN) kontrolü
     warnings.extend(validate_output_slug(data, file_path=path))

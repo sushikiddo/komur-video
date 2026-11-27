@@ -603,6 +603,24 @@ TEMPLATE = """<!doctype html>
 """
 
 
+POST_PLATFORMS = (("youtube", "YOUTUBE SHORTS"), ("tiktok", "TIKTOK"), ("instagram", "INSTAGRAM REELS"))
+
+
+def post_text(post):
+    """Platform başına kopyalamaya hazır blok: aynı başlık + açıklama, o platformun etiketleri."""
+    blocks = []
+    for key, name in POST_PLATFORMS:
+        tags = " ".join("#" + t.strip().lstrip("#") for t in post["tags"][key])
+        blocks.append(f"{name}\n{post['title']}\n\n{post['description']}\n\n{tags}")
+    return "\n\n\n".join(blocks) + "\n"
+
+
+def write_post(cfg, out):
+    """scenes.json'da post varsa videonun yanına <slug>-aciklama.txt yazar."""
+    if cfg.get("post"):
+        (Path(out) / f"{cfg['slug']}-aciklama.txt").write_text(post_text(cfg["post"]), encoding="utf-8")
+
+
 KEEP = {"eleven.key", "full.mp3", "full.txt", "words.json", "timings.json"}  # seslendirme önbelleği
 
 
@@ -622,6 +640,7 @@ def render(cfg):
     subprocess.run(hf + ["render", "-o", str(mp4)], cwd=ROOT, check=True, capture_output=True)
     run("ffmpeg", "-y", "-ss", str(cfg.get("cover_at", 2.0)), "-i", mp4, "-frames:v", "1",
         out / f"{slug}-kapak.png")
+    write_post(cfg, out)
     shutil.rmtree(ROOT / ".hyperframes", ignore_errors=True)
     for f in TMP.iterdir():
         if f.name not in KEEP:
