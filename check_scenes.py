@@ -232,6 +232,56 @@ def validate_scenes(scenes):
     return errors, warnings
 
 
+# Klişe / madde madde sayma kalıpları (küçük harf, Türkçe); yazar istemindeki "kullanma" listesi de buradan gelir
+CLICHES = (
+    "birincisi", "ikincisi", "üçüncüsü", "dördüncüsü", "beşincisi",
+    "ilk olarak", "ikinci olarak", "üçüncü olarak", "son olarak",
+    "hadi gelin", "gelin birlikte", "peki ya size", "işte tam da bu noktada", "sonuç olarak",
+    "unutmayın ki", "oyunun kurallarını", "devrim niteliğinde", "hayatınızı değiştirecek",
+    "inanılmaz ama gerçek", "bir düşünün", "kemerlerinizi bağlayın", "derinlemesine",
+)
+
+
+def validate_cliches(scenes):
+    """Klişe ve sayma kalıpları HATA: onarım döngüsü sahneyi doğal konuşmaya çevirir."""
+    errors = []
+    for idx, scene in enumerate(scenes):
+        if not isinstance(scene, dict) or not isinstance(scene.get("text"), str):
+            continue
+        label = scene.get("id") or f"sahne_{idx + 1}"
+        low = turkish_lower(scene["text"])
+        for phrase in CLICHES:
+            if re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", low):
+                errors.append(
+                    f"HATA: [{label}] 'text' içinde klişe/sayma kalıbı ('{phrase}'): "
+                    "doğal konuşma diliyle, hikâye geçişiyle yeniden yaz."
+                )
+    return errors
+
+
+def validate_tones(scenes):
+    """Sahne 'tone' alanları: bilinmeyen kimlik HATA; hiç ton yok ya da çeşit az UYARI."""
+    import tones as tones_mod
+
+    errors, warnings = [], []
+    used = set()
+    scene_list = [s for s in scenes if isinstance(s, dict)]
+    for idx, scene in enumerate(scene_list):
+        if "tone" not in scene:
+            continue
+        label = scene.get("id") or f"sahne_{idx + 1}"
+        t = scene["tone"]
+        if not isinstance(t, str) or t not in tones_mod.TONES:
+            errors.append(f"HATA: [{label}] bilinmeyen 'tone' ({t!r}); seçenekler: {', '.join(tones_mod.TONES)}.")
+        else:
+            used.add(t)
+    if scene_list and not any("tone" in s for s in scene_list):
+        warnings.append("UYARI: Hiçbir sahnede 'tone' yok: ses düz okunur; sahnelere duygu tonu ekle.")
+    elif len(scene_list) >= 5 and len(used) < 3:
+        warnings.append(f"UYARI: Videoda {len(used)} farklı ton var; en az 3 farklı ton kullan, ton hikâyeyle değişsin.")
+    return errors, warnings
+
+
 def validate_world(data, banned, require):
     """Görsel dünya: bilinen bir dünya mı, son videolarda kullanılmış mı, zorunluysa var mı."""
     from worlds import WORLDS  # check_scenes.py ile aynı klasörde
@@ -412,6 +462,10 @@ def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=(
         variety_errors, variety_warnings = validate_variety(data["scenes"])
         errors.extend(variety_errors)
         warnings.extend(variety_warnings)
+        errors.extend(validate_cliches(data["scenes"]))
+        tone_errors, tone_warnings = validate_tones(data["scenes"])
+        errors.extend(tone_errors)
+        warnings.extend(tone_warnings)
 
     for err in errors:
         print(err)
