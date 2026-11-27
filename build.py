@@ -14,6 +14,7 @@ from pathlib import Path
 
 import layouts
 import sayi
+import tones
 import worlds
 
 ROOT = Path(__file__).resolve().parent
@@ -35,13 +36,9 @@ def duration(path):
 
 
 # ---------- ses ----------
-def elevenlabs_whole(cfg, text, mp3):
-    """ElevenLabs: tüm metni tek seferde seslendirir, harf zamanlarından kelime zamanı çıkarır.
-    Anahtar: ortam değişkeni ELEVENLABS_API_KEY ya da .env dosyası."""
-    import base64
+def _eleven_key():
+    """Anahtar: ortam değişkeni ELEVENLABS_API_KEY ya da .env dosyası."""
     import os
-    import urllib.error
-    import urllib.request
     key = os.environ.get("ELEVENLABS_API_KEY")
     env = ROOT / ".env"
     if not key and env.exists():
@@ -50,23 +47,48 @@ def elevenlabs_whole(cfg, text, mp3):
                 key = line.split("=", 1)[1].strip().strip('"')
     if not key:
         raise SystemExit("ELEVENLABS_API_KEY yok: .env dosyasına ELEVENLABS_API_KEY=... satırını ekle.")
-    body = {"text": text, "model_id": cfg.get("model", "eleven_v4"), "language_code": "tr"}
-    if "voice_settings" in cfg:
-        body["voice_settings"] = cfg["voice_settings"]
+    return key
+
+
+def effective_voice_settings(cfg):
+    """Kökte voice_settings varsa o, yoksa düşük stability'li varsayılan (duygulu okuma)."""
+    return cfg.get("voice_settings") or tones.DEFAULT_VOICE_SETTINGS
+
+
+def _eleven_body(cfg, text):
+    return {"text": text, "model_id": cfg.get("model", "eleven_v4"), "language_code": "tr",
+            "voice_settings": effective_voice_settings(cfg)}
+
+
+def _eleven_post(cfg, text, endpoint):
+    """ElevenLabs'e istek atar; ham yanıt baytlarını döner."""
+    import urllib.error
+    import urllib.request
     req = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{cfg['voice']}/with-timestamps"
+        f"https://api.elevenlabs.io/v1/text-to-speech/{cfg['voice']}{endpoint}"
         "?output_format=mp3_44100_128",
-        data=json.dumps(body).encode(), headers={"xi-api-key": key, "Content-Type": "application/json"})
+        data=json.dumps(_eleven_body(cfg, text)).encode(),
+        headers={"xi-api-key": _eleven_key(), "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=300) as r:
-            d = json.load(r)
+            return r.read()
     except urllib.error.HTTPError as e:
         raise SystemExit(f"ElevenLabs hatası {e.code}: {e.read()[:300].decode(errors='replace')}")
-    Path(mp3).write_bytes(base64.b64decode(d["audio_base64"]))
-    al = d["alignment"]
-    words, cur = [], None
+
+
+def alignment_words(al):
+    """Harf zamanlarından kelime zamanı. Köşeli parantezli ses etiketleri ([excited]) kelime sayılmaz."""
+    words, cur, depth = [], None, 0
     for ch, s, e in zip(al["characters"], al["character_start_times_seconds"],
                         al["character_end_times_seconds"]):
+        if ch == "[":
+            depth += 1
+            cur = None
+            continue
+        if depth:
+            if ch == "]":
+                depth -= 1
+            continue
         if ch.isspace():
             cur = None
             continue
@@ -77,6 +99,41 @@ def elevenlabs_whole(cfg, text, mp3):
         cur["e"] = e
     return [w for w in words if re.search(r"\w", w["w"])]
 
+
+def elevenlabs_whole(cfg, text, mp3):
+    """ElevenLabs: tüm metni tek seferde seslendirir, harf zamanlarından kelime zamanı çıkarır."""
+    import base64
+    d = json.loads(_eleven_post(cfg, text, "/with-timestamps"))
+    Path(mp3).write_bytes(base64.b64decode(d["audio_base64"]))
+    return alignment_words(d["alignment"])
+
+
+def spoken_scenes(cfg, eleven):
+    """Sahne başına seslendirilecek metin; ElevenLabs'te sahnenin tonu varsa başına "[excited] " gibi etiket."""
+    out = []
+    for s in cfg["scenes"]:
+        # ElevenLabs İngilizce isimleri doğru okur: ekrandaki metni seslendir; rakamlar yazıyla okunur
+        text = sayi.spoken(" ".join(display_words(s["text"])) if eleven else s["say"])
+        t = tones.tag(s.get("tone")) if eleven else None
+        out.append(f"[{t}] {text}" if t else text)
+    return out
+
+
+PREVIEW_SCENES = 2
+
+
+def build_preview(cfg):
+    """İlk 2 sahnenin sesini (aynı ton/ses/model/ayar) .build/preview.mp3'e üretir; zaman damgası, loudnorm yok."""
+    if cfg.get("engine") != "elevenlabs":
+        raise SystemExit("Ses önizlemesi yalnız ElevenLabs motorunda var.")
+    TMP.mkdir(exist_ok=True)
+    text = " ".join(spoken_scenes({"scenes": cfg["scenes"][:PREVIEW_SCENES]}, True))
+    mp3, stamp = TMP / "preview.mp3", TMP / "preview.key"
+    key = json.dumps([text, cfg["voice"], cfg.get("model"), effective_voice_settings(cfg)])
+    if not (stamp.exists() and stamp.read_text(encoding="utf-8") == key and mp3.exists()):
+        mp3.write_bytes(_eleven_post(cfg, text, ""))
+        stamp.write_text(key, encoding="utf-8")
+    return mp3
 
 
 def display_words(text):
@@ -114,13 +171,12 @@ def build_voice_whole(cfg):
     Sahne ve altyazı zamanları sesin kendi kelime zamanlarından gelir."""
     full, mp3, wj = TMP / "full.txt", TMP / "full.mp3", TMP / "words.json"
     eleven = cfg.get("engine") == "elevenlabs"
-    # ElevenLabs İngilizce isimleri doğru okur: ekrandaki metni seslendir; rakamlar yazıyla okunur
-    spoken = [sayi.spoken(" ".join(display_words(s["text"])) if eleven else s["say"]) for s in cfg["scenes"]]
+    spoken = spoken_scenes(cfg, eleven)
     full.write_text(" ".join(spoken), encoding="utf-8")
     if eleven:
         # aynı metin/ses/model ise önceki seslendirmeyi kullan (kredi harcama)
         stamp = TMP / "eleven.key"
-        key = json.dumps([full.read_text(encoding="utf-8"), cfg["voice"], cfg.get("model"), cfg.get("voice_settings")])
+        key = json.dumps([full.read_text(encoding="utf-8"), cfg["voice"], cfg.get("model"), effective_voice_settings(cfg)])
         if stamp.exists() and stamp.read_text(encoding="utf-8") == key and mp3.exists() and wj.exists():
             words = json.loads(wj.read_text(encoding="utf-8"))
         else:
@@ -832,7 +888,7 @@ def write_post(cfg, out):
         (Path(out) / f"{cfg['slug']}-aciklama.txt").write_text(post_text(cfg["post"]), encoding="utf-8")
 
 
-KEEP = {"eleven.key", "full.mp3", "full.txt", "words.json", "timings.json"}  # seslendirme önbelleği
+KEEP = {"preview.mp3", "preview.key", "eleven.key", "full.mp3", "full.txt", "words.json", "timings.json"}  # seslendirme önbelleği
 
 
 def render(cfg):
@@ -871,6 +927,9 @@ def load_config(path):
 
 if __name__ == "__main__":
     cfg = load_config(ROOT / "scenes.json")
+    if "--preview" in sys.argv:
+        print(f"önizleme: {build_preview(cfg)}")
+        sys.exit(0)
     total = build_voice(cfg)
     build_html(cfg, total)
     print(f"tamam: {len(cfg['scenes'])} sahne, {total:.1f} sn")
