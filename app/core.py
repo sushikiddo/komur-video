@@ -230,7 +230,7 @@ def recent_titles(entries: list[tuple[str, str | None]], n: int = 10, exclude_nn
 
 
 def recent_values(entries: list[tuple[str, str | None]], key: str, default: str, n: int = 10,
-                  exclude_nn: int | None = None) -> list[str]:
+                  exclude_nn: int | None = None, get=None) -> list[str]:
     """
     Son n videonun scenes.json kök alanı `key` değerleri (yeniden eskiye, tekrarsız). entries: (commit konusu,
     o committeki scenes.json). Yalnızca "Video NN:" commit'leri sayılır, her NN bir kez (en yenisi);
@@ -249,7 +249,8 @@ def recent_values(entries: list[tuple[str, str | None]], key: str, default: str,
         value = default
         if text:
             try:
-                value = json.loads(text).get(key) or default
+                data = json.loads(text)
+                value = (get(data) if get else data.get(key)) or default
             except Exception:
                 pass
             if not isinstance(value, str):
@@ -264,6 +265,13 @@ def recent_values(entries: list[tuple[str, str | None]], key: str, default: str,
 def recent_worlds(entries: list[tuple[str, str | None]], n: int = 10, exclude_nn: int | None = None) -> list[str]:
     """Son n videonun görsel dünyaları; world yoksa "gece"."""
     return recent_values(entries, "world", "gece", n, exclude_nn)
+
+
+def recent_music_ids(entries: list[tuple[str, str | None]], n: int = 10, exclude_nn: int | None = None) -> list[str]:
+    """Son n videoda kullanılan müzik parçası kimlikleri (scenes.json music.id); müziksizler atlanır."""
+    ids = recent_values(entries, "music", "", n, exclude_nn,
+                        get=lambda d: d["music"].get("id") if isinstance(d.get("music"), dict) else "")
+    return [i for i in ids if i]
 
 
 def recent_styles(entries: list[tuple[str, str | None]], n: int = 3, exclude_nn: int | None = None) -> list[str]:
