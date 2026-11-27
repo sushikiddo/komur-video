@@ -71,6 +71,10 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 file = _media_file(pipeline.root/'assets/support',path.split('/',2)[2])
                 if file is None: return self.send_error(404)
                 self._send_file(file)
+            elif path.startswith('/world-preview/'):
+                file = _media_file(STATIC/'worlds',path.split('/',2)[2])
+                if file is None: return self.send_error(404)
+                self._send_file(file)
             else:
                 self.send_error(404)
 

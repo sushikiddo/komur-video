@@ -46,6 +46,10 @@
   video { width:100%; max-height:70vh; background:#000; border-radius:10px; margin-top:10px; }
   .hidden { display:none !important; }
   @media (max-width:520px) { .two { grid-template-columns:1fr; } }
+  .world-preview { display:flex; align-items:center; gap:18px; margin:14px 0 20px; }
+  .world-preview img { width:135px; height:240px; object-fit:contain; border-radius:10px; border:1px solid #cbd5e1; background:#18202a; }
+  .world-preview figcaption { max-width:350px; line-height:1.5; }
+  .world-preview.hidden, .world-preview img.hidden { display:none; }
 </style>
 </head>
 <body>
@@ -74,6 +78,10 @@
     <div class="sub" id="slug" style="margin:0"></div>
     <label for="world">Görsel dünya</label>
     <select id="world"></select>
+    <figure id="worldPreview" class="world-preview hidden">
+      <img id="worldPreviewImage" width="135" height="240" alt="">
+      <figcaption><strong id="worldPreviewName"></strong><div id="worldPreviewHint" class="sub" aria-live="polite">Görsel dünyanın örnek görünümü.</div></figcaption>
+    </figure>
     <div id="musicField"></div>
     <div class="sub" id="styleName" style="margin:8px 0 0"></div>
     <div id="storyFields"></div>
@@ -414,6 +422,21 @@ function renderTakes() {
   select.onchange = () => { if (select.value) draft.voice_take = select.value; else delete draft.voice_take; edited = true; updateButtons(); };
 }
 
+function renderWorldPreview() {
+  const id=$('world').value;
+  const world=(st.worlds||[]).find(w=>w.id===id);
+  const figure=$('worldPreview'), img=$('worldPreviewImage'), hint=$('worldPreviewHint');
+  figure.classList.toggle('hidden',!id);
+  if(!id){img.removeAttribute('src');return;}
+  $('worldPreviewName').textContent=world?.name||id;
+  hint.textContent='Önizleme yükleniyor…';
+  img.classList.add('hidden');
+  img.alt=(world?.name||id)+' görsel dünya önizlemesi';
+  img.onload=()=>{img.classList.remove('hidden');hint.textContent='Renk, dekor ve yazı stilinin örnek görünümü.';};
+  img.onerror=()=>{img.classList.add('hidden');hint.textContent='Bu dünya için önizleme bulunamadı.';};
+  img.src='/world-preview/'+encodeURIComponent(id)+'.webp';
+}
+
 function renderReview() {
   $("title").textContent = draft.title || "(başlıksız)";
   $("slug").textContent = draft.slug || "";
@@ -423,7 +446,8 @@ function renderReview() {
   if (draft.world && !ws.some(w => w.id === draft.world)) ws.unshift({id: draft.world, name: draft.world, allowed: false});
   $("world").innerHTML = (draft.world ? "" : `<option value="">(seçilmedi)</option>`) + ws.map(w =>
     `<option value="${esc(w.id)}"${w.id === draft.world ? " selected" : ""}>${esc(w.name)}${w.allowed ? "" : " (son videolarda kullanıldı)"}</option>`).join("");
-  $("world").onchange = () => { draft.world = $("world").value || undefined; edited = true; updateButtons(); };
+  $("world").onchange = () => { draft.world = $("world").value || undefined; edited = true; renderWorldPreview(); updateButtons(); };
+  renderWorldPreview();
 
   renderMusic();
   renderStory();

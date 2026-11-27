@@ -34,3 +34,8 @@ python -m pytest tests/test_extra_worlds.py tests/test_worlds.py tests/test_layo
 Bir dünyayı elle önizlemek için mevcut `tools/world_preview.py` ve
 `tools/world_check.py` kullanılabilir; bu araçlar kökteki `index.html` dosyasını
 yazdığı için bitmemiş bir önizlemenin üzerine çalıştırılmamalıdır.
+# Seçim önizlemesi
+
+Editörde görsel dünya seçilince yanında 135×240 piksel örnek resim görünür. Resimler her dünyanın gerçek kompozisyonundan alınmıştır; renk, dekor ve yazı tipini gösterir. 29 WebP dosyası `app/static/worlds/` içinde paketlenir. Seçim sırasında TTS/render/ağdan medya üretimi yapılmaz. Son videonun sahne düzeni seçtiğin hikâyeye göre değişebilir.
+
+Yenileme için `python tools/world_thumbnails.py` gerçek HTML kompozisyonlarını `.build/world-thumbnails/` altına hazırlar; 2. saniye tarayıcı karelerini 270×480 WebP olarak ilgili static klasörüne kaydet. Ana senaryo, ses ve kök kompozisyon değişmez.

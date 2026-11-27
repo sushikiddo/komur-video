@@ -11,3 +11,5 @@ HyperFrames 0.9.104 örnek kontrolü: lint/runtime/layout/contrast/craft/audio s
 Ses gerçek ElevenLabs kaydıdır. Hizalama/sessizlik ve ses varlığı teknik olarak kontrol edildi; insan kulağıyla doğallık değerlendirmesi yapılmadı. Instagram referansı da yalnız gerçekten incelenen kareler ve açıklama üzerinden değerlendirildi; sesi dinlenmiş gibi yorumlanmadı.
 
 En zayıf sahne, “duvarın arkasında ne var?” varsayımını genel karşılaştırma modeliyle gösteren ikinci sahne. Konuya özel çizilmiş bir duvar/ufuk kesiti bunu daha somut anlatabilir. Mevcut örnekte bu açıkça açıklayıcı model olarak etiketlidir; gerçek gözlem/deney diye sunulmaz.
+
+Son kullanıcı isteği: dünya seçimine 135×240 resim önizlemesi eklendi. Gerçek kompozisyonlardan oluşturulan 29 WebP toplam 299.420 bayt; çevrimdışı paketlenir. Sunucu/varlık testlerinin 10’u geçti, 29 dosya tarayıcıdan HTTP 200 ile okundu, Sera/Neon/Yağmur seçimi sırasında resim/alt metin güncellendi. Eksik resim geri dönüşü ve yol kaçışı kontrol edildi. Tarayıcıdaki tek 404 favicon isteğidir.
