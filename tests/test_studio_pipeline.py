@@ -1,6 +1,7 @@
 import json
 import pytest
 from app.pipeline import Pipeline
+from app import core
 from test_app_pipeline import pipeline_env
 from test_story_integration import cfg
 import draft_store
@@ -79,6 +80,18 @@ def test_preview_and_take_reads_do_not_generate_voice(pipeline_env,monkeypatch):
     monkeypatch.setattr(build,'build_voice',lambda *a,**k:pytest.fail('visual preview must not spend credits'))
     result=pipe.visual_preview()
     assert result['ok'] and result['timing']=='estimated'
+
+
+def test_importing_new_voice_request_keeps_a_valid_selected_take(pipeline_env):
+    prepare(pipeline_env);pipe=Pipeline(pipeline_env,sync=True)
+    data=cfg();data['voice_settings']={'stability':.51,'similarity_boost':.75}
+    data=core.sync_say(core.apply_fixed(data,pipe.read_committed()))
+    def generate(path):path.write_bytes(b'cached');return [{'w':'Bir','s':0,'e':.3}]
+    selected,_,_=voice_cache.obtain(pipeline_env/'.voice-cache',build.voice_request(data),generate)
+    data['voice_take']=selected
+    assert pipe.save_draft(data)['ok']
+    assert pipe.status()['draft']['voice_take']==selected
+    assert pipe.take_file(selected).read_bytes()==b'cached'
 
 
 def test_recent_world_is_still_selectable(pipeline_env,monkeypatch):

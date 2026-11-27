@@ -1097,9 +1097,6 @@ def write_post(cfg, out):
         (Path(out) / f"{cfg['slug']}-aciklama.txt").write_text(post_text(cfg["post"]), encoding="utf-8")
 
 
-KEEP = {"preview.mp3", "preview.key", "eleven.key", "full.mp3", "full.txt", "words.json", "timings.json"}  # seslendirme önbelleği
-
-
 def render(cfg):
     """Kontrol + render; çıktı out/<slug>.mp4 ve out/<slug>-kapak.png. Sonra geçici dosyaları siler."""
     import os
@@ -1127,8 +1124,11 @@ def render(cfg):
         raise ValueError('Kapak resmi oluşturulamadı.')
     write_post(cfg, out)
     for f in TMP.iterdir():
-        if f.is_file() and f.name not in KEEP:
-            f.unlink()
+        # .build also holds live server logs and previews owned by other components.
+        owned = f.name in ('gap.wav','list.txt','tight.wav') or re.fullmatch(r's\d+\.(?:raw\.aiff|raw|wav)',f.name)
+        if f.is_file() and owned:
+            try:f.unlink()
+            except OSError:print(f'UYARI: Geçici dosya kullanımda, korundu: {f.name}')
     print(f"video: {mp4}")
 
 

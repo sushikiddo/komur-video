@@ -305,7 +305,10 @@ class Pipeline:
         old = self._status.get("draft")
         try:
             if isinstance(old, dict) and build.voice_request(old) != build.voice_request(synced):
-                synced.pop("voice_take", None)
+                # A newly imported draft may already select a valid take for its new request.
+                valid={take['id'] for take in voice_cache.list_takes(self.root/'.voice-cache',build.voice_request(synced))}
+                if synced.get('voice_take') not in valid:
+                    synced.pop("voice_take", None)
         except (KeyError, TypeError):
             synced.pop("voice_take", None)  # structural check below reports malformed scenes
         draft_path = self.draft_dir / "scenes.json"

@@ -25,6 +25,9 @@ def test_cover_time_clamped_to_real_video_duration(tmp_path, monkeypatch):
     monkeypatch.setattr(build, 'ROOT', tmp_path)
     monkeypatch.setattr(build, 'TMP', tmp_path/'.build')
     build.TMP.mkdir()
+    live_log=build.TMP/'studio-server.log'
+    live_log.write_text('owned by the running server')
+    (build.TMP/'gap.wav').write_bytes(b'transient')
     monkeypatch.setenv('KOMUR_OUT', str(tmp_path/'out'))
     monkeypatch.setattr(build.subprocess, 'run', lambda *a, **k: SimpleNamespace(returncode=0, stdout='', stderr=''))
     monkeypatch.setattr(build, 'duration', lambda path: 3.)
@@ -35,6 +38,8 @@ def test_cover_time_clamped_to_real_video_duration(tmp_path, monkeypatch):
     monkeypatch.setattr(build, 'run', run)
     build.render({'slug':'99-test', 'cover_at':99})
     assert float(calls[0][3]) == pytest.approx(2.92)
+    assert live_log.read_text()=='owned by the running server'
+    assert not (build.TMP/'gap.wav').exists()
 
 
 def test_missing_cover_is_render_error(tmp_path, monkeypatch):
