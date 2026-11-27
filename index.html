@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
-    <title>Claude Opus beş nokta altıda bizi neler bekliyor?</title>
+    <title>Ezgi Onur&#x27;a neden GTA 6 almalı?</title>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       /* Fontlar projede: render internete bağlı kalmasın (Türkçe harfler latin-ext'te) */
@@ -81,88 +81,154 @@
       .sub span { background: #000000cc; color: var(--ink); font: 800 64px var(--font-body); padding: 10px 30px;
         border-radius: 18px; text-align: center; line-height: 1.15; }
       #komur { position: absolute; left: 50%; bottom: -30px; width: 560px; margin-left: -280px; overflow: visible; }
+      @font-face { font-family: "Monoton"; font-weight: 400; font-display: block;
+        src: url("assets/fonts/monoton-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Monoton"; font-weight: 400; font-display: block;
+        src: url("assets/fonts/monoton-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      @font-face { font-family: "Rajdhani"; font-weight: 700; font-display: block;
+        src: url("assets/fonts/rajdhani-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Rajdhani"; font-weight: 700; font-display: block;
+        src: url("assets/fonts/rajdhani-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      :root { --line: #cfc6b2; --soft: #d9d2c2; --muted-ink: #6b6f7a; --pill-1: #2f8f6b; --pill-2: #3a6fd8;
+        --pill-3: #b2442e; --pill-ink: #fff; --on-ink: #0d3320; --off: #5b6478; --off-ink: #fff; --bubble: #3a6fd8;
+        --bubble-ink: #fff; --paper: #fff; --accent-ink: #151821; --ok-ink: #2f8f6b; --sub-bg: #000000cc; --sub-ink: #fff;
+        --radius: 34px; }
+      .head { left: 60px; right: 160px; }
+      .card { left: 60px; right: 160px; border-radius: var(--radius); }
+      .sub { left: 60px; right: 160px; top: 1300px; }
+      .sub span { background: var(--sub-bg); color: var(--sub-ink); }
+      .meter-track { background: var(--soft); } .meter-days { color: var(--muted-ink); }
+      .models .row + .row { border-top-color: var(--line); }
+      .m { color: var(--pill-ink); } .haiku { background: var(--pill-1); } .sonnet { background: var(--pill-2); }
+      .opus { background: var(--pill-3); }
+      .agent.on { color: var(--on-ink); } .agent.off { background: var(--off); color: var(--off-ink); }
+      .bubble { background: var(--bubble); color: var(--bubble-ink); }
+      .doc { background: var(--paper); color: var(--card-ink); } .doc i { background: var(--soft); }
+      .ai { background: var(--paper); }
+      .sk span, .li span { color: var(--accent-ink); }
+      .sk-note, .note { color: var(--ok-ink); } .note.bad { color: var(--bad); }
+      .list-title { color: var(--muted-ink); }
+      #fx { position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: 0; background: var(--fx, #ffffff); }
+      :root { --ground: #07020f; --ground-2: #2a0838; --ink: #ffffff; --accent: #00f0ff; --muted: #c9a7ff;
+        --card: #0d0620e6; --card-ink: #f4ecff; --good: #39ff88; --bad: #ff3d6e; --line: #ff3df255; --soft: #2a1a44;
+        --muted-ink: #c9a7ff; --pill-1: #0b3b2a; --pill-2: #08304a; --pill-3: #4a0c2c; --pill-ink: #fff;
+        --on-ink: #062012; --off: #1c1430; --off-ink: #6b5a8a; --bubble: #2b0a3d; --bubble-ink: #fff;
+        --paper: #120a24; --accent-ink: #07020f; --ok-ink: #39ff88; --sub-bg: #07020fcc; --sub-ink: #fff;
+        --radius: 26px; --fx: #ff3df2;
+        --font-display: "Monoton", cursive; --font-body: "Rajdhani", sans-serif; }
+      html, body { background: radial-gradient(ellipse 90% 55% at 50% 40%, var(--ground-2), var(--ground) 70%); }
+      .dots { background-image: radial-gradient(#ff3df21c 2px, transparent 2px); background-size: 40px 40px; }
+      .neon-frame { position: absolute; inset: 40px 40px 40px 40px; border: 6px solid #ff3df2; border-radius: 48px;
+        box-shadow: 0 0 24px #ff3df2, inset 0 0 24px #ff3df2aa; opacity: 0.75; }
+      .neon-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 420px;
+        background: linear-gradient(180deg, transparent, #00f0ff22); }
+      .head { top: 180px; }
+      .head span { text-shadow: 0 0 10px currentColor, 0 0 34px currentColor; }
+      .l1 { font: 400 86px var(--font-display); color: #ff3df2; letter-spacing: 2px; }
+      .l2 { font: 700 132px var(--font-body); color: var(--accent); letter-spacing: 4px; }
+      .card { top: 610px; border: 5px solid #00f0ff; box-shadow: 0 0 26px #00f0ffaa, inset 0 0 26px #00f0ff44; }
+      .meter-label { font: 700 56px var(--font-body); } .meter-days { font: 700 44px var(--font-body); }
+      .meter-fill { box-shadow: 0 0 20px var(--good); }
+      .models .row { font: 700 46px var(--font-body); }
+      .m { font: 700 52px var(--font-body); border: 3px solid currentColor; box-shadow: 0 0 14px #fff6; letter-spacing: 2px; }
+      .haiku { color: #39ff88; } .sonnet { color: #00f0ff; } .opus { color: #ff3df2; }
+      .agent { font: 700 54px var(--font-body); }
+      .agent.on { box-shadow: 0 0 22px var(--good); }
+      .bubble { font: 700 54px var(--font-body); border: 3px solid #ff3df2; box-shadow: 0 0 16px #ff3df2aa; }
+      .ai { font: 700 50px var(--font-body); border: 3px solid #ff3d6e; color: #ffd0dc; }
+      .arrow { color: #00f0ff; text-shadow: 0 0 14px #00f0ff; }
+      .doc { border: 3px solid #00f0ff; } .doc b { font: 700 46px var(--font-body); }
+      .sk { font: 700 50px var(--font-body); } .li { font: 700 45px var(--font-body); } .sk span { box-shadow: 0 0 14px #00f0ff; }
+      .sk-note { font: 700 50px var(--font-body); text-shadow: 0 0 14px #39ff88; }
+      .stamp { font: 400 80px var(--font-display); background: #07020f; box-shadow: 0 0 24px #ff3d6e; }
+      .list-title { font: 700 42px var(--font-body); color: #ff3df2; }
+      .li span { font: 700 46px var(--font-body); box-shadow: 0 0 14px #00f0ff; }
+      .note { font: 700 54px var(--font-body); text-shadow: 0 0 12px currentColor; }
+      .sub span { font: 700 66px var(--font-body); border: 3px solid #ff3df2; box-shadow: 0 0 18px #ff3df2aa;
+        letter-spacing: 1px; }
+      #komur { width: 500px; margin-left: -250px; left: 46%; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="47.3" data-width="1080" data-height="1920">
-      <div class="dots"></div>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="48.18" data-width="1080" data-height="1920">
+      <div class="dots"></div><div class="neon-frame"></div><div class="neon-floor"></div>
       
-    <section id="sc-hook" class="clip scene" data-start="0.0" data-duration="8.59">
-      <h1 class="head" data-layout-allow-overlap><span class="l1">YENİ MODEL BEKLENTİSİ</span><span class="l2">BİZİ NE BEKLİYOR?</span></h1>
+    <section id="sc-hook" class="clip scene" data-start="0.0" data-duration="7.55">
+      <h1 class="head" data-layout-allow-overlap><span class="l1">EZGİ DİKKAT</span><span class="l2">BÜYÜK AŞK</span></h1>
       
       <div class="card ask">
-        <div class="bubble">Opus 5.6 ne getirebilir?</div>
-        <div class="note">yeni sürüm merakı</div>
+        <div class="bubble">Onur&#x27;a GTA 6 alayım mı?</div>
+        <div class="note">aşk dolu bir yatırım</div>
       </div>
     </section>
-    <section id="sc-reasoning" class="clip scene" data-start="8.59" data-duration="7.84">
-      <h1 class="head" data-layout-allow-overlap><span class="l1">DERİN DÜŞÜNME</span><span class="l2">UZUN ODAKLANMA</span></h1>
+    <section id="sc-stress" class="clip scene" data-start="7.55" data-duration="8.08">
+      <h1 class="head" data-layout-allow-overlap><span class="l1">BİRİNCİ SEBEP</span><span class="l2" style="zoom:0.800">ZİHNİ DİNLENSİN</span></h1>
       
-      <div class="card models">
-        <div class="row"><b class="m haiku">HAIKU</b><span>arama · okuma · özet</span></div>
-        <div class="row"><b class="m sonnet">SONNET</b><span>kod · hata · test</span></div>
-        <div class="row"><b class="m opus">OPUS</b><span>sadece zor iş</span></div>
+      <div class="card ask">
+        <div class="bubble">Bütün gün kod yazdı.</div>
+        <div class="note">kafa dağıtma vakti</div>
       </div>
     </section>
-    <section id="sc-agents" class="clip scene" data-start="16.43" data-duration="8.36">
-      <h1 class="head" data-layout-allow-overlap><span class="l1">BİRDEN FAZLA AJAN</span><span class="l2">BİRLİKTE ÇALIŞABİLİR</span></h1>
+    <section id="sc-agents" class="clip scene" data-start="15.63" data-duration="9.44">
+      <h1 class="head" data-layout-allow-overlap><span class="l1">İKİNCİ ADIM</span><span class="l2" style="zoom:0.800">AJANLARA DEVRET</span></h1>
       
-      <div class="card agents">
-        <div class="agent on">ajan 1</div><div class="agent on">ajan 2</div>
-        <div class="agent off">ajan 3</div><div class="agent off">ajan 4</div>
+      <div class="card chat">
+        <div class="bubble">İşi ajanlara devret.</div>
+        <div class="arrow">↓</div>
+        <div class="doc"><b>birlikte_surus.py</b><i></i><i></i><i class="s"></i></div>
       </div>
     </section>
-    <section id="sc-prepare" class="clip scene" data-start="24.79" data-duration="7.92">
-      <h1 class="head" data-layout-allow-overlap><span class="l1">BUGÜNDEN HAZIRLAN</span><span class="l2">ÖNE GEÇ</span></h1>
+    <section id="sc-romance" class="clip scene" data-start="25.07" data-duration="8.88">
+      <h1 class="head" data-layout-allow-overlap><span class="l1">ÜÇÜNCÜ ADIM</span><span class="l2" style="zoom:0.923">ORTAK HEYECAN</span></h1>
       
       <div class="card list">
-        <div class="list-title">ŞİMDİDEN NE YAPMALI?</div><div class="li"><span>1</span>Büyük görevleri böl</div><div class="li"><span>2</span>Testlerini hazır tut</div><div class="li"><span>3</span>Ajan mantığına alış</div>
+        <div class="list-title">BİRLİKTE OYNAMAK</div><div class="li"><span>1</span>Vice City sahilleri</div><div class="li"><span>2</span>Radyoda nostaljik şarkılar</div><div class="li"><span>3</span>Lucia ve Jason gibi ikili</div>
       </div>
     </section>
-    <section id="sc-control" class="clip scene" data-start="32.71" data-duration="7.52">
-      <h1 class="head" data-layout-allow-overlap><span class="l1">KONTROLÜ</span><span class="l2">ELDEN BIRAKMA</span></h1>
+    <section id="sc-peace" class="clip scene" data-start="33.95" data-duration="7.12">
+      <h1 class="head" data-layout-allow-overlap><span class="l1" style="zoom:0.867">MUTLU YAZILIMCI</span><span class="l2" style="zoom:0.857">HUZURLU İLİŞKİ</span></h1>
       
       <div class="card ask">
-        <div class="bubble">Tüm projeyi tek komutla kur.</div>
-        <div class="note">önce sınırları çiz</div>
+        <div class="bubble">En tatlı hediye nedir?</div>
+        <div class="note">kalbini fetheder</div>
       </div>
     </section>
-    <section id="sc-cta" class="clip scene" data-start="40.23" data-duration="7.07">
-      <h1 class="head" data-layout-allow-overlap><span class="l1">SEN NE BEKLİYORSUN?</span><span class="l2">YORUMA YAZ</span></h1>
+    <section id="sc-cta" class="clip scene" data-start="41.07" data-duration="7.11">
+      <h1 class="head" data-layout-allow-overlap><span class="l1" style="zoom:0.929">SEN NE DERSİN?</span><span class="l2">YORUMA YAZ</span></h1>
       
     </section>
-    <div id="sub-0" class="clip sub" data-start="0.0" data-duration="1.79"><span>Yapay zekâ dünyasında yeni</span></div>
-    <div id="sub-1" class="clip sub" data-start="1.79" data-duration="1.48"><span>Claude modelleri büyük merak</span></div>
-    <div id="sub-2" class="clip sub" data-start="3.27" data-duration="1.8"><span>konusu. Peki Opus beş</span></div>
-    <div id="sub-3" class="clip sub" data-start="5.07" data-duration="1.68"><span>nokta altı gelirse yazılım</span></div>
-    <div id="sub-4" class="clip sub" data-start="6.75" data-duration="1.84"><span>dünyasında neler değişebilir?</span></div>
-    <div id="sub-5" class="clip sub" data-start="8.59" data-duration="1.44"><span>Olay sadece hızlı cevap</span></div>
-    <div id="sub-6" class="clip sub" data-start="10.03" data-duration="0.84"><span>almak değil.</span></div>
-    <div id="sub-7" class="clip sub" data-start="10.87" data-duration="2.12"><span>Gelecek modeller karmaşık projeleri</span></div>
-    <div id="sub-8" class="clip sub" data-start="12.99" data-duration="1.68"><span>baştan sona planlayıp uzun</span></div>
-    <div id="sub-9" class="clip sub" data-start="14.67" data-duration="1.76"><span>süre odaklanarak çalışabilir.</span></div>
-    <div id="sub-10" class="clip sub" data-start="16.43" data-duration="1.68"><span>Asıl büyük değişim otonom</span></div>
-    <div id="sub-11" class="clip sub" data-start="18.11" data-duration="1.28"><span>ajanlarda yaşanabilir.</span></div>
-    <div id="sub-12" class="clip sub" data-start="19.39" data-duration="1.44"><span>Sen hedefini verirsin,</span></div>
-    <div id="sub-13" class="clip sub" data-start="20.83" data-duration="1.52"><span>bir ajan tasarımı yaparken</span></div>
-    <div id="sub-14" class="clip sub" data-start="22.35" data-duration="1.64"><span>diğeri testleri yazıp hataları</span></div>
-    <div id="sub-15" class="clip sub" data-start="23.99" data-duration="0.8"><span>çözebilir.</span></div>
-    <div id="sub-16" class="clip sub" data-start="24.79" data-duration="1.92"><span>Buna bugünden hazırlanmak mümkün.</span></div>
-    <div id="sub-17" class="clip sub" data-start="26.71" data-duration="1.76"><span>İşlerini küçük parçalara ayır,</span></div>
-    <div id="sub-18" class="clip sub" data-start="28.47" data-duration="1.48"><span>testlerini sağlam tut ve</span></div>
-    <div id="sub-19" class="clip sub" data-start="29.95" data-duration="1.24"><span>Claude Code ile ajan</span></div>
-    <div id="sub-20" class="clip sub" data-start="31.19" data-duration="1.52"><span>yapısına şimdiden alış.</span></div>
-    <div id="sub-21" class="clip sub" data-start="32.71" data-duration="1.16"><span>Yapay zekâ ne kadar</span></div>
-    <div id="sub-22" class="clip sub" data-start="33.87" data-duration="1.24"><span>gelişirse gelişsin,</span></div>
-    <div id="sub-23" class="clip sub" data-start="35.11" data-duration="1.56"><span>ipler senin elinde olmalı.</span></div>
-    <div id="sub-24" class="clip sub" data-start="36.67" data-duration="1.2"><span>Geniş bir sistemi emanet</span></div>
-    <div id="sub-25" class="clip sub" data-start="37.87" data-duration="1.64"><span>etmeden önce sınırları net</span></div>
-    <div id="sub-26" class="clip sub" data-start="39.51" data-duration="0.72"><span>çiz.</span></div>
-    <div id="sub-27" class="clip sub high" data-start="40.23" data-duration="1.0"><span>Sen yeni nesil yapay</span></div>
-    <div id="sub-28" class="clip sub high" data-start="41.23" data-duration="1.56"><span>zekâ modellerinden en çok</span></div>
-    <div id="sub-29" class="clip sub high" data-start="42.79" data-duration="0.96"><span>ne bekliyorsun?</span></div>
-    <div id="sub-30" class="clip sub high" data-start="43.75" data-duration="1.2"><span>Fikrini yoruma yaz,</span></div>
-    <div id="sub-31" class="clip sub high" data-start="44.95" data-duration="2.35"><span>Kömür&#x27;ü takip et.</span></div>
+    <div id="sub-0" class="clip sub" data-start="0.0" data-duration="1.35"><span>Onur gün boyu Claude</span></div>
+    <div id="sub-1" class="clip sub" data-start="1.35" data-duration="0.76"><span>Code başında,</span></div>
+    <div id="sub-2" class="clip sub" data-start="2.11" data-duration="2.0"><span>ajanlar ve kodlarla boğuşuyor.</span></div>
+    <div id="sub-3" class="clip sub" data-start="4.11" data-duration="1.92"><span>Peki Ezgi sevgilisine neden</span></div>
+    <div id="sub-4" class="clip sub" data-start="6.03" data-duration="1.52"><span>GTA 6 almalı?</span></div>
+    <div id="sub-5" class="clip sub" data-start="7.55" data-duration="1.96"><span>Birincisi, yapay zekâyla proje</span></div>
+    <div id="sub-6" class="clip sub" data-start="9.51" data-duration="1.4"><span>üretmek zihni yorar.</span></div>
+    <div id="sub-7" class="clip sub" data-start="10.91" data-duration="1.44"><span>Yorulan sevgilin Vice City</span></div>
+    <div id="sub-8" class="clip sub" data-start="12.35" data-duration="1.76"><span>sokaklarında biraz turlasın,</span></div>
+    <div id="sub-9" class="clip sub" data-start="14.11" data-duration="1.52"><span>akşam sana dinç dönsün.</span></div>
+    <div id="sub-10" class="clip sub" data-start="15.63" data-duration="2.0"><span>İkincisi, rutin görevleri arka</span></div>
+    <div id="sub-11" class="clip sub" data-start="17.63" data-duration="1.68"><span>planda ajanlar halledebilir.</span></div>
+    <div id="sub-12" class="clip sub" data-start="19.31" data-duration="1.72"><span>Onur bilgisayardan kalkar,</span></div>
+    <div id="sub-13" class="clip sub" data-start="21.03" data-duration="1.52"><span>sen yan koltuğa oturursun,</span></div>
+    <div id="sub-14" class="clip sub" data-start="22.55" data-duration="1.56"><span>radyoyu açıp şehri birlikte</span></div>
+    <div id="sub-15" class="clip sub" data-start="24.11" data-duration="0.96"><span>gezersiniz.</span></div>
+    <div id="sub-16" class="clip sub" data-start="25.07" data-duration="1.92"><span>Üçüncüsü, bu oyun ikinizin</span></div>
+    <div id="sub-17" class="clip sub" data-start="26.99" data-duration="1.44"><span>ortak heyecanı olabilir.</span></div>
+    <div id="sub-18" class="clip sub" data-start="28.43" data-duration="1.56"><span>Lucia ve Jason&#x27;ın heyecanlı</span></div>
+    <div id="sub-19" class="clip sub" data-start="29.99" data-duration="2.04"><span>görevlerini sırayla oynayıp birlikte</span></div>
+    <div id="sub-20" class="clip sub" data-start="32.03" data-duration="1.92"><span>keyifli akşamlar geçirebilirsiniz.</span></div>
+    <div id="sub-21" class="clip sub" data-start="33.95" data-duration="1.44"><span>Dinlenmiş bir yazılımcı,</span></div>
+    <div id="sub-22" class="clip sub" data-start="35.39" data-duration="0.96"><span>çok daha keyifli bir</span></div>
+    <div id="sub-23" class="clip sub" data-start="36.35" data-duration="1.76"><span>sevgilidir. Bu sürprizle hem</span></div>
+    <div id="sub-24" class="clip sub" data-start="38.11" data-duration="1.6"><span>stresini azaltabilir hem de</span></div>
+    <div id="sub-25" class="clip sub" data-start="39.71" data-duration="1.36"><span>onu mutlu edebilirsin.</span></div>
+    <div id="sub-26" class="clip sub high" data-start="41.07" data-duration="1.28"><span>Sence Ezgi Onur&#x27;a bu</span></div>
+    <div id="sub-27" class="clip sub high" data-start="42.35" data-duration="1.2"><span>hediyeyi almalı mı?</span></div>
+    <div id="sub-28" class="clip sub high" data-start="43.55" data-duration="1.16"><span>Fikrini yoruma yaz,</span></div>
+    <div id="sub-29" class="clip sub high" data-start="44.71" data-duration="1.04"><span>aşk kazansın.</span></div>
+    <div id="sub-30" class="clip sub high" data-start="45.75" data-duration="2.43"><span>Kömür&#x27;ü takip et.</span></div>
+      <div id="fx"></div>
       
 <svg id="komur" viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -209,42 +275,56 @@
     <line x1="250" y1="282" x2="360" y2="262"/><line x1="250" y1="294" x2="366" y2="300"/>
     <line x1="248" y1="306" x2="352" y2="338"/>
   </g>
-</svg>
-      <audio id="voice" src="assets/voice.m4a" data-start="0" data-duration="47.3" data-volume="1"></audio>
+<g id="acc"><rect x="80" y="172" width="118" height="86" rx="30" fill="#00f0ff33" stroke="#00f0ff" stroke-width="9"/>
+    <rect x="202" y="172" width="118" height="86" rx="30" fill="#ff3df233" stroke="#ff3df2" stroke-width="9"/>
+    <path d="M198 206 Q200 196 202 206" stroke="#fff" stroke-width="8" fill="none"/>
+    <line x1="80" y1="200" x2="40" y2="186" stroke="#00f0ff" stroke-width="8" stroke-linecap="round"/>
+    <line x1="320" y1="200" x2="360" y2="186" stroke="#ff3df2" stroke-width="8" stroke-linecap="round"/></g></svg>
+      <audio id="voice" src="assets/voice.m4a" data-start="0" data-duration="48.18" data-volume="1"></audio>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      tl.from("#sc-hook .l1", {y: 80, opacity: 0, duration: 0.35, ease: "back.out(2)"}, 0.0);
-      tl.from("#sc-hook .l2", {y: 80, opacity: 0, scale: 0.8, duration: 0.4, ease: "back.out(2)"}, 0.12);
-      tl.from("#sc-hook .card", {y: 120, opacity: 0, duration: 0.4, ease: "power3.out"}, 0.90);
+      tl.from("#sc-hook .l1", {opacity: 0, duration: 0.5, ease: "steps(5)"}, 0.0);
+      tl.from("#sc-hook .l2", {opacity: 0, scale: 1.15, duration: 0.45, ease: "steps(4)"}, 0.12);
+      tl.from("#sc-hook .card", {opacity: 0, scale: 0.9, duration: 0.35, ease: "steps(5)"}, 0.90);
       tl.from("#sc-hook .bubble", {scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}, 1.20);
-      tl.from("#sc-hook .note", {opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}, 5.26);
-      tl.from("#sc-reasoning .l1", {y: 80, opacity: 0, duration: 0.35, ease: "back.out(2)"}, 8.59);
-      tl.from("#sc-reasoning .l2", {y: 80, opacity: 0, scale: 0.8, duration: 0.4, ease: "back.out(2)"}, 8.709999999999999);
-      tl.from("#sc-reasoning .card", {y: 120, opacity: 0, duration: 0.4, ease: "power3.out"}, 11.57);
-      tl.from("#sc-reasoning .row:nth-child(1)", {x: -160, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}, 11.87);
-      tl.from("#sc-reasoning .row:nth-child(2)", {x: -160, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}, 13.20);
-      tl.from("#sc-reasoning .row:nth-child(3)", {x: -160, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}, 14.53);
-      tl.from("#sc-agents .l1", {y: 80, opacity: 0, duration: 0.35, ease: "back.out(2)"}, 16.43);
-      tl.from("#sc-agents .l2", {y: 80, opacity: 0, scale: 0.8, duration: 0.4, ease: "back.out(2)"}, 16.55);
-      tl.from("#sc-agents .card", {y: 120, opacity: 0, duration: 0.4, ease: "power3.out"}, 16.68);
-      tl.from("#sc-agents .agent", {scale: 0, duration: 0.3, stagger: 0.1, ease: "back.out(2)"}, 16.78);
-      tl.to("#sc-agents .agent.off", {opacity: 0.25, filter: "grayscale(1)", duration: 0.3}, 21.45);
-      tl.from("#sc-prepare .l1", {y: 80, opacity: 0, duration: 0.35, ease: "back.out(2)"}, 24.79);
-      tl.from("#sc-prepare .l2", {y: 80, opacity: 0, scale: 0.8, duration: 0.4, ease: "back.out(2)"}, 24.91);
-      tl.from("#sc-prepare .card", {y: 120, opacity: 0, duration: 0.4, ease: "power3.out"}, 25.04);
-      tl.from("#sc-prepare .li:nth-of-type(2)", {x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}, 25.39);
-      tl.from("#sc-prepare .li:nth-of-type(3)", {x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}, 27.63);
-      tl.from("#sc-prepare .li:nth-of-type(4)", {x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}, 29.88);
-      tl.from("#sc-control .l1", {y: 80, opacity: 0, duration: 0.35, ease: "back.out(2)"}, 32.71);
-      tl.from("#sc-control .l2", {y: 80, opacity: 0, scale: 0.8, duration: 0.4, ease: "back.out(2)"}, 32.83);
-      tl.from("#sc-control .card", {y: 120, opacity: 0, duration: 0.4, ease: "power3.out"}, 33.61);
-      tl.from("#sc-control .bubble", {scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}, 33.91);
-      tl.from("#sc-control .note", {opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}, 37.33);
-      tl.from("#sc-cta .l1", {y: 80, opacity: 0, duration: 0.35, ease: "back.out(2)"}, 40.23);
-      tl.from("#sc-cta .l2", {y: 80, opacity: 0, scale: 0.8, duration: 0.4, ease: "back.out(2)"}, 40.349999999999994);
-      tl.to("#komur", {y: -12, duration: 0.7, yoyo: true, repeat: 68, ease: "sine.inOut"}, 0);
+      tl.from("#sc-hook .note", {opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}, 4.51);
+      tl.from("#sc-stress .l1", {opacity: 0, duration: 0.5, ease: "steps(5)"}, 7.55);
+      tl.from("#sc-stress .l2", {opacity: 0, scale: 1.15, duration: 0.45, ease: "steps(4)"}, 7.67);
+      tl.from("#sc-stress .card", {opacity: 0, scale: 0.9, duration: 0.35, ease: "steps(5)"}, 8.45);
+      tl.from("#sc-stress .bubble", {scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}, 8.75);
+      tl.from("#sc-stress .note", {opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}, 12.54);
+      tl.from("#sc-agents .l1", {opacity: 0, duration: 0.5, ease: "steps(5)"}, 15.63);
+      tl.from("#sc-agents .l2", {opacity: 0, scale: 1.15, duration: 0.45, ease: "steps(4)"}, 15.75);
+      tl.from("#sc-agents .card", {opacity: 0, scale: 0.9, duration: 0.35, ease: "steps(5)"}, 15.88);
+      tl.from("#sc-agents .bubble", {scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}, 16.03);
+      tl.from("#sc-agents .arrow", {y: -40, opacity: 0, duration: 0.3}, 16.63);
+      tl.from("#sc-agents .doc", {y: 60, opacity: 0, rotate: -6, duration: 0.4, ease: "back.out(2)"}, 17.03);
+      tl.from("#sc-romance .l1", {opacity: 0, duration: 0.5, ease: "steps(5)"}, 25.07);
+      tl.from("#sc-romance .l2", {opacity: 0, scale: 1.15, duration: 0.45, ease: "steps(4)"}, 25.19);
+      tl.from("#sc-romance .card", {opacity: 0, scale: 0.9, duration: 0.35, ease: "steps(5)"}, 25.32);
+      tl.from("#sc-romance .li:nth-of-type(2)", {x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}, 25.67);
+      tl.from("#sc-romance .li:nth-of-type(3)", {x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}, 28.21);
+      tl.from("#sc-romance .li:nth-of-type(4)", {x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}, 30.74);
+      tl.from("#sc-peace .l1", {opacity: 0, duration: 0.5, ease: "steps(5)"}, 33.95);
+      tl.from("#sc-peace .l2", {opacity: 0, scale: 1.15, duration: 0.45, ease: "steps(4)"}, 34.07);
+      tl.from("#sc-peace .card", {opacity: 0, scale: 0.9, duration: 0.35, ease: "steps(5)"}, 34.85);
+      tl.from("#sc-peace .bubble", {scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}, 35.15);
+      tl.from("#sc-peace .note", {opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}, 38.35);
+      tl.from("#sc-cta .l1", {opacity: 0, duration: 0.5, ease: "steps(5)"}, 41.07);
+      tl.from("#sc-cta .l2", {opacity: 0, scale: 1.15, duration: 0.45, ease: "steps(4)"}, 41.19);
+      tl.to("#fx", {opacity: 1, duration: 0.08}, 7.47);
+      tl.to("#fx", {opacity: 0, duration: 0.3}, 7.55);
+      tl.to("#fx", {opacity: 1, duration: 0.08}, 15.55);
+      tl.to("#fx", {opacity: 0, duration: 0.3}, 15.63);
+      tl.to("#fx", {opacity: 1, duration: 0.08}, 24.99);
+      tl.to("#fx", {opacity: 0, duration: 0.3}, 25.07);
+      tl.to("#fx", {opacity: 1, duration: 0.08}, 33.87);
+      tl.to("#fx", {opacity: 0, duration: 0.3}, 33.95);
+      tl.to("#fx", {opacity: 1, duration: 0.08}, 40.99);
+      tl.to("#fx", {opacity: 0, duration: 0.3}, 41.07);
+      tl.to("#komur", {y: -12, duration: 0.7, yoyo: true, repeat: 69, ease: "sine.inOut"}, 0);
       tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 0);
       tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 1.30);
       tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 4.20);
@@ -262,6 +342,7 @@
       tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 39.00);
       tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 41.90);
       tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 44.80);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 47.70);
       tl.set("#mouth", {scaleY: 0.15, transformOrigin: "50% 0%"}, 0);
       tl.to("#mouth", {scaleY: 1, duration: 0.07}, 0.00);
       tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 0.12);
@@ -319,16 +400,14 @@
       tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 6.88);
       tl.to("#mouth", {scaleY: 1, duration: 0.07}, 7.02);
       tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 7.14);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 7.28);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 7.40);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 7.54);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 7.66);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 7.80);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 7.92);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 8.06);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 8.18);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 8.32);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 8.44);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 7.55);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 7.67);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 7.81);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 7.93);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 8.07);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 8.19);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 8.33);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 8.45);
       tl.to("#mouth", {scaleY: 1, duration: 0.07}, 8.59);
       tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 8.71);
       tl.to("#mouth", {scaleY: 1, duration: 0.07}, 8.85);
@@ -383,292 +462,295 @@
       tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 15.21);
       tl.to("#mouth", {scaleY: 1, duration: 0.07}, 15.35);
       tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 15.47);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 15.61);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 15.73);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 15.87);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 15.99);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 16.13);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 16.25);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 16.43);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 16.55);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 16.69);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 16.81);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 16.95);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 17.07);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 17.21);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 17.33);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 17.47);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 17.59);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 17.73);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 17.85);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 17.99);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 18.11);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 18.25);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 18.37);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 18.51);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 18.63);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 18.77);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 18.89);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 19.03);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 19.15);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 19.29);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 19.41);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 19.55);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 19.67);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 19.81);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 19.93);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 20.07);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 20.19);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 20.33);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 20.45);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 20.59);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 20.71);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 20.85);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 20.97);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 21.11);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 21.23);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 21.37);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 21.49);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 21.63);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 21.75);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 21.89);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 22.01);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 22.15);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 22.27);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 22.41);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 22.53);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 22.67);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 22.79);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 22.93);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 23.05);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 23.19);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 23.31);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 23.45);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 23.57);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 23.71);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 23.83);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 23.97);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 24.09);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 24.23);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 24.35);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 24.49);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 24.61);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 24.79);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 24.91);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 25.05);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 25.17);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 25.31);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 25.43);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 25.57);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 25.69);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 25.83);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 25.95);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 26.09);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 26.21);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 26.35);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 26.47);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 26.61);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 26.73);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 26.87);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 26.99);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 27.13);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 27.25);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 27.39);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 27.51);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 27.65);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 27.77);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 27.91);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 28.03);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 28.17);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 28.29);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 28.43);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 28.55);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 28.69);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 28.81);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 28.95);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 29.07);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 29.21);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 29.33);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 29.47);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 29.59);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 29.73);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 29.85);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 29.99);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 30.11);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 30.25);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 30.37);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 30.51);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 30.63);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 30.77);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 30.89);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 31.03);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 31.15);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 31.29);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 31.41);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 31.55);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 31.67);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 31.81);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 31.93);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 32.07);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 32.19);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 32.33);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 32.45);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 32.59);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 32.71);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 32.71);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 32.83);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 32.97);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 33.09);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 33.23);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 33.35);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 33.49);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 33.61);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 33.75);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 33.87);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 34.01);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 34.13);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 34.27);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 34.39);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 34.53);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 34.65);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 34.79);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 34.91);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 35.05);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 35.17);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 35.31);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 35.43);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 35.57);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 35.69);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 35.83);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 35.95);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 36.09);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 36.21);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 36.35);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 36.47);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 36.61);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 36.73);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 36.87);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 36.99);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 37.13);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 37.25);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 37.39);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 37.51);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 37.65);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 37.77);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 37.91);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 38.03);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 38.17);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 38.29);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 38.43);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 38.55);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 38.69);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 38.81);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 38.95);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 39.07);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 39.21);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 39.33);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 39.47);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 39.59);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 39.73);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 39.85);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 39.99);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 40.11);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 40.23);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 40.35);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 40.49);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 40.61);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 40.75);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 40.87);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 41.01);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 41.13);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 41.27);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 41.39);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 41.53);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 41.65);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 41.79);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 41.91);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 42.05);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 42.17);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 42.31);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 42.43);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 42.57);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 42.69);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 42.83);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 42.95);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 43.09);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 43.21);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 43.35);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 43.47);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 43.61);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 43.73);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 43.87);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 43.99);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 44.13);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 44.25);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 44.39);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 44.51);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 44.65);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 44.77);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 44.91);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 45.03);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 45.17);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 45.29);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 45.43);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 45.55);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 45.69);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 45.81);
-      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 45.95);
-      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 46.07);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 15.63);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 15.75);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 15.89);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 16.01);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 16.15);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 16.27);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 16.41);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 16.53);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 16.67);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 16.79);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 16.93);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 17.05);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 17.19);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 17.31);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 17.45);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 17.57);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 17.71);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 17.83);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 17.97);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 18.09);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 18.23);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 18.35);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 18.49);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 18.61);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 18.75);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 18.87);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 19.01);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 19.13);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 19.27);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 19.39);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 19.53);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 19.65);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 19.79);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 19.91);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 20.05);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 20.17);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 20.31);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 20.43);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 20.57);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 20.69);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 20.83);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 20.95);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 21.09);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 21.21);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 21.35);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 21.47);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 21.61);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 21.73);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 21.87);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 21.99);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 22.13);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 22.25);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 22.39);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 22.51);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 22.65);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 22.77);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 22.91);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 23.03);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 23.17);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 23.29);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 23.43);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 23.55);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 23.69);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 23.81);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 23.95);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 24.07);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 24.21);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 24.33);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 24.47);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 24.59);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 24.73);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 24.85);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 25.07);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 25.19);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 25.33);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 25.45);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 25.59);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 25.71);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 25.85);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 25.97);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 26.11);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 26.23);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 26.37);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 26.49);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 26.63);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 26.75);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 26.89);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 27.01);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 27.15);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 27.27);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 27.41);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 27.53);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 27.67);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 27.79);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 27.93);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 28.05);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 28.19);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 28.31);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 28.45);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 28.57);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 28.71);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 28.83);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 28.97);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 29.09);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 29.23);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 29.35);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 29.49);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 29.61);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 29.75);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 29.87);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 30.01);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 30.13);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 30.27);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 30.39);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 30.53);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 30.65);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 30.79);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 30.91);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 31.05);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 31.17);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 31.31);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 31.43);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 31.57);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 31.69);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 31.83);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 31.95);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 32.09);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 32.21);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 32.35);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 32.47);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 32.61);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 32.73);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 32.87);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 32.99);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 33.13);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 33.25);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 33.39);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 33.51);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 33.65);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 33.77);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 33.95);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 34.07);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 34.21);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 34.33);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 34.47);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 34.59);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 34.73);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 34.85);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 34.99);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 35.11);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 35.25);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 35.37);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 35.51);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 35.63);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 35.77);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 35.89);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 36.03);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 36.15);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 36.29);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 36.41);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 36.55);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 36.67);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 36.81);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 36.93);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 37.07);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 37.19);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 37.33);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 37.45);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 37.59);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 37.71);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 37.85);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 37.97);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 38.11);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 38.23);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 38.37);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 38.49);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 38.63);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 38.75);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 38.89);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 39.01);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 39.15);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 39.27);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 39.41);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 39.53);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 39.67);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 39.79);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 39.93);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 40.05);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 40.19);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 40.31);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 40.45);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 40.57);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 40.71);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 40.83);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 41.07);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 41.19);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 41.33);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 41.45);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 41.59);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 41.71);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 41.85);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 41.97);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 42.11);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 42.23);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 42.37);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 42.49);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 42.63);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 42.75);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 42.89);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 43.01);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 43.15);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 43.27);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 43.41);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 43.53);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 43.67);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 43.79);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 43.93);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 44.05);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 44.19);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 44.31);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 44.45);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 44.57);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 44.71);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 44.83);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 44.97);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 45.09);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 45.23);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 45.35);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 45.49);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 45.61);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 45.75);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 45.87);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 46.01);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 46.13);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 46.27);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 46.39);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 46.53);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 46.65);
+      tl.to("#mouth", {scaleY: 1, duration: 0.07}, 46.79);
+      tl.to("#mouth", {scaleY: 0.15, duration: 0.07}, 46.91);
       tl.to("#pupils", {x: -8, duration: 0.25}, 0.00);
       tl.to("#komur", {scale: 1, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 0.00);
       tl.to("#ears", {rotate: -2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 0.00);
-      tl.to("#pupils", {x: 8, duration: 0.25}, 8.59);
-      tl.to("#komur", {scale: 1, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 8.59);
-      tl.to("#ears", {rotate: 2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 8.59);
-      tl.to("#pupils", {x: -8, duration: 0.25}, 16.43);
-      tl.to("#komur", {scale: 1, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 16.43);
-      tl.to("#ears", {rotate: -2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 16.43);
-      tl.to("#pupils", {x: 8, duration: 0.25}, 24.79);
-      tl.to("#komur", {scale: 1, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 24.79);
-      tl.to("#ears", {rotate: 2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 24.79);
-      tl.to("#pupils", {x: -8, duration: 0.25}, 32.71);
-      tl.to("#komur", {scale: 1, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 32.71);
-      tl.to("#ears", {rotate: -2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 32.71);
-      tl.to("#pupils", {x: 8, duration: 0.25}, 40.23);
-      tl.to("#komur", {scale: 1.55, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 40.23);
-      tl.to("#ears", {rotate: 2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 40.23);
+      tl.to("#pupils", {x: 8, duration: 0.25}, 7.55);
+      tl.to("#komur", {scale: 1, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 7.55);
+      tl.to("#ears", {rotate: 2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 7.55);
+      tl.to("#pupils", {x: -8, duration: 0.25}, 15.63);
+      tl.to("#komur", {scale: 1, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 15.63);
+      tl.to("#ears", {rotate: -2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 15.63);
+      tl.to("#pupils", {x: 8, duration: 0.25}, 25.07);
+      tl.to("#komur", {scale: 1, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 25.07);
+      tl.to("#ears", {rotate: 2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 25.07);
+      tl.to("#pupils", {x: -8, duration: 0.25}, 33.95);
+      tl.to("#komur", {scale: 1, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 33.95);
+      tl.to("#ears", {rotate: -2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 33.95);
+      tl.to("#pupils", {x: 8, duration: 0.25}, 41.07);
+      tl.to("#komur", {scale: 1.55, transformOrigin: "50% 100%", duration: 0.45, ease: "back.out(1.6)"}, 41.07);
+      tl.to("#ears", {rotate: 2.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 41.07);
       tl.from("#sub-0", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 0.0);
-      tl.from("#sub-1", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 1.79);
-      tl.from("#sub-2", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 3.27);
-      tl.from("#sub-3", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 5.07);
-      tl.from("#sub-4", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 6.75);
-      tl.from("#sub-5", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 8.59);
-      tl.from("#sub-6", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 10.03);
-      tl.from("#sub-7", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 10.87);
-      tl.from("#sub-8", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 12.99);
-      tl.from("#sub-9", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 14.67);
-      tl.from("#sub-10", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 16.43);
-      tl.from("#sub-11", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 18.11);
-      tl.from("#sub-12", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 19.39);
-      tl.from("#sub-13", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 20.83);
-      tl.from("#sub-14", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 22.35);
-      tl.from("#sub-15", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 23.99);
-      tl.from("#sub-16", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 24.79);
-      tl.from("#sub-17", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 26.71);
-      tl.from("#sub-18", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 28.47);
-      tl.from("#sub-19", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 29.95);
-      tl.from("#sub-20", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 31.19);
-      tl.from("#sub-21", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 32.71);
-      tl.from("#sub-22", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 33.87);
-      tl.from("#sub-23", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 35.11);
-      tl.from("#sub-24", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 36.67);
-      tl.from("#sub-25", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 37.87);
-      tl.from("#sub-26", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 39.51);
-      tl.from("#sub-27", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 40.23);
-      tl.from("#sub-28", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 41.23);
-      tl.from("#sub-29", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 42.79);
-      tl.from("#sub-30", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 43.75);
-      tl.from("#sub-31", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 44.95);
+      tl.from("#sub-1", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 1.35);
+      tl.from("#sub-2", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 2.11);
+      tl.from("#sub-3", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 4.11);
+      tl.from("#sub-4", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 6.03);
+      tl.from("#sub-5", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 7.55);
+      tl.from("#sub-6", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 9.51);
+      tl.from("#sub-7", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 10.91);
+      tl.from("#sub-8", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 12.35);
+      tl.from("#sub-9", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 14.11);
+      tl.from("#sub-10", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 15.63);
+      tl.from("#sub-11", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 17.63);
+      tl.from("#sub-12", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 19.31);
+      tl.from("#sub-13", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 21.03);
+      tl.from("#sub-14", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 22.55);
+      tl.from("#sub-15", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 24.11);
+      tl.from("#sub-16", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 25.07);
+      tl.from("#sub-17", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 26.99);
+      tl.from("#sub-18", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 28.43);
+      tl.from("#sub-19", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 29.99);
+      tl.from("#sub-20", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 32.03);
+      tl.from("#sub-21", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 33.95);
+      tl.from("#sub-22", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 35.39);
+      tl.from("#sub-23", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 36.35);
+      tl.from("#sub-24", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 38.11);
+      tl.from("#sub-25", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 39.71);
+      tl.from("#sub-26", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 41.07);
+      tl.from("#sub-27", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 42.35);
+      tl.from("#sub-28", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 43.55);
+      tl.from("#sub-29", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 44.71);
+      tl.from("#sub-30", {scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}, 45.75);
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>

@@ -1,82 +1,87 @@
 {
-  "title": "Claude Opus beş nokta altıda bizi neler bekliyor?",
-  "slug": "06-claude-opus-bes-nokta-alti",
+  "title": "Ezgi Onur'a neden GTA 6 almalı?",
+  "slug": "07-ezgi-onura-neden-gta-alti-almali",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
   "cover_at": 2.6,
   "max_pause": 0.35,
   "gap": 0.08,
+  "world": "neon",
   "scenes": [
     {
       "id": "hook",
       "head": [
-        "YENİ MODEL BEKLENTİSİ",
-        "BİZİ NE BEKLİYOR?"
+        "EZGİ DİKKAT",
+        "BÜYÜK AŞK"
       ],
       "visual": "ask",
-      "ask": "Opus 5.6 ne getirebilir?",
-      "note": "yeni sürüm merakı",
-      "text": "Yapay zekâ dünyasında yeni Claude modelleri büyük merak konusu. Peki Opus beş nokta altı gelirse yazılım dünyasında neler değişebilir?",
-      "say": "Yapay zekâ dünyasında yeni Claude modelleri büyük merak konusu. Peki Opus beş nokta altı gelirse yazılım dünyasında neler değişebilir?"
+      "ask": "Onur'a GTA 6 alayım mı?",
+      "note": "aşk dolu bir yatırım",
+      "text": "Onur gün boyu Claude Code başında, ajanlar ve kodlarla boğuşuyor. Peki Ezgi sevgilisine neden GTA 6 almalı?",
+      "say": "Onur gün boyu Claude Code başında, ajanlar ve kodlarla boğuşuyor. Peki Ezgi sevgilisine neden GTA 6 almalı?"
     },
     {
-      "id": "reasoning",
+      "id": "stress",
       "head": [
-        "DERİN DÜŞÜNME",
-        "UZUN ODAKLANMA"
+        "BİRİNCİ SEBEP",
+        "ZİHNİ DİNLENSİN"
       ],
-      "visual": "models",
-      "text": "Olay sadece hızlı cevap almak değil. Gelecek modeller karmaşık projeleri baştan sona planlayıp uzun süre odaklanarak çalışabilir.",
-      "say": "Olay sadece hızlı cevap almak değil. Gelecek modeller karmaşık projeleri baştan sona planlayıp uzun süre odaklanarak çalışabilir."
+      "visual": "ask",
+      "ask": "Bütün gün kod yazdı.",
+      "note": "kafa dağıtma vakti",
+      "text": "Birincisi, yapay zekâyla proje üretmek zihni yorar. Yorulan sevgilin Vice City sokaklarında biraz turlasın, akşam sana dinç dönsün.",
+      "say": "Birincisi, yapay zekâyla proje üretmek zihni yorar. Yorulan sevgilin Vice City sokaklarında biraz turlasın, akşam sana dinç dönsün."
     },
     {
       "id": "agents",
       "head": [
-        "BİRDEN FAZLA AJAN",
-        "BİRLİKTE ÇALIŞABİLİR"
+        "İKİNCİ ADIM",
+        "AJANLARA DEVRET"
       ],
-      "visual": "agents",
-      "text": "Asıl büyük değişim otonom ajanlarda yaşanabilir. Sen hedefini verirsin, bir ajan tasarımı yaparken diğeri testleri yazıp hataları çözebilir.",
-      "say": "Asıl büyük değişim otonom ajanlarda yaşanabilir. Sen hedefini verirsin, bir ajan tasarımı yaparken diğeri testleri yazıp hataları çözebilir."
+      "visual": "made",
+      "ask": "İşi ajanlara devret.",
+      "file": "birlikte_surus.py",
+      "text": "İkincisi, rutin görevleri arka planda ajanlar halledebilir. Onur bilgisayardan kalkar, sen yan koltuğa oturursun, radyoyu açıp şehri birlikte gezersiniz.",
+      "say": "İkincisi, rutin görevleri arka planda ajanlar halledebilir. Onur bilgisayardan kalkar, sen yan koltuğa oturursun, radyoyu açıp şehri birlikte gezersiniz."
     },
     {
-      "id": "prepare",
+      "id": "romance",
       "head": [
-        "BUGÜNDEN HAZIRLAN",
-        "ÖNE GEÇ"
+        "ÜÇÜNCÜ ADIM",
+        "ORTAK HEYECAN"
       ],
       "visual": "list",
-      "title": "ŞİMDİDEN NE YAPMALI?",
+      "title": "BİRLİKTE OYNAMAK",
       "items": [
-        "Büyük görevleri böl",
-        "Testlerini hazır tut",
-        "Ajan mantığına alış"
+        "Vice City sahilleri",
+        "Radyoda nostaljik şarkılar",
+        "Lucia ve Jason gibi ikili"
       ],
-      "text": "Buna bugünden hazırlanmak mümkün. İşlerini küçük parçalara ayır, testlerini sağlam tut ve Claude Code ile ajan yapısına şimdiden alış.",
-      "say": "Buna bugünden hazırlanmak mümkün. İşlerini küçük parçalara ayır, testlerini sağlam tut ve Claude Code ile ajan yapısına şimdiden alış."
+      "text": "Üçüncüsü, bu oyun ikinizin ortak heyecanı olabilir. Lucia ve Jason'ın heyecanlı görevlerini sırayla oynayıp birlikte keyifli akşamlar geçirebilirsiniz.",
+      "say": "Üçüncüsü, bu oyun ikinizin ortak heyecanı olabilir. Lucia ve Jason'ın heyecanlı görevlerini sırayla oynayıp birlikte keyifli akşamlar geçirebilirsiniz."
     },
     {
-      "id": "control",
+      "id": "peace",
       "head": [
-        "KONTROLÜ",
-        "ELDEN BIRAKMA"
+        "MUTLU YAZILIMCI",
+        "HUZURLU İLİŞKİ"
       ],
       "visual": "ask",
-      "ask": "Tüm projeyi tek komutla kur.",
-      "note": "önce sınırları çiz",
-      "text": "Yapay zekâ ne kadar gelişirse gelişsin, ipler senin elinde olmalı. Geniş bir sistemi emanet etmeden önce sınırları net çiz.",
-      "say": "Yapay zekâ ne kadar gelişirse gelişsin, ipler senin elinde olmalı. Geniş bir sistemi emanet etmeden önce sınırları net çiz."
+      "ask": "En tatlı hediye nedir?",
+      "note": "kalbini fetheder",
+      "text": "Dinlenmiş bir yazılımcı, çok daha keyifli bir sevgilidir. Bu sürprizle hem stresini azaltabilir hem de onu mutlu edebilirsin.",
+      "say": "Dinlenmiş bir yazılımcı, çok daha keyifli bir sevgilidir. Bu sürprizle hem stresini azaltabilir hem de onu mutlu edebilirsin."
     },
     {
       "id": "cta",
       "head": [
-        "SEN NE BEKLİYORSUN?",
+        "SEN NE DERSİN?",
         "YORUMA YAZ"
       ],
       "visual": "none",
-      "text": "Sen yeni nesil yapay zekâ modellerinden en çok ne bekliyorsun? Fikrini yoruma yaz, Kömür'ü takip et.",
-      "say": "Sen yeni nesil yapay zekâ modellerinden en çok ne bekliyorsun? Fikrini yoruma yaz, Kömür'ü takip et."
+      "text": "Sence Ezgi Onur'a bu hediyeyi almalı mı? Fikrini yoruma yaz, aşk kazansın. Kömür'ü takip et.",
+      "say": "Sence Ezgi Onur'a bu hediyeyi almalı mı? Fikrini yoruma yaz, aşk kazansın. Kömür'ü takip et."
     }
   ]
 }
