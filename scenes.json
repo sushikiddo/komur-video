@@ -1,50 +1,50 @@
 {
-  "title": "Onur Ezgi'yi Çok Seviyor",
-  "slug": "10-onur-ezgiyi-seviyor",
+  "title": "Uzayın Sonu Var mıdır?",
+  "slug": "11-uzayin-sonu-var-mi",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
   "cover_at": 2.6,
   "max_pause": 0.35,
   "gap": 0.08,
-  "world": "sinema",
-  "style": "hikaye",
+  "world": "uzay",
+  "style": "soru-cevap",
   "post": {
-    "title": "Onur Ezgi'yi Çok Seviyor: Aşkını Kodla Anlatan Adam",
-    "description": "Onur'un Ezgi'ye olan sevgisini ve aşkını anlatmak için yapay zekâyla hazırladığı romantik hikâyeyi keşfedin. Sevgi ve teknolojinin buluştuğu sıcacık bir anlatım.",
+    "title": "Uzayın Sonu Var mıdır? Evrenin Duvarına Ulaşabilir miyiz?",
+    "description": "Uzayın derinliklerine doğru yola çıksak bir gün evrenin sonundaki duvara çarpar mıyız? Gözlemlenebilir evrenin sınırlarını ve uzayın yapısını keşfedin.",
     "tags": {
       "youtube": [
-        "#OnurVeEzgi",
-        "#AskHikayesi",
-        "#Romantik",
-        "#YapayZeka",
+        "#Uzay",
+        "#Evren",
+        "#Bilim",
+        "#GözlemlenebilirEvren",
         "#Shorts"
       ],
       "tiktok": [
-        "#onurveezgi",
-        "#askhikayesi",
-        "#romantik",
-        "#yapayzeka",
+        "#uzay",
+        "#evren",
+        "#bilim",
+        "#uzayınsonu",
         "#komur",
         "#kesfet"
       ],
       "instagram": [
-        "#onurveezgi",
-        "#askhikayesi",
-        "#romantik",
-        "#yapayzeka",
-        "#sevgi",
-        "#hediye",
+        "#uzay",
+        "#evren",
+        "#bilim",
+        "#astronomi",
+        "#space",
+        "#universe",
+        "#fizik",
         "#komur",
-        "#teknoloji",
-        "#kodlama",
-        "#ask"
+        "#kozmos",
+        "#merak"
       ]
     }
   },
   "scenes": [
     {
-      "id": "hook",
+      "id": "soru",
       "layout": "dev",
       "visual": "none",
       "komur": "kose",
@@ -52,86 +52,91 @@
         "vurgu",
         "itis"
       ],
+      "tone": "merakli",
       "head": [
-        "BÜYÜK AŞK",
-        "ONUR VE EZGİ"
+        "UZAYIN SONU",
+        "VAR MI?"
       ],
-      "text": "Onur Ezgi'yi gerçekten çok ve içten seviyor. Ama bu sevgiyi anlatmak için sıradan kelimeler yetmedi.",
-      "say": "Onur Ezgi'yi gerçekten çok ve içten seviyor. Ama bu sevgiyi anlatmak için sıradan kelimeler yetmedi."
+      "text": "Diyelim ki bir rokete bindin ve dümdüz ilerledin. Bir noktada uzayın bittiği bir duvarla karşılaşır mısın?",
+      "say": "Diyelim ki bir rokete bindin ve dümdüz ilerledin. Bir noktada uzayın bittiği bir duvarla karşılaşır mısın?"
     },
     {
-      "id": "arayis",
+      "id": "sinir",
       "layout": "kart",
       "visual": "ask",
-      "ask": "Ezgi için unutulmaz bir sürpriz hazırla.",
-      "note": "çiçekler yerine kalıcı ve anlamlı bir anı",
+      "ask": "Evrenin en uç noktası nerede?",
+      "note": "93 milyar ışık yılı çapında gözlem sınırı",
       "komur": "sol",
       "fx": [
         "sarsinti"
       ],
+      "tone": "ciddi",
       "head": [
-        "FARKLI BİR YOL",
-        "ARAYIŞ BAŞLADI"
+        "GÖRÜNEN",
+        "İLK SINIR"
       ],
-      "text": "Gidip pahalı bir hediye almak kolaydı. Onur ise Ezgi'ye kendi emeğiyle unutulmaz bir hatıra bırakmak istedi.",
-      "say": "Gidip pahalı bir hediye almak kolaydı. Onur ise Ezgi'ye kendi emeğiyle unutulmaz bir hatıra bırakmak istedi."
+      "text": "Bugün teleskoplarla baktığımızda gördüğümüz bir sınır var: 93 milyar ışık yılı çapındaki gözlemlenebilir evren.",
+      "say": "Bugün teleskoplarla baktığımızda gördüğümüz bir sınır var: 93 milyar ışık yılı çapındaki gözlemlenebilir evren."
     },
     {
-      "id": "cozum",
+      "id": "duvar",
       "layout": "yan",
-      "visual": "made",
-      "ask": "Ezgi'ye özel aşk mektubu sayfası hazırla.",
-      "file": "ezgiye-ozel.html",
+      "visual": "vs",
+      "a": {
+        "label": "MİT",
+        "text": "Uzayın bittiği karanlık bir duvar var."
+      },
+      "b": {
+        "label": "GERÇEK",
+        "text": "Sadece ışığın henüz ulaşmadığı sınır."
+      },
       "komur": "sag",
       "fx": [
         "kayma"
       ],
+      "tone": "saskin",
       "head": [
-        "KODLARLA GELEN",
-        "BÜYÜK SÜRPRİZ"
+        "PEKİ ORADA",
+        "NE VAR?"
       ],
-      "text": "Sonunda yapay zekânın başına geçti. İkisinin en güzel fotoğraflarını, dinledikleri şarkıları ve özel notları tek sayfada topladı.",
-      "say": "Sonunda yapay zekânın başına geçti. İkisinin en güzel fotoğraflarını, dinledikleri şarkıları ve özel notları tek sayfada topladı."
+      "text": "Peki orada fiziksel bir duvar mı var? Hayır… Orası bir tuğla duvar değil, sadece ışığın henüz bize ulaşamadığı yer.",
+      "say": "Peki orada fiziksel bir duvar mı var? Hayır… Orası bir tuğla duvar değil, sadece ışığın henüz bize ulaşamadığı yer."
     },
     {
-      "id": "karsilastirma",
+      "id": "genisleme",
       "layout": "ust",
-      "visual": "vs",
-      "a": {
-        "label": "SIRADAN HEDİYE",
-        "text": "Çoğu zaman sıradan kalır."
-      },
-      "b": {
-        "label": "ÖZEL TASARIM",
-        "text": "Yıllar boyu saklanan dijital bir anı."
-      },
+      "visual": "ask",
+      "ask": "O sınıra doğru uçsak ne olur?",
+      "note": "uzaklarda ışıktan hızlı genişliyor",
       "komur": "sol",
       "fx": [
         "sarsinti"
       ],
+      "tone": "gizemli",
       "head": [
-        "GERÇEK EMEK",
-        "FARK YARATIR"
+        "KOŞSAN BİLE",
+        "KAÇIYOR"
       ],
-      "text": "Çünkü birine hazır bir eşya vermekle, onun için özenle emek verip bir şey üretmek aynı hissi yaratmaz.",
-      "say": "Çünkü birine hazır bir eşya vermekle, onun için özenle emek verip bir şey üretmek aynı hissi yaratmaz."
+      "text": "Ama asıl ilginç olan şu: O sınıra doğru uçsan bile uzaklarda uzay ışıktan hızlı genişlediği için sınır senden kaçar.",
+      "say": "Ama asıl ilginç olan şu: O sınıra doğru uçsan bile uzaklarda uzay ışıktan hızlı genişlediği için sınır senden kaçar."
     },
     {
-      "id": "ipucu",
+      "id": "sekil",
       "layout": "kart",
       "visual": "ask",
-      "ask": "Sevdiğin için kişisel bir web sayfası kur.",
-      "note": "ortak anıları dijital bir deftere dönüştür",
+      "ask": "Evren bir balon yüzeyi gibi mi?",
+      "note": "kenarı yok ama sonsuz da değil",
       "komur": "orta",
       "fx": [
         "vurgu"
       ],
+      "tone": "heyecanli",
       "head": [
-        "SOMUT ADIM",
-        "SEN DE DENE"
+        "SONSUZ MU",
+        "DÖNGÜ MÜ?"
       ],
-      "text": "Sen de sevgine modern bir dokunuş katmak istersen, ortak hatıralarını yapay zekâ desteğiyle yaşayan bir projeye dönüştürebilirsin.",
-      "say": "Sen de sevgine modern bir dokunuş katmak istersen, ortak hatıralarını yapay zekâ desteğiyle yaşayan bir projeye dönüştürebilirsin."
+      "text": "İşte o zaman anladım… Evren bir balonun yüzeyi gibi olabilir; yürürsün, yürürsün ama bir duvara çarpmazsın.",
+      "say": "İşte o zaman anladım… Evren bir balonun yüzeyi gibi olabilir; yürürsün, yürürsün ama bir duvara çarpmazsın."
     },
     {
       "id": "cta",
@@ -141,12 +146,13 @@
       "fx": [
         "parcacik"
       ],
+      "tone": "merakli",
       "head": [
         "SEN NE DERSİN?",
         "YORUMA YAZ"
       ],
-      "text": "Sen sevgini göstermek için böyle bir hediye hazırlar mıydın? Fikrini yoruma yaz. Kömür'ü takip et.",
-      "say": "Sen sevgini göstermek için böyle bir hediye hazırlar mıydın? Fikrini yoruma yaz. Kömür'ü takip et."
+      "text": "Sence uzayın gerçek bir sonu var mı yoksa sonsuz mu? Fikrini yoruma yaz. Kömür'ü takip et.",
+      "say": "Sence uzayın gerçek bir sonu var mı yoksa sonsuz mu? Fikrini yoruma yaz. Kömür'ü takip et."
     }
   ]
 }
