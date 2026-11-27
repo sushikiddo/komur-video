@@ -148,6 +148,10 @@ ORDER = [
     "tuptv",
     "cizgiroman",
     "uzay",
+    "karatahta",
+    "vaporwave",
+    "piksel",
+    "poster",
 ]
 
 WORLDS: dict[str, World] = {}
