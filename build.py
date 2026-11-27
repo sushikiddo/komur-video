@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import sayi
 import worlds
 
 ROOT = Path(__file__).resolve().parent
@@ -112,8 +113,8 @@ def build_voice_whole(cfg):
     Sahne ve altyazı zamanları sesin kendi kelime zamanlarından gelir."""
     full, mp3, wj = TMP / "full.txt", TMP / "full.mp3", TMP / "words.json"
     eleven = cfg.get("engine") == "elevenlabs"
-    # ElevenLabs İngilizce isimleri doğru okur: ekrandaki metni olduğu gibi seslendir
-    spoken = [" ".join(display_words(s["text"])) if eleven else s["say"] for s in cfg["scenes"]]
+    # ElevenLabs İngilizce isimleri doğru okur: ekrandaki metni seslendir; rakamlar yazıyla okunur
+    spoken = [sayi.spoken(" ".join(display_words(s["text"])) if eleven else s["say"]) for s in cfg["scenes"]]
     full.write_text(" ".join(spoken), encoding="utf-8")
     if eleven:
         # aynı metin/ses/model ise önceki seslendirmeyi kullan (kredi harcama)
@@ -132,13 +133,19 @@ def build_voice_whole(cfg):
         words = json.loads(wj.read_text(encoding="utf-8"))
     mp3 = tighten_pauses(mp3, words, cfg.get("max_pause", 0.3))
     k = 0
-    for s, said in zip(cfg["scenes"], spoken):
+    for s in cfg["scenes"]:
         disp = display_words(s["text"])
-        n = len(re.findall(r"\w+(?:'\w+)?", said)) if not eleven else len(disp)
+        # ekrandaki her kelime seste kaç kelime ("5.6" -> "beş nokta altı" = 3)
+        counts = [len(sayi.spoken(d).split()) if eleven else len(re.findall(r"\w+(?:'\w+)?", sayi.spoken(d)))
+                  for d in disp]
+        n = sum(counts)
         mine, k = words[k:k + n], k + n
-        if len(disp) != len(mine):
-            raise SystemExit(f"{s['id']}: ekran metni {len(disp)} kelime, ses {len(mine)} kelime; eşitle.")
-        s["wt"] = [(d, w["s"], w["e"]) for d, w in zip(disp, mine)]
+        if len(mine) != n or 0 in counts:
+            raise SystemExit(f"{s['id']}: ekran metni {n} kelime, ses {len(mine)} kelime; eşitle.")
+        s["wt"], i = [], 0
+        for d, c in zip(disp, counts):
+            s["wt"].append((d, mine[i]["s"], mine[i + c - 1]["e"]))
+            i += c
     scenes = cfg["scenes"]
     for i, s in enumerate(scenes):
         s["start"] = 0.0 if i == 0 else round(s["wt"][0][1] - 0.05, 3)
@@ -168,7 +175,7 @@ def build_voice(cfg):
     for i, s in enumerate(cfg["scenes"]):
         raw, wav = TMP / f"s{i}.raw", TMP / f"s{i}.wav"
         # macOS yerleşik ses (engine "say"), çevrimdışı
-        run("say", "-v", cfg["voice"], "-r", str(cfg["rate"]), "-o", str(raw) + ".aiff", s["say"])
+        run("say", "-v", cfg["voice"], "-r", str(cfg["rate"]), "-o", str(raw) + ".aiff", sayi.spoken(s["say"]))
         raw = Path(str(raw) + ".aiff")
         # baştaki/sondaki sessizliği kırp, sahneler arası boşluğu biz ekliyoruz
         trim = "silenceremove=start_periods=1:start_threshold=-45dB,areverse," \

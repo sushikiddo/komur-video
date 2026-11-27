@@ -6,7 +6,7 @@ Onur için Avenox (@avenoxyz) tarzı Türkçe, dikey (1080x1920) yapay zekâ/Cla
 - Uygulama: `Video Yap.bat` (veya `python -m app.server`) http://127.0.0.1:8765 açar; fikri yazınca Gemini senaryoyu yazıp denetler, onaydan sonra render eder, Claude kullanılmaz. Kod `app/`, tasarım `docs/superpowers/specs/2026-11-27-video-uygulamasi-design.md`.
 - Görsel dünyalar: her video `worlds/` içindeki 21 dünyadan birinde (`scenes.json` kökünde `"world": "<kimlik>"`, yoksa `gece`). Uygulamada Gemini seçer, son 10 videonun dünyası yasaktır, inceleme ekranında değiştirilebilir. Yeni dünyayı `python tools/world_check.py <kimlik>` ile denetle, `tools/world_preview.py` ile önizle. Tasarım `docs/superpowers/specs/2026-11-27-gorsel-dunyalar-design.md`.
 - Ses: ElevenLabs Starter planı, Alp (`QKYtglm8EuIgEe3ZmvUj`) + `eleven_v4`. Anahtar `.env` içinde (git'e girmez; anahtarı sohbete yazma/yazdırma).
-- Kurallar: metni tek parça seslendir (sahne sahne değil, tonlama kopar); sayıları "Birincisi/İkincisi" gibi yazıyla yaz; sessizlik kesimini gerçek sessizlikle doğrula; loudnorm -14 LUFS.
+- Kurallar: metni tek parça seslendir (sahne sahne değil, tonlama kopar); sayıları rakamla yaz (ekranda 5.6 görünür, `sayi.py` seste "beş nokta altı" okutur), sıra sayılarını "Birincisi/İkincisi" gibi yazıyla yaz; sessizlik kesimini gerçek sessizlikle doğrula; loudnorm -14 LUFS.
 - Dosya yığını olmasın: bitmiş videolar `out/` altında kalır, gereksiz ara dosya bırakma; gerekli olanı silme.
 
 # HyperFrames Composition Project

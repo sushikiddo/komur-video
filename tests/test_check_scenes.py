@@ -357,3 +357,17 @@ def test_validate_world_messages_list_only_allowed_worlds():
     for msg in (unknown, banned):
         opts = msg.split("Seçenekler:")[1]
         assert "terminal" in opts and "neon" not in opts and "gece" not in opts
+
+
+def _scene(text):
+    return [{"id": "a", "head": ["A", "B"], "visual": "none", "text": text, "say": text}]
+
+
+def test_digits_on_screen_are_allowed():
+    _, warnings = validate_scenes(_scene("Opus 5.6 yüzde %30 daha hızlı."))
+    assert not [w for w in warnings if "rakam" in w or "sıra" in w]
+
+
+def test_ordinal_digit_warns_to_write_in_words():
+    _, warnings = validate_scenes(_scene("1. adım kolay."))
+    assert any("sıra sayısı" in w for w in warnings)

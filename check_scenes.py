@@ -179,17 +179,15 @@ def validate_scenes(scenes):
             else:
                 seen_ids.add(scene_id)
 
-        # 5. Kontrol: "text" veya "say" içinde rakam (\d) var mı?
-        for field in ("text", "say"):
-            val = scene.get(field)
-            if isinstance(val, str):
-                words = re.findall(r"\S+", val)
-                for word in words:
-                    if re.search(r"\d", word):
-                        digits = "".join(re.findall(r"\d", word))
-                        warnings.append(
-                            f"UYARI: {id_label} '{field}' içinde rakam bulundu: '{digits}' (kelime: '{word}')."
-                        )
+        # 5. Kontrol: rakamlar ekranda kalır, seste yazıyla okunur (sayi.py); yalnız sıra sayısı ("1. adım")
+        # yanlış okunur ("bir. adım"), onu yazıyla yazdır (Birinci adım).
+        text_val = scene.get("text")
+        if isinstance(text_val, str):
+            for m in re.finditer(r"(?<![\d.,])(\d+)\.\s+\w", text_val):
+                warnings.append(
+                    f"UYARI: {id_label} 'text' içinde sıra sayısı rakamla yazılmış: '{m.group(1)}.'; "
+                    "yazıyla yaz (Birinci, İkinci...)."
+                )
 
         # 6. Kontrol: "say" varsa ve "text" ile birebir aynı değilse
         if "say" in scene and scene.get("say") is not None:
