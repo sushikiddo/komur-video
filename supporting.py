@@ -108,9 +108,6 @@ def _diagram(a):
         body='<path d="M100 110 H300 V270 H500" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="9 7"/>'+''.join(f'<circle class="{cls}" cx="{x}" cy="{y}" r="35" fill="var(--accent)"/>' for x,y,cls in [(100,110,'step'),(300,110,'step'),(300,270,'answer'),(500,270,'answer')])
     elif model=='comparison':
         body='<g class="before"><circle cx="165" cy="185" r="100" fill="none" stroke="currentColor" stroke-width="6"/><path d="M120 140 L210 230 M210 140 L120 230" stroke="currentColor" stroke-width="8"/></g><g class="answer"><circle cx="445" cy="185" r="100" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" stroke-width="6"/><path d="M390 185 L430 225 L505 140" fill="none" stroke="var(--accent)" stroke-width="9"/></g>'
-    elif a['kind']=='catalog':
-        src=scene.get('_support_src',a.get('src',''))
-        visual=f'<div class="support-media catalog-illustration" style="--catalog-image:url(\'{e(src)}\')"></div>'
     else:
         body='<circle cx="300" cy="185" r="125" fill="none" stroke="var(--accent)" stroke-width="8"/><path d="M410 105 L442 160 L383 155" fill="var(--accent)"/><circle class="traveller" cx="300" cy="60" r="15" fill="currentColor"/><path class="answer" d="M265 185 H335 M300 150 V220" stroke="currentColor" stroke-width="5"/>'
     return f'<svg class="model model-{model}" viewBox="0 0 620 380" aria-hidden="true">{body}</svg>'
@@ -126,6 +123,9 @@ def markup(scene):
         visual=_diagram(a)
     elif a['kind']=='video':
         visual=f'<video id="support-video-{e(scene["id"])}" class="clip support-media" data-start="{start:.4f}" data-duration="{max(.01,end-start):.4f}" src="{e(a["src"])}" muted playsinline></video>'
+    elif a['kind']=='catalog':
+        src=scene.get('_support_src',a.get('src',''))
+        visual=f'<div class="support-media catalog-illustration" style="--catalog-image:url(\'{e(src)}\')"></div>'
     else:
         src=scene.get('_support_src',a.get('src',''))
         visual=f'<img class="support-media" src="{e(src)}" alt="{e(a["alt"])}">'
@@ -141,11 +141,15 @@ def animation(scene):
     a=scene.get('support')
     if not a:return ''
     selector=f'#sc-{scene["id"]} .support'
+    if a['kind']=='video':
+        selector=f'#support-layer-{scene["id"]} .support'
     start=word_time(scene,a.get('at_word'),.05)
     reveal=word_time(scene,a.get('reveal_word'),min(scene['speech']*.55,2.0))
     end=scene['start']+scene['dur']
     reveal=max(start,min(reveal,end-.15))
     lines=[f'tl.fromTo("{selector}", {{opacity: 0}}, {{opacity: 1, duration: 0.22, immediateRender: false}}, {start:.3f});']
+    if a['kind']=='video':
+        lines.append(f'tl.to("{selector}", {{opacity: 0, duration: 0.12}}, {max(start,end-.12):.3f});')
     if a['kind']=='diagram':
         lines.append(f'tl.fromTo("{selector} .answer", {{opacity: 0}}, {{opacity: 1, duration: 0.25, immediateRender: false}}, {reveal:.3f});')
         lines.append(f'tl.to("{selector} .support-labels span:not(:first-child)", {{opacity: 1, duration: 0.2}}, {reveal:.3f});')
@@ -157,14 +161,16 @@ def animation(scene):
 
 
 CSS='''
+      #root.story-film #komur { aspect-ratio: 400 / 640; height: auto; }
+      .support-layer { position: absolute; inset: 0; pointer-events: none; }
       #root .scene.with-support .col { position: absolute; inset: 0; display: block; padding: 0; }
-      #root .scene.with-support .head { position: absolute; top: 300px; left: 120px; right: 200px; margin: 0 !important; width: auto; }
-      #root .scene.with-support .head .l1 { font-size: 44px !important; letter-spacing: 3px; }
-      #root .scene.with-support .head .l2 { font-size: 70px !important; line-height: 1.15; }
+      #root.story-film .scene .head { position: absolute; top: 300px; left: 120px; right: 200px; margin: 0 !important; width: auto; }
+      #root.story-film .scene .head .l1 { font-size: 44px !important; letter-spacing: 3px; }
+      #root.story-film .scene .head .l2 { font-size: 70px !important; line-height: 1.15; }
       #root .scene.with-support .card { display: none; }
-      .support { position: absolute; top: 520px; left: 120px; right: 300px; height: 510px; color: var(--ink); opacity: 0; }
+      .support { position: absolute; top: 520px; left: 120px; right: 300px; height: 510px; color: var(--ink); --accent: var(--ink); opacity: 0; }
       .support .answer, .support .support-labels span:not(:first-child) { opacity: 0; }
-      .support-label { font: 700 26px var(--font-body); letter-spacing: 2px; color: var(--accent); }
+      .support-label { font: 700 28px var(--font-body); letter-spacing: 2px; color: var(--accent); }
       .support-title { font: 800 34px var(--font-body); margin-top: 12px; }
       .support .model { width: 100%; height: 350px; overflow: visible; }
       .support-labels { display: flex; justify-content: space-between; gap: 18px; font: 700 28px/1.2 var(--font-body); }

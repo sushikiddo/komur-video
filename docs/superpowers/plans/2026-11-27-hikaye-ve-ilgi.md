@@ -15,10 +15,14 @@
 
 ## Work
 
-- [ ] Independent editorial module/tests and permanent guide/examples; integrate with Gemini writer/auditor/repair.
-- [ ] Independent measurement module/tests; integrate UI/API and optional measured feedback in writer context.
-- [ ] Explanatory visuals, media path validation and word-anchored reveals; moving mascot paths and meaning-based actions.
-- [ ] Editor controls for story/series/hooks/support/blocking and comparison measurements.
-- [ ] Full tests, browser flows, independent final review, updated sample MP4 and PR/ZIP.
+- [x] Independent editorial module/tests and permanent guide/examples; integrate with Gemini writer/auditor/repair.
+- [x] Independent measurement module/tests; integrate UI/API and optional measured feedback in writer context.
+- [x] Explanatory visuals, media path validation and word-anchored reveals; moving mascot paths and meaning-based actions.
+- [x] Editor controls for story/series/hooks/support/blocking and comparison measurements.
+- [x] Full tests, browser flows, independent final review, updated sample MP4 and PR/ZIP.
 
 The writing-plans and dispatching-parallel-agents skills are used: isolated file ownership for the independent pure editorial and metric modules; orchestration/render integration remains with the primary agent.
+
+## Tamamlama kanıtı — 28 Kasım
+
+569 test geçti. Gerçek Gemini akışı yeni rehberle ready durumuna ulaştı. Tarayıcıda editör/kanca/görsel yükleme/ölçüm/önizleme doğrulandı. Bağımsız inceleme bulguları giderildi. MP4 destek katmanı gerçek test klibiyle sıfır HyperFrames hatası verdi. Kullanıcının ek isteğiyle Kömür’e kol, pati, bacak ve sonlu jestler eklendi. İnceleme ayrıntısı REVIEW.md; örnek examples/12-hikayeli-komur.json ve index.html.

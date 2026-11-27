@@ -27,7 +27,7 @@ Yeni taslakta `hooks` listesine aynı fikre açılan 3 alternatif koy (sözleşm
 
 Görsel anlattığın ilişkiyi açıklasın: ne nereye giriyor, neyin dışında kalıyor, ne değişiyor, hangi adım neden geliyor? Sıradan bir ikon konu etiketi olabilir ama kanıt yerine geçmez. Önemli mekanizma için `support` planla; her sahneye dekor koyma kotası yoktur. Ses kapalıyken başlık ve görünür etiketler ana düşünceyi taşımalı; cevabı küçücük yazıya saklama. Altyazı ve ana metin mobil arayüzün açık bıraktığı bölgede okunur kalmalı.
 
-Sahne `support`: `{kind, model?, title?, labels?, src?, alt, credit?, at_word?, reveal_word?}`. `kind` yalnız `diagram`, `image`, `video`. `diagram` için model şu ilişkilerden biri:
+Sahne `support`: `{kind, model?, title?, labels?, src?, query?, alt, credit?, at_word?, reveal_word?}`. `kind` yalnız `diagram`, `image`, `video`, `catalog`. `diagram` için model şu ilişkilerden biri:
 
 - `journey`: başlangıç → aşamalar → hedef;
 - `boundary`: sınırın içi/dışı, dahil olan/olmayan;
@@ -40,7 +40,7 @@ Sahne `support`: `{kind, model?, title?, labels?, src?, alt, credit?, at_word?, 
 
 Gerçek image/video için önce projede mevcut ve konuyla ilgili dosyayı kontrol et. `src`, `assets/` altında var olan yerel dosyanın göreli yolu olmalı. URL, mutlak yol, `..`, var olmayan dosya veya gizli dosya yazma; render ağdan dosya çekmez. Kaynağın adı/atıf koşulu biliniyorsa `credit` alanına okunabilir kaynak bilgisi koy; kaynak uydurma. Uygun gerçek dosya yoksa etiketli diyagram seç. Ürünün gerçek davranışını kanıtlamak için hayali terminal ekranı/sonuç tablosu üretme. Bir örnek modeli, doküman bilgisi veya gerçek kayıt olduğuna göre açıkça adlandır. Mevcut `bg` ikon alanı ayrı kalır ve tek başına açıklayıcı destek sayılmaz.
 
-`at_word` görselin gelişini, `reveal_word` cevabın açılmasını görünen konuşma kelimesine bağlar. İkisi de sahne içinde 1 tabanlı tam sayıdır. Ses etiketleri sayılmaz; rakam veya API gibi tek görünen token bir kelimedir. Noktalama kelimeye bitişir: “Bir — soru” yazma, “Bir soru.” yaz. Alan yoksa sahne başı kullanılır. Gösterilecek cevabı önce sorma, sonra uygun kelimede aç. Metin değişince bu numaraları tekrar hesapla; değişmeyen görselin anlamını koru.
+`at_word` görselin gelişini, `reveal_word` cevabın açılmasını görünen konuşma kelimesine bağlar. İkisi de sahne içinde 1 tabanlı tam sayıdır. Ses etiketleri sayılmaz; rakam veya API gibi tek görünen token bir kelimedir. Noktalama kelimeye bitişir: “Bir — soru” yazma, “Bir soru.” yaz. Açık kelime bağları tercih et; alan yoksa görsel sahne başından hemen sonra, cevap kısa bir gecikmeyle açılır. Gösterilecek cevabı önce sorma, sonra uygun kelimede aç. Metin değişince bu numaraları tekrar hesapla; değişmeyen görselin anlamını koru.
 
 ## Hareket eden, olaylara tepki veren Kömür
 
@@ -55,3 +55,5 @@ Her yeni sahneye anlamlı `blocking` seç: `anlat` (izleyiciye açık anlatım),
 Denetçi önce ana fikri, vaat/cevap bağını ve kanıtın kaynağını denetlesin. Açıklamanın etiketli görselle anlaşıldığını ve Kömür'ün anlamlı hareket ettiğini kontrol etsin. Güçlü iddiayı doğrulanabilir hale daralt; kanıt eklemek için veri uydurma. Onarım yalnız hatalı alanları düzeltsin. Destek, beat, blocking, hooks ve story alanlarını sebepsiz silme. Metin değişiyorsa text=say eşitliğini, seçili hook metnini ve 1 tabanlı emphasis/pause_after/support bağlantılarını birlikte güncelle; değişen konuşmaya ait voice_take'i kaldır. Sağlam pronunciations ve diğer görsel/ses alanlarını koru. Eski alanlar ve mevcut görsel türleri kullanılmaya devam eder.
 
 Katalog seçeneği: support.kind=catalog, query=1–4 kelimelik somut İngilizce nesne, alt açıklaması. Mevcut katalogdan seçilen ikon ana açıklamayı tek başına kanıtlamaz; gerektiğinde yanında bir model kullan. image/video için src mevcut yerel dosya olmalı; dosya yoksa uydurma yol yazma, açıklayıcı model seç. Arka planlar artık 29 dünya; gerçek liste her üretim isteminde gelir. Tek bir dünyanın rengini veya kutu biçimini her konuya zorla uygulama.
+
+Kömür artık tam gövdelidir: küçük kolları ve ayakları vardır. `goster` patisini açıklamaya uzatır; `sor` kollarını hafif açar, `gec` kısa bir adım hareketi verir. Bu jestleri mevcut blocking alanıyla seç; yeni rastgele animasyon veya sürekli kol sallama isteme.

@@ -1,0 +1,259 @@
+{
+  "title": "Uzayın sonunda bir duvar mı var?",
+  "slug": "12-hikayeli-komur",
+  "engine": "elevenlabs",
+  "voice": "QKYtglm8EuIgEe3ZmvUj",
+  "model": "eleven_v4",
+  "world": "muze",
+  "style": "klasik",
+  "story": {
+    "series": "bir-soru",
+    "takeaway": "Gözlemlenebilir evrenin sınırı uzayın fiziksel kenarı değil, ışığın bize ulaşabildiği mesafedir.",
+    "promise": "Roketle uzayın derinliklerine uçtuğumuzda fiziksel bir duvara ulaşıp ulaşamayacağımızı açıklamak.",
+    "payoff_scene": "cevap"
+  },
+  "hooks": [
+    {
+      "label": "Roketle uçuş çelişkisi",
+      "head": [
+        "ROKETE BİNDİN",
+        "DUVARA ÇARPAR MISIN?"
+      ],
+      "text": "Bir rokete bindin. Dümdüz gidiyorsun. Sence bir yerde uzayın bittiği bir duvara çarpar mısın?"
+    },
+    {
+      "label": "Evrenin kenarı sorusu",
+      "head": [
+        "UZAYIN BİTTİĞİ",
+        "BİR YER VAR MI?"
+      ],
+      "text": "Evrenin en uç noktasına doğru uçtuğunda, uzay aniden bitip arkasında bir sınır bırakır mı?"
+    },
+    {
+      "label": "Duvar arama tahmini",
+      "head": [
+        "UZAYIN SONUNDA",
+        "NE BEKLİYOR?"
+      ],
+      "text": "Diyelim ki roketimiz milyarlarca yıl durmadan gitti. Karşımıza bir tuğla duvar çıkar mı dersin?"
+    }
+  ],
+  "hook_index": 0,
+  "post": {
+    "title": "Roketle Uzayın Duvarına Çarpar mısın? Gözlemlenebilir Evren Sınırı",
+    "description": "Gözlemlenebilir evrenin sınırı fiziksel bir duvar değil, ışığın bize ulaşabildiği mesafedir. Bir roketle o sınıra gitsek neyle karşılaşırız?",
+    "tags": {
+      "youtube": [
+        "#Uzay",
+        "#Evren",
+        "#Bilim",
+        "#Shorts"
+      ],
+      "tiktok": [
+        "#uzay",
+        "#bilim",
+        "#evren",
+        "#astronomi",
+        "#komur"
+      ],
+      "instagram": [
+        "#uzay",
+        "#evren",
+        "#bilim",
+        "#astronomi",
+        "#space",
+        "#universe",
+        "#fizik",
+        "#komur",
+        "#kozmos"
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "beat": "hook",
+      "layout": "kart",
+      "visual": "none",
+      "ask": "Roketle uçsak bir duvara çarpar mıyız?",
+      "note": "Uzayın sonu var mı?",
+      "komur": "orta",
+      "blocking": "sor",
+      "fx": [],
+      "head": [
+        "ROKETE BİNDİN",
+        "DUVARA ÇARPAR MISIN?"
+      ],
+      "text": "Bir rokete bindin. Dümdüz gidiyorsun. Sence bir yerde uzayın bittiği bir duvara çarpar mısın?",
+      "say": "Bir rokete bindin. Dümdüz gidiyorsun. Sence bir yerde uzayın bittiği bir duvara çarpar mısın?",
+      "tone": "merakli",
+      "support": {
+        "kind": "catalog",
+        "query": "rocket",
+        "alt": "Yolculuğun başındaki roket",
+        "at_word": 2,
+        "src": "assets/support/7068c1e7ebee1a78c8aa83f2.png",
+        "resolved_query": "rocket",
+        "credit": "HeyGen ikon kataloğu"
+      },
+      "emphasis": [],
+      "_support_src": "assets/support/7068c1e7ebee1a78c8aa83f2.png"
+    },
+    {
+      "id": "tahmin",
+      "beat": "question",
+      "layout": "yan",
+      "visual": "none",
+      "a": {
+        "label": "HAYAL",
+        "text": "Uzayın sonunda tuğladan bir duvar var."
+      },
+      "b": {
+        "label": "SORU",
+        "text": "Peki duvarın ötesinde ne duruyor?"
+      },
+      "komur": "sol",
+      "blocking": "tepki",
+      "fx": [],
+      "head": [
+        "DUVAR VARSA",
+        "ARKASINDA NE VAR?"
+      ],
+      "text": "Duvar varsa, arkasında ne var? İşte tuhaflık burada. Belki de sınır sandığımız şey, bir duvar değildir.",
+      "say": "Duvar varsa, arkasında ne var? İşte tuhaflık burada. Belki de sınır sandığımız şey, bir duvar değildir.",
+      "tone": "merakli",
+      "support": {
+        "kind": "diagram",
+        "model": "comparison",
+        "labels": [
+          "DUVAR VARSAYIMI",
+          "YA BİR KENAR YOKSA?"
+        ],
+        "alt": "Fiziksel duvar varsayımı ile arkasındaki uzay mantığının karşılaştırması.",
+        "at_word": 1,
+        "reveal_word": 8
+      },
+      "emphasis": []
+    },
+    {
+      "id": "gerilim",
+      "beat": "tension",
+      "layout": "kart",
+      "visual": "none",
+      "ask": "Gözlemlenebilir sınır bir kenar mı?",
+      "note": "Yaklaşık 93 milyar ışık yılı çap",
+      "komur": "sag",
+      "blocking": "yaklas",
+      "fx": [],
+      "head": [
+        "GÖREBİLDİĞİMİZ",
+        "BÖLGENİN SINIRI"
+      ],
+      "text": "Görebildiğimiz evrenin bir sınırı var. Ama bu sınır, ışığın bize ulaşabildiği bölgeyi tarif ediyor.",
+      "say": "Görebildiğimiz evrenin bir sınırı var. Ama bu sınır, ışığın bize ulaşabildiği bölgeyi tarif ediyor.",
+      "tone": "ciddi",
+      "support": {
+        "kind": "diagram",
+        "model": "boundary",
+        "labels": [
+          "GÖREBİLDİĞİMİZ",
+          "HENÜZ GÖREMEDİĞİMİZ"
+        ],
+        "alt": "Gözlemlenebilir evrenin ışık sınırı modeli.",
+        "at_word": 1,
+        "reveal_word": 8
+      },
+      "emphasis": []
+    },
+    {
+      "id": "cevap",
+      "beat": "reveal",
+      "layout": "kart",
+      "visual": "none",
+      "a": {
+        "label": "GÖZLEM",
+        "text": "Işığın bize ulaşabildiği menzil."
+      },
+      "b": {
+        "label": "GERÇEK",
+        "text": "Uzay orada da kesintisiz sürüyor."
+      },
+      "komur": "sol",
+      "blocking": "goster",
+      "fx": [],
+      "head": [
+        "DUVAR DEĞİL",
+        "GÖRÜŞ SINIRI"
+      ],
+      "text": "Yani roketin çarpacağı fiziksel bir duvar yok. Bu bir görüş sınırı. Ötesini doğrudan göremiyoruz.",
+      "say": "Yani roketin çarpacağı fiziksel bir duvar yok. Bu bir görüş sınırı. Ötesini doğrudan göremiyoruz.",
+      "tone": "sakin",
+      "support": {
+        "kind": "diagram",
+        "model": "boundary",
+        "labels": [
+          "GÖRÜŞ SINIRI",
+          "FİZİKSEL DUVAR DEĞİL"
+        ],
+        "alt": "Gözlem ufkunun ötesine doğru devam eden evren modeli.",
+        "at_word": 1,
+        "reveal_word": 8
+      },
+      "emphasis": []
+    },
+    {
+      "id": "kanit",
+      "beat": "proof",
+      "layout": "kart",
+      "visual": "none",
+      "ask": "Evren sonlu mu sonsuz mu?",
+      "note": "Bilim henüz kesin cevabı bilmiyor",
+      "komur": "sag",
+      "blocking": "goster",
+      "fx": [],
+      "head": [
+        "UZAY",
+        "GENİŞLİYOR"
+      ],
+      "text": "Üstelik uzay genişliyor. Çok uzak bazı yerlere bugün yola çıksak bile ulaşamayız. Evrenin tamamı sonsuz mu? Henüz bilmiyoruz.",
+      "say": "Üstelik uzay genişliyor. Çok uzak bazı yerlere bugün yola çıksak bile ulaşamayız. Evrenin tamamı sonsuz mu? Henüz bilmiyoruz.",
+      "tone": "merakli",
+      "support": {
+        "kind": "diagram",
+        "model": "expansion",
+        "labels": [
+          "ŞİMDİ",
+          "MESAFELER BÜYÜYOR"
+        ],
+        "alt": "Sınır noktasına gidildiğinde yeni bir gözlem ufkunun oluştuğunu gösteren akış modeli.",
+        "at_word": 1,
+        "reveal_word": 3
+      },
+      "emphasis": []
+    },
+    {
+      "id": "cta",
+      "beat": "callback",
+      "layout": "yakin",
+      "visual": "none",
+      "komur": "buyuk",
+      "blocking": "anlat",
+      "fx": [],
+      "head": [
+        "BAŞTAKİ ROKET",
+        "DUVARI BULAMADI"
+      ],
+      "text": "Baştaki rokete dönelim. Aradığımız duvar, görüş sınırı çıktı. Sınır sandığımız şey bazen baktığımız yerle ilgilidir.",
+      "say": "Baştaki rokete dönelim. Aradığımız duvar, görüş sınırı çıktı. Sınır sandığımız şey bazen baktığımız yerle ilgilidir.",
+      "tone": "sakin",
+      "emphasis": []
+    }
+  ],
+  "cover_at": 2.6,
+  "gap": 0.08,
+  "max_pause": 0.65,
+  "voice_settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75
+  }
+}

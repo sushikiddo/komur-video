@@ -63,13 +63,24 @@ def test_local_measurements_roundtrip_and_lock(pipeline_env):
 
 def test_import_rejects_escape_and_bad_media_and_uses_opaque_name(tmp_path,monkeypatch):
     with pytest.raises(ValueError):media_store.import_media(tmp_path,'bad.exe',b'a')
-    monkeypatch.setattr(media_store.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=0,stdout=b'{"streams":[{"codec_type":"video"}]}'))
+    monkeypatch.setattr(media_store.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=0,stdout=b'{"streams":[{"codec_type":"video","codec_name":"png"}]}'))
     src=media_store.import_media(tmp_path,'../../outside.png',b'png-fixture')
     assert src.startswith('assets/support/') and (tmp_path/src).is_file()
     assert not (tmp_path.parent/'outside.png').exists()
     monkeypatch.setattr(media_store.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=1,stdout=b''))
     with pytest.raises(ValueError):media_store.import_media(tmp_path,'bad.png',b'invalid')
     assert len(list((tmp_path/'assets/support').iterdir()))==1
+
+
+def test_upload_rejects_disguised_media_and_unsupported_browser_codec():
+    image={'streams':[{'codec_type':'video','codec_name':'png'}],'format':{'format_name':'png_pipe'}}
+    assert media_store._readable_media(image,'.png')
+    assert not media_store._readable_media(image,'.mp4')
+    video={'streams':[{'codec_type':'video','codec_name':'h264'}],'format':{'format_name':'mov,mp4,m4a,3gp,3g2,mj2'}}
+    assert media_store._readable_media(video,'.mp4')
+    assert not media_store._readable_media(video,'.png')
+    video['streams'][0]['codec_name']='hevc'
+    assert not media_store._readable_media(video,'.mov')
 
 
 def test_missing_media_stops_before_voice_request(tmp_path,monkeypatch):

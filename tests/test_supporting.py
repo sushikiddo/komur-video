@@ -4,6 +4,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import supporting
+import build
+import worlds
+from html.parser import HTMLParser
 
 
 def scene(**extra):
@@ -49,3 +52,43 @@ def test_wrong_model_anchors_and_bad_arrays_are_errors():
 def test_old_scenes_have_no_support_output():
     assert supporting.validate({'scenes':[{'text':'Merhaba'}]})==[]
     assert supporting.markup({'id':'a'})==''
+
+
+def test_catalog_is_colored_mask_and_resolved_asset_is_portable(tmp_path, monkeypatch):
+    cached=tmp_path/'assets/bg/icon.png'
+    cached.parent.mkdir(parents=True)
+    cached.write_bytes(b'cached-icon')
+    def icons(cfg,root):
+        cfg['scenes'][0]['_bgart']={'main':'assets/bg/icon.png'}
+    monkeypatch.setattr(supporting.bgart,'ensure_icons',icons)
+    s=scene();s['support']={'kind':'catalog','query':'rocket','alt':'Roket'}
+    supporting.resolve({'scenes':[s]},root=tmp_path)
+    src=s['support']['src']
+    assert (tmp_path/src).read_bytes()==b'cached-icon'
+    assert s['support']['resolved_query']=='rocket'
+    assert 'catalog-illustration' in supporting.markup(s)
+    assert '<img ' not in supporting.markup(s)
+    cached.unlink()
+    monkeypatch.setattr(supporting.bgart,'ensure_icons',lambda *a,**k: (_ for _ in ()).throw(AssertionError('should reuse portable asset')))
+    supporting.resolve({'scenes':[s]},root=tmp_path)
+
+
+def test_video_has_no_timed_scene_ancestor_and_labels_end_with_scene():
+    s=scene(head=['ÖRNEK','VİDEO'],visual='none')
+    s['support']={'kind':'video','src':'assets/example.mp4','alt':'Örnek','credit':'Kaynak'}
+    class Check(HTMLParser):
+        def __init__(self):super().__init__();self.stack=[];self.found=False
+        def handle_starttag(self,tag,attrs):
+            attrs=dict(attrs)
+            if tag=='video':
+                self.found=True
+                assert not any('data-start' in a for _,a in self.stack)
+                assert 'data-start' in attrs
+            if tag not in {'img','br','i','path','circle'}:self.stack.append((tag,attrs))
+        def handle_endtag(self,tag):
+            for i in range(len(self.stack)-1,-1,-1):
+                if self.stack[i][0]==tag:self.stack=self.stack[:i];break
+    parser=Check();parser.feed(build.scene_html(s,worlds.get('muze')))
+    assert parser.found
+    assert '#support-layer-x .support' in supporting.animation(s)
+    assert '5.880' in supporting.animation(s)

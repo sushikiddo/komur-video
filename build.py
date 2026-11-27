@@ -486,13 +486,33 @@ def visual_html(s):
     return VISUALS[s["visual"]]
 
 KOMUR_SVG = """
-<svg id="komur" viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg">
+<svg id="komur" viewBox="0 0 400 640" width="400" height="430" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <radialGradient id="iris" cx="50%" cy="38%" r="60%">
       <stop offset="0" stop-color="#f4f56a"/><stop offset="1" stop-color="#9aa51c"/>
     </radialGradient>
   </defs>
-  <ellipse cx="200" cy="440" rx="175" ry="140" fill="#12141b"/>
+  <g id="leg-left">
+    <path d="M155 510 Q155 555 143 594" fill="none" stroke="#171a23" stroke-width="48" stroke-linecap="round"/>
+    <ellipse cx="132" cy="602" rx="43" ry="23" fill="#fffaf0"/>
+    <path d="M112 605 V614 M129 606 V617" stroke="#d8d4ca" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g id="leg-right">
+    <path d="M245 510 Q245 555 257 594" fill="none" stroke="#171a23" stroke-width="48" stroke-linecap="round"/>
+    <ellipse cx="268" cy="602" rx="43" ry="23" fill="#fffaf0"/>
+    <path d="M271 606 V617 M288 605 V614" stroke="#d8d4ca" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g id="arm-left">
+    <path d="M105 360 Q63 390 55 448" fill="none" stroke="#171a23" stroke-width="43" stroke-linecap="round"/>
+    <ellipse cx="54" cy="456" rx="25" ry="29" fill="#fffaf0"/>
+    <path d="M43 457 V469 M54 460 V473" stroke="#d8d4ca" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g id="arm-right">
+    <path d="M295 360 Q337 390 345 448" fill="none" stroke="#171a23" stroke-width="43" stroke-linecap="round"/>
+    <ellipse cx="346" cy="456" rx="25" ry="29" fill="#fffaf0"/>
+    <path d="M346 460 V473 M357 457 V469" stroke="#d8d4ca" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <ellipse cx="200" cy="430" rx="125" ry="120" fill="#12141b"/>
   <path d="M120 330 Q200 300 280 330 L265 430 L135 430 Z" fill="#fffaf0"/>
   <g id="ears">
     <polygon points="78,190 62,28 182,118" fill="#171a23"/>
@@ -646,10 +666,16 @@ def scene_html(s, world):
     body = f'<div class="col">{visual}{head}</div>' if lay in ("ust", "dev") else f"{head}\n      {visual}"
     burst = particles_html(s["id"]) if "parcacik" in fx else ""
     burst = (bgart.art_html(s) if "_bgart" in s else "") + burst  # arka plan ikonları en arkada
-    return f"""
+    support = supporting.markup(s)
+    video_support = s.get('support',{}).get('kind') == 'video'
+    result = f"""
     <section id="sc-{s['id']}" class="clip scene{cls}" data-start="{s['start']}" data-duration="{s['dur']}">
-      {burst}{supporting.markup(s)}{body}
+      {burst}{'' if video_support else support}{body}
     </section>"""
+    # Video timing belongs to the media itself, outside any timed scene wrapper.
+    if video_support:
+        result += f'<div id="support-layer-{s["id"]}" class="support-layer">{support}</div>'
+    return result
 
 
 def fx_js(s, sid, t, shake_at):
@@ -786,6 +812,7 @@ def komur_js(cfg, total, subs):
         js.append(f'tl.to("#mouth", {{scaleY: 0.03, duration: 0.04}}, {min(total-.05, envelope[-1][0]+.04):.4f});')
     # sahne geçişlerinde bakış ve kulak oynatma
     moving = layouts.komur_active(cfg["scenes"])
+    staged = any(s.get('blocking') for s in cfg['scenes'])
     state = (540, 1.0, 1)
     for i, s in enumerate(cfg["scenes"]):
         # Look toward the scene's explanatory card, or gently toward the viewer.
@@ -799,13 +826,18 @@ def komur_js(cfg, total, subs):
         tilt = {"fisilti": -1.2, "gizemli": -.8, "merakli": 1.2, "saskin": -2.2,
                 "heyecanli": 1.8, "gulerek": 1.3, "alayci": -1.4}.get(tone, 0)
         js.append(f'tl.to("#komur", {{rotate: {tilt}, transformOrigin: "50% 100%", duration: 0.35}}, {s["start"]:.3f});')
-        js.append(f'tl.to("#pupils", {{x: {dx}, duration: 0.25}}, {s["start"]:.2f});')
+        if not s.get('blocking'):
+            js.append(f'tl.to("#pupils", {{x: {dx}, duration: 0.25}}, {s["start"]:.2f});')
         if s.get('blocking'):
             js.append(blocking.animation(s, i, first=i==0))
         elif moving:  # sahne düzeni/konumu istenmiş: Kömür yeni yere kayar (gizli: kenardan çıkar, sonra girer)
+            if staged:
+                js.append(blocking.rest_animation(s))
             state = layouts.komur_state(s, state)
             cx, sc, flip = state
             props = f'x: {cx - layouts.KOMUR_W / 2:g}, scaleX: {flip * sc:g}, scaleY: {sc:g}, transformOrigin: "50% 100%"'
+            if staged:
+                props += ', y: 0'
             if i == 0:
                 js.append(f'tl.set("#komur", {{{props}}}, {s["start"]:.2f});')
             else:
