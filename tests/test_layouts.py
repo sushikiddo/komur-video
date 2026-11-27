@@ -103,6 +103,61 @@ def test_dev_words_split_and_zoom(demo, out):
     assert "zoom:" in h
 
 
+def dev_zooms(h):
+    return [float(z) for z in re.findall(r'class="l[12]" style="zoom:([\d.]+)"', h)]
+
+
+def test_dev_is_giant_and_centered_in_box(demo, out):
+    lay(demo, "s2", layout="dev", head=["KOTAN", "BİTİYOR"])
+    h = section(make(demo, out), "s2")
+    assert all(z >= 1.8 for z in dev_zooms(h)) and len(dev_zooms(h)) == 2
+    assert h.index('class="col"') < h.index('class="head"')  # dikey ortalama kutusu
+
+
+def test_dev_zoom_shrinks_for_long_text_but_not_below_one(demo, out):
+    lay(demo, "s2", layout="dev", head=["ASİSTANLARIN BİRLEŞTİRİLMESİ", "ÇOK UZUN BİR İKİNCİ SATIR METNİ"])
+    zs = dev_zooms(section(make(demo, out), "s2"))
+    assert all(1.0 <= z < 1.8 for z in zs)
+
+
+def test_dev_height_estimate_fits_every_world():
+    for w in worlds.WORLDS.values():
+        zs = build.dev_zooms(["TEK KELİME", "YETERLİ"], w)
+        assert min(zs) >= 1.0
+
+
+def test_inset_parsing_from_world_css():
+    assert build.rule_insets(worlds.get("gece"), ".card", (90, 90)) == (90, 90)
+    assert build.rule_insets(worlds.get("defter"), ".card", (60, 160)) == (80, 172)
+    assert build.rule_insets(worlds.get("neon"), ".card", (60, 160)) == (60, 160)
+
+
+def test_ust_keeps_world_card_insets(demo, out):
+    lay(demo, "s3", layout="ust")
+    h = section(make(demo, out), "s3")
+    assert 'class="card models" style="margin:0 90px 0 90px"' in h  # gece: simetrik, eski kart genişliği
+    demo2 = json.loads(json.dumps(demo))
+    demo2["world"] = "defter"
+    assert 'style="margin:0 172px 0 80px"' in section(make(demo2, out), "s3")
+
+
+def test_only_yan_offsets_card(demo, out):
+    lay(demo, "s2", layout="kart", komur="sol")
+    lay(demo, "s3", layout="ust", komur="sol")
+    page = make(demo, out)
+    assert "lay-" not in section(page, "s2") and "left: 190px" not in page.split("#root .scene.lay-yan")[0]
+    assert 'class="clip scene lay-ust"' in section(page, "s3")
+
+
+def test_yan_card_goes_opposite_komur(demo, out):
+    lay(demo, "s2", layout="yan")
+    lay(demo, "s3", layout="yan", komur="sag")
+    page = make(demo, out)
+    assert 'class="clip scene lay-yan"' in section(page, "s2")
+    assert 'class="clip scene lay-yan lay-yan-r"' in section(page, "s3")
+    assert "#root .scene.lay-yan-r .card" in page
+
+
 def test_unknown_layout_falls_back_to_kart(demo, out):
     lay(demo, "s2", layout="yok")
     assert 'class="clip scene"' in section(make(demo, out), "s2")

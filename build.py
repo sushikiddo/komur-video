@@ -379,13 +379,64 @@ def head_span(cls, text, cap, hl=False):
     return f'<span class="{cls}"{fit}>{inner}</span>'
 
 
-DEV_ZOOM = 1.5  # dev düzen: başlık satırı bu kadar büyür (en uzun kelime sığacak kadar)
+DEV_ZOOM = 2.0  # dev düzen: başlık satırı normal başlığın en çok bu kadar katı olur
+DEV_MAX_H = 960  # dev başlık kutusunun (altyazıdan önceki alan) kullanılabilir yüksekliği, px
 
 
-def dev_span(cls, text, cap, hl=False):
-    """dev düzen: kelimeler ayrı öğe (tek tek vurularak gelir), satır dünyanın sığma payına göre büyütülür."""
+def _rules(world):
+    return re.findall(r"([^{}]+)\{([^}]*)\}", world.css)
+
+
+def rule_insets(world, sel, default):
+    """Dünya CSS'inde `sel` kuralının left/right px değerleri; yoksa default. Düzenler dünyanın kendi
+    kart/başlık kenar boşluğunu korusun diye (gece 90/90, diğerleri 60/160, bazıları özel)."""
+    left, right = default
+    for s_, body in _rules(world):
+        if sel in [x.strip() for x in s_.split(",")]:
+            m = re.search(r"(?<![-\w])left\s*:\s*(\d+)px", body)
+            left = int(m.group(1)) if m else left
+            m = re.search(r"(?<![-\w])right\s*:\s*(\d+)px", body)
+            right = int(m.group(1)) if m else right
+    return left, right
+
+
+def head_px(world, sel, default):
+    """Dünyanın başlık satırı (.l1/.l2) yazı boyu (px)."""
+    px = default
+    for s_, body in _rules(world):
+        if sel in [x.strip() for x in s_.split(",")]:
+            m = re.search(r"font(?:-size)?\s*:\s*(?:[^;}]*?\s)?(\d+)px", body)
+            px = int(m.group(1)) if m else px
+    return px
+
+
+def dev_zooms(head, world):
+    """dev düzen: her satırın zoom'u. En uzun kelime genişliğe sığar, toplam yükseklik DEV_MAX_H'yi aşmaz."""
+    caps = world.head_chars
+    sizes = (head_px(world, ".l1", 104), head_px(world, ".l2", 120))
+    lines = [h.split() or [h] for h in head[:2]]
+    zs = [min(DEV_ZOOM, 0.95 * cap / max(len(w) for w in ws)) for ws, cap in zip(lines, caps)]
+
+    def height(zs):
+        total = 0.0
+        for ws, cap, size, z in zip(lines, caps, sizes, zs):
+            budget, n, cur = 0.95 * cap / z, 1, len(ws[0])
+            for w in ws[1:]:
+                if cur + 1 + len(w) <= budget:
+                    cur += 1 + len(w)
+                else:
+                    n, cur = n + 1, len(w)
+            total += n * size * z * 1.3
+        return total
+
+    while height(zs) > DEV_MAX_H and max(zs) > 1.0:
+        zs = [max(1.0, z * 0.95) for z in zs]
+    return zs
+
+
+def dev_span(cls, text, z, hl=False):
+    """dev düzen: kelimeler ayrı öğe (tek tek vurularak gelir), satır z kat büyür."""
     words = text.split() or [text]
-    z = min(DEV_ZOOM, 0.95 * cap / max(len(w) for w in words))
     inner = " ".join(f'<i class="dw">{html.escape(w)}</i>' for w in words)
     if hl:
         inner += '<i class="hl"></i>'
@@ -403,15 +454,29 @@ def particles_html(sid):
 def scene_html(s, world):
     lay, fx = layouts.layout_of(s), layouts.fx_of(s)
     hl = "vurgu" in fx
-    make = dev_span if lay == "dev" else head_span
-    h1, h2 = (make(c, x, cap, hl and c == "l2") for c, x, cap in zip(("l1", "l2"), s["head"], world.head_chars))
-    head = f'<h1 class="head" data-layout-allow-overlap>{h1}{h2}</h1>'
+    if lay == "dev":
+        zs = dev_zooms(s["head"], world)
+        h1, h2 = (dev_span(c, x, z, hl and c == "l2") for c, x, z in zip(("l1", "l2"), s["head"], zs))
+    else:
+        h1, h2 = (head_span(c, x, cap, hl and c == "l2")
+                  for c, x, cap in zip(("l1", "l2"), s["head"], world.head_chars))
+    hdef = (60, 60) if world.id == "gece" else (60, 160)
+    cdef = (90, 90) if world.id == "gece" else (60, 160)
+    hl_, hr_ = rule_insets(world, ".head", hdef)
+    # dev/ust: öğeler akış içinde dizilir; dünyanın kendi kenar boşlukları satır içi margin olarak korunur
+    flow = f' style="margin:0 {hr_}px 0 {hl_}px"' if lay in ("dev", "ust") else ""
+    head = f'<h1 class="head"{flow} data-layout-allow-overlap>{h1}{h2}</h1>'
     visual = visual_html(s) if layouts.has_card(s) else ""
     cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust") else ""
-    if lay == "yan":  # kart Kömür'e doğru konuşma balonu kuyruğu taşır
+    if lay == "yan":  # kart Kömür'ün karşı yanına kayar, kuyruğu Kömür'e doğru
+        if layouts.komur_pos(s) in ("sag", "kose"):
+            cls += " lay-yan-r"
         body, _, close = visual.rpartition("</div>")
         visual = f'{body}<i class="tail"></i></div>{close}'
-    body = f'<div class="col">{visual}{head}</div>' if lay == "ust" else f"{head}\n      {visual}"
+    if lay == "ust":
+        cl, cr = rule_insets(world, ".card", cdef)
+        visual = re.sub(r'(<div class="card[^"]*")', rf'\1 style="margin:0 {cr}px 0 {cl}px"', visual, count=1)
+    body = f'<div class="col">{visual}{head}</div>' if lay in ("ust", "dev") else f"{head}\n      {visual}"
     burst = particles_html(s["id"]) if "parcacik" in fx else ""
     return f"""
     <section id="sc-{s['id']}" class="clip scene{cls}" data-start="{s['start']}" data-duration="{s['dur']}">
@@ -584,15 +649,20 @@ ENGINE_CSS = """#cam { position: absolute; inset: 0; }
       .dw { display: inline-block; }
       .hlw { position: relative; display: inline-block; font-style: inherit; }
       .hl { position: absolute; left: 0; right: 0; bottom: -6px; height: 14px; border-radius: 7px; background: var(--accent); }
-      #root .scene.lay-dev .head { top: 250px; left: 50px; right: 110px; line-height: 1.02; }
+      #root .scene.lay-dev .col { position: absolute; left: 0; right: 0; top: 150px; height: 1000px; display: flex;
+        flex-direction: column; justify-content: center; }
+      #root .scene.lay-dev .col > .head { position: relative; top: 0; left: 0; right: 0; width: auto; line-height: 1.25; }
+      #root .scene.lay-dev .head span { padding: 6px 0; }
       #root .scene.lay-dev .l2 { position: relative; }
       #root .scene.lay-yan .card { left: 190px; right: 140px; padding: 40px 36px; }
+      #root .scene.lay-yan-r .card { left: 140px; right: 190px; }
       #root .scene.lay-yan .tail { position: absolute; left: 40px; bottom: -40px; width: 0; height: 0;
         border-right: 46px solid transparent; border-top: 42px solid var(--card); }
+      #root .scene.lay-yan-r .tail { left: auto; right: 40px; border-right: 0; border-left: 46px solid transparent; }
       #root .scene.lay-ust .col { position: absolute; inset: 0; display: flex; flex-direction: column;
-        padding: 200px 160px 0 60px; gap: 70px; }
+        padding: 200px 0 0; gap: 70px; }
       #root .scene.lay-ust .col > .card, #root .scene.lay-ust .col > .head { position: relative; top: 0; left: 0;
-        right: 0; margin: 0; width: auto; }"""
+        right: 0; width: auto; }"""
 
 # Kömür tek öğe: dünyanın kendi konumunu bırakıp x ile yerleştirilir (GSAP x/scaleX/scaleY)
 KOMUR_CSS = f"#root #komur {{ left: 0; right: auto; margin-left: 0; width: {layouts.KOMUR_W}px; bottom: -30px; }}"
