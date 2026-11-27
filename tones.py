@@ -44,7 +44,7 @@ def tag(tone_id) -> str | None:
 
 
 # Satır içi tepki etiketleri: metnin ortasına konur ("[sighs] Saatlerce uğraştım…")
-REACTIONS = ("laughs", "chuckles", "sighs", "gasps", "exhales", "gulps", "pause")
+REACTIONS = ("laughs", "chuckles", "sighs", "gasps", "exhales", "gulps")
 
 # Metinde izin verilen satır içi etiketler: ton etiketleri + tepkiler
 INLINE_TAGS = tuple(dict.fromkeys([*TONES.values(), *REACTIONS]))

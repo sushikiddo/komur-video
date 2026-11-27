@@ -31,7 +31,7 @@ def test_strip_tags_removes_and_collapses():
 def test_inline_tags_allowed_set():
     for t in tones.TONES.values():
         assert t in tones.INLINE_TAGS
-    for r in ("laughs", "chuckles", "sighs", "gasps", "exhales", "gulps", "pause"):
+    for r in ("laughs", "chuckles", "sighs", "gasps", "exhales", "gulps"):
         assert r in tones.REACTIONS and r in tones.INLINE_TAGS
 
 
@@ -73,7 +73,7 @@ def test_known_tags_ok_and_more_than_three_warns():
 
 def test_text_checks_ignore_tags():
     assert check_scenes.validate_cliches([sc("hadi [sighs] gelin birlikte bakalım")])
-    _, w = check_scenes.validate_scenes([sc("[pause] Tamam 1. adım")])
+    _, w = check_scenes.validate_scenes([sc("[sighs] Tamam 1. adım")])
     assert any("sıra sayısı" in x for x in w)
 
 
