@@ -590,7 +590,7 @@ ENGINE_CSS = """#cam { position: absolute; inset: 0; }
       #root .scene.lay-yan .tail { position: absolute; left: 40px; bottom: -40px; width: 0; height: 0;
         border-right: 46px solid transparent; border-top: 42px solid var(--card); }
       #root .scene.lay-ust .col { position: absolute; inset: 0; display: flex; flex-direction: column;
-        padding: 150px 160px 0 60px; gap: 80px; }
+        padding: 200px 160px 0 60px; gap: 70px; }
       #root .scene.lay-ust .col > .card, #root .scene.lay-ust .col > .head { position: relative; top: 0; left: 0;
         right: 0; margin: 0; width: auto; }"""
 
@@ -599,8 +599,8 @@ KOMUR_CSS = f"#root #komur {{ left: 0; right: auto; margin-left: 0; width: {layo
 
 VS_CSS = """.vs { display: flex; flex-direction: column; gap: 22px; }
       .vs b { display: inline-block; font: 400 46px var(--font-display); padding: 6px 22px; border-radius: 14px;
-        color: var(--pill-ink, #fff); }
-      .vs-a b { background: var(--pill-3, #b2442e); } .vs-b b { background: var(--pill-1, #2f8f6b); }
+        background: var(--accent); color: var(--accent-ink, #151821); border-left: 16px solid; }
+      .vs-a b { border-left-color: var(--pill-3, #b2442e); } .vs-b b { border-left-color: var(--pill-1, #2f8f6b); }
       .vs p { margin-top: 12px; font: 700 48px/1.2 var(--font-body); }
       .vs-line { height: 8px; border-radius: 4px; background: var(--line, #cfc6b2); }"""
 
