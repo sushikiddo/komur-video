@@ -298,3 +298,49 @@ def test_mevcut_scenes_json_calisir():
 
     code = check_scenes_file(scenes_path)
     assert code == 0
+
+
+# ============================================================================
+# Görsel dünya kuralları
+# ============================================================================
+
+import subprocess  # noqa: E402
+
+from check_scenes import validate_world  # noqa: E402
+
+
+def test_bilinmeyen_dunya_hata():
+    errs = validate_world({"world": "yok"}, banned=[], require=False)
+    assert len(errs) == 1 and "HATA" in errs[0] and "terminal" in errs[0]
+
+
+def test_yasakli_dunya_hata():
+    errs = validate_world({"world": "neon"}, banned=["neon", "uzay"], require=False)
+    assert len(errs) == 1 and "son videolarda kullanıldı" in errs[0]
+
+
+def test_dunya_zorunluyken_eksik_hata():
+    errs = validate_world({}, banned=[], require=True)
+    assert len(errs) == 1 and "world" in errs[0]
+
+
+def test_dunya_zorunlu_degilken_eksik_sorun_yok():
+    assert validate_world({}, banned=["gece"], require=False) == []
+
+
+def test_gecerli_dunya_sorun_yok():
+    assert validate_world({"world": "defter"}, banned=["neon"], require=True) == []
+
+
+def test_cli_banned_ve_require_world(tmp_path):
+    p = tmp_path / "scenes.json"
+    p.write_text(json.dumps({"title": "T", "slug": "06-deneme", "world": "neon",
+                             "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin.", "visual": "none"}]}),
+                 encoding="utf-8")
+    run = lambda *a: subprocess.run([sys.executable, str(PROJECT_ROOT / "check_scenes.py"), str(p), *a],
+                                    capture_output=True, text=True, encoding="utf-8")
+    assert run().returncode == 0
+    bad = run("--banned", "neon,uzay")
+    assert bad.returncode == 1 and "son videolarda" in bad.stdout
+    p.write_text(p.read_text(encoding="utf-8").replace('"world": "neon", ', ""), encoding="utf-8")
+    assert run("--require-world").returncode == 1

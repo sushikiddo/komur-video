@@ -234,7 +234,23 @@ def validate_scenes(scenes):
     return errors, warnings
 
 
-def check_scenes_file(file_path):
+def validate_world(data, banned, require):
+    """Görsel dünya: bilinen bir dünya mı, son videolarda kullanılmış mı, zorunluysa var mı."""
+    from worlds import WORLDS  # check_scenes.py ile aynı klasörde
+
+    if not isinstance(data, dict):
+        return []
+    world = data.get("world")
+    if world is None:
+        return ["HATA: Kökte 'world' alanı yok: dünya listesinden birini seç."] if require else []
+    if world not in WORLDS:
+        return [f"HATA: Bilinmeyen dünya '{world}'. Seçenekler: {', '.join(WORLDS)}."]
+    if world in banned:
+        return [f"HATA: '{world}' dünyası son videolarda kullanıldı; başka bir dünya seç."]
+    return []
+
+
+def check_scenes_file(file_path, banned=(), require_world=False):
     """scenes.json dosyasını okuyup tüm kontrolleri yürütür."""
     path = Path(file_path)
     if not path.is_file():
@@ -264,6 +280,9 @@ def check_scenes_file(file_path):
     # 2. slug formatı kontrolü
     errors.extend(validate_slug(data))
 
+    # 2b. Görsel dünya
+    errors.extend(validate_world(data, list(banned), require_world))
+
     # 3. Çıktı klasöründeki mevcut videolarla çakışma (tekrar eden slug / NN) kontrolü
     warnings.extend(validate_output_slug(data, file_path=path))
 
@@ -284,12 +303,15 @@ def check_scenes_file(file_path):
 
 def main():
     setup_encoding()
-    if len(sys.argv) > 1:
-        target = Path(sys.argv[1])
-    else:
-        target = Path(__file__).resolve().parent / "scenes.json"
+    import argparse
 
-    exit_code = check_scenes_file(target)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("path", nargs="?", default=str(Path(__file__).resolve().parent / "scenes.json"))
+    ap.add_argument("--banned", default="", help="virgülle ayrılmış yasaklı dünyalar (son videolar)")
+    ap.add_argument("--require-world", action="store_true", help="world alanı zorunlu")
+    args = ap.parse_args()
+    banned = [b for b in args.banned.split(",") if b]
+    exit_code = check_scenes_file(Path(args.path), banned, args.require_world)
     sys.exit(exit_code)
 
 
