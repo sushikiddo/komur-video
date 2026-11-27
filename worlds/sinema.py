@@ -7,6 +7,7 @@ WORLD = World(
     desc="karanlık sinema salonu, film şeridi, spot ışığı, altın yazılar (hikâye, büyük açıklama, perde arkası konuları)",
     fonts=(Font("Bebas Neue", "bebas"), Font("Oswald", "oswald", "400 700")),
     transition="iris",
+    head_chars=(22, 12),
     motion={
         "l1": '{opacity: 0, duration: 0.5, ease: "power1.inOut"}',
         "l2": '{opacity: 0, scale: 1.25, duration: 0.6, ease: "power2.out"}',

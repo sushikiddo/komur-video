@@ -7,6 +7,7 @@ WORLD = World(
     desc="Japon baskı havası, el yapımı kâğıt, kırmızı mühür, lacivert dalga deseni (sadelik, düzen, odak, disiplin konuları)",
     fonts=(Font("M PLUS Rounded 1c", "mplusrounded", "800"),),
     transition="wipe",
+    head_chars=(19, 11),
     motion={
         "l1": '{opacity: 0, x: -50, duration: 0.4, ease: "power2.out"}',
         "l2": '{opacity: 0, x: -50, duration: 0.45, ease: "power2.out"}',

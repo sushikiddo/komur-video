@@ -7,6 +7,7 @@ WORLD = World(
     desc="İsviçre tarzı afiş, kalın siyah yazı, kırmızı geometrik bloklar, sert ızgara (net kural, tek büyük fikir, karşılaştırma konuları)",
     fonts=(Font("Archivo Black", "archivoblack"), Font("Archivo", "archivo", "400 900")),
     transition="page",
+    head_chars=(22, 10),
     motion={
         "l1": '{x: -120, opacity: 0, duration: 0.35, ease: "power4.out"}',
         "l2": '{yPercent: 100, opacity: 0, duration: 0.4, ease: "power4.out"}',

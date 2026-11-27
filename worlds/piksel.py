@@ -7,6 +7,7 @@ WORLD = World(
     desc="8-bit oyun ekranı, piksel yazılar, can barı ve blok zemin (seviye atlama, oyunlaştırma, adım adım ilerleme konuları)",
     fonts=(Font("Jersey 10", "jersey10"), Font("VT323", "vt323")),
     transition="iris",
+    head_chars=(20, 13),
     motion={
         "l1": '{y: -60, opacity: 0, duration: 0.4, ease: "steps(4)"}',
         "l2": '{scale: 0, duration: 0.4, ease: "steps(5)"}',

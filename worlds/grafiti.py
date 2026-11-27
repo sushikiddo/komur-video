@@ -7,6 +7,7 @@ WORLD = World(
     desc="tuğla duvar, sprey boya yazılar, duvara yapıştırılmış afişler (cesur fikir, kural yıkma, hızlı ipucu konuları)",
     fonts=(Font("Rubik Spray Paint", "rubikspray"), Font("Rubik", "rubik", "400 900")),
     transition="flash",
+    head_chars=(17, 8),
     motion={
         "l1": '{scale: 1.6, opacity: 0, rotate: -6, duration: 0.3, ease: "power4.out"}',
         "l2": '{scale: 0, rotate: -12, duration: 0.35, ease: "back.out(2.5)"}',

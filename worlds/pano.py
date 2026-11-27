@@ -7,6 +7,7 @@ WORLD = World(
     desc="mantar pano, raptiyeli kâğıtlar, yapışkan notlar, kırmızı ip (plan, yapılacaklar, ipucu panosu konuları)",
     fonts=(Font("Amatic SC", "amatic", "700"), Font("Kalam", "kalam", "700")),
     transition="zoom",
+    head_chars=(27, 18),
     motion={
         "l1": '{y: -120, rotate: -10, opacity: 0, duration: 0.45, ease: "back.out(1.6)"}',
         "l2": '{y: -120, rotate: 8, opacity: 0, duration: 0.45, ease: "back.out(1.6)"}',

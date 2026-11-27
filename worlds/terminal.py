@@ -7,6 +7,7 @@ WORLD = World(
     desc="siyah terminal ekranı, yeşil fosfor yazı, komut satırı gibi yazılan başlıklar (kod, komut, ajan konuları)",
     fonts=(Font("JetBrains Mono", "jetbrains", "400 800"),),
     transition="glitch",
+    head_chars=(21, 14),
     motion={
         "l1": '{clipPath: "inset(0 100% 0 0)", duration: 0.45, ease: "steps(14)"}',
         "l2": '{clipPath: "inset(0 100% 0 0)", duration: 0.5, ease: "steps(12)"}',

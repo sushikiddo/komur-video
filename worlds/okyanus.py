@@ -7,6 +7,7 @@ WORLD = World(
     desc="su altı, ışık huzmeleri, kabarcıklar ve yosunlar, yukarı süzülen kartlar (derinlemesine inceleme, keşif, sakin anlatım konuları)",
     fonts=(Font("Baloo 2", "baloo2", "400 800"), Font("Nunito", "nunito", "400 900")),
     transition="flash",
+    head_chars=(18, 11),
     motion={
         "l1": '{y: 60, opacity: 0, duration: 0.6, ease: "sine.out"}',
         "l2": '{y: 80, opacity: 0, duration: 0.7, ease: "sine.out"}',

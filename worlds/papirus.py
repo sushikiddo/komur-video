@@ -7,6 +7,7 @@ WORLD = World(
     desc="antik papirüs ve taş tablet, oyma harfler, ağırbaşlı yavaş girişler (temel kural, eski bilgi, tarihçe konuları)",
     fonts=(Font("Cinzel", "cinzel", "400 900"), Font("Cormorant Garamond", "cormorant", "400 700")),
     transition="flash",
+    head_chars=(15, 10),
     motion={
         "l1": '{opacity: 0, y: -30, duration: 0.6, ease: "power1.out"}',
         "l2": '{opacity: 0, scale: 1.2, duration: 0.6, ease: "power2.out"}',

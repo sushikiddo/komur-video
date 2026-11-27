@@ -7,6 +7,7 @@ WORLD = World(
     desc="temiz beyaz laboratuvar, ölçü ızgarası, cam tüpler, deney etiketleri (deney, test, karşılaştırma, ölçüm konuları)",
     fonts=(Font("IBM Plex Sans", "plexsans", "700"), Font("IBM Plex Mono", "plexmono", "600")),
     transition="wipe",
+    head_chars=(24, 11),
     motion={
         "l1": '{opacity: 0, x: -40, duration: 0.35, ease: "power2.out"}',
         "l2": '{opacity: 0, y: 30, duration: 0.4, ease: "power3.out"}',

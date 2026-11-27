@@ -358,11 +358,17 @@ KOMUR_SVG = """
 </svg>"""
 
 
-def scene_html(s):
-    h1, h2 = (html.escape(x) for x in s["head"])
+def head_span(cls, text, cap):
+    """Sığmayan başlık satırını zoom ile küçült: iki satıra taşarsa altındaki kartın arkasında kalır."""
+    fit = f' style="zoom:{cap / len(text):.3f}"' if len(text) > cap else ""
+    return f'<span class="{cls}"{fit}>{html.escape(text)}</span>'
+
+
+def scene_html(s, world):
+    h1, h2 = (head_span(c, x, cap) for c, x, cap in zip(("l1", "l2"), s["head"], world.head_chars))
     return f"""
     <section id="sc-{s['id']}" class="clip scene" data-start="{s['start']}" data-duration="{s['dur']}">
-      <h1 class="head" data-layout-allow-overlap><span class="l1">{h1}</span><span class="l2">{h2}</span></h1>
+      <h1 class="head" data-layout-allow-overlap>{h1}{h2}</h1>
       {visual_html(s)}
     </section>"""
 
@@ -477,7 +483,7 @@ def build_html(cfg, total):
         f'    <div id="sub-{i}" class="clip sub{" high" if hi else ""}" data-start="{st}" data-duration="{d}">'
         f'<span>{html.escape(p)}</span></div>'
         for i, (p, st, d, hi) in enumerate(subs))
-    scenes = "".join(scene_html(s) for s in cfg["scenes"])
+    scenes = "".join(scene_html(s, world) for s in cfg["scenes"])
     scene_anims = "\n      ".join(scene_js(s, world) for s in cfg["scenes"])
     fx_js = worlds.transition_js(world.transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
     if fx_js:

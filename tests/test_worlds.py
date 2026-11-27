@@ -156,3 +156,17 @@ def test_load_config_rejects_unknown_world_before_voice(tmp_path):
     p.write_text('{"world": "termnial", "scenes": []}', encoding="utf-8")
     with pytest.raises(SystemExit):
         build.load_config(p)
+
+
+def test_long_head_line_is_zoomed_to_fit():
+    w = worlds.get("neon")
+    s = {"id": "a", "start": 0, "dur": 1, "head": ["KISA", "AJANLARA DEVRET"], "visual": "none"}
+    html = build.scene_html(s, w)
+    assert '<span class="l1">KISA</span>' in html
+    cap = w.head_chars[1]
+    assert f'<span class="l2" style="zoom:{cap / 15:.3f}">AJANLARA DEVRET</span>' in html
+
+
+def test_every_world_has_head_capacity():
+    for w in worlds.WORLDS.values():
+        assert len(w.head_chars) == 2 and all(isinstance(c, int) and c >= 8 for c in w.head_chars), w.id

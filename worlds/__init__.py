@@ -36,6 +36,9 @@ class World:
     transition: str = "none"
     decor: str = ""  # .dots'tan hemen sonra gelen süs HTML'i
     accessory: str = ""  # Kömür SVG'sine eklenen parça (400x430 viewBox)
+    # başlık satırlarının (l1, l2) tek satıra sığan harf sayısı; tarayıcıda ölçüldü (%94 pay).
+    # Daha uzun satır build.py'de zoom ile küçülür, iki satıra taşıp kartın altında kalmaz.
+    head_chars: tuple[int, int] = (20, 17)
 
 
 # build.py'deki Google Fonts alt kümeleriyle aynı aralıklar (Türkçe ı latin'de, ğ ş İ latin-ext'te)

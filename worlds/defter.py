@@ -7,6 +7,7 @@ WORLD = World(
     desc="kareli defter sayfası, mavi mürekkep el yazısı, fosforlu kalem vurguları (öğrenme, ipucu, liste konuları)",
     fonts=(Font("Caveat", "caveat", "400 700"), Font("Patrick Hand", "patrickhand")),
     transition="page",
+    head_chars=(13, 11),
     motion={
         "l1": '{opacity: 0, x: -60, rotate: -4, duration: 0.4, ease: "power2.out"}',
         "l2": '{opacity: 0, scale: 1.4, rotate: 3, duration: 0.4, ease: "back.out(2)"}',

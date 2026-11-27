@@ -7,6 +7,7 @@ WORLD = World(
     desc="derin uzay, yıldızlar ve halkalı gezegen, cam paneller (gelecek, büyük fikir, yeni model konuları)",
     fonts=(Font("Exo 2", "exo2", "300 900"),),
     transition="flash",
+    head_chars=(16, 10),
     motion={
         "l1": '{opacity: 0, scaleX: 1.8, duration: 0.5, ease: "power3.out"}',
         "l2": '{opacity: 0, scale: 0.6, y: 40, duration: 0.5, ease: "power3.out"}',

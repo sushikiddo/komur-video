@@ -7,6 +7,7 @@ WORLD = World(
     desc="kraft kâğıt, üst üste katmanlı renkli kâğıt kesikler, bantla yapıştırılmış kartlar (el yapımı, yaratıcı, başlangıç konuları)",
     fonts=(Font("Grandstander", "grandstander", "400 900"), Font("Nunito", "nunito", "400 900")),
     transition="page",
+    head_chars=(20, 12),
     motion={
         "l1": '{scale: 0.5, rotate: -8, opacity: 0, duration: 0.4, ease: "back.out(2)"}',
         "l2": '{scale: 0.5, rotate: 6, opacity: 0, duration: 0.45, ease: "back.out(2)"}',

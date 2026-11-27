@@ -7,6 +7,7 @@ WORLD = World(
     desc="eski tüp televizyon ekranı, tarama çizgileri, renk kayması, parazitle sahne geçişi (eskiden-şimdi, nostalji konuları)",
     fonts=(Font("VT323", "vt323"),),
     transition="static",
+    head_chars=(16, 11),
     motion={
         "l1": '{scaleY: 0, duration: 0.25, ease: "steps(3)"}',
         "l2": '{scaleY: 0, scaleX: 1.3, duration: 0.3, ease: "steps(4)"}',

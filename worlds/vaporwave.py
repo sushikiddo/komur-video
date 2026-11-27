@@ -7,6 +7,7 @@ WORLD = World(
     desc="pembe-mor gün batımı, çizgili güneş, ızgara zemin, 80'ler bilgisayar pencereleri (eski-yeni, retro, eğlenceli konular)",
     fonts=(Font("Righteous", "righteous"), Font("Quicksand", "quicksand", "400 700")),
     transition="zoom",
+    head_chars=(14, 10),
     motion={
         "l1": '{x: -220, opacity: 0, skewX: -20, duration: 0.45, ease: "power3.out"}',
         "l2": '{x: 220, opacity: 0, skewX: 20, duration: 0.45, ease: "power3.out"}',

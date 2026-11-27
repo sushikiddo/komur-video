@@ -7,6 +7,7 @@ WORLD = World(
     desc="çizgi roman sayfası, nokta baskı zemin, kalın siyah çerçeveli kareler, konuşma balonları (süper güç, hile, şaşırtıcı ipucu konuları)",
     fonts=(Font("Bangers", "bangers"), Font("Patrick Hand", "patrickhand")),
     transition="iris",
+    head_chars=(18, 13),
     motion={
         "l1": '{scale: 0, rotate: -20, duration: 0.35, ease: "back.out(3)"}',
         "l2": '{scale: 0, rotate: 15, duration: 0.4, ease: "back.out(3)"}',

@@ -7,6 +7,7 @@ WORLD = World(
     desc="mavi teknik çizim kâğıdı, beyaz çizgiler, ölçü okları (mimari, plan, nasıl çalışır konuları)",
     fonts=(Font("Space Mono", "spacemono", "700"), Font("Space Grotesk", "spacegrotesk", "400 700")),
     transition="wipe",
+    head_chars=(16, 12),
     motion={
         "l1": '{scaleX: 0, transformOrigin: "0% 50%", duration: 0.4, ease: "power2.inOut"}',
         "l2": '{clipPath: "inset(0 100% 0 0)", duration: 0.5, ease: "power2.inOut"}',

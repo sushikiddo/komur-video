@@ -7,6 +7,7 @@ WORLD = World(
     desc="karanlık arcade salonu, pembe ve camgöbeği neon tüpler, titreyerek yanan yazılar (hız, heyecan, yeni özellik konuları)",
     fonts=(Font("Monoton", "monoton"), Font("Rajdhani", "rajdhani", "700")),
     transition="flash",
+    head_chars=(13, 12),
     motion={
         "l1": '{opacity: 0, duration: 0.5, ease: "steps(5)"}',
         "l2": '{opacity: 0, scale: 1.15, duration: 0.45, ease: "steps(4)"}',

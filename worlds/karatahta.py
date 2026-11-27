@@ -7,6 +7,7 @@ WORLD = World(
     desc="yeşil kara tahta, tebeşir el yazısı, silgi izleri (ders, açıklama, adım adım anlatım konuları)",
     fonts=(Font("Caveat Brush", "caveatbrush"), Font("Caveat", "caveat", "400 700")),
     transition="wipe",
+    head_chars=(19, 13),
     motion={
         "l1": '{opacity: 0, x: -30, duration: 0.5, ease: "power1.out"}',
         "l2": '{clipPath: "inset(0 100% 0 0)", duration: 0.6, ease: "power1.inOut"}',

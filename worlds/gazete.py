@@ -7,6 +7,7 @@ WORLD = World(
     desc="eski gazete sayfası, büyük serif manşet, sütunlar ve çizgiler (haber, duyuru, gerçek mi uydurma mı konuları)",
     fonts=(Font("Playfair Display", "playfair", "400 900"), Font("Source Serif 4", "sourceserif", "400 900")),
     transition="zoom",
+    head_chars=(24, 10),
     motion={
         "l1": '{opacity: 0, scaleX: 1.6, transformOrigin: "0% 50%", duration: 0.4, ease: "power2.out"}',
         "l2": '{opacity: 0, y: -70, duration: 0.35, ease: "power4.out"}',
