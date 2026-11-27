@@ -16,4 +16,5 @@ Sahne çeşitliliği için her sahnede isteğe bağlı üç alan daha yaz. "layo
 {komur}
 "fx" (sahne efekti listesi, sahne başına 0-2 efekt, en az üç sahnede efekt olsun), yalnızca şu değerler:
 {fx}
+Kökte arka plan müziği için "music" alanı da yaz: {"mood": "<kısa İngilizce müzik arama sorgusu>"}; sorgu hikâyenin duygusuna uysun, enstrümantal olsun, vokal olmasın (örnekler: "mysterious ambient underscore", "upbeat playful lofi", "warm hopeful piano", "tense cinematic pulse"). Parça adını ya da id'yi sen yazma, onu render seçer. Ses efektleri otomatik gelir; bir sahneyi susturmak istersen o sahneye "sfx": false yazabilirsin.
 Ayrıca yeni görsel türü "vs" var: önce/sonra ya da mit/gerçek bölünmüş ekran; alanları "a" ve "b", her biri {"label": kısa etiket (örn. MİT, GERÇEK, ÖNCE, SONRA), "text": tek kısa cümle}; b sonradan gelir.

@@ -397,6 +397,31 @@ def validate_style(data, banned):
     return []
 
 
+def validate_music(data):
+    """Arka plan müziği: kökte music.mood (İngilizce arama sorgusu) zorunlu değil ama beklenir; varsa geçerli olmalı."""
+    if not isinstance(data, dict):
+        return [], []
+    errors = []
+    if "music" not in data:
+        return [], ["UYARI: Kökte 'music' yok: müzik yok, video yalnız seslendirmeyle çıkacak."]
+    m = data["music"]
+    if not isinstance(m, dict):
+        errors.append("HATA: 'music' bir nesne değil: {\"mood\": \"<İngilizce arama sorgusu>\"} olmalı.")
+    else:
+        if not isinstance(m.get("mood"), str) or not m["mood"].strip():
+            errors.append("HATA: [music] 'mood' boş olmayan bir metin (İngilizce müzik arama sorgusu) olmalı.")
+        vol = m.get("volume_db")
+        if vol is not None and (isinstance(vol, bool) or not isinstance(vol, (int, float))):
+            errors.append("HATA: [music] 'volume_db' sayı olmalı (ör. -20).")
+    if "sfx" in data and not isinstance(data["sfx"], bool):
+        errors.append("HATA: Kökte 'sfx' true ya da false olmalı.")
+    scenes = data.get("scenes")
+    for s in scenes if isinstance(scenes, list) else []:
+        if isinstance(s, dict) and "sfx" in s and not isinstance(s["sfx"], bool):
+            errors.append(f"HATA: Sahne '{s.get('id')}' 'sfx' alanı true ya da false olmalı.")
+    return errors, []
+
+
 PLATFORMS = ("youtube", "tiktok", "instagram")
 
 
@@ -468,6 +493,10 @@ def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=(
     # 2b. Görsel dünya
     errors.extend(validate_world(data, list(banned), require_world))
     errors.extend(validate_style(data, list(banned_styles)))
+
+    music_errors, music_warnings = validate_music(data)
+    errors.extend(music_errors)
+    warnings.extend(music_warnings)
 
     # 2c. Paylaşım metni (başlık, açıklama, platform etiketleri)
     post_errors, post_warnings = validate_post(data)
