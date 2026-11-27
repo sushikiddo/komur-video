@@ -137,9 +137,12 @@ class Pipeline:
 
     def _banned(self, nn: int | None) -> list[str]:
         """Son 10 videonun dünyaları; yeniden render edilen videonun (nn) kendi dünyası hariç."""
-        if nn not in self._banned_cache:
-            self._banned_cache[nn] = core.recent_worlds(procs.video_commits(), 10, exclude_nn=nn)
-        return self._banned_cache[nn]
+        if nn in self._banned_cache:
+            return self._banned_cache[nn]
+        banned = core.recent_worlds(procs.video_commits(), 10, exclude_nn=nn)
+        if banned:  # boş sonuç git hatası olabilir; önbelleğe yapıştırma, sonra yeniden dene
+            self._banned_cache[nn] = banned
+        return banned
 
     def _check(self, path: Path) -> dict:
         slug = None

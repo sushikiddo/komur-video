@@ -344,3 +344,16 @@ def test_cli_banned_ve_require_world(tmp_path):
     assert bad.returncode == 1 and "son videolarda" in bad.stdout
     p.write_text(p.read_text(encoding="utf-8").replace('"world": "neon", ', ""), encoding="utf-8")
     assert run("--require-world").returncode == 1
+
+
+def test_validate_world_rejects_non_string_without_crash():
+    errs = validate_world({"world": ["neon"]}, banned=[], require=True)
+    assert len(errs) == 1 and errs[0].startswith("HATA:")
+
+
+def test_validate_world_messages_list_only_allowed_worlds():
+    unknown = validate_world({"world": "yok"}, banned=["neon", "gece"], require=False)[0]
+    banned = validate_world({"world": "neon"}, banned=["neon", "gece"], require=False)[0]
+    for msg in (unknown, banned):
+        opts = msg.split("Seçenekler:")[1]
+        assert "terminal" in opts and "neon" not in opts and "gece" not in opts

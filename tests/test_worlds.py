@@ -140,3 +140,19 @@ def test_motion_uses_only_smooth_properties(wid):
     for v in worlds.get(wid).motion.values():
         for bad in ("letterSpacing", "width", "height", "top:", "left:", "fontSize", "padding", "margin"):
             assert bad not in v, (wid, bad)
+
+
+def test_clipped_cards_do_not_clip_lie_stamp():
+    import re
+    for w in worlds.WORLDS.values():
+        for sel, body in re.findall(r"([^{}]+)\{([^}]*)\}", w.css):
+            if "clip-path" in body and re.search(r"(^|[\s,])\.card\s*$", sel.strip()):
+                assert re.search(r"\.card\.lie\s*\{[^}]*clip-path:\s*none", w.css), w.id
+
+
+def test_load_config_rejects_unknown_world_before_voice(tmp_path):
+    import build
+    p = tmp_path / "scenes.json"
+    p.write_text('{"world": "termnial", "scenes": []}', encoding="utf-8")
+    with pytest.raises(SystemExit):
+        build.load_config(p)

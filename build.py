@@ -616,8 +616,18 @@ def render(cfg):
     print(f"video: {mp4}")
 
 
+def load_config(path):
+    """scenes.json'u okur; görsel dünya geçersizse ses (ElevenLabs kredisi) üretilmeden durur."""
+    cfg = json.loads(Path(path).read_text(encoding="utf-8"))
+    try:
+        worlds.get(cfg.get("world"))
+    except (KeyError, TypeError):
+        raise SystemExit(f"HATA: Bilinmeyen dünya {cfg.get('world')!r}. Seçenekler: {', '.join(worlds.WORLDS)}")
+    return cfg
+
+
 if __name__ == "__main__":
-    cfg = json.loads((ROOT / "scenes.json").read_text(encoding="utf-8"))
+    cfg = load_config(ROOT / "scenes.json")
     total = build_voice(cfg)
     build_html(cfg, total)
     print(f"tamam: {len(cfg['scenes'])} sahne, {total:.1f} sn")

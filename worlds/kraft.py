@@ -41,6 +41,7 @@ WORLD = World(
         text-shadow: 6px 6px 0 #fdf6e3, 9px 11px 0 #0002; }
       .card { top: 650px; box-shadow: 0 12px 0 #0002; padding-bottom: 56px;
         clip-path: polygon(0 0, 100% 0, 100% 94%, 92% 97%, 82% 94%, 70% 98%, 58% 95%, 46% 99%, 34% 95%, 22% 98%, 10% 94%, 0 97%); }
+      .card.lie { clip-path: none; }  /* UYDURMA mührü kartın altına taşar, kesilmesin */
       .meter-label { font: 900 54px var(--font-display); } .meter-days { font: 800 42px var(--font-body); }
       .models .row { font: 700 44px var(--font-body); } .models .row + .row { border-top: 3px dashed var(--line); }
       .m { font: 800 46px var(--font-display); border-radius: 10px; transform: rotate(-2deg); }

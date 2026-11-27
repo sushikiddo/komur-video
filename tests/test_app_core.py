@@ -208,3 +208,8 @@ def test_recent_worlds_excludes_current_nn():
 def test_writer_prompt_lists_allowed_worlds():
     out = writer_prompt("fikir", 6, [], "Dünyalar: {worlds}", worlds=[("terminal", "siyah ekran"), ("defter", "kareli")])
     assert "terminal: siyah ekran" in out and "defter: kareli" in out and "{worlds}" not in out
+
+
+def test_recent_worlds_treats_non_string_world_as_gece():
+    from app import core
+    assert core.recent_worlds([("Video 03: x", '{"world": ["neon"]}')]) == ["gece"]

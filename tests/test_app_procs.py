@@ -268,3 +268,12 @@ def test_video_commits_reads_world_at_each_video_commit(repo: Path) -> None:
     subprocess.run(["git", "commit", "-m", "Video 06: Başlık"], cwd=repo, check=True, capture_output=True)
     got = procs.video_commits()
     assert got[0][0] == "Video 06: Başlık" and '"neon"' in got[0][1]
+
+
+def test_video_commits_limit_counts_distinct_videos(repo: Path) -> None:
+    for i, nn in enumerate([1, 2, 2, 2]):
+        (repo / "scenes.json").write_text(f'{{"world": "w{i}"}}', encoding="utf-8")
+        subprocess.run(["git", "add", "scenes.json"], cwd=repo, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-m", f"Video {nn:02d}: t"], cwd=repo, check=True, capture_output=True)
+    got = procs.video_commits(limit=2)
+    assert [s for s, _ in got][-1] == "Video 01: t"

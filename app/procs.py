@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -86,15 +87,18 @@ def video_commits(limit: int = 15) -> list[tuple[str, str | None]]:
     except Exception:
         return []
     out: list[tuple[str, str | None]] = []
+    seen: set[str] = set()  # limit ayrı video numarası sayar; aynı videonun yeniden commit'leri sayılmaz
     for line in (log.stdout or "").splitlines():
         h, _, subject = line.partition("\t")
-        if not subject.lstrip().startswith("Video "):
+        m = re.match(r"\s*Video\s+(\d+)\s*:", subject)
+        if not m:
             continue
+        if m.group(1) not in seen and len(seen) >= limit:
+            break
+        seen.add(m.group(1))
         show = subprocess.run(git + ["show", f"{h}:scenes.json"], cwd=ROOT, capture_output=True,
                               text=True, encoding="utf-8", errors="replace")
         out.append((subject, show.stdout if show.returncode == 0 else None))
-        if len(out) >= limit:
-            break
     return out
 
 

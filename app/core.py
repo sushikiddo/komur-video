@@ -201,6 +201,8 @@ def recent_worlds(entries: list[tuple[str, str | None]], n: int = 10, exclude_nn
                 world = json.loads(text).get("world") or "gece"
             except Exception:
                 pass
+            if not isinstance(world, str):
+                world = "gece"
         if world not in out:
             out.append(world)
         if len(seen_nn) >= n:

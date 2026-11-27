@@ -243,10 +243,11 @@ def validate_world(data, banned, require):
     world = data.get("world")
     if world is None:
         return ["HATA: Kökte 'world' alanı yok: dünya listesinden birini seç."] if require else []
-    if world not in WORLDS:
-        return [f"HATA: Bilinmeyen dünya '{world}'. Seçenekler: {', '.join(WORLDS)}."]
+    options = ", ".join(w for w in WORLDS if w not in banned)
+    if not isinstance(world, str) or world not in WORLDS:
+        return [f"HATA: Bilinmeyen dünya {world!r}. Seçenekler: {options}."]
     if world in banned:
-        return [f"HATA: '{world}' dünyası son videolarda kullanıldı; başka bir dünya seç."]
+        return [f"HATA: '{world}' dünyası son videolarda kullanıldı; başka bir dünya seç. Seçenekler: {options}."]
     return []
 
 

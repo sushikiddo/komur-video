@@ -580,3 +580,16 @@ def test_writer_prompt_gets_allowed_worlds(pipeline_env: Path, monkeypatch: pyte
     Pipeline(pipeline_env, sync=True).start_write("fikir")
     task = (pipeline_env / "app" / "draft" / "task.md").read_text(encoding="utf-8")
     assert "defter:" in task and "neon:" not in task
+
+
+def test_pipeline_does_not_cache_empty_banned(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = {"n": 0}
+
+    def commits():
+        calls["n"] += 1
+        return [] if calls["n"] == 1 else [("Video 05: x", '{"world": "neon"}')]
+
+    monkeypatch.setattr(procs, "video_commits", commits)
+    p = Pipeline(pipeline_env)
+    assert p._banned(None) == []
+    assert p._banned(None) == ["neon"]
