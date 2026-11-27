@@ -152,6 +152,10 @@ ORDER = [
     "vaporwave",
     "piksel",
     "poster",
+    "pano",
+    "papirus",
+    "kraft",
+    "laboratuvar",
 ]
 
 WORLDS: dict[str, World] = {}

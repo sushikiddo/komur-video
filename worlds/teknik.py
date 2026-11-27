@@ -53,7 +53,7 @@ WORLD = World(
       .agent.on { background: #fff; } .agent.off { border-style: dashed; }
       .bubble { font: 700 48px var(--font-body); border: 3px solid #fff; border-radius: 0; }
       .ai { font: 700 46px var(--font-body); border: 3px dashed #ffb199; color: #ffd2c4; border-radius: 0; }
-      .arrow { color: #fff; } .doc { border: 3px solid #fff; border-radius: 0; } .doc b { font: 700 40px var(--font-display); }
+      .arrow { color: #fff; } .doc { width: 580px; border: 3px solid #fff; border-radius: 0; } .doc b { font: 700 40px var(--font-display); }
       .doc i { background: #ffffff44; border-radius: 0; height: 6px; }
       .sk, .li { font: 500 46px var(--font-body); } .sk span { border-radius: 0; font-family: var(--font-display); }
       .sk-note { font: 700 42px var(--font-display); }
