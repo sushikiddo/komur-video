@@ -64,7 +64,7 @@ def test_status_has_tones_and_preview(pipeline_env):  # noqa: F811
 
 def test_start_preview_only_when_ready(pipeline_env, monkeypatch):  # noqa: F811
     called = []
-    monkeypatch.setattr(procs, "run_preview", lambda path, log: called.append(path) or 0)
+    monkeypatch.setattr(procs, "run_preview", lambda path, log, options=None, **kw: called.append(path) or 0)
     pipe = Pipeline(pipeline_env, sync=True)
     _write_draft(pipeline_env)
     assert pipe.start_preview() is False  # state idle
@@ -77,7 +77,7 @@ def test_start_preview_only_when_ready(pipeline_env, monkeypatch):  # noqa: F811
 
 
 def test_preview_failure_sets_error_not_state(pipeline_env, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(procs, "run_preview", lambda path, log: 1)
+    monkeypatch.setattr(procs, "run_preview", lambda path, log, options=None, **kw: 1)
     pipe = Pipeline(pipeline_env, sync=True)
     _write_draft(pipeline_env)
     pipe._status["state"] = "ready"
@@ -87,7 +87,7 @@ def test_preview_failure_sets_error_not_state(pipeline_env, monkeypatch):  # noq
 
 
 def test_preview_refused_without_env_or_busy_gemini(pipeline_env, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(procs, "run_preview", lambda path, log: 0)
+    monkeypatch.setattr(procs, "run_preview", lambda path, log, options=None, **kw: 0)
     pipe = Pipeline(pipeline_env, sync=True)
     _write_draft(pipeline_env)
     pipe._status["state"] = "ready"

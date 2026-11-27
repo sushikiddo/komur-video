@@ -59,7 +59,7 @@ def _eleven_key():
 
 def effective_voice_settings(cfg):
     """Kökte voice_settings varsa o, yoksa düşük stability'li varsayılan (duygulu okuma)."""
-    return cfg.get("voice_settings") or tones.DEFAULT_VOICE_SETTINGS
+    return {**tones.DEFAULT_VOICE_SETTINGS, **(cfg.get("voice_settings") or {})}
 
 
 def _eleven_body(cfg, text):
@@ -138,10 +138,11 @@ def voice_request(cfg):
     return {"voice": cfg.get("voice"), **_eleven_body(cfg, text)}
 
 
-def build_preview(cfg, *, mode="final", start_scene=0, end_scene=None, new_take=False, scenes_path=None):
+def build_preview(cfg, *, mode="final", start_scene=0, end_scene=None, new_take=False, scenes_path=None, preview_dir=None):
     """Render ile aynı tam okuma/işleme; bölüm seçimi yalnız son yerel kırpmadır."""
     import copy
     import tempfile
+    import uuid
     if cfg.get("engine") != "elevenlabs":
         raise SystemExit("Ses önizlemesi yalnız ElevenLabs motorunda var.")
     errors = narration.validate(cfg)
@@ -152,11 +153,13 @@ def build_preview(cfg, *, mode="final", start_scene=0, end_scene=None, new_take=
     if mode not in ("raw", "final") or type(start_scene) is not int or type(end_scene) is not int or not 0 <= start_scene < end_scene <= n:
         raise ValueError("Geçersiz önizleme türü veya sahne aralığı.")
     TMP.mkdir(exist_ok=True)
+    preview_dir = Path(preview_dir) if preview_dir else TMP / "previews" / uuid.uuid4().hex
+    preview_dir.mkdir(parents=True, exist_ok=True)
     work = copy.deepcopy(cfg)
-    with tempfile.TemporaryDirectory(prefix="preview-", dir=TMP) as directory:
+    with tempfile.TemporaryDirectory(prefix="work-", dir=preview_dir) as directory:
         scratch = Path(directory)
         final = scratch / "final.m4a"
-        if scenes_path is None:
+        if scenes_path is None or Path(scenes_path).resolve() == (ROOT / "scenes.json").resolve():
             scenes_path = scratch / "scenes.json"
             scenes_path.write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
         total = build_voice_whole(work, scratch=scratch, output=final, scenes_path=scenes_path, fresh=new_take)
@@ -171,12 +174,13 @@ def build_preview(cfg, *, mode="final", start_scene=0, end_scene=None, new_take=
         pending = scratch / "preview.mp3"
         run("ffmpeg", "-y", "-i", source, "-ss", str(start), "-t", str(end-start),
             "-c:a", "libmp3lame", "-b:a", "160k", pending)
-        pending.replace(TMP / "preview.mp3")
+        pending.replace(preview_dir / "preview.mp3")
         report = {"take": work.get("voice_take"), "mode": mode, "start_scene": start_scene,
                   "end_scene": end_scene, "warnings": work.get("_quality", []),
+                  "request_key": voice_cache.request_key(voice_request(work)),
                   "takes": voice_cache.list_takes(ROOT / ".voice-cache", voice_request(work))}
-        (TMP / "preview.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
-    return TMP / "preview.mp3"
+        (preview_dir / "preview.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+    return preview_dir / "preview.mp3"
 
 
 def display_words(text):
@@ -259,7 +263,7 @@ def build_voice_whole(cfg, *, scratch=None, output=None, scenes_path=None, fresh
     if expected != len(words) or any(not counts or 0 in counts for counts in expected_counts):
         raise ValueError(f"Ses/metin kelime eşleşmesi bozuk: {expected} bekleniyor, {len(words)} alındı.")
     for scene, counts in zip(cfg["scenes"], expected_counts):
-        cfg["_raw_starts"].append(0 if not offset else max(0, words[offset]["s"] - .05))
+        cfg["_raw_starts"].append(0 if not offset else max(words[offset-1]["e"], words[offset]["s"] - .05))
         for i, count in enumerate(counts, 1):
             offset += count
             if i in scene.get("pause_after", []):
@@ -365,6 +369,7 @@ def build_voice(cfg):
     run("ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst,
         "-af", f"apad=pad_dur={TAIL}", "-c:a", "aac", "-b:a", "160k",
         ASSETS / "voice.m4a")
+    cfg["_envelope"] = speech_audio.envelope(speech_audio.read_pcm(ASSETS / "voice.m4a"))
     return total
 
 
@@ -778,6 +783,14 @@ def komur_js(cfg, total, subs):
         # Look toward the scene's explanatory card, or gently toward the viewer.
         pos = layouts.komur_pos(s)
         dx = -9 if pos in ("sag", "kose") else 9 if pos == "sol" else rng.choice((-3, 0, 3))
+        tone = s.get("tone")
+        if tone in ("fisilti", "gizemli"):
+            dx *= .5
+        elif tone == "saskin":
+            dx = 0  # surprise faces the viewer, with a small anticipatory head take
+        tilt = {"fisilti": -1.2, "gizemli": -.8, "merakli": 1.2, "saskin": -2.2,
+                "heyecanli": 1.8, "gulerek": 1.3, "alayci": -1.4}.get(tone, 0)
+        js.append(f'tl.to("#komur", {{rotate: {tilt}, transformOrigin: "50% 100%", duration: 0.35}}, {s["start"]:.3f});')
         js.append(f'tl.to("#pupils", {{x: {dx}, duration: 0.25}}, {s["start"]:.2f});')
         if moving:  # sahne düzeni/konumu istenmiş: Kömür yeni yere kayar (gizli: kenardan çıkar, sonra girer)
             state = layouts.komur_state(s, state)
@@ -885,6 +898,7 @@ def build_html(cfg, total):
         komur=komur_svg(world), world_css=worlds.world_css(world) + engine_css, decor=world.decor,
         fx='\n      <div id="fx"></div>' if world.transition != "none" else "",
         scene_anims=scene_anims + fx_js, komur_anims=komur_js(cfg, total, subs) + "\n" + "\n".join(emphasis_js))
+    page = "\n".join(line.rstrip() for line in page.splitlines()) + "\n"
     (ROOT / "index.html").write_text(page, encoding="utf-8")
     (TMP / "timings.json").write_text(json.dumps(cfg["scenes"], ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -1033,9 +1047,8 @@ def render(cfg):
     run("ffmpeg", "-y", "-ss", str(cfg.get("cover_at", 2.0)), "-i", mp4, "-frames:v", "1",
         out / f"{slug}-kapak.png")
     write_post(cfg, out)
-    shutil.rmtree(ROOT / ".hyperframes", ignore_errors=True)
     for f in TMP.iterdir():
-        if f.name not in KEEP:
+        if f.is_file() and f.name not in KEEP:
             f.unlink()
     print(f"video: {mp4}")
 
@@ -1058,10 +1071,11 @@ if __name__ == "__main__":
     parser.add_argument("--from-scene", type=int, default=0)
     parser.add_argument("--to-scene", type=int)
     parser.add_argument("--new-take", action="store_true")
+    parser.add_argument("--preview-dir", type=Path)
     parser.add_argument("--render", action="store_true")
     args = parser.parse_args()
     if args.preview:
-        print(f"önizleme: {build_preview(load_config(args.preview), mode=args.preview_mode, start_scene=args.from_scene, end_scene=args.to_scene, new_take=args.new_take, scenes_path=Path(args.preview))}")
+        print(f"önizleme: {build_preview(load_config(args.preview), mode=args.preview_mode, start_scene=args.from_scene, end_scene=args.to_scene, new_take=args.new_take, scenes_path=Path(args.preview), preview_dir=args.preview_dir)}")
         sys.exit(0)
     cfg = load_config(ROOT / "scenes.json")
     total = build_voice(cfg)

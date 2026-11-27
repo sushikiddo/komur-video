@@ -37,7 +37,7 @@ def test_spoken_scenes_no_tag_for_edge_engine():
 def test_effective_voice_settings_default_and_override():
     assert build.effective_voice_settings({}) == tones.DEFAULT_VOICE_SETTINGS
     custom = {"stability": 0.9}
-    assert build.effective_voice_settings({"voice_settings": custom}) == custom
+    assert build.effective_voice_settings({"voice_settings": custom}) == {**tones.DEFAULT_VOICE_SETTINGS, **custom}
 
 
 def _alignment(text):
@@ -107,7 +107,7 @@ def preview_cfg():
 
 def test_preview_uses_first_two_scenes_with_tags(fake_net, tmp_path):
     path = build.build_preview(preview_cfg())
-    assert path == tmp_path / "preview.mp3" and path.stat().st_size > 100
+    assert path.name == "preview.mp3" and path.is_relative_to(tmp_path) and path.stat().st_size > 100
     url, body = fake_net[0]
     assert "/text-to-speech/VOICE1" in url and "with-timestamps" in url
     assert body["text"] == "[curious] Bir. [serious] İki. [calm] Üç."

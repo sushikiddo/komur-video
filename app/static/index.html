@@ -208,7 +208,7 @@ function renderScenes() {
     del.className = "del"; del.textContent = "Sil";
     del.onclick = () => {
       if (!confirm(`"${s.id}" sahnesi silinsin mi?`)) return;
-      draft.scenes.splice(i, 1); edited = true; renderScenes(); updateButtons();
+      draft.scenes.splice(i, 1); edited = true; renderScenes(); renderRanges(); updateButtons();
     };
     card.querySelector("h3").appendChild(del);
 
@@ -227,12 +227,15 @@ function renderScenes() {
       card.appendChild(field("Maddeler (her satır bir madde)", (s.items || []).join("\n"),
         v => { s.items = v.split("\n").map(x => x.trim()).filter(Boolean); }, 3));
     }
-    card.appendChild(field("Konuşma metni", s.text, v => { s.text = v; s.say = v; }, 3));
+    card.appendChild(field("Konuşma metni", s.text, v => { s.text = v; s.say = v; updateTokenHelp(); }, 3));
     card.appendChild(toneSelect(s));
-    const tokens = String(s.text || "").replace(/\[[^\]]*\]/g, " ").replace(/[“”"]/g, "").trim().split(/\s+/).filter(Boolean);
     const tokenHelp = document.createElement("div");
     tokenHelp.className = "sub";
-    tokenHelp.textContent = tokens.map((w, i) => `${i + 1}: ${w}`).join(" · ");
+    function updateTokenHelp() {
+      const tokens = String(s.text || "").replace(/\[[^\]]*\]/g, " ").replace(/[“”"]/g, "").trim().split(/\s+/).filter(Boolean);
+      tokenHelp.textContent = tokens.map((w, i) => `${i + 1}: ${w}`).join(" · ");
+    }
+    updateTokenHelp();
     card.appendChild(tokenHelp);
     for (const [key, label] of [["emphasis", "Vurgulanacak kelime numaraları"], ["pause_after", "Ardındaki duraklama korunacak kelime numaraları"]]) {
       card.appendChild(field(label + " (virgülle, isteğe bağlı)", (s[key] || []).join(", "), v => {
@@ -299,6 +302,10 @@ function renderVoice() {
     draft.pronunciations = entries;
   }, 3));
   renderTakes();
+  renderRanges();
+}
+
+function renderRanges() {
   for (const id of ["previewStart", "previewEnd"]) {
     const old = $(id).value;
     $(id).innerHTML = (draft.scenes || []).map((s,i) => `<option value="${i}">${i+1}. ${esc(s.id)}</option>`).join("");
@@ -411,13 +418,14 @@ function showStatus() {
 
   if (st.draft) {
     const key = JSON.stringify(st.draft);
-    if (key !== draftKey && !edited) {
+    const canRefresh = !$("review").contains(document.activeElement) || !document.activeElement.matches("input, textarea, select");
+    if (key !== draftKey && !edited && canRefresh) {
       draft = JSON.parse(key); draftKey = key;
     }
     $("review").classList.remove("hidden");
     // Yalnızca içerik değiştiyse yeniden çiz; kullanıcı bir alandayken veya düzenlerken asla.
     const rKey = JSON.stringify([st.draft, st.changes, st.errors, st.warnings, st.reverted]);
-    if (rKey !== reviewKey && !edited && !$("review").contains(document.activeElement)) {
+    if (rKey !== reviewKey && !edited && canRefresh) {
       reviewKey = rKey;
       renderReview();
     }

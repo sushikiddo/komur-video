@@ -42,13 +42,12 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
 
         def _body(self) -> dict:
             n = int(self.headers.get("Content-Length") or 0)
-            if not n:
-                return {}
-            try:
-                data = json.loads(self.rfile.read(n).decode("utf-8"))
-                return data if isinstance(data, dict) else {}
-            except ValueError:
-                return {}
+            if not 0 < n <= 1024 * 1024:
+                raise ValueError("JSON nesnesi bekleniyor; en fazla 1 MB.")
+            data = json.loads(self.rfile.read(n).decode("utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError("JSON nesnesi bekleniyor.")
+            return data
 
         def do_GET(self) -> None:
             path = urllib.parse.urlsplit(self.path).path
@@ -81,7 +80,10 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
                 return self._json({"ok": False, "message": "JSON bekleniyor."}, 415)
             path = urllib.parse.urlsplit(self.path).path
-            data = self._body()
+            try:
+                data = self._body()
+            except (ValueError, UnicodeError):
+                return self._json({"ok": False, "message": "Geçerli bir JSON nesnesi gönder."}, 400)
             if path == "/api/write":
                 idea = str(data.get("idea", "")).strip()
                 if not idea:

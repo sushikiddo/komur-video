@@ -30,36 +30,36 @@
 
 Files: app/prompts/*.txt, narration.py, tones.py, check_scenes.py, app/core.py, tests/test_narration.py.
 
-- [ ] Test optional tones, schema errors, multi-word pronunciation mapping, repeated opening/closing and experience warnings.
-- [ ] Implement consistent optional delivery fields and natural-language prompts; keep hard validation separate from editorial warnings.
-- [ ] Run focused tests and commit.
+- [x] Test optional tones, schema errors, multi-word pronunciation mapping, repeated opening/closing and experience warnings.
+- [x] Implement consistent optional delivery fields and natural-language prompts; keep hard validation separate from editorial warnings.
+- [x] Run focused tests and commit.
 
 ### Task 2: Safe audio and shared final processing
 
 Files: speech_audio.py, voice_cache.py, build.py, tests/test_speech_audio.py, tests/test_voice_cache.py.
 
-- [ ] Test actual silence versus breath/reaction, time shifting, envelope closure, cache reuse/new alternatives/stale selection.
-- [ ] Implement PCM-based cuts inside verified silence with short fades, timestamp validation, persistent atomic take cache, shared rendering/preview path.
-- [ ] Test whole-script preview then local crop, no committed-config mutation, reusable final takes. Commit.
+- [x] Test actual silence versus breath/reaction, time shifting, envelope closure, cache reuse/new alternatives/stale selection.
+- [x] Implement PCM-based cuts inside verified silence with short fades, timestamp validation, persistent atomic take cache, shared rendering/preview path.
+- [x] Test whole-script preview then local crop, no committed-config mutation, reusable final takes. Commit.
 
 ### Task 3: Captions and character acting
 
 Files: captions.py, build.py, sfx.py, tests/test_captions.py, tests/test_acting.py.
 
-- [ ] Test phrase boundaries, long words, identical text retention, silence closure, deterministic acting and emphasis timing.
-- [ ] Use energy envelope and word times for acting; reduce repetitive transitions and subtitle bounce. Commit after proof.
+- [x] Test phrase boundaries, long words, identical text retention, silence closure, deterministic acting and emphasis timing.
+- [x] Use energy envelope and word times for acting; reduce repetitive transitions and subtitle bounce. Commit after proof.
 
 ### Task 4: Editor/API integration
 
 Files: app/pipeline.py, app/procs.py, app/server.py, app/static/index.html, tests/test_preview.py, tests/test_app_server.py, new integration tests.
 
-- [ ] Test request validation, locking, take selection/invalidation, reload persistence and range-safe media access.
-- [ ] Add final/raw and scene-range preview, alternatives/selection, pronunciation/settings controls, per-scene emphasis/protected pauses and quality report.
-- [ ] Run focused server/pipeline tests and browser checks; commit.
+- [x] Test request validation, locking, take selection/invalidation, reload persistence and range-safe media access.
+- [x] Add final/raw and scene-range preview, alternatives/selection, pronunciation/settings controls, per-scene emphasis/protected pauses and quality report.
+- [x] Run focused server/pipeline tests and browser checks; commit.
 
 ### Task 5: End-to-end proof and delivery
 
-- [ ] Update CLAUDE.md and usage documentation. Run full suite and ffmpeg integration checks.
-- [ ] Build a local fixture composition, run HyperFrames checks, inspect snapshots; preserve current episode assets.
-- [ ] Commit, independent review, fix material findings and rerun relevant proof.
+- [x] Update CLAUDE.md and usage documentation. Run full suite and ffmpeg integration checks.
+- [x] Build a local fixture composition, run HyperFrames checks, inspect snapshots; preserve current episode assets.
+- [x] Commit, independent review, fix material findings and rerun relevant proof.
 - [ ] Push feature branch and open a draft PR if connection permits; provide installable source artifact and honest validation limits.

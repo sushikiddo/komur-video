@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import threading
 import time
+import uuid
 
 from app import core
 from app import procs
@@ -31,6 +32,7 @@ class Pipeline:
         self.root = Path(root)
         self.sync = sync
         self.lock = threading.Lock()
+        self._preview_path = None
         self._banned_styles_cache: dict = {}  # NN -> son 3 videonun tarzları
         self._banned_cache: dict = {}  # NN -> son 10 videonun dünyaları (git'ten; status her saniye sorulur)
         self._titles_cache: dict = {}  # NN -> son 10 videonun başlıkları
@@ -523,7 +525,7 @@ class Pipeline:
 
     def preview_file(self) -> Path | None:
         """Son ses önizlemesi (.build/preview.mp3), yoksa None."""
-        f = self.root / ".build" / "preview.mp3"
+        f = self._preview_path or self.root / ".build" / "preview.mp3"
         return f if f.is_file() else None
 
     def start_preview(self, options: dict | None = None) -> bool:
@@ -586,18 +588,22 @@ class Pipeline:
             tail.append(line)
             del tail[:-5]
 
-        code = procs.run_preview(draft_path, keep, options) if options else procs.run_preview(draft_path, keep)
+        preview_dir = self.root / ".build" / "previews" / uuid.uuid4().hex
+        code = procs.run_preview(draft_path, keep, options, preview_dir=preview_dir)
         if code == 0:
             self._set_preview("ready")
-            report_path = self.root / ".build" / "preview.json"
+            report_path = preview_dir / "preview.json"
             if report_path.is_file():
                 report = json.loads(report_path.read_text(encoding="utf-8"))
-                self._status["preview"].update(report)
                 draft = json.loads(draft_path.read_text(encoding="utf-8"))
+                if report.get("request_key") != voice_cache.request_key(build.voice_request(draft)):
+                    return self._set_preview("error", "Taslak ses hazırlanırken değişti; tekrar dinle.")
+                self._status["preview"].update(report)
                 if report.get("take"):
                     draft["voice_take"] = report["take"]
                     draft_path.write_text(json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8")
                 self._status["draft"] = draft
+                self._preview_path = preview_dir / "preview.mp3"
         else:
             self._set_preview("error", f"Ses önizlemesi başarısız (kod {code}). " + " ".join(tail[-3:]))
 

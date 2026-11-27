@@ -18,9 +18,9 @@ def test_preview_crop_reuses_selected_whole_take_in_final_render(fake_net, tmp_p
     cfg = preview_cfg()
     cfg['pronunciations'] = {'Bir':'Bir tane'}
     original = copy.deepcopy(cfg)
-    build.build_preview(cfg, start_scene=1, end_scene=2)
+    path = build.build_preview(cfg, start_scene=1, end_scene=2)
     assert cfg == original
-    report = json.loads((tmp_path/'preview.json').read_text(encoding='utf-8'))
+    report = json.loads(path.with_suffix('.json').read_text(encoding='utf-8'))
     cfg['voice_take'] = report['take']
     monkeypatch.setattr(build, 'ASSETS', tmp_path / 'assets')
     build.ASSETS.mkdir()
@@ -33,13 +33,13 @@ def test_preview_crop_reuses_selected_whole_take_in_final_render(fake_net, tmp_p
 def test_preview_does_not_mutate_source_and_new_take_is_explicit(fake_net, tmp_path):
     cfg = preview_cfg()
     original = copy.deepcopy(cfg)
-    build.build_preview(cfg)
+    path = build.build_preview(cfg)
     assert cfg == original
-    first = json.loads((tmp_path/'preview.json').read_text(encoding='utf-8'))['take']
+    first = json.loads(path.with_suffix('.json').read_text(encoding='utf-8'))['take']
     build.build_preview(cfg, mode='raw')
     assert len(fake_net) == 1
-    build.build_preview(cfg, new_take=True)
-    second = json.loads((tmp_path/'preview.json').read_text(encoding='utf-8'))['take']
+    path = build.build_preview(cfg, new_take=True)
+    second = json.loads(path.with_suffix('.json').read_text(encoding='utf-8'))['take']
     assert second != first and len(fake_net) == 2
     cfg['voice_take'] = first
     build.build_preview(cfg)

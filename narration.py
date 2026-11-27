@@ -63,10 +63,18 @@ def validate(cfg):
     if take is not None and (not isinstance(take, str) or not re.fullmatch(r"[a-f0-9]{32}", take)):
         error("Geçersiz okuma kimliği.")
     scenes = cfg.get("scenes", [])
+    if not isinstance(scenes, list):
+        error("scenes bir liste olmalı.")
     for scene in scenes if isinstance(scenes, list) else []:
         if not isinstance(scene, dict) or not isinstance(scene.get("text"), str):
+            error("Her sahnede bir konuşma metni olmalı.")
             continue
-        n = len(words(scene["text"]))
+        tokens = words(scene["text"])
+        if not tokens:
+            error("Konuşma metni boş olamaz.")
+        if any(not re.search(r"\w", token) for token in tokens):
+            error("Tek başına noktalama işaretini kelimeye bitiştir; örneğin 'Bir, iki.' yaz.")
+        n = len(tokens)
         for field in ("emphasis", "pause_after"):
             values = scene.get(field, [])
             if not isinstance(values, list) or len(values) > n or any(type(v) is not int or not 1 <= v <= n for v in values):

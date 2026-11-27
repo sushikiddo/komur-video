@@ -13,3 +13,4 @@ assets/bg/
 .pytest_cache/
 .test-*/
 pytest-cache-files-*/
+.thumbnails/
