@@ -169,6 +169,13 @@ WORLDS: dict[str, World] = {}
 for _id in ORDER:
     WORLDS[_id] = importlib.import_module(f"worlds.{_id}").WORLD
 
+# Eski modüller ve sıraları aynı kalır; ek seçenekler tek, bağımsız modülde.
+from worlds.extra import EXTRA_WORLDS  # noqa: E402
+
+for _world in EXTRA_WORLDS:
+    ORDER.append(_world.id)
+    WORLDS[_world.id] = _world
+
 
 def get(world_id: str | None) -> World:
     """None -> gece; bilinmeyen kimlik KeyError."""

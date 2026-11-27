@@ -13,7 +13,7 @@ from pathlib import Path
 
 STATIC = Path(__file__).resolve().parent / "static"
 PORT = 8765
-MEDIA_TYPES = {".mp4": "video/mp4", ".png": "image/png", ".mp3": "audio/mpeg"}
+MEDIA_TYPES = {".mp4": "video/mp4", ".png": "image/png", ".mp3": "audio/mpeg", '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.webm':'video/webm', '.mov':'video/quicktime'}
 
 
 def _media_file(out_dir: Path, raw_name: str) -> Path | None:
@@ -67,6 +67,10 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self._send_file(Path(f))
             elif path.startswith(("/video/", "/cover/")):
                 self._send_media(path.split("/", 2)[2])
+            elif path.startswith('/asset/'):
+                file = _media_file(pipeline.root/'assets/support',path.split('/',2)[2])
+                if file is None: return self.send_error(404)
+                self._send_file(file)
             else:
                 self.send_error(404)
 
@@ -77,6 +81,18 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             port = self.server.server_address[1]
             if origin and origin not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
                 return self._json({"ok": False, "message": "İzin verilmeyen kaynak."}, 403)
+            path = urllib.parse.urlsplit(self.path).path
+            if path == '/api/assets':
+                if (self.headers.get('Content-Type') or '').split(';')[0].lower() != 'application/octet-stream':
+                    return self._json({'ok': False, 'message': 'Dosya bekleniyor.'},415)
+                try:
+                    n=int(self.headers.get('Content-Length') or 0)
+                    if not 0<n<=50*1024*1024: raise ValueError()
+                except ValueError:
+                    return self._json({'ok':False,'message':'Dosya en fazla 50 MB olmalı.'},413)
+                name=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('name',[''])[0]
+                res=pipeline.upload_media(name,self.rfile.read(n))
+                return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
             if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
                 return self._json({"ok": False, "message": "JSON bekleniyor."}, 415)
             path = urllib.parse.urlsplit(self.path).path
@@ -101,6 +117,18 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                     return self._json({"ok": False, "message": "Geçersiz senaryo."}, 400)
                 res = pipeline.save_draft(scenes)
                 return self._json(res, 409 if res.get("message") == "meşgul" else 400 if not res.get("ok") and res.get("message") else 200)
+            elif path == '/api/hook':
+                index = data.get('index')
+                if type(index) is not int:
+                    return self._json({'ok': False, 'message': 'Geçerli bir açılış seç.'}, 400)
+                res = pipeline.select_hook(index)
+                return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
+            elif path == '/api/measurements':
+                record = data.get('record')
+                if not isinstance(record, dict):
+                    return self._json({'ok': False, 'message': 'Geçerli bir ölçüm gönder.'}, 400)
+                res = pipeline.save_measurement(record)
+                return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
             elif path == "/api/open-folder":
                 from app import procs
 

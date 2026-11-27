@@ -22,6 +22,9 @@ import sfx
 import tones
 import speech_audio
 import voice_cache
+import supporting
+import blocking
+import storytelling
 import worlds
 
 ROOT = Path(__file__).resolve().parent
@@ -145,7 +148,7 @@ def build_preview(cfg, *, mode="final", start_scene=0, end_scene=None, new_take=
     import uuid
     if cfg.get("engine") != "elevenlabs":
         raise SystemExit("Ses önizlemesi yalnız ElevenLabs motorunda var.")
-    errors = narration.validate(cfg)
+    errors = narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0]
     if errors:
         raise ValueError("\n".join(errors))
     n = len(cfg.get("scenes", []))
@@ -220,7 +223,7 @@ def build_voice_whole(cfg, *, scratch=None, output=None, scenes_path=None, fresh
     Sahne ve altyazı zamanları sesin kendi kelime zamanlarından gelir."""
     scratch = scratch or TMP
     scratch.mkdir(parents=True, exist_ok=True)
-    errors = narration.validate(cfg)
+    errors = narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0]
     if errors:
         raise ValueError("\n".join(errors))
     full, mp3, wj = scratch / "full.txt", scratch / "full.mp3", scratch / "words.json"
@@ -630,6 +633,8 @@ def scene_html(s, world):
     head = f'<h1 class="head"{flow} data-layout-allow-overlap>{h1}{h2}</h1>'
     visual = visual_html(s) if layouts.has_card(s) else ""
     cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust") else ""
+    if s.get('support'):
+        cls += ' with-support'
     if lay == "yan":  # kart Kömür'ün karşı yanına kayar, kuyruğu Kömür'e doğru
         if layouts.komur_pos(s) in ("sag", "kose"):
             cls += " lay-yan-r"
@@ -643,7 +648,7 @@ def scene_html(s, world):
     burst = (bgart.art_html(s) if "_bgart" in s else "") + burst  # arka plan ikonları en arkada
     return f"""
     <section id="sc-{s['id']}" class="clip scene{cls}" data-start="{s['start']}" data-duration="{s['dur']}">
-      {burst}{body}
+      {burst}{supporting.markup(s)}{body}
     </section>"""
 
 
@@ -747,6 +752,8 @@ def scene_js(s, world, last=False):
         out = t + s["dur"] - 0.25
         for sel in (".head", ".card") if layouts.has_card(s) else (".head",):
             js.append(f'tl.to("{sid} {sel}", {{opacity: 0, y: -40, duration: 0.25, ease: "power2.in"}}, {out:.2f});')
+    if s.get('support'):
+        js.append(supporting.animation(s))
     return "\n      ".join(js)
 
 
@@ -757,7 +764,8 @@ def komur_js(cfg, total, subs):
     js = []
     # nefes / hafif sallanma
     reps = max(0, math.ceil(total / 3.4))
-    js.append(f'tl.to("#komur", {{y: -4, duration: 1.7, yoyo: true, repeat: {reps}, ease: "sine.inOut"}}, 0);')
+    if not any(s.get('blocking') for s in cfg['scenes']):
+        js.append(f'tl.to("#komur", {{y: -4, duration: 1.7, yoyo: true, repeat: {reps}, ease: "sine.inOut"}}, 0);')
     # göz kırpma
     js.append('tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 0);')
     t = rng.uniform(1.2, 2.8)
@@ -792,7 +800,9 @@ def komur_js(cfg, total, subs):
                 "heyecanli": 1.8, "gulerek": 1.3, "alayci": -1.4}.get(tone, 0)
         js.append(f'tl.to("#komur", {{rotate: {tilt}, transformOrigin: "50% 100%", duration: 0.35}}, {s["start"]:.3f});')
         js.append(f'tl.to("#pupils", {{x: {dx}, duration: 0.25}}, {s["start"]:.2f});')
-        if moving:  # sahne düzeni/konumu istenmiş: Kömür yeni yere kayar (gizli: kenardan çıkar, sonra girer)
+        if s.get('blocking'):
+            js.append(blocking.animation(s, i, first=i==0))
+        elif moving:  # sahne düzeni/konumu istenmiş: Kömür yeni yere kayar (gizli: kenardan çıkar, sonra girer)
             state = layouts.komur_state(s, state)
             cx, sc, flip = state
             props = f'x: {cx - layouts.KOMUR_W / 2:g}, scaleX: {flip * sc:g}, scaleY: {sc:g}, transformOrigin: "50% 100%"'
@@ -889,12 +899,15 @@ def build_html(cfg, total):
         css.append(VS_CSS)
     if any("_bgart" in s for s in sc):
         css.append(bgart.ART_CSS)
+    if any(s.get('support') for s in sc):
+        css.append(supporting.CSS)
     engine_css = "".join("\n      " + c for c in css)
     fx_js = worlds.transition_js(world.transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
     if fx_js:
         fx_js = "\n      " + fx_js
     page = TEMPLATE.format(
         title=html.escape(cfg["title"]), total=total, scenes=scenes, subs=sub_html,
+        root_class=' class="story-film"' if any(s.get('support') for s in sc) else '',
         komur=komur_svg(world), world_css=worlds.world_css(world) + engine_css, decor=world.decor,
         fx='\n      <div id="fx"></div>' if world.transition != "none" else "",
         scene_anims=scene_anims + fx_js, komur_anims=komur_js(cfg, total, subs) + "\n" + "\n".join(emphasis_js))
@@ -989,7 +1002,7 @@ TEMPLATE = """<!doctype html>
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="{total}" data-width="1080" data-height="1920">
+    <div id="root"{root_class} data-composition-id="main" data-start="0" data-duration="{total}" data-width="1080" data-height="1920">
       <div class="dots"></div>{decor}
       {scenes}
 {subs}{fx}
@@ -1056,6 +1069,9 @@ def render(cfg):
 def load_config(path):
     """scenes.json'u okur; görsel dünya geçersizse ses (ElevenLabs kredisi) üretilmeden durur."""
     cfg = json.loads(Path(path).read_text(encoding="utf-8"))
+    errors = narration.validate(cfg) + supporting.validate(cfg,root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0]
+    if errors:
+        raise ValueError('\n'.join(errors))
     try:
         worlds.get(cfg.get("world"))
     except (KeyError, TypeError):
@@ -1078,6 +1094,10 @@ if __name__ == "__main__":
         print(f"önizleme: {build_preview(load_config(args.preview), mode=args.preview_mode, start_scene=args.from_scene, end_scene=args.to_scene, new_take=args.new_take, scenes_path=Path(args.preview), preview_dir=args.preview_dir)}")
         sys.exit(0)
     cfg = load_config(ROOT / "scenes.json")
+    supporting.resolve(cfg,root=ROOT)
+    if any(s.get('support',{}).get('kind')=='catalog' for s in cfg['scenes']):
+        stored={**cfg,'scenes':[{k:v for k,v in s.items() if not k.startswith('_')} for s in cfg['scenes']]}
+        (ROOT/'scenes.json').write_text(json.dumps(stored,ensure_ascii=False,indent=2),encoding='utf-8')
     total = build_voice(cfg)
     bgart.ensure_icons(cfg)
     build_html(cfg, total)

@@ -311,6 +311,15 @@ def restore_secrets() -> bool:
 
 def commit_video(nn: int, title: str) -> str:
     targets = ["scenes.json", "index.html", "assets/voice.m4a"]
+    cfg_path=ROOT/'scenes.json'
+    if cfg_path.is_file():
+        import supporting
+        cfg=json.loads(cfg_path.read_text(encoding='utf-8'))
+        for scene in cfg.get('scenes',[]):
+            src=scene.get('support',{}).get('src')
+            if src:
+                supporting.media_path(src,ROOT)
+                if src not in targets:targets.append(src)
     subprocess.run(
         ["git", "add", "--"] + targets,
         cwd=ROOT,

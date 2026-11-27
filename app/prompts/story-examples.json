@@ -1,0 +1,44 @@
+[
+  {
+    "topic": "Somut olay ve karşılanan vaat",
+    "bad": "Yapay zekâ dünyayı değiştiriyor! Sonuna kadar izle, çok şaşıracaksın.",
+    "why": "Konu, mekanizma ve cevaplanacak soru belirsiz; izleyiciye sebepsiz vaat veriyor.",
+    "good": "Dosya açık ama cevap başka bir fonksiyonu anlatıyor. Peki açık olması, dosyanın bağlamda olduğu anlamına gelir mi? Bu açıklayıcı modelde dosya pencerenin içinde, bağlam sınırının dışında. İlgili dosyayı bağlama ekleyince sorunun hangi parçayı kastettiği netleşir. Açık dosya ile verilen bağlam aynı şey değil."
+  },
+  {
+    "topic": "Üç dürüst açılış alternatifi",
+    "bad": "Bu gizli komutla herkesten 10 kat hızlı kod yazacaksın.",
+    "why": "Ölçülmemiş hız sonucu ve belirsiz gizli yöntem iddiası var.",
+    "good": "Olay: 'Komut çalıştı, ama yanlış klasörde.' Soru: 'Terminal şu an hangi klasörde?' Tahmin: 'Aynı komut, iki klasör. Sonuç aynı mı?' Üçü aynı ana fikre açılır: çalıştırmadan önce çalışma dizinini kontrol et. Yalnız seçili açılış konuşulur."
+  },
+  {
+    "topic": "Sahte deney yerine etiketli mekanizma",
+    "bad": "Ben dün denedim, 3 saatlik işi 3 dakikada bitirdim. Ekranda %90 tasarruf yazsın.",
+    "why": "Deney kaydı ve ölçüm verilmedi; kişisel hikâye, süre ve grafik uyduruyor.",
+    "good": "Gerçek bir süre ölçümümüz yok. Akışı bir modelle gösterelim: istek, değişiklik, kontrol. Buradaki soru hız rekoru değil; kontrol adımının atlanıp atlanmadığı. Diyagram başlığı 'Açıklayıcı model', etiketler 'İSTEK', 'DEĞİŞİKLİK', 'KONTROL' olsun."
+  },
+  {
+    "topic": "Kelimede açılan görsel cevap",
+    "bad": "Arka plana belirsiz bir kod fotoğrafı koy. Cevabı sahnenin başında göster, sonra ne olduğunu sor.",
+    "why": "Görsel ilişkiyi açıklamıyor ve sorunun cevabını tahmin anından önce veriyor.",
+    "good": "Konuşma: 'Dosya açık, ama bağlamın dışında.' support: diagram, model: boundary, title: 'Açıklayıcı model', labels: ['DOSYA', 'BAĞLAM DIŞI'], alt: 'Dosya bağlam sınırının dışında kalıyor.', at_word: 1, reveal_word: 5. 'Dışında' kelimesinde dışarıda kalan dosya belirginleşsin."
+  },
+  {
+    "topic": "Anlamlı hareket ve karakter mizahı",
+    "bad": "Kömür tüm video sağ altta sabit dursun, her sahnede aynı zıplamayı yapsın ve Vay be desin.",
+    "why": "Tekrar hareketi ve ünlem kotası olayla bağ kurmuyor; görseli işaretlemiyor.",
+    "good": "Soruda blocking: sor; Kömür izleyiciye dönüp kısa bir tahmin alanı açsın. Sınır diyagramında blocking: goster, komur: sol; dosyaya bakıp yer açsın. Sonuçta blocking: tepki; yanlış klasöre küçük bir yan bakış mizah için yeterli. Yazıyı veya kanıtı kapatmasın."
+  },
+  {
+    "topic": "Kaynak ve sessiz anlaşılabilirlik",
+    "bad": "Uygulamaya benzeyen bir ekran çiz, gerçek test sonucu diye göster. Kaynağa Resmi belge yaz.",
+    "why": "Kaynak belirsiz ve sahte ekran kanıt olarak sunuluyor.",
+    "good": "Uygun gerçek yerel kayıt varsa assets altındaki var olan dosyayı kullan ve bilinen kaynağı credit alanında belirt. Kayıt yoksa title: 'Açıklayıcı model' olan flow diyagramı kur. Başlık 'YANLIŞ KLASÖR', etiketler 'KONUMU KONTROL ET' ve 'SONRA ÇALIŞTIR' ile ses kapalıyken de ana düşünce anlaşılsın."
+  },
+  {
+    "topic": "Ölçülü sonuç ve CTA",
+    "bad": "Bu açılış kesin viral olur. Takip et, beğen, kaydet ve yorumlara EVET yaz.",
+    "why": "Verisiz başarı iddiası var ve kapanış anlatılan soruyu cevaplamıyor.",
+    "good": "Aynı komutun başka klasörde farklı davranmasının nedeni artık görünür: çalışma dizini. Açılışa dönüş: 'Komut doğruydu; adres yanlıştı.' Gerçek ölçüm yoksa kancaların kazananı söylenmez. İstenirse tek konu sorusu: 'Sen komuttan önce konuma bakıyor musun?'"
+  }
+]

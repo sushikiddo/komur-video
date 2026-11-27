@@ -7,6 +7,7 @@ import re
 import check_scenes
 import layouts
 import tones
+import storytelling
 
 FIXED_KEYS = ("engine", "voice", "model", "cover_at", "gap")
 
@@ -197,7 +198,8 @@ def writer_prompt(idea: str, nn: int, previous: list[str], template: str,
             .replace("{fx}", _described(layouts.FX, layouts.FX_DESC))
             .replace("{cliches}", ", ".join(f"'{c}'" for c in check_scenes.CLICHES))
             .replace("{tones}", _tones_str())
-            .replace("{tags}", _inline_tags_str()))
+            .replace("{tags}", _inline_tags_str())
+            .replace("{storyguide}", storytelling.training_context()))
 
 
 def _inline_tags_str() -> str:
@@ -287,7 +289,7 @@ def auditor_prompt(warnings: list[str], template: str) -> str:
     Denetçi istemini yer tutucuları doldurarak oluşturur.
     """
     warn_str = "\n".join(str(w) for w in warnings) if isinstance(warnings, list) else str(warnings)
-    return template.replace("{warnings}", warn_str).replace("{tones}", ", ".join(tones.TONES)).replace("{tags}", _inline_tags_str())
+    return template.replace("{warnings}", warn_str).replace("{tones}", ", ".join(tones.TONES)).replace("{tags}", _inline_tags_str()).replace("{storyguide}", storytelling.training_context())
 
 
 def repair_prompt(errors: list[str], template: str) -> str:
@@ -295,4 +297,4 @@ def repair_prompt(errors: list[str], template: str) -> str:
     Onarım istemini yer tutucuları doldurarak oluşturur.
     """
     err_str = "\n".join(str(e) for e in errors) if isinstance(errors, list) else str(errors)
-    return template.replace("{errors}", err_str).replace("{tones}", ", ".join(tones.TONES)).replace("{tags}", _inline_tags_str())
+    return template.replace("{errors}", err_str).replace("{tones}", ", ".join(tones.TONES)).replace("{tags}", _inline_tags_str()).replace("{storyguide}", storytelling.training_context())

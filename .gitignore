@@ -14,3 +14,4 @@ assets/bg/
 .test-*/
 pytest-cache-files-*/
 .thumbnails/
+.engagement/

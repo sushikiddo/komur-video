@@ -76,6 +76,7 @@
     <select id="world"></select>
     <div id="musicField"></div>
     <div class="sub" id="styleName" style="margin:8px 0 0"></div>
+    <div id="storyFields"></div>
     <div id="post"></div>
 
     <div id="changesBox" class="hidden">
@@ -129,6 +130,16 @@
       <button id="btnFolder" class="ghost">Klasörü aç</button>
     </div>
   </section>
+  <section class="panel">
+    <details><summary>İzlenme ve açılış karşılaştırması</summary>
+      <p class="sub">Aynı platform, içerik ve ölçüm aralığındaki alternatifleri karşılaştır. Bilmediğin alanı boş bırak. Yeni toplamlar için mevcut kaydı güncelle.</p>
+      <label for="metricRecord">Kayıt</label><select id="metricRecord"><option value="">Yeni ölçüm</option></select>
+      <div id="metricFields"></div>
+      <button id="btnMetric" class="ghost" style="margin-top:12px">Ölçümü kaydet</button>
+      <div id="metricMessage" class="msg" role="status"></div>
+      <div id="metricSummary" style="overflow:auto;margin-top:12px"></div>
+    </details>
+  </section>
 </main>
 
 <script>
@@ -141,6 +152,8 @@ let edited = false;     // kullanıcı kaydetmeden değiştirdi mi
 let reviewKey = "";     // ekrana en son çizilen inceleme içeriği
 let fieldId = 0;
 let lexiconError = "";
+let uploading = false;
+let metricKey = "";
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : {
@@ -167,6 +180,80 @@ function field(label, value, onInput, rows) {
   el.addEventListener("input", () => { onInput(el.value); edited = true; updateButtons(); });
   wrap.appendChild(el);
   return wrap;
+}
+
+function selectField(label, options, value, change) {
+  const wrap = document.createElement('div');
+  const id = 'select-' + (++fieldId);
+  wrap.innerHTML = `<label for="${id}">${esc(label)}</label><select id="${id}">${options.map(([v,n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select>`;
+  const el = wrap.querySelector('select'); el.value = value || '';
+  el.onchange = () => {change(el.value); edited = true; updateButtons();};
+  return wrap;
+}
+
+function renderStory() {
+  const box=$('storyFields'); box.innerHTML='';
+  const series=(st.story_options||{}).series||{};
+  box.appendChild(selectField('Kömür serisi', [['','Seri seçilmedi'],...Object.entries(series).map(([id,s])=>[id,s.name])], (draft.story||{}).series, value=>{
+    if (!value) delete draft.story;
+    else { draft.story={series:value,takeaway:(draft.story||{}).takeaway||'',promise:(draft.story||{}).promise||'',payoff_scene:(draft.story||{}).payoff_scene||draft.scenes.at(-1)?.id};
+      draft.scenes.forEach((s,i)=>s.beat=s.beat||(i===0?'hook':i===draft.scenes.length-1?'callback':'proof')); }
+    renderStory(); renderScenes();
+  }));
+  if(draft.story) {
+    box.appendChild(field('İzleyicide kalacak tek fikir',draft.story.takeaway,v=>draft.story.takeaway=v));
+    box.appendChild(field('Açılışta verilen vaat / soru',draft.story.promise,v=>draft.story.promise=v));
+    box.appendChild(selectField('Vaadin karşılandığı sahne',draft.scenes.map(s=>[s.id,s.id]),draft.story.payoff_scene,v=>draft.story.payoff_scene=v));
+  }
+  (draft.hooks||[]).forEach((hook,index)=>{
+    const card=document.createElement('div');card.className='scene';
+    const name=document.createElement('strong');name.textContent=hook.label;card.appendChild(name);
+    card.appendChild(field('Açılış metni',hook.text,v=>hook.text=v,2));
+    const button=document.createElement('button');button.type='button';button.className='ghost hook-choice';
+    button.textContent=draft.hook_index===index?'Seçili açılışı uygula':'Bu açılışı kullan';
+    button.onclick=async()=>{ if(edited&&!(await save()))return; const res=await api('/api/hook',{index}); if(!res.ok){alert(res.message||(res.errors||[]).join('\n'));return;} edited=false;draftKey='';reviewKey='';await poll();};
+    card.appendChild(button);box.appendChild(card);
+  });
+}
+
+function supportFields(s) {
+  const details=document.createElement('details');details.style.marginTop='10px';
+  const summary=document.createElement('summary');summary.textContent='Anlatımı destekleyen görsel';details.appendChild(summary);
+  const body=document.createElement('div');details.appendChild(body);
+  function draw() {
+    body.innerHTML='';
+    body.appendChild(selectField('Görsel türü',[['','Yok'],['diagram','Açıklayıcı model'],['image','Fotoğraf / görsel'],['video','Video / ekran kaydı'],['catalog','Katalogdan nesne']],(s.support||{}).kind,value=>{
+      if(!value)delete s.support;
+      else s.support={kind:value,alt:(s.head||[]).join(' '),...(value==='diagram'?{model:'boundary',labels:['Görünen','Ötesi']}:{})};
+      draw();
+    }));
+    const a=s.support;if(!a)return;
+    body.appendChild(field('Görselin anlattığı şey',a.alt,v=>a.alt=v));
+    body.appendChild(field('Kısa görsel başlığı',a.title,v=>{if(v.trim())a.title=v;else delete a.title;}));
+    if(a.kind==='diagram') {
+      const names={journey:'Yolculuk',boundary:'Sınır ve ötesi',expansion:'Genişleme',flow:'İşlem / neden-sonuç',comparison:'Karşılaştırma',cycle:'Döngü'};
+      body.appendChild(selectField('Model',(st.story_options?.models||Object.keys(names)).map(v=>[v,names[v]||v]),a.model,v=>{a.model=v;}));
+      body.appendChild(field('Model etiketleri (2–4 satır)',(a.labels||[]).join('\n'),v=>a.labels=v.split('\n').map(x=>x.trim()).filter(Boolean),3));
+    } else if(a.kind==='catalog') {
+      body.appendChild(field('İngilizce nesne araması',a.query,v=>a.query=v));
+    } else {
+      const label=document.createElement('label');label.textContent='Görsel veya kısa video seç (en fazla 50 MB)';
+      const input=document.createElement('input');input.type='file';input.id='upload-'+(++fieldId);label.htmlFor=input.id;
+      input.accept=a.kind==='image'?'.png,.jpg,.jpeg,.webp':'.mp4,.webm,.mov';
+      const message=document.createElement('div');message.className='sub';message.textContent=a.src?'Dosya seçili: '+a.src.split('/').at(-1):'Henüz dosya seçilmedi.';
+      input.onchange=async()=>{const file=input.files[0];if(!file)return;if(file.size>50*1024*1024){alert('En fazla 50 MB seç.');return;}
+        uploading=true;input.disabled=true;updateButtons();message.textContent='Dosya hazırlanıyor…';
+        try{const response=await fetch('/api/assets?name='+encodeURIComponent(file.name),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});const result=await response.json();
+          if(!result.ok)throw new Error(result.message);if(s.support===a){a.src=result.src;edited=true;message.textContent=file.name+' hazır.';}}
+        catch(e){message.textContent=e.message;}finally{uploading=false;input.disabled=false;updateButtons();}};
+      body.append(label,input,message);
+      body.appendChild(field('Kaynak / kullanım kredisi',a.credit,v=>a.credit=v));
+    }
+    for(const [key,label] of [['at_word','Görselin geldiği kelime numarası'],['reveal_word','Cevabın açıldığı kelime numarası']]) {
+      body.appendChild(field(label+' (isteğe bağlı)',a[key],v=>{if(v.trim())a[key]=Number(v);else delete a[key];}));
+    }
+  }
+  draw();return details;
 }
 
 // Sahnenin ses tonu: Eleven v4'e giden duygu etiketi (ekranda görünmez)
@@ -229,6 +316,9 @@ function renderScenes() {
     }
     card.appendChild(field("Konuşma metni", s.text, v => { s.text = v; s.say = v; updateTokenHelp(); }, 3));
     card.appendChild(toneSelect(s));
+    const stageNames={anlat:'Anlatırken gezin',goster:'Görseli göster / yanına geç',sor:'İzleyiciye yaklaş ve sor',tepki:'Geri çekil / tepki ver',yaklas:'Vurguda yaklaş',gec:'Diğer yana geç'};
+    card.appendChild(selectField('Kömür hareketi',[['','Önceki yerleşim'],...Object.entries(stageNames)],s.blocking,v=>{if(v)s.blocking=v;else delete s.blocking;}));
+    if(draft.story)card.appendChild(selectField('Hikâyedeki görevi',(st.story_options?.beats||[]).map(v=>[v,({hook:'Açılış',question:'Tahmin / soru',tension:'Merak / gerilim',proof:'Kanıt / model',reveal:'Açıklama',payoff:'Sonuç',callback:'Açılışa dönüş'})[v]]),s.beat,v=>s.beat=v));
     const tokenHelp = document.createElement("div");
     tokenHelp.className = "sub";
     function updateTokenHelp() {
@@ -243,6 +333,7 @@ function renderScenes() {
       }));
     }
     card.appendChild(bgField(s));
+    card.appendChild(supportFields(s));
     box.appendChild(card);
   });
 }
@@ -335,6 +426,7 @@ function renderReview() {
   $("world").onchange = () => { draft.world = $("world").value || undefined; edited = true; updateButtons(); };
 
   renderMusic();
+  renderStory();
 
   // Anlatım tarzı yalnız okunur; değiştirmek için "Tekrar yaz"
   const sty = (st.styles || []).find(x => x.id === draft.style);
@@ -365,7 +457,7 @@ function renderReview() {
 }
 
 function updateButtons() {
-  const busy = st && (BUSY.includes(st.state) || (st.preview || {}).state === "running");
+  const busy = uploading || st && (BUSY.includes(st.state) || (st.preview || {}).state === "running");
   const hasErrors = st && (st.errors || []).length > 0;
   $("btnWrite").disabled = busy;
   $("btnSave").disabled = busy || !draft;
@@ -376,6 +468,8 @@ function updateButtons() {
   $("btnPreview").disabled = busy || !draft || st.state !== "ready" || pv.state === "running";
   $("btnNewTake").disabled = $("btnPreview").disabled;
   $("voiceTake").disabled = busy;
+  $('btnMetric').disabled=busy;
+  document.querySelectorAll('.hook-choice').forEach(b=>b.disabled=busy);
 }
 
 function showPreview() {
@@ -446,7 +540,29 @@ function showStatus() {
     $("result").classList.add("hidden");
   }
   showPreview();
+  renderMeasurements();
   updateButtons();
+}
+
+const metricLabels={slug:'Video kodu',test_id:'Karşılaştırma grubu',variant:'Açılış / alternatif adı',views:'İzlenme',viewed_3s:'En az 3 saniye izleme',completions:'Tamamlama',avg_watch_seconds:'Ortalama izlenme (sn)',duration_seconds:'Video süresi (sn)',shares:'Paylaşım',saves:'Kaydetme'};
+function metricForm(record={}) {
+  const box=$('metricFields');box.innerHTML='';
+  const platform=document.createElement('div');platform.innerHTML='<label for="metric-platform">Platform</label><select id="metric-platform"><option value="youtube">YouTube</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select>';box.appendChild(platform);$('metric-platform').value=record.platform||'instagram';
+  for(const [key,label] of Object.entries(metricLabels)){
+    const wrap=document.createElement('div');const id='metric-'+key;wrap.innerHTML=`<label for="${id}">${esc(label)}</label><input id="${id}">`;
+    const input=wrap.querySelector('input');input.value=record[key]??'';
+    if(!['slug','test_id','variant'].includes(key)){input.type='number';input.min='0';input.step=key.includes('seconds')?'0.1':'1';}
+    box.appendChild(wrap);
+  }
+}
+function renderMeasurements(){
+  const data=st.engagement||{};const key=JSON.stringify(data);if(key===metricKey)return;metricKey=key;
+  const old=$('metricRecord').value;
+  $('metricRecord').innerHTML='<option value="">Yeni ölçüm</option>'+(data.records||[]).map(r=>`<option value="${esc(r.id)}">${esc(r.platform+' · '+r.test_id+' · '+r.variant)}</option>`).join('');
+  $('metricRecord').value=old;
+  $('metricMessage').textContent=data.error||'';
+  const pct=v=>v==null?'—':(v*100).toFixed(1)+'%';
+  $('metricSummary').innerHTML='<table style="width:100%;text-align:left;border-spacing:8px"><thead><tr><th>Platform / grup / alternatif</th><th>İzlenme</th><th>3 sn</th><th>Tamamlama</th><th>Ort. sn</th><th>Paylaşım</th><th>Kaydetme</th></tr></thead><tbody>'+(data.summary||[]).map(r=>`<tr><td>${esc(r.platform+' / '+r.test_id+' / '+r.variant)}</td><td>${r.views}</td><td>${pct(r.viewed_3s_rate)}</td><td>${pct(r.completion_rate)}</td><td>${r.avg_watch_seconds==null?'—':r.avg_watch_seconds.toFixed(1)}</td><td>${pct(r.share_rate)}</td><td>${pct(r.save_rate)}</td></tr>`).join('')+'</tbody></table>';
 }
 
 async function poll() {
@@ -510,6 +626,14 @@ $("btnRender").onclick = async () => {
 };
 
 $("btnFolder").onclick = () => api("/api/open-folder", {});
+$('metricRecord').onchange=()=>metricForm((st.engagement?.records||[]).find(r=>r.id===$('metricRecord').value)||{});
+$('btnMetric').onclick=async()=>{
+  const record={platform:$('metric-platform').value};if($('metricRecord').value)record.id=$('metricRecord').value;
+  for(const key of Object.keys(metricLabels)){const v=$('metric-'+key).value.trim();if(v)record[key]=['slug','test_id','variant'].includes(key)?v:Number(v);}
+  const res=await api('/api/measurements',{record});if(!res.ok){$('metricMessage').textContent=res.message;return;}
+  metricKey='';await poll();$('metricRecord').value=res.record.id;$('metricMessage').textContent='Ölçüm kaydedildi.';
+};
+metricForm();
 
 poll();
 setInterval(poll, 2000);

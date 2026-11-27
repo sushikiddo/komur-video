@@ -491,6 +491,14 @@ def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=(
     errors.extend(validate_root(data))
     import narration
     errors.extend(narration.validate(data))
+    import supporting
+    import blocking
+    import storytelling
+    errors.extend(supporting.validate(data))
+    errors.extend(blocking.validate(data))
+    story_errors, story_warnings = storytelling.validate(data)
+    errors.extend(story_errors)
+    warnings.extend(story_warnings)
     if isinstance(data, dict):
         warnings.extend(narration.editorial_warnings(data))
 

@@ -19,6 +19,11 @@ import worlds
 import build
 import narration
 import voice_cache
+import storytelling
+import supporting
+import blocking
+import engagement
+import media_store
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
 
@@ -211,6 +216,9 @@ class Pipeline:
         st["styles"] = [{"id": x.id, "name": x.name} for x in styles.STYLES.values()]
         st["tones"] = [{"id": t, "tag": tones.TONES[t], "desc": tones.TONE_DESC[t]} for t in tones.TONES]
         st["dirty_scenes"] = self.check_dirty_scenes()
+        st['story_options'] = {'series': storytelling.SERIES, 'beats': storytelling.BEATS,
+                               'kinds': supporting.KINDS, 'models': supporting.MODELS, 'blocking': blocking.MODES}
+        st['engagement'] = self.measurements()
         draft = st.get("draft")
         if isinstance(draft, dict) and not narration.validate(draft) and draft.get("engine") == "elevenlabs":
             st["preview"]["takes"] = voice_cache.list_takes(self.root / ".voice-cache", build.voice_request(draft))
@@ -253,28 +261,73 @@ class Pipeline:
         if not self.lock.acquire(blocking=False):
             return {"ok": False, "message": "meşgul"}
         try:
-            committed = self.read_committed()
-            fixed = core.apply_fixed(scenes, committed)
-            synced = core.sync_say(fixed)
-            delivery_errors = narration.validate(synced)
-            if delivery_errors:
-                return {"ok": False, "errors": delivery_errors, "warnings": [], "message": "Anlatım ayarlarını düzelt."}
-            old = self._status.get("draft")
-            try:
-                if isinstance(old, dict) and build.voice_request(old) != build.voice_request(synced):
-                    synced.pop("voice_take", None)
-            except (KeyError, TypeError):
-                synced.pop("voice_take", None)  # structural check below reports malformed scenes
-            draft_path = self.draft_dir / "scenes.json"
-            draft_path.parent.mkdir(parents=True, exist_ok=True)
-            draft_path.write_text(json.dumps(synced, ensure_ascii=False, indent=2), encoding="utf-8")
+            return self._save_draft_locked(scenes)
+        finally:
+            self.lock.release()
 
-            check_res = self._check(draft_path)
-            self._status["draft"] = synced
-            self._status["errors"] = check_res.get("errors", [])
-            self._status["warnings"] = check_res.get("warnings", [])
-            self._status["preview"] = {"state": "idle", "message": "", "version": self._status["preview"]["version"]}
-            return check_res
+    def _save_draft_locked(self, scenes: dict) -> dict:
+        committed = self.read_committed()
+        fixed = core.apply_fixed(scenes, committed)
+        synced = core.sync_say(fixed)
+        delivery_errors = narration.validate(synced) + supporting.validate(synced, root=self.root) + blocking.validate(synced) + storytelling.validate(synced)[0]
+        if delivery_errors:
+            return {"ok": False, "errors": delivery_errors, "warnings": [], "message": "Anlatım ayarlarını düzelt."}
+        old = self._status.get("draft")
+        try:
+            if isinstance(old, dict) and build.voice_request(old) != build.voice_request(synced):
+                synced.pop("voice_take", None)
+        except (KeyError, TypeError):
+            synced.pop("voice_take", None)  # structural check below reports malformed scenes
+        draft_path = self.draft_dir / "scenes.json"
+        draft_path.parent.mkdir(parents=True, exist_ok=True)
+        draft_path.write_text(json.dumps(synced, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        check_res = self._check(draft_path)
+        self._status["draft"] = synced
+        self._status["errors"] = check_res.get("errors", [])
+        self._status["warnings"] = check_res.get("warnings", [])
+        self._status["preview"] = {"state": "idle", "message": "", "version": self._status["preview"]["version"]}
+        return check_res
+
+    def select_hook(self, index: int) -> dict:
+        if not self.lock.acquire(blocking=False):
+            return {'ok': False, 'message': 'meşgul'}
+        try:
+            path = self.draft_dir / 'scenes.json'
+            if not path.is_file():
+                return {'ok': False, 'message': 'Önce bir senaryo hazırla.'}
+            cfg = json.loads(path.read_text(encoding='utf-8'))
+            return self._save_draft_locked(storytelling.choose_hook(cfg, index))
+        except (ValueError, IndexError, TypeError) as exc:
+            return {'ok': False, 'message': str(exc)}
+        finally:
+            self.lock.release()
+
+    def measurements(self) -> dict:
+        try:
+            records = engagement.read_records(self.root / '.engagement' / 'metrics.json')
+            return {'records': records, 'summary': engagement.summarize(records), 'error': ''}
+        except (ValueError, OSError) as exc:
+            return {'records': [], 'summary': [], 'error': str(exc)}
+
+    def save_measurement(self, record: dict) -> dict:
+        if not self.lock.acquire(blocking=False):
+            return {'ok': False, 'message': 'meşgul'}
+        try:
+            saved = engagement.save_record(self.root / '.engagement' / 'metrics.json', record)
+            return {'ok': True, 'record': saved}
+        except (ValueError, OSError) as exc:
+            return {'ok': False, 'message': str(exc)}
+        finally:
+            self.lock.release()
+
+    def upload_media(self, name: str, data: bytes) -> dict:
+        if not self.lock.acquire(blocking=False):
+            return {'ok': False, 'message': 'meşgul'}
+        try:
+            return {'ok': True, 'src': media_store.import_media(self.root, name, data)}
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            return {'ok': False, 'message': str(exc)}
         finally:
             self.lock.release()
 
@@ -346,6 +399,9 @@ class Pipeline:
 
         writer_template = (self.prompts_dir / "writer.txt").read_text(encoding="utf-8")
         full_writer_prompt = core.writer_prompt(idea, nn, previous, writer_template, allowed, allowed_styles)
+        measured = self.measurements()
+        if measured['records']:
+            full_writer_prompt += '\n\n' + engagement.training_summary(measured['records'])
 
         self.draft_dir.mkdir(parents=True, exist_ok=True)
         task_path = self.draft_dir / "task.md"
