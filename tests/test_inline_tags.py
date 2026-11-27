@@ -112,3 +112,18 @@ def test_pause_plan_period_uses_general_limit_and_override():
     words = [w("a.", 0, 1), w("b", 2.0, 3)]
     assert len(build.plan_pause_cuts(words, 0.65)) == 1
     assert build.plan_pause_cuts(words, 1.5) == []
+
+
+# ---- istemler: izinli satır içi etiketler tek kaynaktan ----
+
+def test_prompts_fill_inline_tags_placeholder():
+    from app import core
+    tpl_dir = PROJECT_ROOT / "app" / "prompts"
+    allowed = ", ".join(f"[{t}]" for t in tones.INLINE_TAGS)
+    w = core.writer_prompt("fikir", 12, [], (tpl_dir / "writer.txt").read_text(encoding="utf-8"))
+    a = core.auditor_prompt([], (tpl_dir / "auditor.txt").read_text(encoding="utf-8"))
+    r = core.repair_prompt([], (tpl_dir / "repair.txt").read_text(encoding="utf-8"))
+    for name, out in (("writer", w), ("auditor", a), ("repair", r)):
+        assert allowed in out, name
+        assert "{tags}" not in out, name
+    assert "Vay be" in w and "[sighs]" in w  # konuşma dili ve etiket yönergesi
