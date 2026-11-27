@@ -1,71 +1,78 @@
 {
-  "title": "Uzayın sonunda bir duvar mı var?",
-  "slug": "12-hikayeli-komur",
+  "title": "Paralel Evrendeki Halin Ne Yapıyor?",
+  "slug": "13-paralel-evrendeki-halin",
   "engine": "elevenlabs",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "model": "eleven_v4",
-  "world": "muze",
+  "cover_at": 2.6,
+  "max_pause": 0.35,
+  "gap": 0.08,
+  "world": "vaporwave",
   "style": "klasik",
+  "music": {
+    "mood": "ambient cosmic synth",
+    "id": "e3316a67a1dc40b383863de83dbe207e",
+    "name": "Astral Generated Music: e3316a67"
+  },
   "story": {
     "series": "bir-soru",
-    "takeaway": "Gözlemlenebilir evrenin sınırı uzayın fiziksel kenarı değil, ışığın bize ulaşabildiği mesafedir.",
-    "promise": "Roketle uzayın derinliklerine uçtuğumuzda fiziksel bir duvara ulaşıp ulaşamayacağımızı açıklamak.",
+    "takeaway": "Kuantum fiziğindeki çoklu dünyalar yorumu, her olasılığın ayrı dallarda sürdüğünü öne sürer; ancak bu fikir henüz kanıtlanmış değildir.",
+    "promise": "Şu an farklı bir hayat yaşayan diğer halinin gerçekten var olup olamayacağını açıklamak.",
     "payoff_scene": "cevap"
   },
   "hooks": [
     {
-      "label": "Roketle uçuş çelişkisi",
+      "label": "Karar anı ayrımı",
       "head": [
-        "ROKETE BİNDİN",
-        "DUVARA ÇARPAR MISIN?"
+        "PARALEL EVRENDE",
+        "ŞU AN NE YAPIYORSUN?"
       ],
-      "text": "Bir rokete bindin. Dümdüz gidiyorsun. Sence bir yerde uzayın bittiği bir duvara çarpar mısın?"
+      "text": "Şu an başka bir evrende, bambaşka bir hayat yaşayan bir kopyan olabilir mi?"
     },
     {
-      "label": "Evrenin kenarı sorusu",
+      "label": "Vazgeçilen seçim sorusu",
       "head": [
-        "UZAYIN BİTTİĞİ",
-        "BİR YER VAR MI?"
+        "SEÇMEDİĞİN O YOL",
+        "BAŞKA YERDE YAŞIYOR MU?"
       ],
-      "text": "Evrenin en uç noktasına doğru uçtuğunda, uzay aniden bitip arkasında bir sınır bırakır mı?"
+      "text": "Geçmişte vazgeçtiğin o büyük karar, başka bir evrende gerçeğe dönüşmüş olabilir mi?"
     },
     {
-      "label": "Duvar arama tahmini",
+      "label": "Ayrılan olasılık tahmini",
       "head": [
-        "UZAYIN SONUNDA",
-        "NE BEKLİYOR?"
+        "FARKLI BİR SEN",
+        "GERÇEKTEN VAR MI?"
       ],
-      "text": "Diyelim ki roketimiz milyarlarca yıl durmadan gitti. Karşımıza bir tuğla duvar çıkar mı dersin?"
+      "text": "Sabah çalar saati ertelemeyen diğer halin, şu an nerede ne yapıyor dersin?"
     }
   ],
-  "hook_index": 0,
+  "hook_index": 1,
   "post": {
-    "title": "Roketle Uzayın Duvarına Çarpar mısın? Gözlemlenebilir Evren Sınırı",
-    "description": "Gözlemlenebilir evrenin sınırı fiziksel bir duvar değil, ışığın bize ulaşabildiği mesafedir. Bir roketle o sınıra gitsek neyle karşılaşırız?",
+    "title": "Paralel Evrendeki Halin Şu An Ne Yapıyor Olabilir? Çoklu Dünyalar",
+    "description": "Kuantum fiziğindeki çoklu dünyalar yorumu, olasılıkların ayrı dallarda sürdüğünü öne sürer. Henüz kanıtlanmamış bu yoruma göre başka bir halin olabilir mi?",
     "tags": {
       "youtube": [
-        "#Uzay",
-        "#Evren",
-        "#Bilim",
+        "#ParalelEvren",
+        "#Kuantum",
+        "#Fizik",
         "#Shorts"
       ],
       "tiktok": [
-        "#uzay",
+        "#paralelevren",
+        "#kuantum",
         "#bilim",
-        "#evren",
-        "#astronomi",
+        "#cokludunyalar",
         "#komur"
       ],
       "instagram": [
-        "#uzay",
-        "#evren",
-        "#bilim",
-        "#astronomi",
-        "#space",
-        "#universe",
+        "#paralelevren",
+        "#kuantum",
         "#fizik",
-        "#komur",
-        "#kozmos"
+        "#bilim",
+        "#multiverse",
+        "#quantum",
+        "#evren",
+        "#komur"
       ]
     }
   },
@@ -75,63 +82,67 @@
       "beat": "hook",
       "layout": "kart",
       "visual": "none",
-      "ask": "Roketle uçsak bir duvara çarpar mıyız?",
-      "note": "Uzayın sonu var mı?",
+      "ask": "Başka bir evrende kopyan var mı?",
+      "note": "Ayrılan olasılık dalları",
       "komur": "orta",
       "blocking": "sor",
       "fx": [],
       "head": [
-        "ROKETE BİNDİN",
-        "DUVARA ÇARPAR MISIN?"
+        "SEÇMEDİĞİN O YOL",
+        "BAŞKA YERDE YAŞIYOR MU?"
       ],
-      "text": "Bir rokete bindin. Dümdüz gidiyorsun. Sence bir yerde uzayın bittiği bir duvara çarpar mısın?",
-      "say": "Bir rokete bindin. Dümdüz gidiyorsun. Sence bir yerde uzayın bittiği bir duvara çarpar mısın?",
+      "text": "Geçmişte vazgeçtiğin o büyük karar, başka bir evrende gerçeğe dönüşmüş olabilir mi?",
+      "say": "Geçmişte vazgeçtiğin o büyük karar, başka bir evrende gerçeğe dönüşmüş olabilir mi?",
       "tone": "merakli",
+      "bg": "mirror",
       "support": {
-        "kind": "catalog",
-        "query": "rocket",
-        "alt": "Yolculuğun başındaki roket",
+        "kind": "diagram",
+        "model": "journey",
+        "title": "Açıklayıcı model",
+        "labels": [
+          "BİR SEÇİM",
+          "İKİ AYRI YOL"
+        ],
+        "alt": "Seçim anında iki farklı yöne ayrılan olasılık yolları.",
         "at_word": 2,
-        "src": "assets/support/7068c1e7ebee1a78c8aa83f2.png",
-        "resolved_query": "rocket",
-        "credit": "HeyGen ikon kataloğu"
-      },
-      "emphasis": [],
-      "_support_src": "assets/support/7068c1e7ebee1a78c8aa83f2.png"
+        "reveal_word": 8
+      }
     },
     {
       "id": "tahmin",
       "beat": "question",
       "layout": "yan",
-      "visual": "none",
+      "visual": "vs",
       "a": {
-        "label": "HAYAL",
-        "text": "Uzayın sonunda tuğladan bir duvar var."
+        "label": "BURADA",
+        "text": "Şu an bu ekrana bakıyorsun."
       },
       "b": {
-        "label": "SORU",
-        "text": "Peki duvarın ötesinde ne duruyor?"
+        "label": "ORADA",
+        "text": "Sahilde resim yapıyor olabilirsin."
       },
       "komur": "sol",
       "blocking": "tepki",
       "fx": [],
       "head": [
-        "DUVAR VARSA",
-        "ARKASINDA NE VAR?"
+        "SEÇTİĞİN YOL",
+        "SEÇMEDİĞİN HAYAT"
       ],
-      "text": "Duvar varsa, arkasında ne var? İşte tuhaflık burada. Belki de sınır sandığımız şey, bir duvar değildir.",
-      "say": "Duvar varsa, arkasında ne var? İşte tuhaflık burada. Belki de sınır sandığımız şey, bir duvar değildir.",
-      "tone": "merakli",
+      "text": "Belki orada bambaşka bir meslek seçtin. Sabah uyanıp hayalini kurduğun o şehre taşındın.",
+      "say": "Belki orada bambaşka bir meslek seçtin. Sabah uyanıp hayalini kurduğun o şehre taşındın.",
+      "tone": "gizemli",
+      "bg": "compass",
       "support": {
         "kind": "diagram",
         "model": "comparison",
+        "title": "Açıklayıcı model",
         "labels": [
-          "DUVAR VARSAYIMI",
-          "YA BİR KENAR YOKSA?"
+          "SEÇİLEN YOL",
+          "DİĞER SEÇENEK"
         ],
-        "alt": "Fiziksel duvar varsayımı ile arkasındaki uzay mantığının karşılaştırması.",
-        "at_word": 1,
-        "reveal_word": 8
+        "alt": "Yaşanan hayat ile seçilmeyen ihtimalin yan yana karşılaştırması.",
+        "at_word": 2,
+        "reveal_word": 7
       },
       "emphasis": []
     },
@@ -140,28 +151,30 @@
       "beat": "tension",
       "layout": "kart",
       "visual": "none",
-      "ask": "Gözlemlenebilir sınır bir kenar mı?",
-      "note": "Yaklaşık 93 milyar ışık yılı çap",
+      "ask": "Bu sadece bir hayal mi?",
+      "note": "Fizikte tartışılan bir kuantum yorumu",
       "komur": "sag",
       "blocking": "yaklas",
       "fx": [],
       "head": [
-        "GÖREBİLDİĞİMİZ",
-        "BÖLGENİN SINIRI"
+        "BİLİMKURGU MU",
+        "GERÇEK FİZİK Mİ?"
       ],
-      "text": "Görebildiğimiz evrenin bir sınırı var. Ama bu sınır, ışığın bize ulaşabildiği bölgeyi tarif ediyor.",
-      "say": "Görebildiğimiz evrenin bir sınırı var. Ama bu sınır, ışığın bize ulaşabildiği bölgeyi tarif ediyor.",
+      "text": "Kulağa bilimkurgu gibi geliyor. Ama kuantum fiziğinde buna benzeyen bir fikir var: çoklu dünyalar yorumu.",
+      "say": "Kulağa bilimkurgu gibi geliyor. Ama kuantum fiziğinde buna benzeyen bir fikir var: çoklu dünyalar yorumu.",
       "tone": "ciddi",
+      "bg": "atom",
       "support": {
         "kind": "diagram",
         "model": "boundary",
+        "title": "Açıklayıcı model",
         "labels": [
-          "GÖREBİLDİĞİMİZ",
-          "HENÜZ GÖREMEDİĞİMİZ"
+          "BİZİM EVREN",
+          "DİĞER DALLAR"
         ],
-        "alt": "Gözlemlenebilir evrenin ışık sınırı modeli.",
-        "at_word": 1,
-        "reveal_word": 8
+        "alt": "Evrenin kendi sınırları içinde diğer olasılık dallarıyla ilişkisi.",
+        "at_word": 3,
+        "reveal_word": 13
       },
       "emphasis": []
     },
@@ -170,34 +183,30 @@
       "beat": "reveal",
       "layout": "kart",
       "visual": "none",
-      "a": {
-        "label": "GÖZLEM",
-        "text": "Işığın bize ulaşabildiği menzil."
-      },
-      "b": {
-        "label": "GERÇEK",
-        "text": "Uzay orada da kesintisiz sürüyor."
-      },
+      "ask": "Her karar bir evren mi açar?",
+      "note": "Kuantum olasılıkları tek sonuca inmez",
       "komur": "sol",
       "blocking": "goster",
       "fx": [],
       "head": [
-        "DUVAR DEĞİL",
-        "GÖRÜŞ SINIRI"
+        "HER OLASILIK",
+        "AYRI BİR DAL"
       ],
-      "text": "Yani roketin çarpacağı fiziksel bir duvar yok. Bu bir görüş sınırı. Ötesini doğrudan göremiyoruz.",
-      "say": "Yani roketin çarpacağı fiziksel bir duvar yok. Bu bir görüş sınırı. Ötesini doğrudan göremiyoruz.",
-      "tone": "sakin",
+      "text": "Bu yoruma göre kuantum olasılıkları tek sonuca inmez; her ihtimal ayrı bir dalda sürer. Ama bu fikir henüz deneyle kanıtlanmış değil.",
+      "say": "Bu yoruma göre kuantum olasılıkları tek sonuca inmez; her ihtimal ayrı bir dalda sürer. Ama bu fikir henüz deneyle kanıtlanmış değil.",
+      "tone": "merakli",
+      "bg": "split path",
       "support": {
         "kind": "diagram",
-        "model": "boundary",
+        "model": "flow",
+        "title": "Açıklayıcı model",
         "labels": [
-          "GÖRÜŞ SINIRI",
-          "FİZİKSEL DUVAR DEĞİL"
+          "KUANTUM OLAYI",
+          "AYRI DALLAR"
         ],
-        "alt": "Gözlem ufkunun ötesine doğru devam eden evren modeli.",
-        "at_word": 1,
-        "reveal_word": 8
+        "alt": "Kuantum olasılığından ayrılan iki bağımsız evren dalı.",
+        "at_word": 4,
+        "reveal_word": 13
       },
       "emphasis": []
     },
@@ -206,28 +215,30 @@
       "beat": "proof",
       "layout": "kart",
       "visual": "none",
-      "ask": "Evren sonlu mu sonsuz mu?",
-      "note": "Bilim henüz kesin cevabı bilmiyor",
+      "ask": "Diğer kopyana ulaşabilir misin?",
+      "note": "Dallar arasında temas mümkün değil",
       "komur": "sag",
       "blocking": "goster",
       "fx": [],
       "head": [
-        "UZAY",
-        "GENİŞLİYOR"
+        "DALLAR AYRILDI",
+        "TEMAS YOK"
       ],
-      "text": "Üstelik uzay genişliyor. Çok uzak bazı yerlere bugün yola çıksak bile ulaşamayız. Evrenin tamamı sonsuz mu? Henüz bilmiyoruz.",
-      "say": "Üstelik uzay genişliyor. Çok uzak bazı yerlere bugün yola çıksak bile ulaşamayız. Evrenin tamamı sonsuz mu? Henüz bilmiyoruz.",
-      "tone": "merakli",
+      "text": "Yorum doğruysa bile, ayrılan bu dallar birbirinden tamamen kopuktur. Arada hiçbir geçiş ya da temas yoktur.",
+      "say": "Yorum doğruysa bile, ayrılan bu dallar birbirinden tamamen kopuktur. Arada hiçbir geçiş ya da temas yoktur.",
+      "tone": "sakin",
+      "bg": "door",
       "support": {
         "kind": "diagram",
         "model": "expansion",
+        "title": "Açıklayıcı model",
         "labels": [
-          "ŞİMDİ",
-          "MESAFELER BÜYÜYOR"
+          "BİZİM YOL",
+          "TEMAS EDEMEYEN DAL"
         ],
-        "alt": "Sınır noktasına gidildiğinde yeni bir gözlem ufkunun oluştuğunu gösteren akış modeli.",
-        "at_word": 1,
-        "reveal_word": 3
+        "alt": "Genişleyen ve birbirine dokunamayan paralel dallar.",
+        "at_word": 4,
+        "reveal_word": 9
       },
       "emphasis": []
     },
@@ -240,18 +251,16 @@
       "blocking": "anlat",
       "fx": [],
       "head": [
-        "BAŞTAKİ ROKET",
-        "DUVARI BULAMADI"
+        "DİĞER SENİ",
+        "MERAK EDİYOR MUSUN?"
       ],
-      "text": "Baştaki rokete dönelim. Aradığımız duvar, görüş sınırı çıktı. Sınır sandığımız şey bazen baktığımız yerle ilgilidir.",
-      "say": "Baştaki rokete dönelim. Aradığımız duvar, görüş sınırı çıktı. Sınır sandığımız şey bazen baktığımız yerle ilgilidir.",
-      "tone": "sakin",
+      "text": "Diğer sen şu an ne yapıyor bilemeyiz. Ama seçtiğin bu yolda hayat devam ediyor. Sence öteki halin ne yapardı?",
+      "say": "Diğer sen şu an ne yapıyor bilemeyiz. Ama seçtiğin bu yolda hayat devam ediyor. Sence öteki halin ne yapardı?",
+      "tone": "merakli",
+      "bg": "signpost",
       "emphasis": []
     }
   ],
-  "cover_at": 2.6,
-  "gap": 0.08,
-  "max_pause": 0.65,
   "voice_settings": {
     "stability": 0.5,
     "similarity_boost": 0.75
