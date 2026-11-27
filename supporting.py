@@ -1,0 +1,183 @@
+"""Explanatory media/models timed against the narrator's displayed words."""
+from __future__ import annotations
+
+import html
+from pathlib import Path
+import re
+
+import bgart
+import narration
+
+ROOT = Path(__file__).resolve().parent
+KINDS = ('diagram', 'image', 'video', 'catalog')
+MODELS = ('journey', 'boundary', 'expansion', 'flow', 'comparison', 'cycle')
+
+
+def media_path(src, root=ROOT):
+    if not isinstance(src, str) or not src.startswith('assets/') or '\\' in src or ':' in src:
+        raise ValueError('Görsel yolu assets/ altında olmalı.')
+    path = (root / src).resolve()
+    if not path.is_relative_to((root/'assets').resolve()) or not path.is_file():
+        raise ValueError('Görsel dosyası assets/ içinde bulunamadı.')
+    return path
+
+
+def validate(cfg, root=ROOT):
+    errors=[]
+    scenes=cfg.get('scenes',[]) if isinstance(cfg,dict) else []
+    for s in scenes if isinstance(scenes,list) else []:
+        if not isinstance(s,dict) or 'support' not in s:
+            continue
+        a=s['support']; sid=s.get('id','?')
+        def error(message): errors.append(f'HATA: [{sid}] destek görseli: {message}')
+        if not isinstance(a,dict) or a.get('kind') not in KINDS:
+            error('kind diagram/image/video/catalog olmalı.'); continue
+        for key,maximum in (('alt',240),('title',100),('credit',180)):
+            v=a.get(key)
+            if (key=='alt' or v is not None) and (not isinstance(v,str) or not v.strip() or len(v)>maximum):
+                error(f'{key} boş olmayan en fazla {maximum} karakterlik metin olmalı.')
+        n=len(narration.words(s.get('text','')))
+        for key in ('at_word','reveal_word'):
+            if key in a and (type(a[key]) is not int or not 1<=a[key]<=n):
+                error(f'{key} 1–{n} arası kelime numarası olmalı.')
+        if type(a.get('at_word',1)) is int and type(a.get('reveal_word',n)) is int and a.get('at_word',1)>a.get('reveal_word',n):
+            error('Açıklama görselden önce açılamaz.')
+        if a['kind']=='diagram':
+            if a.get('model') not in MODELS: error('Bilinmeyen açıklayıcı model.')
+            labels=a.get('labels',[])
+            if not isinstance(labels,list) or not 2<=len(labels)<=4 or any(not isinstance(x,str) or not x.strip() or len(x)>55 for x in labels):
+                error('Model için 2–4 kısa etiket yaz (her biri en fazla 55 karakter).')
+        elif a['kind']=='catalog':
+            q=a.get('query')
+            if not isinstance(q,str) or not re.fullmatch(r'[A-Za-z][A-Za-z -]{0,79}',q) or not 1<=len(q.split())<=4:
+                error('Katalog sorgusu 1–4 kelimelik İngilizce nesne olmalı.')
+        else:
+            try:
+                p=media_path(a.get('src'),root)
+                allowed=('.mp4','.webm','.mov') if a['kind']=='video' else ('.png','.jpg','.jpeg','.webp','.svg')
+                if p.suffix.lower() not in allowed: error('Dosya türü seçilen görsele uymuyor.')
+            except (ValueError,OSError): error('Dosya assets/ altında mevcut bir yerel görsel/video olmalı.')
+            if not a.get('credit'): error('Gerçek görsel/video için kaynak/kredi yaz.')
+    return errors
+
+
+def resolve(cfg, root=ROOT):
+    """Reuse the existing catalog/cache; a missing proof asset fails before paid narration."""
+    for s in cfg.get('scenes',[]):
+        a=s.get('support',{})
+        if a.get('kind')=='catalog':
+            if a.get('resolved_query') == a['query']:
+                try:
+                    media_path(a.get('src'),root)
+                    s['_support_src']=a['src']
+                    continue
+                except (ValueError,OSError):
+                    pass
+            candidate={'id':s['id'],'bg':a['query']}
+            bgart.ensure_icons({'scenes':[candidate]},root=root)
+            if '_bgart' not in candidate:
+                raise ValueError(f"{s['id']}: katalog görseli alınamadı; sorguyu değiştir veya yerel bir görsel seç.")
+            import hashlib
+            import shutil
+            original=root/candidate['_bgart']['main']
+            target=root/'assets/support'/f'{hashlib.sha256(original.read_bytes()).hexdigest()[:24]}.png'
+            target.parent.mkdir(parents=True,exist_ok=True)
+            if not target.is_file():shutil.copy2(original,target)
+            a['src']=f'assets/support/{target.name}'
+            a['resolved_query']=a['query']
+            a.setdefault('credit','HeyGen ikon kataloğu')
+            s['_support_src']=a['src']
+
+
+def word_time(scene, number, fallback=0):
+    wt=scene.get('wt',[])
+    if type(number) is int and 1<=number<=len(wt): return wt[number-1][1]
+    return scene['start']+fallback
+
+
+def _diagram(a):
+    model=a['model']
+    if model=='journey':
+        body='<path d="M65 205 Q300 80 560 205" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="10 12"/><g class="traveller"><path d="M65 185 L108 205 L65 225 L77 205 Z" fill="var(--accent)"/></g><path class="answer" d="M555 115 V285" stroke="var(--accent)" stroke-width="8" stroke-dasharray="12 10"/>'
+    elif model=='boundary':
+        body='<circle cx="300" cy="190" r="145" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" stroke-width="4" stroke-dasharray="9 8"/><circle cx="300" cy="190" r="9" fill="currentColor"/><path d="M300 190 H438" stroke="currentColor" stroke-width="3"/><g class="answer"><circle cx="530" cy="130" r="12" fill="var(--accent)"/><circle cx="80" cy="240" r="10" fill="var(--accent)"/><path d="M460 60 L575 300" stroke="currentColor" stroke-width="2" stroke-dasharray="4 12"/></g>'
+    elif model=='expansion':
+        points=[(x,y) for x in (200,300,400) for y in (100,190,280)]
+        body='<g class="expanding">'+''.join(f'<circle cx="{x}" cy="{y}" r="9" fill="var(--accent)"/>' for x,y in points)+'</g><path class="answer" d="M170 190 H70 M430 190 H540" stroke="currentColor" stroke-width="4"/>'
+    elif model=='flow':
+        body='<path d="M100 110 H300 V270 H500" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="9 7"/>'+''.join(f'<circle class="{cls}" cx="{x}" cy="{y}" r="35" fill="var(--accent)"/>' for x,y,cls in [(100,110,'step'),(300,110,'step'),(300,270,'answer'),(500,270,'answer')])
+    elif model=='comparison':
+        body='<g class="before"><circle cx="165" cy="185" r="100" fill="none" stroke="currentColor" stroke-width="6"/><path d="M120 140 L210 230 M210 140 L120 230" stroke="currentColor" stroke-width="8"/></g><g class="answer"><circle cx="445" cy="185" r="100" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" stroke-width="6"/><path d="M390 185 L430 225 L505 140" fill="none" stroke="var(--accent)" stroke-width="9"/></g>'
+    else:
+        body='<circle cx="300" cy="185" r="125" fill="none" stroke="var(--accent)" stroke-width="8"/><path d="M410 105 L442 160 L383 155" fill="var(--accent)"/><circle class="traveller" cx="300" cy="60" r="15" fill="currentColor"/><path class="answer" d="M265 185 H335 M300 150 V220" stroke="currentColor" stroke-width="5"/>'
+    return f'<svg class="model model-{model}" viewBox="0 0 620 380" aria-hidden="true">{body}</svg>'
+
+
+def markup(scene):
+    a=scene.get('support')
+    if not a:return ''
+    e=lambda value:html.escape(str(value),quote=True)
+    start=word_time(scene,a.get('at_word'),.05)
+    end=scene['start']+scene['dur']
+    if a['kind']=='diagram':
+        visual=_diagram(a)
+    elif a['kind']=='video':
+        visual=f'<video id="support-video-{e(scene["id"])}" class="clip support-media" data-start="{start:.4f}" data-duration="{max(.01,end-start):.4f}" src="{e(a["src"])}" muted playsinline></video>'
+    elif a['kind']=='catalog':
+        src=scene.get('_support_src',a.get('src',''))
+        visual=f'<div class="support-media catalog-illustration" style="--catalog-image:url(\'{e(src)}\')"></div>'
+    else:
+        src=scene.get('_support_src',a.get('src',''))
+        visual=f'<img class="support-media" src="{e(src)}" alt="{e(a["alt"])}">'
+    labels=a.get('labels',[])
+    labels_html=''.join(f'<span>{e(x)}</span>' for x in labels)
+    kind_label='AÇIKLAYICI MODEL' if a['kind']=='diagram' else 'GÖRSEL ÖRNEK'
+    return (f'<div class="support" role="img" aria-label="{e(a["alt"])}"><div class="support-label">{kind_label}</div>'
+            f'<div class="support-title">{e(a.get("title",""))}</div>{visual}<div class="support-labels">{labels_html}</div>'
+            f'<div class="support-credit">{e(a.get("credit",""))}</div></div>')
+
+
+def animation(scene):
+    a=scene.get('support')
+    if not a:return ''
+    selector=f'#sc-{scene["id"]} .support'
+    if a['kind']=='video':
+        selector=f'#support-layer-{scene["id"]} .support'
+    start=word_time(scene,a.get('at_word'),.05)
+    reveal=word_time(scene,a.get('reveal_word'),min(scene['speech']*.55,2.0))
+    end=scene['start']+scene['dur']
+    reveal=max(start,min(reveal,end-.15))
+    lines=[f'tl.fromTo("{selector}", {{opacity: 0}}, {{opacity: 1, duration: 0.22, immediateRender: false}}, {start:.3f});']
+    if a['kind']=='video':
+        lines.append(f'tl.to("{selector}", {{opacity: 0, duration: 0.12}}, {max(start,end-.12):.3f});')
+    if a['kind']=='diagram':
+        lines.append(f'tl.fromTo("{selector} .answer", {{opacity: 0}}, {{opacity: 1, duration: 0.25, immediateRender: false}}, {reveal:.3f});')
+        lines.append(f'tl.to("{selector} .support-labels span:not(:first-child)", {{opacity: 1, duration: 0.2}}, {reveal:.3f});')
+        model=a['model']
+        if model=='journey':lines.append(f'tl.to("{selector} .traveller", {{x: 360, duration: {max(.1,end-start-.3):.3f}, ease: "power1.inOut"}}, {start:.3f});')
+        elif model=='expansion':lines.append(f'tl.to("{selector} .expanding", {{scale: 1.45, transformOrigin: "50% 50%", duration: {max(.1,end-start-.3):.3f}, ease: "none"}}, {start:.3f});')
+        elif model=='cycle':lines.append(f'tl.to("{selector} .traveller", {{rotation: 300, svgOrigin: "300 185", duration: {max(.1,end-start-.3):.3f}, ease: "none"}}, {start:.3f});')
+    return '\n'.join(lines)
+
+
+CSS='''
+      #root.story-film #komur { aspect-ratio: 400 / 640; height: auto; }
+      .support-layer { position: absolute; inset: 0; pointer-events: none; }
+      #root .scene.with-support .col { position: absolute; inset: 0; display: block; padding: 0; }
+      #root.story-film .scene .head { position: absolute; top: 300px; left: 120px; right: 200px; margin: 0 !important; width: auto; }
+      #root.story-film .scene .head .l1 { font-size: 44px !important; letter-spacing: 3px; }
+      #root.story-film .scene .head .l2 { font-size: 70px !important; line-height: 1.15; }
+      #root .scene.with-support .card { display: none; }
+      .support { position: absolute; top: 520px; left: 120px; right: 300px; height: 510px; color: var(--ink); --accent: var(--ink); opacity: 0; }
+      .support .answer, .support .support-labels span:not(:first-child) { opacity: 0; }
+      .support-label { font: 700 28px var(--font-body); letter-spacing: 2px; color: var(--accent); }
+      .support-title { font: 800 34px var(--font-body); margin-top: 12px; }
+      .support .model { width: 100%; height: 350px; overflow: visible; }
+      .support-labels { display: flex; justify-content: space-between; gap: 18px; font: 700 28px/1.2 var(--font-body); }
+      .support-labels span { flex: 1; }
+      .support-credit { font: 500 28px var(--font-body); margin-top: 14px; }
+      .support-media { width: 100%; height: 340px; object-fit: contain; margin: 16px 0; background: #f5f1e7; border-radius: 18px; }
+      .catalog-illustration { background: var(--accent); border-radius: 0; -webkit-mask: var(--catalog-image) center/contain no-repeat; mask: var(--catalog-image) center/contain no-repeat; }
+      #root.story-film .sub, #root.story-film .sub.high { top: 1060px; left: 120px; right: 300px; }
+      #root.story-film .sub span { font-size: 44px; line-height: 1.18; padding: 10px 18px; }
+'''

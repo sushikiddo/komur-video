@@ -46,6 +46,10 @@
   video { width:100%; max-height:70vh; background:#000; border-radius:10px; margin-top:10px; }
   .hidden { display:none !important; }
   @media (max-width:520px) { .two { grid-template-columns:1fr; } }
+  .world-preview { display:flex; align-items:center; gap:18px; margin:14px 0 20px; }
+  .world-preview img { width:135px; height:240px; object-fit:contain; border-radius:10px; border:1px solid #cbd5e1; background:#18202a; }
+  .world-preview figcaption { max-width:350px; line-height:1.5; }
+  .world-preview.hidden, .world-preview img.hidden { display:none; }
 </style>
 </head>
 <body>
@@ -74,8 +78,13 @@
     <div class="sub" id="slug" style="margin:0"></div>
     <label for="world">Görsel dünya</label>
     <select id="world"></select>
+    <figure id="worldPreview" class="world-preview hidden">
+      <img id="worldPreviewImage" width="135" height="240" alt="">
+      <figcaption><strong id="worldPreviewName"></strong><div id="worldPreviewHint" class="sub" aria-live="polite">Görsel dünyanın örnek görünümü.</div></figcaption>
+    </figure>
     <div id="musicField"></div>
     <div class="sub" id="styleName" style="margin:8px 0 0"></div>
+    <div id="storyFields"></div>
     <div id="post"></div>
 
     <div id="changesBox" class="hidden">
@@ -94,12 +103,26 @@
     <label>Sahneler</label>
     <div id="scenes"></div>
 
-    <label>Ses önizleme (kredi harcamadan önce tonu dene)</label>
-    <div class="row">
-      <button id="btnPreview" class="ghost">Sesi dinle (ilk 2 sahne)</button>
-      <span id="previewMsg" class="msg"></span>
+    <fieldset style="border:1px solid var(--line);border-radius:10px;margin-top:16px;padding:12px">
+    <legend>Konuşma ve ses</legend>
+    <div id="voiceFields"></div>
+    <label for="voiceTake">Saklanan okumalar</label>
+    <select id="voiceTake"></select>
+    <p class="sub" style="margin:8px 0">İlk okuma ve “Yeni okuma üret” ses kredisi kullanır. Saklanan okumayı dinlemek ve aynı kaydı render etmek yeniden ses üretmez.</p>
+    <div class="two">
+      <div><label for="previewStart">İlk sahne</label><select id="previewStart"></select></div>
+      <div><label for="previewEnd">Son sahne</label><select id="previewEnd"></select></div>
     </div>
-    <audio id="previewAudio" class="hidden" controls></audio>
+    <label for="previewMode">Dinleme</label>
+    <select id="previewMode"><option value="final">Finaldeki gibi (duraklamalar, ses seviyesi ve müzik)</option><option value="raw">Ham okuma</option></select>
+    <div class="row">
+      <button id="btnPreview" class="ghost">Seçili bölümü dinle</button>
+      <button id="btnNewTake" class="ghost">Yeni okuma üret</button>
+      <span id="previewMsg" class="msg" role="status" aria-live="polite"></span>
+    </div>
+    <audio id="previewAudio" class="hidden" controls style="width:100%;margin-top:10px" aria-label="Ses önizlemesi"></audio>
+    <ul id="voiceWarnings" class="list warn" aria-live="polite"></ul>
+    </fieldset>
 
     <div class="row">
       <button id="btnSave" class="ghost">Kaydet</button>
@@ -115,6 +138,16 @@
       <button id="btnFolder" class="ghost">Klasörü aç</button>
     </div>
   </section>
+  <section class="panel">
+    <details><summary>İzlenme ve açılış karşılaştırması</summary>
+      <p class="sub">Aynı platform, içerik ve ölçüm aralığındaki alternatifleri karşılaştır. Bilmediğin alanı boş bırak. Yeni toplamlar için mevcut kaydı güncelle.</p>
+      <label for="metricRecord">Kayıt</label><select id="metricRecord"><option value="">Yeni ölçüm</option></select>
+      <div id="metricFields"></div>
+      <button id="btnMetric" class="ghost" style="margin-top:12px">Ölçümü kaydet</button>
+      <div id="metricMessage" class="msg" role="status"></div>
+      <div id="metricSummary" style="overflow:auto;margin-top:12px"></div>
+    </details>
+  </section>
 </main>
 
 <script>
@@ -125,6 +158,10 @@ let draft = null;       // ekranda düzenlenen taslak
 let draftKey = "";      // ekrandaki taslağın sunucudaki hâli (JSON)
 let edited = false;     // kullanıcı kaydetmeden değiştirdi mi
 let reviewKey = "";     // ekrana en son çizilen inceleme içeriği
+let fieldId = 0;
+let lexiconError = "";
+let uploading = false;
+let metricKey = "";
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : {
@@ -144,11 +181,87 @@ function field(label, value, onInput, rows) {
   const wrap = document.createElement("div");
   wrap.innerHTML = `<label>${esc(label)}</label>`;
   const el = document.createElement(rows ? "textarea" : "input");
+  el.id = "field-" + (++fieldId);
+  wrap.querySelector("label").htmlFor = el.id;
   if (rows) el.rows = rows;
   el.value = value ?? "";
   el.addEventListener("input", () => { onInput(el.value); edited = true; updateButtons(); });
   wrap.appendChild(el);
   return wrap;
+}
+
+function selectField(label, options, value, change) {
+  const wrap = document.createElement('div');
+  const id = 'select-' + (++fieldId);
+  wrap.innerHTML = `<label for="${id}">${esc(label)}</label><select id="${id}">${options.map(([v,n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select>`;
+  const el = wrap.querySelector('select'); el.value = value || '';
+  el.onchange = () => {change(el.value); edited = true; updateButtons();};
+  return wrap;
+}
+
+function renderStory() {
+  const box=$('storyFields'); box.innerHTML='';
+  const series=(st.story_options||{}).series||{};
+  box.appendChild(selectField('Kömür serisi', [['','Seri seçilmedi'],...Object.entries(series).map(([id,s])=>[id,s.name])], (draft.story||{}).series, value=>{
+    if (!value) delete draft.story;
+    else { draft.story={series:value,takeaway:(draft.story||{}).takeaway||'',promise:(draft.story||{}).promise||'',payoff_scene:(draft.story||{}).payoff_scene||draft.scenes.at(-1)?.id};
+      draft.scenes.forEach((s,i)=>s.beat=s.beat||(i===0?'hook':i===draft.scenes.length-1?'callback':'proof')); }
+    renderStory(); renderScenes();
+  }));
+  if(draft.story) {
+    box.appendChild(field('İzleyicide kalacak tek fikir',draft.story.takeaway,v=>draft.story.takeaway=v));
+    box.appendChild(field('Açılışta verilen vaat / soru',draft.story.promise,v=>draft.story.promise=v));
+    box.appendChild(selectField('Vaadin karşılandığı sahne',draft.scenes.map(s=>[s.id,s.id]),draft.story.payoff_scene,v=>draft.story.payoff_scene=v));
+  }
+  (draft.hooks||[]).forEach((hook,index)=>{
+    const card=document.createElement('div');card.className='scene';
+    const name=document.createElement('strong');name.textContent=hook.label;card.appendChild(name);
+    card.appendChild(field('Açılış metni',hook.text,v=>hook.text=v,2));
+    const button=document.createElement('button');button.type='button';button.className='ghost hook-choice';
+    button.textContent=draft.hook_index===index?'Seçili açılışı uygula':'Bu açılışı kullan';
+    button.onclick=async()=>{ if(edited&&!(await save()))return; const res=await api('/api/hook',{index}); if(!res.ok){alert(res.message||(res.errors||[]).join('\n'));return;} edited=false;draftKey='';reviewKey='';await poll();};
+    card.appendChild(button);box.appendChild(card);
+  });
+}
+
+function supportFields(s) {
+  const details=document.createElement('details');details.style.marginTop='10px';
+  const summary=document.createElement('summary');summary.textContent='Anlatımı destekleyen görsel';details.appendChild(summary);
+  const body=document.createElement('div');details.appendChild(body);
+  function draw() {
+    body.innerHTML='';
+    body.appendChild(selectField('Görsel türü',[['','Yok'],['diagram','Açıklayıcı model'],['image','Fotoğraf / görsel'],['video','Video / ekran kaydı'],['catalog','Katalogdan nesne']],(s.support||{}).kind,value=>{
+      if(!value)delete s.support;
+      else s.support={kind:value,alt:(s.head||[]).join(' '),...(value==='diagram'?{model:'boundary',labels:['Görünen','Ötesi']}:{})};
+      draw();
+    }));
+    const a=s.support;if(!a)return;
+    body.appendChild(field('Görselin anlattığı şey',a.alt,v=>a.alt=v));
+    body.appendChild(field('Kısa görsel başlığı',a.title,v=>{if(v.trim())a.title=v;else delete a.title;}));
+    if(a.kind==='diagram') {
+      const names={journey:'Yolculuk',boundary:'Sınır ve ötesi',expansion:'Genişleme',flow:'İşlem / neden-sonuç',comparison:'Karşılaştırma',cycle:'Döngü'};
+      body.appendChild(selectField('Model',(st.story_options?.models||Object.keys(names)).map(v=>[v,names[v]||v]),a.model,v=>{a.model=v;}));
+      body.appendChild(field('Model etiketleri (2–4 satır)',(a.labels||[]).join('\n'),v=>a.labels=v.split('\n').map(x=>x.trim()).filter(Boolean),3));
+    } else if(a.kind==='catalog') {
+      body.appendChild(field('İngilizce nesne araması',a.query,v=>a.query=v));
+    } else {
+      const label=document.createElement('label');label.textContent='Görsel veya kısa video seç (en fazla 50 MB)';
+      const input=document.createElement('input');input.type='file';input.id='upload-'+(++fieldId);label.htmlFor=input.id;
+      input.accept=a.kind==='image'?'.png,.jpg,.jpeg,.webp':'.mp4,.webm,.mov';
+      const message=document.createElement('div');message.className='sub';message.textContent=a.src?'Dosya seçili: '+a.src.split('/').at(-1):'Henüz dosya seçilmedi.';
+      input.onchange=async()=>{const file=input.files[0];if(!file)return;if(file.size>50*1024*1024){alert('En fazla 50 MB seç.');return;}
+        uploading=true;input.disabled=true;updateButtons();message.textContent='Dosya hazırlanıyor…';
+        try{const response=await fetch('/api/assets?name='+encodeURIComponent(file.name),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});const result=await response.json();
+          if(!result.ok)throw new Error(result.message);if(s.support===a){a.src=result.src;edited=true;message.textContent=file.name+' hazır.';}}
+        catch(e){message.textContent=e.message;}finally{uploading=false;input.disabled=false;updateButtons();}};
+      body.append(label,input,message);
+      body.appendChild(field('Kaynak / kullanım kredisi',a.credit,v=>a.credit=v));
+    }
+    for(const [key,label] of [['at_word','Görselin geldiği kelime numarası'],['reveal_word','Cevabın açıldığı kelime numarası']]) {
+      body.appendChild(field(label+' (isteğe bağlı)',a[key],v=>{if(v.trim())a[key]=Number(v);else delete a[key];}));
+    }
+  }
+  draw();return details;
 }
 
 // Sahnenin ses tonu: Eleven v4'e giden duygu etiketi (ekranda görünmez)
@@ -157,11 +270,12 @@ function toneSelect(s) {
   wrap.innerHTML = `<label>Ses tonu</label>`;
   const sel = document.createElement("select");
   const known = (st.tones || []).map(t => t.id);
-  const opts = [`<option value="">(ton yok, düz okunur)</option>`];
+  const opts = [`<option value="">Doğal anlatım (özel ton yönlendirmesi yok)</option>`];
   if (s.tone && !known.includes(s.tone)) opts.push(`<option value="${esc(s.tone)}" selected>${esc(s.tone)} (geçersiz)</option>`);
   (st.tones || []).forEach(t => opts.push(
     `<option value="${esc(t.id)}"${t.id === s.tone ? " selected" : ""}>${esc(t.id)}: ${esc(t.desc)}</option>`));
   sel.innerHTML = opts.join("");
+  sel.id = "tone-" + (++fieldId); wrap.querySelector("label").htmlFor = sel.id;
   sel.onchange = () => {
     if (sel.value) s.tone = sel.value; else delete s.tone;
     edited = true; updateButtons();
@@ -189,7 +303,7 @@ function renderScenes() {
     del.className = "del"; del.textContent = "Sil";
     del.onclick = () => {
       if (!confirm(`"${s.id}" sahnesi silinsin mi?`)) return;
-      draft.scenes.splice(i, 1); edited = true; renderScenes(); updateButtons();
+      draft.scenes.splice(i, 1); edited = true; renderScenes(); renderRanges(); updateButtons();
     };
     card.querySelector("h3").appendChild(del);
 
@@ -208,9 +322,26 @@ function renderScenes() {
       card.appendChild(field("Maddeler (her satır bir madde)", (s.items || []).join("\n"),
         v => { s.items = v.split("\n").map(x => x.trim()).filter(Boolean); }, 3));
     }
-    card.appendChild(field("Konuşma metni", s.text, v => { s.text = v; s.say = v; }, 3));
+    card.appendChild(field("Konuşma metni", s.text, v => { s.text = v; s.say = v; updateTokenHelp(); }, 3));
     card.appendChild(toneSelect(s));
+    const stageNames={anlat:'Anlatırken gezin',goster:'Görseli göster / yanına geç',sor:'İzleyiciye yaklaş ve sor',tepki:'Geri çekil / tepki ver',yaklas:'Vurguda yaklaş',gec:'Diğer yana geç'};
+    card.appendChild(selectField('Kömür hareketi',[['','Önceki yerleşim'],...Object.entries(stageNames)],s.blocking,v=>{if(v)s.blocking=v;else delete s.blocking;}));
+    if(draft.story)card.appendChild(selectField('Hikâyedeki görevi',(st.story_options?.beats||[]).map(v=>[v,({hook:'Açılış',question:'Tahmin / soru',tension:'Merak / gerilim',proof:'Kanıt / model',reveal:'Açıklama',payoff:'Sonuç',callback:'Açılışa dönüş'})[v]]),s.beat,v=>s.beat=v));
+    const tokenHelp = document.createElement("div");
+    tokenHelp.className = "sub";
+    function updateTokenHelp() {
+      const tokens = String(s.text || "").replace(/\[[^\]]*\]/g, " ").replace(/[“”"]/g, "").trim().split(/\s+/).filter(Boolean);
+      tokenHelp.textContent = tokens.map((w, i) => `${i + 1}: ${w}`).join(" · ");
+    }
+    updateTokenHelp();
+    card.appendChild(tokenHelp);
+    for (const [key, label] of [["emphasis", "Vurgulanacak kelime numaraları"], ["pause_after", "Ardındaki duraklama korunacak kelime numaraları"]]) {
+      card.appendChild(field(label + " (virgülle, isteğe bağlı)", (s[key] || []).join(", "), v => {
+        s[key] = v.trim() ? v.split(",").map(x => Number(x.trim())) : [];
+      }));
+    }
     card.appendChild(bgField(s));
+    card.appendChild(supportFields(s));
     box.appendChild(card);
   });
 }
@@ -245,6 +376,67 @@ function renderMusic() {
   box.appendChild(f);
 }
 
+function renderVoice() {
+  const box = $("voiceFields"); box.innerHTML = "";
+  for (const [key, label, fallback, max] of [["stability", "Okuma tutarlılığı", .35, 1], ["similarity_boost", "Ses kimliğini koruma", .75, 1], ["max_pause", "Normal duraklama sınırı (saniye)", .65, 3]]) {
+    const value = key === "max_pause" ? draft[key] : (draft.voice_settings || {})[key];
+    const f = field(label, value ?? fallback, v => {
+      const number = v.trim() ? Number(v) : null;
+      if (key === "max_pause") draft[key] = number;
+      else { draft.voice_settings = draft.voice_settings || {}; draft.voice_settings[key] = number; }
+    });
+    const input = f.querySelector("input"); input.type = "number"; input.step = ".05"; input.min = key === "max_pause" ? ".15" : "0"; input.max = String(max);
+    box.appendChild(f);
+  }
+  lexiconError = "";
+  box.appendChild(field("Telaffuz (her satır: yazım = okunuş)", Object.entries(draft.pronunciations || {}).map(([a,b]) => `${a} = ${b}`).join("\n"), v => {
+    const entries = {}; lexiconError = "";
+    for (const line of v.split("\n").filter(x => x.trim())) {
+      const i = line.indexOf("=");
+      if (i < 1 || !line.slice(i + 1).trim()) { lexiconError = "Telaffuzu yazım = okunuş biçiminde yaz."; continue; }
+      const key = line.slice(0, i).trim();
+      if (Object.hasOwn(entries, key)) lexiconError = "Aynı yazım için tek okunuş kullan.";
+      Object.defineProperty(entries, key, {value:line.slice(i + 1).trim(), enumerable:true, configurable:true});
+    }
+    draft.pronunciations = entries;
+  }, 3));
+  renderTakes();
+  renderRanges();
+}
+
+function renderRanges() {
+  for (const id of ["previewStart", "previewEnd"]) {
+    const old = $(id).value;
+    $(id).innerHTML = (draft.scenes || []).map((s,i) => `<option value="${i}">${i+1}. ${esc(s.id)}</option>`).join("");
+    $(id).value = old && Number(old) < draft.scenes.length ? old : id === "previewEnd" ? String(draft.scenes.length-1) : "0";
+  }
+}
+
+function renderTakes() {
+  if (!draft) return;
+  const takes = (st.preview || {}).takes || [];
+  const select = $("voiceTake");
+  const markup = `<option value="">Son uygun okuma / henüz yoksa üret</option>` + takes.map(t => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join("");
+  if (select.innerHTML !== markup) select.innerHTML = markup;
+  select.value = draft.voice_take || "";
+  select.onchange = () => { if (select.value) draft.voice_take = select.value; else delete draft.voice_take; edited = true; updateButtons(); };
+}
+
+function renderWorldPreview() {
+  const id=$('world').value;
+  const world=(st.worlds||[]).find(w=>w.id===id);
+  const figure=$('worldPreview'), img=$('worldPreviewImage'), hint=$('worldPreviewHint');
+  figure.classList.toggle('hidden',!id);
+  if(!id){img.removeAttribute('src');return;}
+  $('worldPreviewName').textContent=world?.name||id;
+  hint.textContent='Önizleme yükleniyor…';
+  img.classList.add('hidden');
+  img.alt=(world?.name||id)+' görsel dünya önizlemesi';
+  img.onload=()=>{img.classList.remove('hidden');hint.textContent='Renk, dekor ve yazı stilinin örnek görünümü.';};
+  img.onerror=()=>{img.classList.add('hidden');hint.textContent='Bu dünya için önizleme bulunamadı.';};
+  img.src='/world-preview/'+encodeURIComponent(id)+'.webp';
+}
+
 function renderReview() {
   $("title").textContent = draft.title || "(başlıksız)";
   $("slug").textContent = draft.slug || "";
@@ -254,9 +446,11 @@ function renderReview() {
   if (draft.world && !ws.some(w => w.id === draft.world)) ws.unshift({id: draft.world, name: draft.world, allowed: false});
   $("world").innerHTML = (draft.world ? "" : `<option value="">(seçilmedi)</option>`) + ws.map(w =>
     `<option value="${esc(w.id)}"${w.id === draft.world ? " selected" : ""}>${esc(w.name)}${w.allowed ? "" : " (son videolarda kullanıldı)"}</option>`).join("");
-  $("world").onchange = () => { draft.world = $("world").value || undefined; edited = true; updateButtons(); };
+  $("world").onchange = () => { draft.world = $("world").value || undefined; edited = true; renderWorldPreview(); updateButtons(); };
+  renderWorldPreview();
 
   renderMusic();
+  renderStory();
 
   // Anlatım tarzı yalnız okunur; değiştirmek için "Tekrar yaz"
   const sty = (st.styles || []).find(x => x.id === draft.style);
@@ -283,10 +477,11 @@ function renderReview() {
   $("reverted").innerHTML = rv.map(p => `<li>${esc(p)}</li>`).join("");
 
   renderScenes();
+  renderVoice();
 }
 
 function updateButtons() {
-  const busy = st && BUSY.includes(st.state);
+  const busy = uploading || st && (BUSY.includes(st.state) || (st.preview || {}).state === "running");
   const hasErrors = st && (st.errors || []).length > 0;
   $("btnWrite").disabled = busy;
   $("btnSave").disabled = busy || !draft;
@@ -295,6 +490,10 @@ function updateButtons() {
   $("btnRender").title = hasErrors && !edited ? "Önce kural hatalarını düzeltip kaydet." : "";
   const pv = (st && st.preview) || {};
   $("btnPreview").disabled = busy || !draft || st.state !== "ready" || pv.state === "running";
+  $("btnNewTake").disabled = $("btnPreview").disabled;
+  $("voiceTake").disabled = busy;
+  $('btnMetric').disabled=busy;
+  document.querySelectorAll('.hook-choice').forEach(b=>b.disabled=busy);
 }
 
 function showPreview() {
@@ -305,7 +504,11 @@ function showPreview() {
     const src = "/preview.mp3?v=" + pv.version;
     if (!$("previewAudio").src.endsWith(src)) $("previewAudio").src = src;
     $("previewAudio").classList.remove("hidden");
+  } else if (pv.state !== "running") {
+    $("previewAudio").pause(); $("previewAudio").classList.add("hidden");
   }
+  $("voiceWarnings").innerHTML = (pv.warnings || []).map(w => `<li>${esc(w)}</li>`).join("");
+  renderTakes();
 }
 
 function fmt(sec) {
@@ -333,13 +536,14 @@ function showStatus() {
 
   if (st.draft) {
     const key = JSON.stringify(st.draft);
-    if (key !== draftKey && !edited) {
+    const canRefresh = !$("review").contains(document.activeElement) || !document.activeElement.matches("input, textarea, select");
+    if (key !== draftKey && !edited && canRefresh) {
       draft = JSON.parse(key); draftKey = key;
     }
     $("review").classList.remove("hidden");
     // Yalnızca içerik değiştiyse yeniden çiz; kullanıcı bir alandayken veya düzenlerken asla.
     const rKey = JSON.stringify([st.draft, st.changes, st.errors, st.warnings, st.reverted]);
-    if (rKey !== reviewKey && !edited && !$("review").contains(document.activeElement)) {
+    if (rKey !== reviewKey && !edited && canRefresh) {
       reviewKey = rKey;
       renderReview();
     }
@@ -360,7 +564,29 @@ function showStatus() {
     $("result").classList.add("hidden");
   }
   showPreview();
+  renderMeasurements();
   updateButtons();
+}
+
+const metricLabels={slug:'Video kodu',test_id:'Karşılaştırma grubu',variant:'Açılış / alternatif adı',views:'İzlenme',viewed_3s:'En az 3 saniye izleme',completions:'Tamamlama',avg_watch_seconds:'Ortalama izlenme (sn)',duration_seconds:'Video süresi (sn)',shares:'Paylaşım',saves:'Kaydetme'};
+function metricForm(record={}) {
+  const box=$('metricFields');box.innerHTML='';
+  const platform=document.createElement('div');platform.innerHTML='<label for="metric-platform">Platform</label><select id="metric-platform"><option value="youtube">YouTube</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option></select>';box.appendChild(platform);$('metric-platform').value=record.platform||'instagram';
+  for(const [key,label] of Object.entries(metricLabels)){
+    const wrap=document.createElement('div');const id='metric-'+key;wrap.innerHTML=`<label for="${id}">${esc(label)}</label><input id="${id}">`;
+    const input=wrap.querySelector('input');input.value=record[key]??'';
+    if(!['slug','test_id','variant'].includes(key)){input.type='number';input.min='0';input.step=key.includes('seconds')?'0.1':'1';}
+    box.appendChild(wrap);
+  }
+}
+function renderMeasurements(){
+  const data=st.engagement||{};const key=JSON.stringify(data);if(key===metricKey)return;metricKey=key;
+  const old=$('metricRecord').value;
+  $('metricRecord').innerHTML='<option value="">Yeni ölçüm</option>'+(data.records||[]).map(r=>`<option value="${esc(r.id)}">${esc(r.platform+' · '+r.test_id+' · '+r.variant)}</option>`).join('');
+  $('metricRecord').value=old;
+  $('metricMessage').textContent=data.error||'';
+  const pct=v=>v==null?'—':(v*100).toFixed(1)+'%';
+  $('metricSummary').innerHTML='<table style="width:100%;text-align:left;border-spacing:8px"><thead><tr><th>Platform / grup / alternatif</th><th>İzlenme</th><th>3 sn</th><th>Tamamlama</th><th>Ort. sn</th><th>Paylaşım</th><th>Kaydetme</th></tr></thead><tbody>'+(data.summary||[]).map(r=>`<tr><td>${esc(r.platform+' / '+r.test_id+' / '+r.variant)}</td><td>${r.views}</td><td>${pct(r.viewed_3s_rate)}</td><td>${pct(r.completion_rate)}</td><td>${r.avg_watch_seconds==null?'—':r.avg_watch_seconds.toFixed(1)}</td><td>${pct(r.share_rate)}</td><td>${pct(r.save_rate)}</td></tr>`).join('')+'</tbody></table>';
 }
 
 async function poll() {
@@ -374,10 +600,11 @@ async function poll() {
 }
 
 async function save() {
+  if (lexiconError) { alert(lexiconError); return false; }
   let res;
   try { res = await api("/api/save", {scenes: draft}); }
   catch (e) { alert("Kaydedilemedi: sunucuya ulaşılamıyor."); return false; }
-  if (res._http !== 200) { alert(res.message || "Kaydedilemedi."); return false; }
+  if (res._http !== 200) { alert((res.errors || []).join("\n") || res.message || "Kaydedilemedi."); return false; }
   edited = false; draftKey = ""; reviewKey = "";
   await poll();
   return true;
@@ -401,24 +628,36 @@ $("btnRewrite").onclick = async () => {
 
 $("btnSave").onclick = save;
 
-$("btnPreview").onclick = async () => {
+async function preview(newTake) {
   if (edited && !(await save())) return;  // değiştirilen ton/metin önizlemeye girsin
-  const res = await api("/api/preview", {});
+  const first = Number($("previewStart").value), last = Number($("previewEnd").value);
+  if (first > last) { alert("Son sahne ilk sahneden önce olamaz."); return; }
+  const res = await api("/api/preview", {mode:$("previewMode").value, start_scene:first, end_scene:last+1, new_take:newTake});
   if (!res.ok) alert(res.message);
   poll();
-};
+}
+$("btnPreview").onclick = () => preview(false);
+$("btnNewTake").onclick = () => preview(true);
 
 $("btnRender").onclick = async () => {
   if (edited && !(await save())) return;
   if (st && (st.errors || []).length) { alert("Kural hataları var; önce düzelt."); return; }
   if (st && st.rendered_before &&
-      !confirm("Bu video daha önce render edildi. Tekrar render ElevenLabs kredisini yeniden harcar. Devam?")) return;
+      !confirm("Bu videonun çıktısı yeniden yazılacak. Devam?")) return;
   const res = await api("/api/render", {});
   if (!res.ok) alert(res.message);
   poll();
 };
 
 $("btnFolder").onclick = () => api("/api/open-folder", {});
+$('metricRecord').onchange=()=>metricForm((st.engagement?.records||[]).find(r=>r.id===$('metricRecord').value)||{});
+$('btnMetric').onclick=async()=>{
+  const record={platform:$('metric-platform').value};if($('metricRecord').value)record.id=$('metricRecord').value;
+  for(const key of Object.keys(metricLabels)){const v=$('metric-'+key).value.trim();if(v)record[key]=['slug','test_id','variant'].includes(key)?v:Number(v);}
+  const res=await api('/api/measurements',{record});if(!res.ok){$('metricMessage').textContent=res.message;return;}
+  metricKey='';await poll();$('metricRecord').value=res.record.id;$('metricMessage').textContent='Ölçüm kaydedildi.';
+};
+metricForm();
 
 poll();
 setInterval(poll, 2000);

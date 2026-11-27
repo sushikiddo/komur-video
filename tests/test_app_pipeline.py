@@ -19,6 +19,8 @@ from app.pipeline import Pipeline
 
 
 STATUS_KEYS = {
+    'story_options',
+    'engagement',
     "styles",
     "state",
     "step",

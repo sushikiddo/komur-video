@@ -9,3 +9,9 @@ app/draft/
 __pycache__/
 assets/music/
 assets/bg/
+.voice-cache/
+.pytest_cache/
+.test-*/
+pytest-cache-files-*/
+.thumbnails/
+.engagement/

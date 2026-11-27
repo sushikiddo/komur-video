@@ -38,13 +38,13 @@ def test_unknown_tone_is_error():
 
 def test_no_tone_warns():
     errs, warns = validate_tones([sc(i) for i in range(3)])
-    assert errs == [] and len(warns) == 1 and warns[0].startswith("UYARI")
+    assert errs == [] and warns == []  # a neutral reading is valid
 
 
 def test_few_distinct_tones_warns_only_for_5_plus_scenes():
     five = [sc(i, tone="ciddi") for i in range(5)]
     _, warns = validate_tones(five)
-    assert len(warns) == 1 and "3" in warns[0]
+    assert warns == []  # no artificial diversity quota
     _, warns = validate_tones([sc(i, tone="ciddi") for i in range(4)])
     assert warns == []
     ok = [sc(0, tone="ciddi"), sc(1, tone="merakli"), sc(2, tone="saskin"), sc(3), sc(4)]

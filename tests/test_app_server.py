@@ -123,3 +123,18 @@ def test_media_is_not_cached(served) -> None:
     base, _, _ = served
     with urllib.request.urlopen(base + "/video/06-x.mp4") as r:
         assert r.headers["Cache-Control"] == "no-store"
+
+
+def test_world_preview_serves_only_bundled_images(served,tmp_path,monkeypatch):
+    from app import server
+    monkeypatch.setattr(server,'STATIC',tmp_path)
+    folder=tmp_path/'worlds';folder.mkdir()
+    (folder/'muze.webp').write_bytes(b'webp-fixture')
+    base,_,_=served
+    with urllib.request.urlopen(base+'/world-preview/muze.webp') as response:
+        assert response.headers['Content-Type']=='image/webp'
+        assert response.read()==b'webp-fixture'
+    for name in ('missing.webp','..%2F.env','..%5C.env'):
+        with pytest.raises(urllib.error.HTTPError) as error:
+            urllib.request.urlopen(base+'/world-preview/'+name)
+        assert error.value.code==404

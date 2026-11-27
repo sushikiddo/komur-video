@@ -13,11 +13,18 @@ import sys
 from pathlib import Path
 
 import bgart
+import captions
 import layouts
 import music
+import narration
 import sayi
 import sfx
 import tones
+import speech_audio
+import voice_cache
+import supporting
+import blocking
+import storytelling
 import worlds
 
 ROOT = Path(__file__).resolve().parent
@@ -55,7 +62,7 @@ def _eleven_key():
 
 def effective_voice_settings(cfg):
     """Kökte voice_settings varsa o, yoksa düşük stability'li varsayılan (duygulu okuma)."""
-    return cfg.get("voice_settings") or tones.DEFAULT_VOICE_SETTINGS
+    return {**tones.DEFAULT_VOICE_SETTINGS, **(cfg.get("voice_settings") or {})}
 
 
 def _eleven_body(cfg, text):
@@ -118,7 +125,7 @@ def spoken_scenes(cfg, eleven):
         # ElevenLabs İngilizce isimleri doğru okur: ekrandaki metni seslendir; rakamlar yazıyla okunur
         if eleven:
             # satır içi etiketler ([sighs]) yalnız ElevenLabs'e gider; metin ekrandaki kelimelerle birebir
-            text = sayi.spoken(" ".join(re.sub(r"[“”\"]", "", s["text"]).split()))
+            text = narration.spoken_text(" ".join(re.sub(r"[“”\"]", "", s["text"]).split()), cfg)
             t = None if text.lstrip().startswith("[") else tones.tag(s.get("tone"))
             out.append(f"[{t}] {text}" if t else text)
         else:
@@ -129,18 +136,54 @@ def spoken_scenes(cfg, eleven):
 PREVIEW_SCENES = 2
 
 
-def build_preview(cfg):
-    """İlk 2 sahnenin sesini (aynı ton/ses/model/ayar) .build/preview.mp3'e üretir; zaman damgası, loudnorm yok."""
+def voice_request(cfg):
+    text = " ".join(spoken_scenes(cfg, True))
+    return {"voice": cfg.get("voice"), **_eleven_body(cfg, text)}
+
+
+def build_preview(cfg, *, mode="final", start_scene=0, end_scene=None, new_take=False, scenes_path=None, preview_dir=None):
+    """Render ile aynı tam okuma/işleme; bölüm seçimi yalnız son yerel kırpmadır."""
+    import copy
+    import tempfile
+    import uuid
     if cfg.get("engine") != "elevenlabs":
         raise SystemExit("Ses önizlemesi yalnız ElevenLabs motorunda var.")
+    errors = narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0]
+    if errors:
+        raise ValueError("\n".join(errors))
+    n = len(cfg.get("scenes", []))
+    end_scene = n if end_scene is None else end_scene
+    if mode not in ("raw", "final") or type(start_scene) is not int or type(end_scene) is not int or not 0 <= start_scene < end_scene <= n:
+        raise ValueError("Geçersiz önizleme türü veya sahne aralığı.")
     TMP.mkdir(exist_ok=True)
-    text = " ".join(spoken_scenes({"scenes": cfg["scenes"][:PREVIEW_SCENES]}, True))
-    mp3, stamp = TMP / "preview.mp3", TMP / "preview.key"
-    key = json.dumps([text, cfg["voice"], cfg.get("model"), effective_voice_settings(cfg)])
-    if not (stamp.exists() and stamp.read_text(encoding="utf-8") == key and mp3.exists()):
-        mp3.write_bytes(_eleven_post(cfg, text, ""))
-        stamp.write_text(key, encoding="utf-8")
-    return mp3
+    preview_dir = Path(preview_dir) if preview_dir else TMP / "previews" / uuid.uuid4().hex
+    preview_dir.mkdir(parents=True, exist_ok=True)
+    work = copy.deepcopy(cfg)
+    with tempfile.TemporaryDirectory(prefix="work-", dir=preview_dir) as directory:
+        scratch = Path(directory)
+        final = scratch / "final.m4a"
+        if scenes_path is None or Path(scenes_path).resolve() == (ROOT / "scenes.json").resolve():
+            scenes_path = scratch / "scenes.json"
+            scenes_path.write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
+        total = build_voice_whole(work, scratch=scratch, output=final, scenes_path=scenes_path, fresh=new_take)
+        scenes = work["scenes"]
+        start = scenes[start_scene]["start"]
+        end = scenes[end_scene]["start"] if end_scene < n else total
+        if mode == "raw":
+            # Raw timestamps live in their own coordinate system before silence edits.
+            start = work["_raw_starts"][start_scene]
+            end = work["_raw_starts"][end_scene] if end_scene < n else duration(work["_raw_voice"])
+        source = final if mode == "final" else work["_raw_voice"]
+        pending = scratch / "preview.mp3"
+        run("ffmpeg", "-y", "-i", source, "-ss", str(start), "-t", str(end-start),
+            "-c:a", "libmp3lame", "-b:a", "160k", pending)
+        pending.replace(preview_dir / "preview.mp3")
+        report = {"take": work.get("voice_take"), "mode": mode, "start_scene": start_scene,
+                  "end_scene": end_scene, "warnings": work.get("_quality", []),
+                  "request_key": voice_cache.request_key(voice_request(work)),
+                  "takes": voice_cache.list_takes(ROOT / ".voice-cache", voice_request(work))}
+        (preview_dir / "preview.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+    return preview_dir / "preview.mp3"
 
 
 def display_words(text):
@@ -162,58 +205,80 @@ def plan_pause_cuts(words, max_pause):
     return cuts
 
 
-def tighten_pauses(src, words, max_pause):
+def tighten_pauses(src, words, max_pause, *, protected=(), scratch=None):
     """Uzun sessizlikleri sınıra indirir (bkz. plan_pause_cuts), kelime zamanlarını kaydırır."""
-    cuts = plan_pause_cuts(words, max_pause)
+    pcm = speech_audio.read_pcm(src)
+    cuts = speech_audio.quantize_cuts(speech_audio.safe_cuts(words, max_pause, speech_audio.silences(pcm), protected))
     if not cuts:
         return src
-    keep, t = [], 0.0
-    for cs, ce in cuts:
-        keep.append((t, cs))
-        t = ce
-    keep.append((t, duration(src)))
-    parts = "".join(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS[a{i}];"
-                    for i, (a, b) in enumerate(keep))
-    graph = parts + "".join(f"[a{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1[out]"
-    out = TMP / "tight.wav"
-    run("ffmpeg", "-y", "-i", src, "-filter_complex", graph, "-map", "[out]", out)
-
-    def shift(x):
-        return x - sum(ce - cs for cs, ce in cuts if ce <= x)
-
+    out = (scratch or TMP) / "tight.wav"
+    speech_audio.write_pcm(out, speech_audio.cut_pcm(pcm, speech_audio.RATE, cuts))
     for w in words:
-        w["s"], w["e"] = shift(w["s"]), shift(w["e"])
+        w["s"], w["e"] = speech_audio.shift_time(w["s"], cuts), speech_audio.shift_time(w["e"], cuts)
     return out
 
 
-def build_voice_whole(cfg):
+def build_voice_whole(cfg, *, scratch=None, output=None, scenes_path=None, fresh=False):
     """Tüm metni tek seferde seslendir: tonlama cümleler arasında kopmaz.
     Sahne ve altyazı zamanları sesin kendi kelime zamanlarından gelir."""
-    full, mp3, wj = TMP / "full.txt", TMP / "full.mp3", TMP / "words.json"
+    scratch = scratch or TMP
+    scratch.mkdir(parents=True, exist_ok=True)
+    errors = narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0]
+    if errors:
+        raise ValueError("\n".join(errors))
+    full, mp3, wj = scratch / "full.txt", scratch / "full.mp3", scratch / "words.json"
     eleven = cfg.get("engine") == "elevenlabs"
     spoken = spoken_scenes(cfg, eleven)
     full.write_text(" ".join(spoken), encoding="utf-8")
     if eleven:
-        # aynı metin/ses/model ise önceki seslendirmeyi kullan (kredi harcama)
-        stamp = TMP / "eleven.key"
-        key = json.dumps([full.read_text(encoding="utf-8"), cfg["voice"], cfg.get("model"), effective_voice_settings(cfg)])
-        if stamp.exists() and stamp.read_text(encoding="utf-8") == key and mp3.exists() and wj.exists():
-            words = json.loads(wj.read_text(encoding="utf-8"))
-        else:
-            words = elevenlabs_whole(cfg, full.read_text(encoding="utf-8"), mp3)
-            wj.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
-            stamp.write_text(key, encoding="utf-8")
+        def generate(path):
+            # Import an exact legacy cache once; never spend credits just for a cache migration.
+            legacy_key = json.dumps([" ".join(spoken), cfg["voice"], cfg.get("model"), effective_voice_settings(cfg)])
+            stamp, old_audio, old_words = TMP / "eleven.key", TMP / "full.mp3", TMP / "words.json"
+            if not fresh and stamp.is_file() and old_audio.is_file() and old_words.is_file() and stamp.read_text(encoding="utf-8") == legacy_key:
+                import shutil
+                shutil.copy2(old_audio, path)
+                result = json.loads(old_words.read_text(encoding="utf-8"))
+            else:
+                result = elevenlabs_whole(cfg, " ".join(spoken), path)
+            speech_audio.validate_words(result, duration(path))
+            expected = [narration.lower(re.sub(r"\W", "", w)) for w in narration.words(" ".join(spoken))]
+            actual = [narration.lower(re.sub(r"\W", "", w["w"])) for w in result]
+            if expected != actual:
+                raise ValueError("Ses sağlayıcısının kelimeleri metinle eşleşmiyor; kayıt kullanılmadı.")
+            return result
+        take, mp3, words = voice_cache.obtain(ROOT / ".voice-cache", voice_request(cfg), generate,
+                                             selected=None if fresh else cfg.get("voice_take"), fresh=fresh)
+        cfg["voice_take"] = take
     else:
         py = ROOT / (".venv/Scripts/python.exe" if sys.platform == "win32" else ".venv/bin/python")
         run(str(py), str(ROOT / "tts_edge.py"), cfg["voice"], cfg["rate"],
             str(full), str(mp3), str(wj))
         words = json.loads(wj.read_text(encoding="utf-8"))
-    mp3 = tighten_pauses(mp3, words, cfg.get("max_pause", MAX_PAUSE))
+    speech_audio.validate_words(words, duration(mp3))
+    cfg["_raw_voice"] = str(mp3)
+    cfg["_raw_starts"] = []
+    protected, offset = set(), 0
+    expected_counts = [[len(narration.spoken_word(token, cfg).split()) if eleven else
+                        len(re.findall(r"\w+(?:'\w+)?", sayi.spoken(token)))
+                        for token in display_words(scene["text"])] for scene in cfg["scenes"]]
+    expected = sum(sum(counts) for counts in expected_counts)
+    if expected != len(words) or any(not counts or 0 in counts for counts in expected_counts):
+        raise ValueError(f"Ses/metin kelime eşleşmesi bozuk: {expected} bekleniyor, {len(words)} alındı.")
+    for scene, counts in zip(cfg["scenes"], expected_counts):
+        cfg["_raw_starts"].append(0 if not offset else max(words[offset-1]["e"], words[offset]["s"] - .05))
+        for i, count in enumerate(counts, 1):
+            offset += count
+            if i in scene.get("pause_after", []):
+                protected.add(offset - 1)
+    if offset != len(words):
+        raise ValueError(f"Ses/metin kelime eşleşmesi bozuk: {offset} bekleniyor, {len(words)} alındı.")
+    mp3 = tighten_pauses(mp3, words, cfg.get("max_pause", MAX_PAUSE), protected=protected, scratch=scratch)
     k = 0
     for s in cfg["scenes"]:
         disp = display_words(s["text"])
         # ekrandaki her kelime seste kaç kelime ("5.6" -> "beş nokta altı" = 3)
-        counts = [len(sayi.spoken(d).split()) if eleven else len(re.findall(r"\w+(?:'\w+)?", sayi.spoken(d)))
+        counts = [len(narration.spoken_word(d, cfg).split()) if eleven else len(re.findall(r"\w+(?:'\w+)?", sayi.spoken(d)))
                   for d in disp]
         n = sum(counts)
         mine, k = words[k:k + n], k + n
@@ -225,13 +290,25 @@ def build_voice_whole(cfg):
             i += c
     scenes = cfg["scenes"]
     for i, s in enumerate(scenes):
-        s["start"] = 0.0 if i == 0 else round(s["wt"][0][1] - 0.05, 3)
+        s["start"] = 0.0 if i == 0 else round(max(scenes[i-1]["wt"][-1][2], s["wt"][0][1] - 0.05), 3)
     total = round(duration(mp3) + TAIL, 3)
     for i, s in enumerate(scenes):
         end = scenes[i + 1]["start"] if i + 1 < len(scenes) else total
         s["dur"] = round(end - s["start"], 3)
         s["speech"] = round(s["wt"][-1][2] - s["start"], 3)
-    master_voice(cfg, mp3, total)
+    pcm = speech_audio.read_pcm(mp3)
+    cfg["_envelope"] = speech_audio.envelope(pcm)
+    cfg["_quality"] = speech_audio.quality(pcm, speech_audio.RATE, words)
+    for scene in cfg["scenes"]:
+        for text, start, length, _ in timed_chunks(scene):
+            if len(text) > 12 and length < len(text) / 26:
+                cfg["_quality"].append(f"{scene['id']}: '{text}' altyazısı hızlı geçiyor; metni kısaltmayı düşün.")
+    for warning in cfg["_quality"]:
+        print("UYARI: " + warning)
+    if output is None and scenes_path is None:
+        master_voice(cfg, mp3, total)
+    else:
+        master_voice(cfg, mp3, total, output=output, scenes_path=scenes_path)
     return total
 
 
@@ -245,11 +322,11 @@ def _recent_music_ids(slug):
         return []
 
 
-def master_voice(cfg, mp3, total):
+def master_voice(cfg, mp3, total, *, output=None, scenes_path=None):
     """Son ses (assets/voice.m4a): -14 LUFS konuşma; kökte music/sfx varsa müzik (ducking) + efektler karışır."""
     track = None
     if isinstance(cfg.get("music"), dict) and cfg["music"].get("mood"):
-        track = music.ensure_track(cfg, total, ROOT / "scenes.json", _recent_music_ids(cfg.get("slug", "")), root=ROOT)
+        track = music.ensure_track(cfg, total, scenes_path or ROOT / "scenes.json", _recent_music_ids(cfg.get("slug", "")), root=ROOT)
     events = [e for e in sfx.events(cfg) if (ROOT / sfx.SFX_DIR / e[0]).exists()]
     track_len = duration(track) if track else None
     offset = music.start_offset(cfg.get("slug", ""), track_len, total) if track else 0.0
@@ -257,9 +334,9 @@ def master_voice(cfg, mp3, total):
     graph = music.mix_graph(total, track_len, offset, vol, events, tail=TAIL)
     if graph is None:  # müzik de efekt de yok: eski tek adımlı komut
         run("ffmpeg", "-y", "-i", mp3, "-af", f"loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur={TAIL}",
-            "-ar", "44100", "-c:a", "aac", "-b:a", "160k", ASSETS / "voice.m4a")
+            "-ar", "44100", "-c:a", "aac", "-b:a", "160k", output or ASSETS / "voice.m4a")
         return
-    run(*music.mix_command(mp3, track, [ROOT / sfx.SFX_DIR / e[0] for e in events], graph, ASSETS / "voice.m4a"))
+    run(*music.mix_command(mp3, track, [ROOT / sfx.SFX_DIR / e[0] for e in events], graph, output or ASSETS / "voice.m4a"))
 
 
 def build_voice(cfg):
@@ -295,34 +372,21 @@ def build_voice(cfg):
     run("ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst,
         "-af", f"apad=pad_dur={TAIL}", "-c:a", "aac", "-b:a", "160k",
         ASSETS / "voice.m4a")
+    cfg["_envelope"] = speech_audio.envelope(speech_audio.read_pcm(ASSETS / "voice.m4a"))
     return total
 
 
 # ---------- altyazı parçaları ----------
-def chunks(text, max_words=4):
-    words, out, cur = display_words(text), [], []
-    for w in words:
-        cur.append(w)
-        if len(cur) >= max_words or (len(cur) > 1 and re.search(r"[.,:!?]$", w)):
-            out.append(" ".join(cur))
-            cur = []
-    if cur:
-        out.append(" ".join(cur))
-    return out
+def chunks(text, max_words=5):
+    tokens = [(word, i, i + 1) for i, word in enumerate(display_words(text))]
+    return [" ".join(t[0] for t in group) for group in captions.group(tokens, max_words)]
 
 
 def timed_chunks(scene):
     hi = layouts.layout_of(scene) == "yakin"  # kart yok, Kömür büyük: altyazı yukarıda
     end = round(scene["start"] + scene["dur"], 3)
     if "wt" in scene:  # gerçek kelime zamanları
-        groups, cur = [], []
-        for item in scene["wt"]:
-            cur.append(item)
-            if len(cur) >= 4 or (len(cur) > 1 and re.search(r"[.,:!?]$", item[0])):
-                groups.append(cur)
-                cur = []
-        if cur:
-            groups.append(cur)
+        groups = captions.group(scene["wt"])
         res = []
         for gi, g in enumerate(groups):
             st = max(scene["start"], g[0][1] - 0.05) if gi else scene["start"]
@@ -422,13 +486,33 @@ def visual_html(s):
     return VISUALS[s["visual"]]
 
 KOMUR_SVG = """
-<svg id="komur" viewBox="0 0 400 430" xmlns="http://www.w3.org/2000/svg">
+<svg id="komur" viewBox="0 0 400 640" width="400" height="430" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <radialGradient id="iris" cx="50%" cy="38%" r="60%">
       <stop offset="0" stop-color="#f4f56a"/><stop offset="1" stop-color="#9aa51c"/>
     </radialGradient>
   </defs>
-  <ellipse cx="200" cy="440" rx="175" ry="140" fill="#12141b"/>
+  <g id="leg-left">
+    <path d="M155 510 Q155 555 143 594" fill="none" stroke="#171a23" stroke-width="48" stroke-linecap="round"/>
+    <ellipse cx="132" cy="602" rx="43" ry="23" fill="#fffaf0"/>
+    <path d="M112 605 V614 M129 606 V617" stroke="#d8d4ca" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g id="leg-right">
+    <path d="M245 510 Q245 555 257 594" fill="none" stroke="#171a23" stroke-width="48" stroke-linecap="round"/>
+    <ellipse cx="268" cy="602" rx="43" ry="23" fill="#fffaf0"/>
+    <path d="M271 606 V617 M288 605 V614" stroke="#d8d4ca" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g id="arm-left">
+    <path d="M105 360 Q63 390 55 448" fill="none" stroke="#171a23" stroke-width="43" stroke-linecap="round"/>
+    <ellipse cx="54" cy="456" rx="25" ry="29" fill="#fffaf0"/>
+    <path d="M43 457 V469 M54 460 V473" stroke="#d8d4ca" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g id="arm-right">
+    <path d="M295 360 Q337 390 345 448" fill="none" stroke="#171a23" stroke-width="43" stroke-linecap="round"/>
+    <ellipse cx="346" cy="456" rx="25" ry="29" fill="#fffaf0"/>
+    <path d="M346 460 V473 M357 457 V469" stroke="#d8d4ca" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <ellipse cx="200" cy="430" rx="125" ry="120" fill="#12141b"/>
   <path d="M120 330 Q200 300 280 330 L265 430 L135 430 Z" fill="#fffaf0"/>
   <g id="ears">
     <polygon points="78,190 62,28 182,118" fill="#171a23"/>
@@ -569,6 +653,8 @@ def scene_html(s, world):
     head = f'<h1 class="head"{flow} data-layout-allow-overlap>{h1}{h2}</h1>'
     visual = visual_html(s) if layouts.has_card(s) else ""
     cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust") else ""
+    if s.get('support'):
+        cls += ' with-support'
     if lay == "yan":  # kart Kömür'ün karşı yanına kayar, kuyruğu Kömür'e doğru
         if layouts.komur_pos(s) in ("sag", "kose"):
             cls += " lay-yan-r"
@@ -580,10 +666,16 @@ def scene_html(s, world):
     body = f'<div class="col">{visual}{head}</div>' if lay in ("ust", "dev") else f"{head}\n      {visual}"
     burst = particles_html(s["id"]) if "parcacik" in fx else ""
     burst = (bgart.art_html(s) if "_bgart" in s else "") + burst  # arka plan ikonları en arkada
-    return f"""
+    support = supporting.markup(s)
+    video_support = s.get('support',{}).get('kind') == 'video'
+    result = f"""
     <section id="sc-{s['id']}" class="clip scene{cls}" data-start="{s['start']}" data-duration="{s['dur']}">
-      {burst}{body}
+      {burst}{'' if video_support else support}{body}
     </section>"""
+    # Video timing belongs to the media itself, outside any timed scene wrapper.
+    if video_support:
+        result += f'<div id="support-layer-{s["id"]}" class="support-layer">{support}</div>'
+    return result
 
 
 def fx_js(s, sid, t, shake_at):
@@ -686,38 +778,66 @@ def scene_js(s, world, last=False):
         out = t + s["dur"] - 0.25
         for sel in (".head", ".card") if layouts.has_card(s) else (".head",):
             js.append(f'tl.to("{sid} {sel}", {{opacity: 0, y: -40, duration: 0.25, ease: "power2.in"}}, {out:.2f});')
+    if s.get('support'):
+        js.append(supporting.animation(s))
     return "\n      ".join(js)
 
 
 def komur_js(cfg, total, subs):
+    import random
+    import zlib
+    rng = random.Random(zlib.crc32(str(cfg.get("slug", "komur")).encode()))
     js = []
     # nefes / hafif sallanma
-    reps = math.ceil(total / 0.7)
-    js.append(f'tl.to("#komur", {{y: -12, duration: 0.7, yoyo: true, repeat: {reps}, ease: "sine.inOut"}}, 0);')
+    reps = max(0, math.ceil(total / 3.4))
+    if not any(s.get('blocking') for s in cfg['scenes']):
+        js.append(f'tl.to("#komur", {{y: -4, duration: 1.7, yoyo: true, repeat: {reps}, ease: "sine.inOut"}}, 0);')
     # göz kırpma
     js.append('tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 0);')
-    t = 1.3
+    t = rng.uniform(1.2, 2.8)
     while t < total - 0.3:
         js.append(f'tl.to("#komur .lid", {{scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}}, {t:.2f});')
-        t += 2.9
+        t += rng.uniform(2.4, 5.2)
     # konuşurken ağız
-    js.append('tl.set("#mouth", {scaleY: 0.15, transformOrigin: "50% 0%"}, 0);')
-    for s in cfg["scenes"]:
-        k, end = s["start"], s["start"] + s["speech"]
-        while k < end - 0.1:
-            js.append(f'tl.to("#mouth", {{scaleY: 1, duration: 0.07}}, {k:.2f});')
-            js.append(f'tl.to("#mouth", {{scaleY: 0.15, duration: 0.07}}, {k + 0.12:.2f});')
-            k += 0.26
+    js.append('tl.set("#mouth", {scaleY: 0.03, transformOrigin: "50% 50%"}, 0);')
+    envelope = cfg.get("_envelope", [])
+    if not envelope:  # older timed fixtures still act from word boundaries, never a fixed cycle
+        envelope = [(t, value) for s in cfg["scenes"] for _, start, end in s.get("wt", [])
+                    for t, value in ((start, .6), (end, 0))]
+    for t, value in sorted(envelope):
+        if t < total:
+            scale = round(.03 + .97 * value, 3)
+            js.append(f'tl.to("#mouth", {{scaleY: {scale}, duration: 0.035, ease: "none"}}, {t:.4f});')
+    if envelope:
+        js.append(f'tl.to("#mouth", {{scaleY: 0.03, duration: 0.04}}, {min(total-.05, envelope[-1][0]+.04):.4f});')
     # sahne geçişlerinde bakış ve kulak oynatma
     moving = layouts.komur_active(cfg["scenes"])
+    staged = any(s.get('blocking') for s in cfg['scenes'])
     state = (540, 1.0, 1)
     for i, s in enumerate(cfg["scenes"]):
-        dx = (-8, 8)[i % 2]
-        js.append(f'tl.to("#pupils", {{x: {dx}, duration: 0.25}}, {s["start"]:.2f});')
-        if moving:  # sahne düzeni/konumu istenmiş: Kömür yeni yere kayar (gizli: kenardan çıkar, sonra girer)
+        # Look toward the scene's explanatory card, or gently toward the viewer.
+        pos = layouts.komur_pos(s)
+        dx = -9 if pos in ("sag", "kose") else 9 if pos == "sol" else rng.choice((-3, 0, 3))
+        tone = s.get("tone")
+        if tone in ("fisilti", "gizemli"):
+            dx *= .5
+        elif tone == "saskin":
+            dx = 0  # surprise faces the viewer, with a small anticipatory head take
+        tilt = {"fisilti": -1.2, "gizemli": -.8, "merakli": 1.2, "saskin": -2.2,
+                "heyecanli": 1.8, "gulerek": 1.3, "alayci": -1.4}.get(tone, 0)
+        js.append(f'tl.to("#komur", {{rotate: {tilt}, transformOrigin: "50% 100%", duration: 0.35}}, {s["start"]:.3f});')
+        if not s.get('blocking'):
+            js.append(f'tl.to("#pupils", {{x: {dx}, duration: 0.25}}, {s["start"]:.2f});')
+        if s.get('blocking'):
+            js.append(blocking.animation(s, i, first=i==0))
+        elif moving:  # sahne düzeni/konumu istenmiş: Kömür yeni yere kayar (gizli: kenardan çıkar, sonra girer)
+            if staged:
+                js.append(blocking.rest_animation(s))
             state = layouts.komur_state(s, state)
             cx, sc, flip = state
             props = f'x: {cx - layouts.KOMUR_W / 2:g}, scaleX: {flip * sc:g}, scaleY: {sc:g}, transformOrigin: "50% 100%"'
+            if staged:
+                props += ', y: 0'
             if i == 0:
                 js.append(f'tl.set("#komur", {{{props}}}, {s["start"]:.2f});')
             else:
@@ -728,9 +848,10 @@ def komur_js(cfg, total, subs):
             js.append(f'tl.to("#komur", {{scale: {scale}, transformOrigin: "50% 100%", duration: 0.45, '
                       f'ease: "back.out(1.6)"}}, {s["start"]:.2f});')
         js.append(f'tl.to("#ears", {{rotate: {dx / 4}, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}}, {s["start"]:.2f});')
-    # altyazı vurgusu
-    for i, (_, st, _, _) in enumerate(subs):
-        js.append(f'tl.from("#sub-{i}", {{scale: 0.82, opacity: 0, duration: 0.12, ease: "back.out(2)"}}, {st});')
+        for index in s.get("emphasis", []):
+            if index <= len(s.get("wt", [])):
+                at = s["wt"][index-1][1]
+                js.append(f'tl.to("#komur", {{rotate: {rng.choice((-1.4, 1.4))}, transformOrigin: "50% 100%", duration: 0.14, yoyo: true, repeat: 1}}, {at:.3f});')
     return "\n      ".join(js)
 
 
@@ -777,10 +898,24 @@ VS_CSS = """.vs { display: flex; flex-direction: column; gap: 22px; }
 def build_html(cfg, total):
     world = worlds.get(cfg.get("world"))
     subs = [c for s in cfg["scenes"] for c in timed_chunks(s)]
-    sub_html = "\n".join(
-        f'    <div id="sub-{i}" class="clip sub{" high" if hi else ""}" data-start="{st}" data-duration="{d}">'
-        f'<span>{html.escape(p)}</span></div>'
-        for i, (p, st, d, hi) in enumerate(subs))
+    markup, emphasis_js, sub_index = [], [], 0
+    for si, scene in enumerate(cfg["scenes"]):
+        word_index = 0
+        for p, st, d, hi in timed_chunks(scene):
+            content = []
+            for word in p.split():
+                word_index += 1
+                escaped = html.escape(word)
+                if word_index in scene.get("emphasis", []):
+                    ident = f"em-{si}-{word_index}"
+                    content.append(f'<b id="{ident}">{escaped}</b>')
+                    at = scene.get("wt", [])[word_index-1][1] if "wt" in scene else st
+                    emphasis_js.append(f'tl.to("#{ident}", {{color: "var(--accent)", duration: 0.08}}, {at:.3f});')
+                else:
+                    content.append(escaped)
+            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
+            sub_index += 1
+    sub_html = "\n".join(markup)
     sc = cfg["scenes"]
     scenes = "".join(scene_html(s, world) for s in sc)
     scene_anims = "\n      ".join(scene_js(s, world, last=i == len(sc) - 1) for i, s in enumerate(sc))
@@ -796,15 +931,19 @@ def build_html(cfg, total):
         css.append(VS_CSS)
     if any("_bgart" in s for s in sc):
         css.append(bgart.ART_CSS)
+    if any(s.get('support') for s in sc):
+        css.append(supporting.CSS)
     engine_css = "".join("\n      " + c for c in css)
     fx_js = worlds.transition_js(world.transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
     if fx_js:
         fx_js = "\n      " + fx_js
     page = TEMPLATE.format(
         title=html.escape(cfg["title"]), total=total, scenes=scenes, subs=sub_html,
+        root_class=' class="story-film"' if any(s.get('support') for s in sc) else '',
         komur=komur_svg(world), world_css=worlds.world_css(world) + engine_css, decor=world.decor,
         fx='\n      <div id="fx"></div>' if world.transition != "none" else "",
-        scene_anims=scene_anims + fx_js, komur_anims=komur_js(cfg, total, subs))
+        scene_anims=scene_anims + fx_js, komur_anims=komur_js(cfg, total, subs) + "\n" + "\n".join(emphasis_js))
+    page = "\n".join(line.rstrip() for line in page.splitlines()) + "\n"
     (ROOT / "index.html").write_text(page, encoding="utf-8")
     (TMP / "timings.json").write_text(json.dumps(cfg["scenes"], ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -895,7 +1034,7 @@ TEMPLATE = """<!doctype html>
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="{total}" data-width="1080" data-height="1920">
+    <div id="root"{root_class} data-composition-id="main" data-start="0" data-duration="{total}" data-width="1080" data-height="1920">
       <div class="dots"></div>{decor}
       {scenes}
 {subs}{fx}
@@ -953,9 +1092,8 @@ def render(cfg):
     run("ffmpeg", "-y", "-ss", str(cfg.get("cover_at", 2.0)), "-i", mp4, "-frames:v", "1",
         out / f"{slug}-kapak.png")
     write_post(cfg, out)
-    shutil.rmtree(ROOT / ".hyperframes", ignore_errors=True)
     for f in TMP.iterdir():
-        if f.name not in KEEP:
+        if f.is_file() and f.name not in KEEP:
             f.unlink()
     print(f"video: {mp4}")
 
@@ -963,6 +1101,9 @@ def render(cfg):
 def load_config(path):
     """scenes.json'u okur; görsel dünya geçersizse ses (ElevenLabs kredisi) üretilmeden durur."""
     cfg = json.loads(Path(path).read_text(encoding="utf-8"))
+    errors = narration.validate(cfg) + supporting.validate(cfg,root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0]
+    if errors:
+        raise ValueError('\n'.join(errors))
     try:
         worlds.get(cfg.get("world"))
     except (KeyError, TypeError):
@@ -971,15 +1112,27 @@ def load_config(path):
 
 
 if __name__ == "__main__":
-    if "--preview" in sys.argv:  # --preview [scenes.json yolu]: yalnız ilk 2 sahnenin sesi
-        i = sys.argv.index("--preview") + 1
-        path = sys.argv[i] if i < len(sys.argv) and not sys.argv[i].startswith("--") else ROOT / "scenes.json"
-        print(f"önizleme: {build_preview(load_config(path))}")
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--preview", nargs="?", const=str(ROOT / "scenes.json"))
+    parser.add_argument("--preview-mode", choices=("raw", "final"), default="final")
+    parser.add_argument("--from-scene", type=int, default=0)
+    parser.add_argument("--to-scene", type=int)
+    parser.add_argument("--new-take", action="store_true")
+    parser.add_argument("--preview-dir", type=Path)
+    parser.add_argument("--render", action="store_true")
+    args = parser.parse_args()
+    if args.preview:
+        print(f"önizleme: {build_preview(load_config(args.preview), mode=args.preview_mode, start_scene=args.from_scene, end_scene=args.to_scene, new_take=args.new_take, scenes_path=Path(args.preview), preview_dir=args.preview_dir)}")
         sys.exit(0)
     cfg = load_config(ROOT / "scenes.json")
+    supporting.resolve(cfg,root=ROOT)
+    if any(s.get('support',{}).get('kind')=='catalog' for s in cfg['scenes']):
+        stored={**cfg,'scenes':[{k:v for k,v in s.items() if not k.startswith('_')} for s in cfg['scenes']]}
+        (ROOT/'scenes.json').write_text(json.dumps(stored,ensure_ascii=False,indent=2),encoding='utf-8')
     total = build_voice(cfg)
     bgart.ensure_icons(cfg)
     build_html(cfg, total)
     print(f"tamam: {len(cfg['scenes'])} sahne, {total:.1f} sn")
-    if "--render" in sys.argv:
+    if args.render:
         render(cfg)

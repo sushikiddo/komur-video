@@ -123,10 +123,18 @@ def run_render(log: Callable[[str], None]) -> int:
     return proc.wait()
 
 
-def run_preview(draft_path: Path | str, log: Callable[[str], None]) -> int:
+def run_preview(draft_path: Path | str, log: Callable[[str], None], options: dict | None = None, *, preview_dir: Path | None = None) -> int:
     """İlk 2 sahnenin ses önizlemesi (.build/preview.mp3); kökteki scenes.json'a dokunmaz, taslağı okur."""
+    cmd = [sys.executable, "build.py", "--preview", str(draft_path)]
+    if preview_dir is not None:
+        cmd += ["--preview-dir", str(preview_dir)]
+    for field, flag in (("mode", "--preview-mode"), ("start_scene", "--from-scene"), ("end_scene", "--to-scene")):
+        if options and field in options:
+            cmd += [flag, str(options[field])]
+    if options and options.get("new_take"):
+        cmd.append("--new-take")
     proc = subprocess.Popen(
-        [sys.executable, "build.py", "--preview", str(draft_path)],
+        cmd,
         cwd=ROOT,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -303,6 +311,15 @@ def restore_secrets() -> bool:
 
 def commit_video(nn: int, title: str) -> str:
     targets = ["scenes.json", "index.html", "assets/voice.m4a"]
+    cfg_path=ROOT/'scenes.json'
+    if cfg_path.is_file():
+        import supporting
+        cfg=json.loads(cfg_path.read_text(encoding='utf-8'))
+        for scene in cfg.get('scenes',[]):
+            src=scene.get('support',{}).get('src')
+            if src:
+                supporting.media_path(src,ROOT)
+                if src not in targets:targets.append(src)
     subprocess.run(
         ["git", "add", "--"] + targets,
         cwd=ROOT,

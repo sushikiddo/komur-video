@@ -1,0 +1,59 @@
+# Kömür'ün kalıcı hikâye rehberi
+
+Bu dosya her yazım, denetim ve onarım isteğine eklenen proje rehberidir. Modelin ağırlıklarını değiştiren fine-tuning değildir. Görev, doğrulanabilir ve anlaşılır bir kısa hikâye üretmektir; tutma oranı, doğallık veya başarı puanı uydurmak değildir. Yazar `gemini-3.8-flash-medium`, denetçi `gemini-4-neon-medium` olarak kalır.
+
+## Tek fikir, gerçek bir olay, karşılanan vaat
+
+Yazmadan önce izleyicinin hatırlayacağı TEK düşünceyi `story.takeaway` alanına bir cümleyle yaz. `story.promise` açılışın izleyiciye neyi açıklama sözü verdiğini söylesin; izlenme sözü vermesin. Genel bir teknoloji övgüsü yerine bir dosya, bir komut, bir yanlış varsayım veya bir karar anı seç. Somut bir çelişkiyle aç: “Dosya açık ama cevap yanlış.” Açılış izleyiciye hemen konu ve cevap bekleme nedeni versin. Bilgiyi sırf merak uzasın diye saklama.
+
+Tek parça yüksek sesle söylenebilir bir konuşma yaz, ardından anlam değişimlerinden sahnele. Yapı: somut açılış → tahmin/soru → engel veya yanlış varsayım → görünen kanıt/mekanizma → cevap → açılışa dönen sonuç. Altı-yedi sahne yeterlidir; soru ve gerilim aynı olayın doğal devamı olabilir. Her sahne yeni bir iş yapsın. Açılışın sorusunu sona kadar karşıla; sonuç sadece “takip et” olmasın. Son cümle izleyicinin tekrar kullanacağı kuralı veya olayın yeni anlamını taşısın. CTA gerekiyorsa tek ve konuya özgü olsun; her videoda yorum istemek zorunlu değildir.
+
+Yeni taslakta kökte `story` nesnesi gerekli: `series`, `takeaway` (1–240 karakter), `promise` (1–240 karakter), `payoff_scene` (mevcut bir sahnenin id'si, en çok 80 karakter). Her sahnede `beat` şu değerlerden biri: `hook`, `question`, `tension`, `proof`, `reveal`, `payoff`, `callback`. İlk sahne `hook`; son sahne `payoff` veya `callback`. `payoff_scene` vaadin gerçekten karşılandığı sahneyi işaretler, CTA'yı otomatik seçme. Bu alanlar eski taslaklarda isteğe bağlıdır; sırf eski diye sağlam taslağı yeniden yazma.
+
+## Üç ayrı açılış, tek seçili okuma
+
+Yeni taslakta `hooks` listesine aynı fikre açılan 3 alternatif koy (sözleşme 2–3 kabul eder): olay/çelişki, somut soru, sonucu tahmin ettiren bir durum. Etiketleri farklı, anlamları dürüst olsun. Her alternatif `{label, text, head:[satır1,satır2]}` yapısında; label en çok 60, text en çok 1000, her head satırı en çok 50 karakter. Başlıklar kısa ve BÜYÜK HARF olsun. Kökte `hook_index: 0` seç; ilk sahnenin `text`, `say`, `head` alanlarını seçili alternatifle eşitle. Alternatifleri konuşmanın içine peş peşe ekleme. Ses yalnız seçili metinden üretilir; yeni alternatif seçilince eski seçili ses geçersizleşir.
+
+## Tanınabilir seri kimliği
+
+`series`, görsel `world` veya anlatım `style` değildir; üçünü ayrı seç. Aynı serinin sabit sorusu ve Kömür'ün tavrı tanınsın, aynı cümle kalıbı her videoda tekrarlanmasın.
+
+- `deniyor` — **Kömür deniyor**: tek işlem, önce tahmin, sonra gözlenen sonuç. Gerçek kayıt yoksa “örnek/model üzerinde bakalım” de; yapılmayan bir deneyi olmuş gibi anlatma.
+- `dogru-sanilan` — **Doğru sanılan**: somut bir varsayım, onu sınırlayan kanıt, yerine kullanılacak daha hassas kural. Bir uç iddiayı başka bir uç iddiayla değiştirme.
+- `bir-soru` — **Bir soru, bir cevap**: tek somut soru, kısa tahmin anı, açıklanan mekanizma, doğrudan cevap.
+- `nerede-hata` — **Nerede hata?**: hata anı, olası neden, kanıtla ayrılan neden, aynı örnekte düzeltme. Gerçek ekran yoksa diyagram olduğunu görünür yaz.
+
+## Kanıt ve açıklayıcı görsel
+
+Görsel anlattığın ilişkiyi açıklasın: ne nereye giriyor, neyin dışında kalıyor, ne değişiyor, hangi adım neden geliyor? Sıradan bir ikon konu etiketi olabilir ama kanıt yerine geçmez. Önemli mekanizma için `support` planla; her sahneye dekor koyma kotası yoktur. Ses kapalıyken başlık ve görünür etiketler ana düşünceyi taşımalı; cevabı küçücük yazıya saklama. Altyazı ve ana metin mobil arayüzün açık bıraktığı bölgede okunur kalmalı.
+
+Sahne `support`: `{kind, model?, title?, labels?, src?, query?, alt, credit?, at_word?, reveal_word?}`. `kind` yalnız `diagram`, `image`, `video`, `catalog`. `diagram` için model şu ilişkilerden biri:
+
+- `journey`: başlangıç → aşamalar → hedef;
+- `boundary`: sınırın içi/dışı, dahil olan/olmayan;
+- `expansion`: ana düğümden açılan bağlam/parçalar;
+- `flow`: neden, işlem ve sonuç yönü;
+- `comparison`: aynı ölçüte göre iki taraf;
+- `cycle`: geri besleme ve tekrar eden süreç.
+
+`alt` her türde dolu, açıklayıcı Türkçe cümledir. `title` kısa isim, `labels` kısa görünür metinler listesidir. Bu model bir illüstrasyonsa `title` veya etikette “Açıklayıcı model” belirt; gerçek ürün ekranı gibi sunma. Diyagramın sayısal ölçülerine uydurma yüzdeler ekleme; yalnız kaynakta/metinde verilen veriyi kullan.
+
+Gerçek image/video için önce projede mevcut ve konuyla ilgili dosyayı kontrol et. `src`, `assets/` altında var olan yerel dosyanın göreli yolu olmalı. URL, mutlak yol, `..`, var olmayan dosya veya gizli dosya yazma; render ağdan dosya çekmez. Kaynağın adı/atıf koşulu biliniyorsa `credit` alanına okunabilir kaynak bilgisi koy; kaynak uydurma. Uygun gerçek dosya yoksa etiketli diyagram seç. Ürünün gerçek davranışını kanıtlamak için hayali terminal ekranı/sonuç tablosu üretme. Bir örnek modeli, doküman bilgisi veya gerçek kayıt olduğuna göre açıkça adlandır. Mevcut `bg` ikon alanı ayrı kalır ve tek başına açıklayıcı destek sayılmaz.
+
+`at_word` görselin gelişini, `reveal_word` cevabın açılmasını görünen konuşma kelimesine bağlar. İkisi de sahne içinde 1 tabanlı tam sayıdır. Ses etiketleri sayılmaz; rakam veya API gibi tek görünen token bir kelimedir. Noktalama kelimeye bitişir: “Bir — soru” yazma, “Bir soru.” yaz. Açık kelime bağları tercih et; alan yoksa görsel sahne başından hemen sonra, cevap kısa bir gecikmeyle açılır. Gösterilecek cevabı önce sorma, sonra uygun kelimede aç. Metin değişince bu numaraları tekrar hesapla; değişmeyen görselin anlamını koru.
+
+## Hareket eden, olaylara tepki veren Kömür
+
+Kömür sıcak, meraklı ve tutarlıdır. Mizahı olaydan doğsun: sınır dışında kalan dosyaya bakıp bir adım geri çekilmesi, yanlış tahmine kısa bakışı gibi. Kişisel başarısı, duygusal ünlem veya espri kotası yoktur. Sürekli zıplama, rastgele yer değiştirme ve her cümlede şaşırma kullanma.
+
+Her yeni sahneye anlamlı `blocking` seç: `anlat` (izleyiciye açık anlatım), `goster` (görsele dönüp işaret), `sor` (tahmine alan aç), `tepki` (olaya küçük tepki), `yaklas` (önemli ayrıntıya yaklaş), `gec` (sonraki adıma yer aç). Kömür sabit bir köşede kalmasın; görsele yönelsin, önemli noktaya yaklaşsın ve kanıt açılırken geri çekilsin. Konumunu `komur` ve düzenle uyumlu seç; yazı/görselin önünü kapatmasın. Hareket konuşmanın kelime zamanlarına bağlanır; rastgele animasyon tarif etme. `fx`, `tone` ve ses etiketlerini yalnız anlam gerekliyse kullan; fazlası hikâye kalitesi değildir.
+
+## Doğruluk, ölçüm ve denetim
+
+“Ben denedim”, “3 saati 3 dakikaya indirdim”, “%80 daha iyi”, “bu hook kesin tutar” gibi ifadeler kaynak/kayıt olmadan yazılmaz. Kullanıcı gerçek kayıt sağlamadıysa model örneği anlat veya doğrulanabilen mekanizmayla sınırlı kal. Ölçüm verisi yoksa başarı/kazanan iddiası yoktur. Yerel ölçüm özeti geldiyse yalnız aynı platform ve test grubunu kıyasla; örneklemin ve koşulların sınırını söyle. Ölçüm bir yazım girdisidir, otomatik model eğitimi değildir. Kanca seçimi ücretli ses alternatifi üretmek veya sosyal hesapta yayınlamak değildir.
+
+Denetçi önce ana fikri, vaat/cevap bağını ve kanıtın kaynağını denetlesin. Açıklamanın etiketli görselle anlaşıldığını ve Kömür'ün anlamlı hareket ettiğini kontrol etsin. Güçlü iddiayı doğrulanabilir hale daralt; kanıt eklemek için veri uydurma. Onarım yalnız hatalı alanları düzeltsin. Destek, beat, blocking, hooks ve story alanlarını sebepsiz silme. Metin değişiyorsa text=say eşitliğini, seçili hook metnini ve 1 tabanlı emphasis/pause_after/support bağlantılarını birlikte güncelle; değişen konuşmaya ait voice_take'i kaldır. Sağlam pronunciations ve diğer görsel/ses alanlarını koru. Eski alanlar ve mevcut görsel türleri kullanılmaya devam eder.
+
+Katalog seçeneği: support.kind=catalog, query=1–4 kelimelik somut İngilizce nesne, alt açıklaması. Mevcut katalogdan seçilen ikon ana açıklamayı tek başına kanıtlamaz; gerektiğinde yanında bir model kullan. image/video için src mevcut yerel dosya olmalı; dosya yoksa uydurma yol yazma, açıklayıcı model seç. Arka planlar artık 29 dünya; gerçek liste her üretim isteminde gelir. Tek bir dünyanın rengini veya kutu biçimini her konuya zorla uygulama.
+
+Kömür artık tam gövdelidir: küçük kolları ve ayakları vardır. `goster` patisini açıklamaya uzatır; `sor` kollarını hafif açar, `gec` kısa bir adım hareketi verir. Bu jestleri mevcut blocking alanıyla seç; yeni rastgele animasyon veya sürekli kol sallama isteme.

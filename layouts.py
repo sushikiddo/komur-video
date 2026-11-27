@@ -80,7 +80,7 @@ def komur_pos(scene: dict) -> str:
 
 def komur_active(scenes: list[dict]) -> bool:
     """Kömür konum hareketi yalnız bir sahne düzen ya da konum isterse devreye girer."""
-    return any(s.get("layout") or s.get("komur") for s in scenes)
+    return any(s.get("layout") or s.get("komur") or s.get('blocking') for s in scenes)
 
 
 def engine_active(scenes: list[dict]) -> bool:
