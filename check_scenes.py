@@ -309,6 +309,21 @@ def validate_variety(scenes):
     return errors, warnings
 
 
+def validate_style(data, banned):
+    """Anlatım tarzı: yoksa hata değil (eski taslaklar); varsa bilinen ve son videolarda kullanılmamış olmalı."""
+    from styles import STYLES  # check_scenes.py ile aynı klasörde
+
+    if not isinstance(data, dict) or "style" not in data:
+        return []
+    style = data["style"]
+    options = ", ".join(s for s in STYLES if s not in banned)
+    if not isinstance(style, str) or style not in STYLES:
+        return [f"HATA: Bilinmeyen tarz {style!r}. Seçenekler: {options}."]
+    if style in banned:
+        return [f"HATA: '{style}' tarzı son videolarda kullanıldı; başka bir tarz seç. Seçenekler: {options}."]
+    return []
+
+
 PLATFORMS = ("youtube", "tiktok", "instagram")
 
 
@@ -347,7 +362,7 @@ def validate_post(data):
     return errors, warnings
 
 
-def check_scenes_file(file_path, banned=(), require_world=False):
+def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=()):
     """scenes.json dosyasını okuyup tüm kontrolleri yürütür."""
     path = Path(file_path)
     if not path.is_file():
@@ -379,6 +394,7 @@ def check_scenes_file(file_path, banned=(), require_world=False):
 
     # 2b. Görsel dünya
     errors.extend(validate_world(data, list(banned), require_world))
+    errors.extend(validate_style(data, list(banned_styles)))
 
     # 2c. Paylaşım metni (başlık, açıklama, platform etiketleri)
     post_errors, post_warnings = validate_post(data)
@@ -413,10 +429,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path", nargs="?", default=str(Path(__file__).resolve().parent / "scenes.json"))
     ap.add_argument("--banned", default="", help="virgülle ayrılmış yasaklı dünyalar (son videolar)")
+    ap.add_argument("--banned-styles", default="", help="virgülle ayrılmış yasaklı anlatım tarzları (son videolar)")
     ap.add_argument("--require-world", action="store_true", help="world alanı zorunlu")
     args = ap.parse_args()
     banned = [b for b in args.banned.split(",") if b]
-    exit_code = check_scenes_file(Path(args.path), banned, args.require_world)
+    banned_styles = [b for b in args.banned_styles.split(",") if b]
+    exit_code = check_scenes_file(Path(args.path), banned, args.require_world, banned_styles)
     sys.exit(exit_code)
 
 

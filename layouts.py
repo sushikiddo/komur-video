@@ -12,7 +12,25 @@ KOMUR = ("orta", "sol", "sag", "kose", "buyuk", "gizli")
 FX = ("itis", "kayma", "parcacik", "sarsinti", "vurgu")
 MAX_FX = 2
 
-DEFAULT_KOMUR = {"kart": "orta", "yan": "sol", "dev": "kose", "yakin": "buyuk", "ust": "sag"}
+# Yazar istemi için tek satırlık açıklamalar (app/core.py {layouts}/{komur}/{fx} yer tutucuları)
+LAYOUT_DESC = {
+    "kart": "başlık üstte, kart ortada (varsayılan)",
+    "yan": "kart Kömür'ün karşısına kayar, konuşma balonu kuyruğu Kömür'e bakar",
+    "dev": "kart yok, başlık satırları ekranı dolduran dev yazı (visual none olmalı)",
+    "yakin": "kart yok, Kömür büyük ve ortada, başlık üstte (visual none olmalı)",
+    "ust": "kart üstte, başlık kartın altında",
+}
+KOMUR_DESC = {
+    "orta": "altta ortada", "sol": "sol altta küçük", "sag": "sağ altta küçük",
+    "kose": "köşede çok küçük", "buyuk": "büyük ve ortada", "gizli": "ekrandan çıkar, sonraki sahnede geri girer",
+}
+FX_DESC = {
+    "itis": "kamera sahne boyunca yavaşça yakınlaşır", "kayma": "kamera yatay kayar",
+    "parcacik": "sahne başında parçacık patlaması", "sarsinti": "kart ya da damga anında sarsılır",
+    "vurgu": "başlığın ikinci satırının altına vurgu şeridi süpürülür",
+}
+
+DEFAULT_KOMUR ={"kart": "orta", "yan": "sol", "dev": "kose", "yakin": "buyuk", "ust": "sag"}
 
 # Kömür tek bir global öğe (genişlik 480 px, sol kenardan x ile konumlanır, altta durur).
 # konum: (merkez x, ölçek, yön). Sağda duran merkeze bakar (scaleX eksi).
