@@ -106,7 +106,7 @@ def video_commits(limit: int = 15) -> list[tuple[str, str | None]]:
 
 
 def run_render(log: Callable[[str], None]) -> int:
-    cmd = [sys.executable, "build.py", "--render"]
+    cmd = [sys.executable, "-u", "build.py", "--render"]
     proc = subprocess.Popen(
         cmd,
         cwd=ROOT,

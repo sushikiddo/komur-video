@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/static/studio.css">
 <script src="/static/studio.js" defer>
 </script>
+<script src="/static/release.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#workspace">Çalışma alanına geç</a>
@@ -36,6 +37,9 @@
 </span>
 <span id="message" class="msg">
 </span>
+<span id="jobProgress" class="sub"></span>
+<button id="btnCancelJob" class="text-button hidden">İşi iptal et</button>
+<button id="btnResumeJob" class="text-button hidden">Kaldığı yerden sürdür</button>
 <button id="btnJobLog" class="text-button" aria-expanded="false" aria-controls="log">İş günlüğü</button>
 </div>
 <pre id="log" class="log hidden">
@@ -87,6 +91,23 @@
 <button id="btnRewrite" class="ghost" disabled>Aynı fikirle tekrar yaz</button>
 </div>
 <p class="sub">Senaryo yazımı Gemini kullanır. Ses, dinleme veya üretim başlattığında hazırlanır.</p>
+<details class="section"><summary>Başlangıç denetimi ve taşınabilir yedek</summary>
+<p class="sub">Denetim gerekli araçları ve kaynakları kontrol eder. Yedek; taslakları, rehberi, kayıtları ve ilgili medyayı taşır. API anahtarları ve Google oturumu dahil edilmez.</p>
+<button id="btnPreflight" class="ghost release-action">Başlangıç denetimini çalıştır</button><div id="preflightReport" class="release-list"></div>
+<div class="row"><button id="btnBackup" class="ghost">Taşınabilir yedek hazırla</button><a id="backupDownload" class="button ghost hidden" download>Yedeği indir</a></div>
+<label for="backupFile">Taşınabilir yedekten geri yükle (.zip)</label><input type="file" id="backupFile" accept=".zip,application/zip"><button id="btnRestoreBackup" class="ghost release-action">Yedeği doğrula ve geri yükle</button><p id="backupMessage" class="sub" role="status"></p>
+</details>
+<details class="section" id="profilePanel">
+<summary>Kömür'ün karakter rehberi</summary>
+<p class="sub">Kanal boyunca kullanılan kalıcı rehber. Yeni hikâyeler bu kimliği ve önceki bölüm hafızasını kullanır.</p>
+<label for="profileName">Karakter adı</label><input id="profileName" maxlength="80">
+<label for="profileIdentity">Kimlik ve anlatım ilkeleri</label><textarea id="profileIdentity" rows="4" maxlength="4000"></textarea>
+<label for="profilePersonality">Kişilik ve davranışlar</label><textarea id="profilePersonality" rows="3" maxlength="2000"></textarea>
+<button id="btnProfile" class="ghost release-action">Karakter rehberini kaydet</button>
+<p id="profileMessage" class="sub" role="status"></p>
+</details>
+<details class="section"><summary>Bölüm hafızası ve devamlılık</summary>
+<p class="sub">Yalnızca tamamlanan bölümlerden kaydedilen nesne, olay ve karakter bağlamı.</p><div id="episodeList" class="release-list"></div></details>
 <details class="section">
 <summary>Kaydedilen taslak sürümleri</summary>
 <div id="historyList" class="stack">
@@ -114,6 +135,9 @@
 <div id="storyFields">
 </div>
 </details>
+<details class="section" id="storyboardPanel"><summary>Storyboard · tüm sahneleri birlikte gör</summary>
+<p id="storyboardHint" class="sub">Ücretsiz görsel önizlemeyi oluşturduğunda her sahnenin gerçek prova karesi, sözü ve eylemi burada görünür.</p>
+<div id="storyboard" class="storyboard"></div></details>
 <div class="scene-workbench">
 <aside class="scene-rail">
 <div class="rail-heading">SAHNELER <button id="btnAddScene" class="text-button" aria-label="Sahne ekle">＋ Ekle</button>
@@ -134,6 +158,12 @@
 <span class="badge">Alp · ElevenLabs</span>
 </div>
 <p class="intro">İlk okuma ve yeni okuma üretimi ses kredisi kullanır. Saklanan kaydı tekrar dinlemek ücretsizdir.</p>
+<section class="release-card" aria-labelledby="costTitle"><h2 id="costTitle">Ses isteği ve kullanım</h2><div id="costSummary" class="release-stats"></div>
+<p id="quotaSummary" class="sub">Sağlayıcı kotası henüz sorgulanmadı.</p><button id="btnQuota" class="ghost release-action">Gerçek kotayı sorgula</button></section>
+<details class="section"><summary>Kalıcı ses rehberi ve dinleme notları</summary>
+<label for="profileVoice">Alp için ses ve okuma notları</label><textarea id="profileVoice" rows="3" maxlength="2000"></textarea>
+<button id="btnVoiceProfile" class="ghost release-action">Ses rehberini kaydet</button>
+<p class="sub">Bir okumayı dinlediğin ve beğendiğin işareti yalnız senin seçiminle kaydedilir. Favori kayıt gelecek metinlere otomatik atanmaz.</p><div id="takeReview"></div></details>
 <label for="voiceTake">Render için kullanılacak okuma</label>
 <select id="voiceTake">
 </select>
@@ -202,6 +232,12 @@
 </div>
 <div id="musicField">
 </div>
+<details class="section"><summary>Kaynaklı medya ve ses kütüphanesi</summary>
+<p class="sub">Kendi kaydını veya kullanma hakkına sahip olduğun görsel, video ya da sesi ekle. Kaynağı bilinmeyen dosyanın lisansı doğrulanmış sayılmaz.</p>
+<label for="libraryFile">Medya / ambiyans dosyası (en fazla 50 MB)</label><input type="file" id="libraryFile" accept=".png,.jpg,.jpeg,.webp,.mp4,.webm,.mov,.mp3,.wav,.m4a">
+<div class="two"><div><label for="librarySource">Kaynak</label><input id="librarySource" maxlength="500" placeholder="Kendi kaydım veya kaynak adresi"></div><div><label for="libraryLicense">Lisans / kullanım izni</label><input id="libraryLicense" maxlength="500" placeholder="Örn. kendi eserim / CC BY 4.0"></div></div>
+<label for="libraryCredit">Kredi / eser sahibi</label><input id="libraryCredit" maxlength="500"><button id="btnLibraryUpload" class="ghost release-action">Kütüphaneye ekle</button><p id="libraryMessage" class="sub" role="status"></p><div id="mediaLibrary" class="release-list"></div>
+</details>
 </section>
 <section id="area-publish" class="work-area hidden">
 <div class="area-heading">
@@ -211,6 +247,7 @@
 </div>
 <span class="badge">Shorts / Reels / TikTok</span>
 </div>
+<div class="release-card"><h2>Çıktı biçimi</h2><div class="two"><div><label for="platformProfile">Güvenli alan profili</label><select id="platformProfile"><option value="universal">Tüm platformlar</option><option value="shorts">YouTube Shorts</option><option value="reels">Instagram Reels</option><option value="tiktok">TikTok</option></select></div><div><label class="check-label" for="cleanExport"><input type="checkbox" id="cleanExport"> Temiz video kopyası da üret</label><p class="sub">Altyazılı MP4, SRT/VTT ve paket çıktıları aynı ses kaydını kullanır.</p></div></div></div>
 <div id="post">
 </div>
 <div class="row">
@@ -227,6 +264,20 @@
 <button id="btnFolder" class="ghost">Klasörü aç</button>
 </div>
 </section>
+<section class="section" id="outputPanel"><h2>Çıktı kontrolü ve indirmeler</h2><div id="outputReport" class="release-list"></div></section>
+<details class="section" id="youtubePanel"><summary>YouTube bağlantısı ve CSV ölçümleri</summary>
+<p id="youtubeStatus" class="sub">Bağlantı bilgisi bekleniyor.</p>
+<p class="sub">Salt okunur erişim. Google oturumunu kendin tamamlarsın; bu panel video yayınlamaz.</p>
+<label for="youtubeClient">Google OAuth masaüstü istemci JSON dosyası</label><input type="file" id="youtubeClient" accept=".json,application/json">
+<button id="btnYouTubeConfig" class="ghost release-action">İstemciyi kaydet</button>
+<div class="row"><button id="btnYouTubeAuth" class="ghost">Google oturumu başlat</button><a id="youtubeAuthLink" class="button ghost hidden" target="_blank" rel="noopener noreferrer">Google'da oturumu tamamla ↗</a></div>
+<div class="two"><div><label for="youtubeStart">Dönem başlangıcı</label><input type="date" id="youtubeStart"></div><div><label for="youtubeEnd">Dönem sonu</label><input type="date" id="youtubeEnd"></div></div>
+<label for="youtubeMapping">Video eşlemesi (her satır: YouTube video kimliği = taslak adı)</label><textarea id="youtubeMapping" rows="3" placeholder="video_kimliği = bolum-adi"></textarea>
+<button id="btnYouTubeSync" class="ghost release-action">Analytics verisini getir</button>
+<label for="analyticsCSV">YouTube Analytics CSV dosyası</label><input type="file" id="analyticsCSV" accept=".csv,text/csv"><button id="btnAnalyticsImport" class="ghost release-action">CSV ölçümlerini içe al</button>
+<p id="youtubeMessage" class="sub" role="status"></p>
+</details>
+
 <details class="section">
 <summary>İzlenme ve açılış karşılaştırması</summary>
 <p class="sub">Aynı platform, içerik ve ölçüm aralığındaki alternatifleri karşılaştır. Bilmediğin alanı boş bırak.</p>

@@ -17,6 +17,8 @@ import supporting
 import blocking
 import storytelling
 import worlds
+import delivery
+import sfx
 
 ASSET_TYPES={'.png','.jpg','.jpeg','.webp','.svg','.woff2','.mp4','.webm','.mov'}
 
@@ -52,6 +54,7 @@ def _validate(cfg,root):
     except (KeyError,TypeError):errors.append('Görsel dünya bulunamadı.')
     import direction
     errors+=direction.validate(cfg)
+    errors+=delivery.validate(cfg)+sfx.validate(cfg,root)
     if errors:raise ValueError('\n'.join(errors))
 
 
@@ -63,7 +66,12 @@ def create(cfg,root):
     fingerprint=''.join((Path(__file__).parent/name).read_text(encoding='utf-8') for name in ('composition_preview.py','build.py','direction.py','supporting.py','blocking.py'))
     key=hashlib.sha256((json.dumps(cfg,ensure_ascii=False,sort_keys=True)+fingerprint).encode()).hexdigest()[:32]
     folder=root/'.build/visual-previews'/key
-    result={'ok':True,'url':f'/draft-preview/{key}/index.html','duration':total,'timing':'estimated'}
+    url=f'/draft-preview/{key}/index.html'
+    frames=[{'id':s['id'],'index':i,'start':s['start'],'duration':s['dur'],
+             'mid':round(s['start']+s['speech']*.6,3),'text':s['text'],
+             'action':s.get('stage',{}).get('action') or s.get('blocking') or 'anlat',
+             'url':url+'?at='+str(round(s['start']+s['speech']*.6,3))} for i,s in enumerate(timed['scenes'])]
+    result={'ok':True,'url':url,'duration':total,'timing':'estimated','frames':frames}
     if (folder/'index.html').is_file():return result
     # Match production media preparation on the rehearsal copy, never the user's draft.
     supporting.resolve(timed,root=root)
@@ -116,6 +124,6 @@ DRIVER='''<script>
     if(event.data.action==='play'&&!playing){if(time>=duration-.002)seek(0);playing=true;last=performance.now();frame=requestAnimationFrame(tick);}
     if(event.data.action==='pause'){playing=false;cancelAnimationFrame(frame);seek(time);}
   });
-  addEventListener('resize',resize);resize();seek(0.05);
+  addEventListener('resize',resize);resize();seek(Number(new URLSearchParams(location.search).get('at'))||0.05);
 })();
 </script>'''

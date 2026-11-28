@@ -8,17 +8,20 @@ from __future__ import annotations
 import html
 import json
 import math
+import re
 
 import narration
 
 SETS = ('space', 'desk', 'street', 'workshop', 'abstract')
-PROPS = ('rocket', 'wall', 'lamp', 'phone', 'file', 'box', 'balloon', 'none')
+PROPS = ('rocket', 'wall', 'lamp', 'phone', 'file', 'box', 'balloon', 'none', 'battery', 'magnet', 'gear', 'scale', 'globe')
 ACTIONS = ('enter', 'inspect', 'point', 'try', 'react', 'resolve')
 EMOTIONS = ('curious', 'thinking', 'surprised', 'pleased', 'serious')
 SHOTS = ('wide', 'medium', 'close')
 _FIELDS = dict(set=SETS, prop=PROPS, action=ACTIONS, emotion=EMOTIONS, shot=SHOTS)
 _LABELS = dict(rocket='roket', wall='geçitli duvar', lamp='masa lambası',
-               phone='telefon', file='dosya', box='kutu', balloon='balon', none='açık yol')
+               phone='telefon', file='dosya', box='kutu', balloon='balon', none='açık yol',
+               battery='pil ve devre', magnet='mıknatıs ve demir parçası', gear='birbirine geçen dişliler',
+               scale='iki kefeli terazi', globe='Dünya modeli')
 _WORLD_LABELS = dict(space='Ay yüzeyi', desk='çalışma masası', street='sokak',
                      workshop='atölye', abstract='hayali renkli arazi')
 _ZOOM = {'wide': .84, 'medium': 1., 'close': 1.18}
@@ -53,7 +56,47 @@ def validate(cfg):
             caption = stage['caption']
             if not isinstance(caption, str) or not caption.strip() or len(caption) > 140:
                 error('caption boş olmayan en fazla 140 karakterlik metin olmalı.')
+        if 'object_id' in stage and (not isinstance(stage['object_id'],str) or not re.fullmatch(r'[a-z][a-z0-9-]{0,47}',stage['object_id'])):
+            error('object_id 1–48 karakterlik küçük harf/tireli nesne kimliği olmalı.')
+        if 'reset' in stage and type(stage['reset']) is not bool:
+            error('reset true/false olmalı.')
+        if 'camera_reason' in stage and (not isinstance(stage['camera_reason'],str) or not stage['camera_reason'].strip() or len(stage['camera_reason'])>200):
+            error('camera_reason 1–200 karakterlik kadraj gerekçesi olmalı.')
     return errors
+
+
+def prepare(cfg):
+    """Derive seek-safe state; explicit object IDs opt in without changing old films."""
+    previous = None
+    for scene in cfg.get('scenes',[]):
+        scene.pop('_stage_continuity',None)
+        stage = _stage(scene)
+        if not stage or not stage.get('object_id'):
+            previous = None
+            continue
+        same = bool(previous and previous['stage']['object_id']==stage['object_id']
+                    and previous['stage']['set']==stage['set'] and previous['stage']['prop']==stage['prop']
+                    and not stage.get('reset',False))
+        initial = previous['_stage_continuity']['final'] if same else False
+        final = initial or stage['action'] in ('try','resolve','enter')
+        scene['_stage_continuity']={'initial':initial,'final':final,'same_object':same}
+        previous=scene
+    return cfg
+
+
+def continuity_warnings(cfg):
+    warnings=[];previous=None
+    for scene in cfg.get('scenes',[]):
+        stage=_stage(scene)
+        if not stage or not stage.get('object_id'):
+            previous=None;continue
+        if previous and stage['object_id']==previous['object_id'] and not stage.get('reset'):
+            if stage['set']!=previous['set'] or stage['prop']!=previous['prop']:
+                warnings.append(f"UYARI: [{scene.get('id','?')}] aynı nesnenin set/türü değişti; sürekliliği açıkla veya reset kullan.")
+            if stage['shot']!=previous['shot'] and not stage.get('camera_reason'):
+                warnings.append(f"UYARI: [{scene.get('id','?')}] kadraj değişiminin camera_reason gerekçesi yok.")
+        previous=stage
+    return warnings
 
 
 def _stage(scene):
@@ -183,6 +226,15 @@ _PROPS = {
 }
 
 
+_PROPS.update({
+    'battery': '''<g class="stage-object"><rect x="565" y="275" width="135" height="200" rx="18" fill="#d5bc78" stroke="#435c55" stroke-width="6"/><path d="M605 260H660V275H605Z" fill="#435c55"/><path d="M632 300V335M615 318H649M615 445H649" stroke="#435c55" stroke-width="8"/><path d="M700 318H793V430H700" fill="none" stroke="#627b71" stroke-width="9"/><circle cx="793" cy="370" r="29" fill="#8a9c92"/><g class="stage-consequence"><rect x="583" y="348" width="99" height="72" rx="5" fill="#83b37d"/><circle cx="793" cy="370" r="29" fill="#ffe099"/><path d="M793 320V305M831 345L844 338M830 394L843 403" stroke="#ffe099" stroke-width="6"/></g></g>''',
+    'magnet': '''<g class="stage-object"><path d="M567 290V400Q567 472 637 472Q707 472 707 400V290" fill="none" stroke="#a85f50" stroke-width="38"/><path d="M567 290V335M707 290V335" stroke="#b8c6bf" stroke-width="38"/><g class="stage-metal"><rect x="760" y="260" width="65" height="34" rx="4" fill="#71898b" stroke="#435c55" stroke-width="4"/></g><g class="stage-consequence" fill="none" stroke="#e8c580" stroke-width="4"><path d="M555 270Q637 190 719 270M578 260Q637 215 696 260" stroke-dasharray="8 8"/></g></g>''',
+    'gear': '''<g class="stage-object" fill="#b0bdb1" stroke="#435c55" stroke-width="8"><g class="stage-gear-a"><circle cx="610" cy="365" r="70"/><path d="M610 273V302M610 428V457M518 365H547M673 365H702M545 300L565 320M655 410L675 430M545 430L565 410M655 320L675 300" stroke-width="22"/><circle cx="610" cy="365" r="18" fill="#e9d5ac"/></g><g class="stage-gear-b"><circle cx="756" cy="365" r="52"/><path d="M756 291V319M756 411V439M682 365H710M802 365H830" stroke-width="19"/><circle cx="756" cy="365" r="14" fill="#e9d5ac"/></g><path class="stage-consequence" d="M590 250L615 233L631 263M760 280L779 264L792 288" fill="none" stroke="#b87649"/></g>''',
+    'scale': '''<g class="stage-object"><path d="M650 480V250M580 495H720" stroke="#516d65" stroke-width="13" stroke-linecap="round"/><g class="stage-beam"><path d="M545 285H755" stroke="#516d65" stroke-width="12"/><path d="M550 285L516 392H584ZM750 285L716 392H784Z" fill="#d9ba77" stroke="#6f775d" stroke-width="4"/><g class="stage-consequence"><rect x="525" y="359" width="48" height="32" fill="#ad7457"/><rect x="730" y="367" width="35" height="24" fill="#86a39a"/></g></g><circle cx="650" cy="285" r="14" fill="#d9ba77"/></g>''',
+    'globe': '''<g class="stage-object"><path d="M650 461V500M586 509H714" stroke="#556f69" stroke-width="12"/><circle cx="650" cy="340" r="113" fill="#759eac" stroke="#435c55" stroke-width="6"/><g fill="none" stroke="#c4d2bd" stroke-width="3"><ellipse cx="650" cy="340" rx="55" ry="113"/><path d="M539 340H761M550 295Q650 330 750 295M550 385Q650 350 750 385"/></g><path d="M567 278L612 257L645 294L620 325L630 358L593 375L561 337Z M668 369L713 349L730 395L694 429Z" fill="#94ad77"/><g class="stage-consequence"><ellipse cx="650" cy="340" rx="152" ry="45" fill="none" stroke="#e8d098" stroke-width="5" transform="rotate(-25 650 340)"/><circle cx="788" cy="276" r="12" fill="#e8d098"/></g></g>''',
+})
+
+
 def theme_class(scene):
     stage = _stage(scene)
     return f'stage-theme-{stage["set"]}' if stage else ''
@@ -208,13 +260,31 @@ def animation(scene):
     start, cue, reveal, end = beats(scene)
     sel = _selector(scene)
     zoom = _ZOOM[a['shot']]
+    state=scene.get('_stage_continuity')
+    initial=bool(state and state['initial'])
     lines = [_js('set', sel + ' .stage-camera', f'scale: {zoom}, svgOrigin: "450 520"', start),
-             _js('set', sel + ' .stage-consequence, ' + sel + ' .stage-pilot', 'opacity: 0', start),
+             _js('set', sel + ' .stage-consequence, ' + sel + ' .stage-pilot', f'opacity: {1 if initial else 0}', start),
              _js('set', sel + ' .stage-caption', 'opacity: 0, y: 8', start)]
     # Prop changes finish early enough to leave a readable still reaction.
-    lines.append(_to(sel + ' .stage-consequence', 'opacity: 1, immediateRender: false', reveal, end, .22))
+    if state is None or state['final']:
+        lines.append(_to(sel + ' .stage-consequence', 'opacity: 1, immediateRender: false', reveal, end, .22))
     prop, action = a['prop'], a['action']
     active = action in ('enter', 'try', 'resolve')
+    # A direct seek into the second scene reconstructs the object's previous state.
+    poses={'wall':('.stage-door','scaleX: .12, svgOrigin: "594 420"'),
+           'file':('.stage-flap','rotation: -32, y: -40, svgOrigin: "550 325"'),
+           'box':('.stage-flap','rotation: -32, y: -40, svgOrigin: "550 325"'),
+           'balloon':('.stage-balloon','y: -74, x: 16, rotation: 5, svgOrigin: "650 300"'),
+           'magnet':('.stage-metal','x: -108, y: -20'),
+           'gear':('.stage-gear-a','rotation: 45, svgOrigin: "610 365"'),
+           'scale':('.stage-beam','rotation: -9, svgOrigin: "650 285"')}
+    if initial and prop in poses:
+        target,props=poses[prop]
+        lines.append(_js('set',sel+' '+target,props,start))
+    if initial and prop=='gear':
+        lines.append(_js('set',sel+' .stage-gear-b','rotation: -60, svgOrigin: "756 365"',start))
+    if initial and prop=='balloon':
+        lines.append(_js('set',sel+' .stage-before','opacity: 0',start))
     if prop in ('wall', 'rocket') and active:
         lines.append(_to(sel + ' .stage-door', 'scaleX: .12, svgOrigin: "594 420"', cue, reveal, .28))
     if prop == 'rocket' and action == 'enter':
@@ -232,6 +302,11 @@ def animation(scene):
     elif prop == 'phone' and active:
         lines.append(_to(sel + ' .stage-object', 'rotation: -4, svgOrigin: "660 500"', cue, reveal, .14))
         lines.append(_to(sel + ' .stage-object', 'rotation: 0, svgOrigin: "660 500"', reveal, end, .2))
+    elif prop in ('magnet','gear','scale') and active and not initial:
+        target,props=poses[prop]
+        lines.append(_to(sel+' '+target,props,reveal,end,.55,'power2.inOut'))
+        if prop=='gear':
+            lines.append(_to(sel+' .stage-gear-b','rotation: -60, svgOrigin: "756 365"',reveal,end,.55,'power2.inOut'))
     if a.get('caption'):
         lines.append(_to(sel + ' .stage-caption', 'opacity: 1, y: 0, immediateRender: false', reveal, end, .24))
     return '\n'.join(lines)
@@ -290,8 +365,12 @@ def mascot_animation(scene, index, first=False):
         'rocket': (622, -72), 'wall': (584, 0), 'lamp': (604, -72),
         'phone': (585, -87), 'file': (500, -72), 'box': (502, -72),
         'balloon': (640, 0), 'none': (500, -60),
+        'battery': (584,-72), 'magnet': (580,-72), 'gear': (570,-72),
+        'scale': (584,-72), 'globe': (560,-72),
     }[a['prop']]
     near = 540 + (contact_x - 540) * zoom
+    if scene.get('_stage_continuity',{}).get('same_object'):
+        home=near-15
     # Deliberate cut to a full pose avoids inheriting a prior rocket disappearance.
     lines = [_js('set', '#komur', pose(home), start), reset_animation(scene)]
     # Eyes lead the body. Contact arrives exactly at the spoken action cue.

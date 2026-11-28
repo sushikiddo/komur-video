@@ -24,8 +24,8 @@ def summary() -> dict:
     }
 
 
-def training_context() -> str:
-    return (
+def training_context(root=None) -> str:
+    base = (
         'Kanal kimliği\n' + IDENTITY + '\n'
         'Üç tanınabilir ana görünüm: gece (sakin merak ve açıklama), '
         'atolye (deneme, nesne ve neden-sonuç), muze (inceleme, karşılaştırma ve keşif). '
@@ -35,4 +35,31 @@ def training_context() -> str:
         'seri, anlatım style ve görsel world ayrı kararlardır. '
         'Aynı Kömür, okunur başlıklar ve ölçülü hareket kanal kimliğini taşır. '
         'Görsel, süs olarak konu adı tekrarlamak yerine olayda neyin değiştiğini göstersin.'
+        '\nSomut nesne seçimi: stage.prop eski rocket/wall/lamp/phone/file/box/balloon/none '
+        'yanında battery (pil/devre), magnet (mıknatıs/demir), gear (birbirine geçen dişliler), '
+        'scale (iki kefeli terazi), globe (Dünya modeli) olabilir. Elektriği pilin devresiyle, '
+        'çekimi mıknatısın yaklaştırdığı demirle, aktarımı iki dişlinin zıt dönüşüyle göster; '
+        'her konuya aynı dosya/kutu nesnesini yapıştırma. support.model için circuit (açık/kapalı devre), '
+        'orbit (merkez/uydu), balance (kefelerdeki fark), network (düğümler arası mesaj) da vardır; '
+        'bunlar açıklayıcı modellerdir, gerçek deney/kayıt diye sunulmaz.'
+        '\nSüreklilik: aynı gerçek sahne nesnesi için ardışık stage.object_id aynı kısa küçük '
+        'harf/tireli kimlik olsun (en fazla 48 karakter). Açılmış lamba veya kutu sonraki sahnede '
+        'kendiliğinden kapanmaz. Yeni denemeye gerçekten dönülüyorsa stage.reset:true yaz ve metinde '
+        'sebebini açıkla. Aynı nesnede set/prop değiştirirken bunu sahne geçişi olarak gerekçelendir. '
+        'Kadrajı sonuca bakmak için yaklaştır; shot değişiminde stage.camera_reason (en fazla '
+        '200 karakter) alanına izleyicinin neyi göreceğini yaz. Hareketin nedeni nesneyle temas, '
+        'görünür değişiklik veya Kömürün buna tepkisi olsun. at_word teması, reveal_word sonucu '
+        'taşıyan konuşma kelimesidir; pozu bu kelimelerle eşleştir.'
+        '\nYeni ses tasarımı isteğe bağlıdır: kökte sound_design:{"enabled":true}. '
+        'Bir düşüncenin sessizce anlaşılacağı aralık için sahnede sound:{"quiet":true}; '
+        'görünür düğme/temas varsa accent:"contact", gerçekten sonuç/roket girişi varsa '
+        'accent:"reveal" eklenebilir. at_word ile sesin kelime numarası belirtilebilir. '
+        'Her kesime efekt koyma. Ambiyans yalnız gerçekten içe aktarılmış yerel MP3/WAV/M4A '
+        'varsa sound_design.ambience:{"src":"assets/support/...","volume_db":-32} ile seçilir; '
+        'dosya veya kaynak kaydı uydurma. quiet aralığında müzik/ambiyans geri çekilir, '
+        'anlatıcı sesi değiştirilmez. Eski videoya sound_design eklenmedikçe eski ses yolu korunur.'
     )
+    if root is not None:
+        import channel
+        base += '\n\n' + channel.context(root)
+    return base

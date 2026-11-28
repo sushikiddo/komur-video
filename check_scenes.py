@@ -521,6 +521,10 @@ def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=(
     errors.extend(supporting.validate(data))
     errors.extend(blocking.validate(data))
     errors.extend(direction.validate(data))
+    import delivery,sfx
+    errors.extend(delivery.validate(data))
+    errors.extend(sfx.validate(data))
+    warnings.extend(direction.continuity_warnings(data))
     story_errors, story_warnings = storytelling.validate(data)
     errors.extend(story_errors)
     warnings.extend(story_warnings)

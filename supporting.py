@@ -10,7 +10,7 @@ import narration
 
 ROOT = Path(__file__).resolve().parent
 KINDS = ('diagram', 'image', 'video', 'catalog')
-MODELS = ('journey', 'boundary', 'expansion', 'flow', 'comparison', 'cycle')
+MODELS = ('journey', 'boundary', 'expansion', 'flow', 'comparison', 'cycle', 'circuit', 'orbit', 'balance', 'network')
 
 
 def media_path(src, root=ROOT):
@@ -32,7 +32,7 @@ def validate(cfg, root=ROOT):
         def error(message): errors.append(f'HATA: [{sid}] destek görseli: {message}')
         if not isinstance(a,dict) or a.get('kind') not in KINDS:
             error('kind diagram/image/video/catalog olmalı.'); continue
-        for key,maximum in (('alt',240),('title',100),('credit',180)):
+        for key,maximum in (('alt',240),('title',100),('credit',500),('source',500),('license',500)):
             v=a.get(key)
             if (key=='alt' or v is not None) and (not isinstance(v,str) or not v.strip() or len(v)>maximum):
                 error(f'{key} boş olmayan en fazla {maximum} karakterlik metin olmalı.')
@@ -108,6 +108,14 @@ def _diagram(a):
         body='<path d="M100 110 H300 V270 H500" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="9 7"/>'+''.join(f'<circle class="{cls}" cx="{x}" cy="{y}" r="35" fill="var(--accent)"/>' for x,y,cls in [(100,110,'step'),(300,110,'step'),(300,270,'answer'),(500,270,'answer')])
     elif model=='comparison':
         body='<g class="before"><circle cx="165" cy="185" r="100" fill="none" stroke="currentColor" stroke-width="6"/><path d="M120 140 L210 230 M210 140 L120 230" stroke="currentColor" stroke-width="8"/></g><g class="answer"><circle cx="445" cy="185" r="100" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" stroke-width="6"/><path d="M390 185 L430 225 L505 140" fill="none" stroke="var(--accent)" stroke-width="9"/></g>'
+    elif model=='circuit':
+        body='<path d="M110 110H275M335 110H510V285H110V110" fill="none" stroke="currentColor" stroke-width="7"/><path class="mechanism" d="M275 110L335 70" stroke="var(--accent)" stroke-width="9"/><path d="M100 175H120M90 195H130" stroke="currentColor" stroke-width="7"/><circle cx="510" cy="190" r="35" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" stroke-width="6"/><circle class="answer" cx="510" cy="190" r="27" fill="var(--accent)"/><path d="M490 170L530 210M530 170L490 210" stroke="currentColor" stroke-width="3"/>'
+    elif model=='orbit':
+        body='<circle cx="300" cy="190" r="48" fill="var(--accent)"/><ellipse cx="300" cy="190" rx="210" ry="120" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="8 8"/><g class="mechanism"><circle cx="510" cy="190" r="16" fill="currentColor"/><path d="M510 190V235" stroke="currentColor" stroke-width="3"/></g><path class="answer" d="M480 190H365L385 176M365 190L385 204" fill="none" stroke="var(--accent)" stroke-width="5"/>'
+    elif model=='balance':
+        body='<path d="M300 130V320M235 325H365" stroke="currentColor" stroke-width="10"/><g class="mechanism"><path d="M120 130H480" stroke="var(--accent)" stroke-width="9"/><path d="M130 130L90 260H170ZM470 130L430 260H510Z" fill="var(--accent)" fill-opacity=".12" stroke="currentColor" stroke-width="3"/><rect x="111" y="227" width="38" height="33" fill="currentColor"/><rect class="answer" x="450" y="215" width="40" height="45" fill="var(--accent)"/></g>'
+    elif model=='network':
+        body='<path d="M100 190L300 80L510 190L300 300Z M100 190H510M300 80V300" fill="none" stroke="currentColor" stroke-width="4"/>'+''.join(f'<circle cx="{x}" cy="{y}" r="30" fill="var(--accent)"/>' for x,y in [(100,190),(300,80),(510,190),(300,300)])+'<g class="mechanism"><rect x="80" y="175" width="40" height="30" rx="4" fill="currentColor" stroke="var(--paper,#f5f1e7)" stroke-width="4"/></g><path class="answer" d="M489 187L505 204L532 173" fill="none" stroke="currentColor" stroke-width="6"/>'
     else:
         body='<circle cx="300" cy="185" r="125" fill="none" stroke="var(--accent)" stroke-width="8"/><path d="M410 105 L442 160 L383 155" fill="var(--accent)"/><circle class="traveller" cx="300" cy="60" r="15" fill="currentColor"/><path class="answer" d="M265 185 H335 M300 150 V220" stroke="currentColor" stroke-width="5"/>'
     return f'<svg class="model model-{model}" viewBox="0 0 620 380" aria-hidden="true">{body}</svg>'
@@ -157,6 +165,10 @@ def animation(scene):
         if model=='journey':lines.append(f'tl.to("{selector} .traveller", {{x: 360, duration: {max(.1,end-start-.3):.3f}, ease: "power1.inOut"}}, {start:.3f});')
         elif model=='expansion':lines.append(f'tl.to("{selector} .expanding", {{scale: 1.45, transformOrigin: "50% 50%", duration: {max(.1,end-start-.3):.3f}, ease: "none"}}, {start:.3f});')
         elif model=='cycle':lines.append(f'tl.to("{selector} .traveller", {{rotation: 300, svgOrigin: "300 185", duration: {max(.1,end-start-.3):.3f}, ease: "none"}}, {start:.3f});')
+        elif model=='circuit':lines.append(f'tl.to("{selector} .mechanism", {{rotation: 34, svgOrigin: "275 110", duration: 0.3}}, {reveal:.3f});')
+        elif model=='orbit':lines.append(f'tl.to("{selector} .mechanism", {{rotation: 180, svgOrigin: "300 190", duration: {max(.1,end-start-.3):.3f}, ease: "none"}}, {start:.3f});')
+        elif model=='balance':lines.append(f'tl.to("{selector} .mechanism", {{rotation: 10, svgOrigin: "300 130", duration: 0.5}}, {reveal:.3f});')
+        elif model=='network':lines.append(f'tl.to("{selector} .mechanism", {{x: 410, duration: {max(.1,reveal-start):.3f}, ease: "power1.inOut"}}, {start:.3f});')
     return '\n'.join(lines)
 
 

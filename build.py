@@ -27,6 +27,8 @@ import supporting
 import blocking
 import storytelling
 import direction
+import delivery
+import production
 import worlds
 
 ROOT = Path(__file__).resolve().parent
@@ -150,7 +152,7 @@ def build_preview(cfg, *, mode="final", start_scene=0, end_scene=None, new_take=
     import uuid
     if cfg.get("engine") != "elevenlabs":
         raise SystemExit("Ses önizlemesi yalnız ElevenLabs motorunda var.")
-    errors = check_scenes.validate_scene_ids(cfg.get('scenes')) + narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg)
+    errors = check_scenes.validate_scene_ids(cfg.get('scenes')) + narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg) + delivery.validate(cfg) + sfx.validate(cfg,ROOT)
     if errors:
         raise ValueError("\n".join(errors))
     n = len(cfg.get("scenes", []))
@@ -225,7 +227,7 @@ def build_voice_whole(cfg, *, scratch=None, output=None, scenes_path=None, fresh
     Sahne ve altyazı zamanları sesin kendi kelime zamanlarından gelir."""
     scratch = scratch or TMP
     scratch.mkdir(parents=True, exist_ok=True)
-    errors = check_scenes.validate_scene_ids(cfg.get('scenes')) + narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg)
+    errors = check_scenes.validate_scene_ids(cfg.get('scenes')) + narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg) + delivery.validate(cfg) + sfx.validate(cfg,ROOT)
     if errors:
         raise ValueError("\n".join(errors))
     full, mp3, wj = scratch / "full.txt", scratch / "full.mp3", scratch / "words.json"
@@ -329,16 +331,18 @@ def master_voice(cfg, mp3, total, *, output=None, scenes_path=None):
     track = None
     if isinstance(cfg.get("music"), dict) and cfg["music"].get("mood"):
         track = music.ensure_track(cfg, total, scenes_path or ROOT / "scenes.json", _recent_music_ids(cfg.get("slug", "")), root=ROOT)
-    events = [e for e in sfx.events(cfg) if (ROOT / sfx.SFX_DIR / e[0]).exists()]
+    score=sfx.soundtrack(cfg,ROOT)
+    events=score['events']
     track_len = duration(track) if track else None
     offset = music.start_offset(cfg.get("slug", ""), track_len, total) if track else 0.0
     vol = cfg["music"].get("volume_db", music.MUSIC_DB) if track else music.MUSIC_DB
-    graph = music.mix_graph(total, track_len, offset, vol, events, tail=TAIL)
+    graph = music.mix_graph(total, track_len, offset, vol, events, tail=TAIL,
+                            ambience=bool(score['ambience']),ambience_db=score['ambience_db'],quiet=score['quiet'])
     if graph is None:  # müzik de efekt de yok: eski tek adımlı komut
         run("ffmpeg", "-y", "-i", mp3, "-af", f"loudnorm=I=-14:TP=-1.5:LRA=11,apad=pad_dur={TAIL}",
             "-ar", "44100", "-c:a", "aac", "-b:a", "160k", output or ASSETS / "voice.m4a")
         return
-    run(*music.mix_command(mp3, track, [ROOT / sfx.SFX_DIR / e[0] for e in events], graph, output or ASSETS / "voice.m4a"))
+    run(*music.mix_command(mp3, track, [e[0] for e in events], graph, output or ASSETS / "voice.m4a",ambience=score['ambience']))
 
 
 def build_voice(cfg):
@@ -911,7 +915,10 @@ VS_CSS = """.vs { display: flex; flex-direction: column; gap: 22px; }
       .vs-line { height: 8px; border-radius: 4px; background: var(--line, #cfc6b2); }"""
 
 
-def build_html(cfg, total, *, output_root=None):
+def build_html(cfg, total, *, output_root=None, include_captions=True):
+    import copy
+    cfg=copy.deepcopy(cfg)
+    direction.prepare(cfg)
     world = worlds.get(cfg.get("world"))
     subs = [c for s in cfg["scenes"] for c in timed_chunks(s)]
     markup, emphasis_js, sub_index = [], [], 0
@@ -931,7 +938,8 @@ def build_html(cfg, total, *, output_root=None):
                     content.append(escaped)
             markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
             sub_index += 1
-    sub_html = "\n".join(markup)
+    sub_html = "\n".join(markup) if include_captions else ''
+    if not include_captions:emphasis_js=[]
     sc = cfg["scenes"]
     scenes = "".join(scene_html(s, world) for s in sc)
     scene_anims = "\n      ".join(scene_js(s, world, last=i == len(sc) - 1) for i, s in enumerate(sc))
@@ -952,6 +960,9 @@ def build_html(cfg, total, *, output_root=None):
     if any(s.get('stage') for s in sc):
         css.append(direction.CSS)
         css.append('#root.story-film .sub.stage-sub {top:1120px;left:120px;right:300px;} #root.story-film .sub.stage-sub span {font-size:44px;line-height:1.15;} #root #komur {z-index:8;} #root.story-film .scene.with-stage .head {top:300px;}')
+    profile_css = delivery.css(cfg)
+    if profile_css:
+        css.append(profile_css)
     engine_css = "".join("\n      " + c for c in css)
     # Acting scenes cut on the word clock; a world's full-frame flash would hide the action.
     transition = 'none' if any(s.get('stage') for s in sc) else world.transition
@@ -1132,13 +1143,95 @@ def render(cfg):
     print(f"video: {mp4}")
 
 
+def _hyperframes(args,cwd=None):
+    import shutil
+    command=[shutil.which('npx') or 'npx','--yes','hyperframes@0.9.104',*map(str,args)]
+    result=subprocess.run(command,cwd=cwd or ROOT,capture_output=True,text=True,encoding='utf-8',errors='replace')
+    if result.returncode:
+        raise ValueError('HyperFrames işlemi başarısız: '+(result.stdout[-1800:]+result.stderr[-600:]))
+
+
+def produce(cfg):
+    """Checkpoint the job; only verified complete packages replace prior good outputs."""
+    import copy,os
+    cfg=copy.deepcopy(cfg)
+    cfg.setdefault('delivery',{'platform':'universal','clean':True,'subtitles':True})
+    errors=delivery.validate(cfg)+sfx.validate(cfg,ROOT)
+    if errors:raise ValueError('\n'.join(errors))
+    supporting.resolve(cfg,root=ROOT)
+    out=Path(os.environ.get('KOMUR_OUT') or ROOT/'out');out.mkdir(parents=True,exist_ok=True)
+    TMP.mkdir(parents=True,exist_ok=True);ASSETS.mkdir(parents=True,exist_ok=True)
+    cached=production.cost(ROOT,cfg)['cached']
+    with production.Run(ROOT,cfg,out=out,cached=cached) as job:
+        timed_file=job.folder/'timed.json'
+        if job.valid('package'):
+            manifest=next((m for m in delivery.list_outputs(ROOT,out) if m['id']==job.data['meta'].get('delivery_id')),None)
+            if manifest:
+                job.finish();return manifest
+        if job.valid('voice'):
+            cfg=json.loads(timed_file.read_text(encoding='utf-8'));total=job.data['meta']['duration']
+            print('Tamamlanan ses ve kelime zamanları yeniden kullanılıyor.',flush=True)
+        else:
+            job.begin('voice',spend_possible=not cached)
+            print('Tam metin ses ve kelime zamanları hazırlanıyor.',flush=True)
+            total=build_voice_whole(cfg,scenes_path=ROOT/'scenes.json')
+            production.atomic_json(timed_file,cfg)
+            job.complete('voice',[ASSETS/'voice.m4a',timed_file],{'duration':total,'take':cfg.get('voice_take')})
+        if not job.valid('compose'):
+            job.begin('compose');print('Görüntü kompozisyonu hazırlanıyor.',flush=True)
+            bgart.ensure_icons(cfg,root=ROOT);build_html(cfg,total,include_captions=cfg['delivery'].get('subtitles',True))
+            job.complete('compose',[ROOT/'index.html'])
+        if not job.valid('check'):
+            job.begin('check');print('Kompozisyon kontrolü yapılıyor.',flush=True)
+            _hyperframes(['check']);job.complete('check',[ROOT/'index.html'])
+        pending=job.folder/'rendered.mp4'
+        if not job.valid('encode'):
+            job.begin('encode');print('MP4 kodlanıyor.',flush=True)
+            _hyperframes(['render','-o',pending]);job.complete('encode',[pending])
+        job.begin('package');print('Bitmiş medya ve platform paketi denetleniyor.',flush=True)
+        report=delivery.inspect(pending,total)
+        report['warnings'].extend(cfg.get('_quality',[]))
+        report['warnings'].extend(direction.continuity_warnings(cfg))
+        for scene in cfg['scenes']:
+            for text,start,span,_ in timed_chunks(scene):
+                if span<min(1.05,.5+.3*len(text.split())):
+                    report['warnings'].append(f'{start:.2f} sn: “{text}” altyazısını telefon hızında kontrol et.')
+        if report['errors']:
+            production.atomic_json(job.folder/'quality.json',report)
+            raise ValueError('Çıktı denetimi başarısız: '+' '.join(report['errors']))
+        clean=None
+        if cfg['delivery'].get('clean',True):
+            clean=job.folder/'clean.mp4';clean_folder=job.folder/'clean-composition'
+            build_html(cfg,total,output_root=clean_folder,include_captions=False)
+            delivery.render_assets(ROOT,clean_folder,(clean_folder/'index.html').read_text(encoding='utf-8'))
+            _hyperframes(['check'],cwd=clean_folder);_hyperframes(['render','-o',clean],cwd=clean_folder)
+            clean_report=delivery.inspect(clean,total)
+            if clean_report['errors']:raise ValueError('Temiz çıktı denetimi başarısız: '+' '.join(clean_report['errors']))
+            report['clean']=clean_report
+        cover=job.folder/'cover.png';requested=cfg.get('cover_at',2.)
+        if type(requested) not in (int,float) or not math.isfinite(requested) or requested<0:raise ValueError('Geçersiz kapak zamanı.')
+        run('ffmpeg','-y','-ss',str(min(requested,max(0,total-.08))),'-i',pending,'-frames:v','1',cover)
+        if not cover.is_file() or not cover.stat().st_size:raise ValueError('Kapak üretilemedi.')
+        job.check_cancel()
+        manifest=delivery.publish(ROOT,out,cfg,cfg,pending,clean,cover,report,job.folder)
+        public=check_scenes.public_config(cfg)
+        for scene in public['scenes']:
+            for name in ('wt','start','dur','speech'):scene.pop(name,None)
+        production.atomic_json(ROOT/'scenes.json',public)
+        path=ROOT/'.studio/deliveries'/f'{manifest["id"]}.json'
+        artifacts=[path,*[Path(item['path']) for item in json.loads(path.read_text(encoding='utf-8'))['files'].values()]]
+        job.complete('package',artifacts,{'delivery_id':manifest['id']})
+        job.finish();print(f'video: {out / (cfg["slug"]+".mp4")}',flush=True)
+        return manifest
+
+
 def load_config(path):
     """scenes.json'u okur; görsel dünya geçersizse ses (ElevenLabs kredisi) üretilmeden durur."""
     cfg = check_scenes.public_config(json.loads(Path(path).read_text(encoding="utf-8")))
     root_errors = check_scenes.validate_root(cfg)
     if root_errors:
         raise ValueError('\n'.join(root_errors))
-    errors = check_scenes.validate_slug(cfg) + check_scenes.validate_scenes(cfg['scenes'])[0] + narration.validate(cfg) + supporting.validate(cfg,root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg)
+    errors = check_scenes.validate_slug(cfg) + check_scenes.validate_scenes(cfg['scenes'])[0] + narration.validate(cfg) + supporting.validate(cfg,root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg) + delivery.validate(cfg) + sfx.validate(cfg,ROOT)
     if errors:
         raise ValueError('\n'.join(errors))
     try:
@@ -1163,6 +1256,10 @@ if __name__ == "__main__":
         print(f"önizleme: {build_preview(load_config(args.preview), mode=args.preview_mode, start_scene=args.from_scene, end_scene=args.to_scene, new_take=args.new_take, scenes_path=Path(args.preview), preview_dir=args.preview_dir)}")
         sys.exit(0)
     cfg = load_config(ROOT / "scenes.json")
+    if args.render:
+        try:produce(cfg)
+        except production.Cancelled as exc:print(str(exc));sys.exit(2)
+        sys.exit(0)
     supporting.resolve(cfg,root=ROOT)
     if any(s.get('support',{}).get('kind')=='catalog' for s in cfg['scenes']):
         stored={**cfg,'scenes':[{k:v for k,v in s.items() if not k.startswith('_')} for s in cfg['scenes']]}

@@ -182,7 +182,7 @@ def _described(values, desc: dict) -> str:
 
 def writer_prompt(idea: str, nn: int, previous: list[str], template: str,
                   worlds: list[tuple[str, str]] | None = None,
-                  styles: list[tuple[str, str, str]] | None = None) -> str:
+                  styles: list[tuple[str, str, str]] | None = None, root=None) -> str:
     """
     Yazar istemini yer tutucuları doldurarak oluşturur. nn iki haneli formatlanır.
     worlds: seçilebilecek görsel dünyalar (kimlik, tarif); {worlds} yerine satır satır yazılır.
@@ -200,13 +200,13 @@ def writer_prompt(idea: str, nn: int, previous: list[str], template: str,
         "komur": _described(layouts.KOMUR, layouts.KOMUR_DESC),
         "fx": _described(layouts.FX, layouts.FX_DESC),
         "cliches": ", ".join(f"'{c}'" for c in check_scenes.CLICHES), "tones": _tones_str(),
-    })
+    }, root=root)
 
 
-def _fill_prompt(template: str, values: dict[str, str]) -> str:
+def _fill_prompt(template: str, values: dict[str, str], root=None) -> str:
     """Substitute known placeholders once; JSON and user text stay literal."""
     context = {"storyguide": storytelling.training_context(),
-               "brandguide": brand.training_context(), "tags": _inline_tags_str(), **values}
+               "brandguide": brand.training_context(root=root), "tags": _inline_tags_str(), **values}
     return re.sub(r'\{([a-z_]+)\}', lambda m: context.get(m[1], m[0]), template)
 
 
@@ -292,17 +292,17 @@ def recent_styles(entries: list[tuple[str, str | None]], n: int = 3, exclude_nn:
     return recent_values(entries, "style", "klasik", n, exclude_nn)
 
 
-def auditor_prompt(warnings: list[str], template: str) -> str:
+def auditor_prompt(warnings: list[str], template: str, root=None) -> str:
     """
     Denetçi istemini yer tutucuları doldurarak oluşturur.
     """
     warn_str = "\n".join(str(w) for w in warnings) if isinstance(warnings, list) else str(warnings)
-    return _fill_prompt(template, {"warnings": warn_str, "tones": ", ".join(tones.TONES)})
+    return _fill_prompt(template, {"warnings": warn_str, "tones": ", ".join(tones.TONES)}, root=root)
 
 
-def repair_prompt(errors: list[str], template: str) -> str:
+def repair_prompt(errors: list[str], template: str, root=None) -> str:
     """
     Onarım istemini yer tutucuları doldurarak oluşturur.
     """
     err_str = "\n".join(str(e) for e in errors) if isinstance(errors, list) else str(errors)
-    return _fill_prompt(template, {"errors": err_str, "tones": ", ".join(tones.TONES)})
+    return _fill_prompt(template, {"errors": err_str, "tones": ", ".join(tones.TONES)}, root=root)

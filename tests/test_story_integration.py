@@ -69,7 +69,9 @@ def test_import_rejects_escape_and_bad_media_and_uses_opaque_name(tmp_path,monke
     assert not (tmp_path.parent/'outside.png').exists()
     monkeypatch.setattr(media_store.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=1,stdout=b''))
     with pytest.raises(ValueError):media_store.import_media(tmp_path,'bad.png',b'invalid')
-    assert len(list((tmp_path/'assets/support').iterdir()))==1
+    files=list((tmp_path/'assets/support').iterdir())
+    assert sorted(p.suffix for p in files)==['.json','.png']
+    assert media_store.library(tmp_path)[0]['source']=='unknown'
 
 
 def test_upload_rejects_disguised_media_and_unsupported_browser_codec():

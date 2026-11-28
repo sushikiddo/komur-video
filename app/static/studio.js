@@ -118,7 +118,7 @@ function supportFields(s) {
     body.appendChild(field('Görselin anlattığı şey',a.alt,v=>a.alt=v));
     body.appendChild(field('Kısa görsel başlığı',a.title,v=>{if(v.trim())a.title=v;else delete a.title;}));
     if(a.kind==='diagram') {
-      const names={journey:'Yolculuk',boundary:'Sınır ve ötesi',expansion:'Genişleme',flow:'İşlem / neden-sonuç',comparison:'Karşılaştırma',cycle:'Döngü'};
+      const names={journey:'Yolculuk',boundary:'Sınır ve ötesi',expansion:'Genişleme',flow:'İşlem / neden-sonuç',comparison:'Karşılaştırma',cycle:'Döngü',circuit:'Elektrik devresi',orbit:'Yörünge',balance:'Denge',network:'Ağ'};
       body.appendChild(selectField('Model',(st.story_options?.models||Object.keys(names)).map(v=>[v,names[v]||v]),a.model,v=>{a.model=v;}));
       body.appendChild(field('Model etiketleri (2–4 satır)',(a.labels||[]).join('\n'),v=>a.labels=v.split('\n').map(x=>x.trim()).filter(Boolean),3));
     } else if(a.kind==='catalog') {
@@ -130,10 +130,14 @@ function supportFields(s) {
       const message=document.createElement('div');message.className='sub';message.textContent=a.src?'Dosya seçili: '+a.src.split('/').at(-1):'Henüz dosya seçilmedi.';
       input.onchange=async()=>{const file=input.files[0];if(!file)return;if(file.size>50*1024*1024){notify('En fazla 50 MB seç.');return;}
         uploading=true;input.disabled=true;updateButtons();message.textContent='Dosya hazırlanıyor…';
-        try{const response=await fetch('/api/assets?name='+encodeURIComponent(file.name),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});const result=await response.json();
+        try{const response=await fetch('/api/assets?'+new URLSearchParams({name:file.name,source:a.source||'',license:a.license||'',credit:a.credit||''}),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});const result=await response.json();
           if(!result.ok)throw new Error(result.message);if(s.support===a){a.src=result.src;dirty();message.textContent=file.name+' hazır.';}}
         catch(e){message.textContent=e.message;}finally{uploading=false;input.disabled=false;updateButtons();}};
       body.append(label,input,message);
+      const stored=(st.studio?.media||[]).filter(m=>m.kind===a.kind);
+      if(stored.length)body.append(selectField('Kütüphaneden kullan',[['','Bir dosya seç'],...stored.map(m=>[m.path,m.name+' · '+(m.license||'lisans bilinmiyor')])],a.src||'',v=>{const chosen=stored.find(m=>m.path===v);if(chosen){a.src=chosen.path;a.source=chosen.source;a.license=chosen.license;a.credit=chosen.credit;draw();}}));
+      body.appendChild(field('Kaynak',a.source,v=>a.source=v));
+      body.appendChild(field('Lisans / kullanım izni',a.license,v=>a.license=v));
       body.appendChild(field('Kaynak / kullanım kredisi',a.credit,v=>a.credit=v));
     }
     for(const [key,label] of [['at_word','Görselin geldiği kelime numarası'],['reveal_word','Cevabın açıldığı kelime numarası']]) {
@@ -276,6 +280,9 @@ function renderMusic() {
   });
   if (m.name) f.appendChild(Object.assign(document.createElement("div"), {className: "sub", textContent: "Önceki parça: " + m.name}));
   box.appendChild(f);
+  const sounds=(st.studio?.media||[]).filter(m=>m.kind==='audio');
+  const ambient=selectField('Yerel ambiyans (isteğe bağlı)',[['','Ambiyans kullanma'],...sounds.map(m=>[m.path,m.name+' · '+(m.license||'lisans bilinmiyor')])],draft.sound_design?.ambience?.src||'',v=>{if(v)draft.sound_design={enabled:true,ambience:{src:v,volume_db:-32}};else delete draft.sound_design;renderMusic();});box.appendChild(ambient);
+  if(draft.sound_design?.ambience){const volume=field('Ambiyans seviyesi (dB)',draft.sound_design.ambience.volume_db??-32,v=>draft.sound_design.ambience.volume_db=Number(v));const input=volume.querySelector('input');input.type='number';input.min='-60';input.max='-12';input.step='1';box.append(volume);}
 }
 
 function renderVoice() {
@@ -402,7 +409,9 @@ function updateButtons() {
   $('btnAddScene').disabled=busy||!draft;
 
   $('saveState').textContent = pending ? 'İşlem sürüyor…' : edited ? 'Kaydedilmemiş düzenlemeler' : draft ? 'Tüm değişiklikler kaydedildi' : 'Yeni video';
+  window.updateReleaseButtons?.();
   if(edited) {
+    window.markStoryboardStale?.();
     remember();
     if($('visualFrame').getAttribute('src')) $('visualHint').textContent='Önizleme son oluşturulan sürümdür. Düzenlemelerini görmek için yeniden oluştur. Süreler tahminidir.';
   }
@@ -485,6 +494,7 @@ function showStatus() {
   }
   showPreview();
   renderMeasurements();
+  window.renderRelease?.();
   updateButtons();
 }
 
@@ -613,7 +623,7 @@ function moveScene(i,offset){const j=i+offset;if(j<0||j>=draft.scenes.length)ret
 function stageFields(scene){
   const box=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Dekor, nesne ve oyunculuk';box.append(summary);
   const body=document.createElement('div');box.append(body);
-  const labels={space:'Uzay',desk:'Masa',street:'Sokak',workshop:'Atölye',abstract:'Soyut',rocket:'Roket',wall:'Duvar',lamp:'Lamba',phone:'Telefon',file:'Dosya',box:'Kutu',balloon:'Balon',none:'Yok',enter:'Sahneye gir',inspect:'İncele',point:'İşaret et',try:'Dene',react:'Tepki ver',resolve:'Sonuca bağla',curious:'Meraklı',thinking:'Düşünceli',surprised:'Şaşkın',pleased:'Memnun',serious:'Ciddi',wide:'Geniş',medium:'Orta',close:'Yakın'};
+  const labels={space:'Uzay',desk:'Masa',street:'Sokak',workshop:'Atölye',abstract:'Soyut',rocket:'Roket',wall:'Duvar',lamp:'Lamba',phone:'Telefon',file:'Dosya',box:'Kutu',balloon:'Balon',battery:'Pil',magnet:'Mıknatıs',gear:'Dişli',scale:'Terazi',globe:'Dünya',none:'Yok',enter:'Sahneye gir',inspect:'İncele',point:'İşaret et',try:'Dene',react:'Tepki ver',resolve:'Sonuca bağla',curious:'Meraklı',thinking:'Düşünceli',surprised:'Şaşkın',pleased:'Memnun',serious:'Ciddi',wide:'Geniş',medium:'Orta',close:'Yakın'};
   const fallback={sets:['space','desk','street','workshop','abstract'],props:['rocket','wall','lamp','phone','file','box','balloon','none'],actions:['enter','inspect','point','try','react','resolve'],emotions:['curious','thinking','surprised','pleased','serious'],shots:['wide','medium','close']};
   function draw(){body.innerHTML='';body.append(selectField('Sahne yönetimi',[['','Eski yerleşimi koru'],['on','Dekor ve oyunculuğu düzenle']],scene.stage?'on':'',v=>{if(v)scene.stage={set:'desk',prop:'none',action:'inspect',emotion:'curious',shot:'medium'};else delete scene.stage;draw();}));if(!scene.stage)return;
     const grid=document.createElement('div');grid.className='two';body.append(grid);
@@ -625,7 +635,14 @@ function stageFields(scene){
     for(const [key,label] of [['at_word','Eylemin başladığı kelime'],['reveal_word','Cevabın açıldığı kelime']]){
       const f=field(label+' (isteğe bağlı)',scene.stage[key],v=>{if(v.trim())scene.stage[key]=Number(v);else delete scene.stage[key];});const input=f.querySelector('input');input.type='number';input.min='1';input.step='1';grid.append(f);
     }
+    const continuity=document.createElement('div');continuity.className='two';
+    continuity.append(field('Devam eden nesne kimliği (isteğe bağlı)',scene.stage.object_id,v=>{if(v.trim())scene.stage.object_id=v.trim();else delete scene.stage.object_id;}));
+    continuity.append(selectField('Nesnenin durumu',[['','Önceki sahneden sürdür'],['reset','Bu sahnede sıfırdan başlat']],scene.stage.reset?'reset':'',v=>{if(v)scene.stage.reset=true;else delete scene.stage.reset;}));body.append(continuity);
+    body.append(field('Kadraj değişiminin gerekçesi (isteğe bağlı)',scene.stage.camera_reason,v=>{if(v.trim())scene.stage.camera_reason=v;else delete scene.stage.camera_reason;}));
+    const help=document.createElement('p');help.className='sub';help.textContent='Aynı nesne kimliği, dekor ve nesne türü ardışık sahnelerde durumu korur. Kimliği küçük harf ve tireyle yaz; örn. komurun-balonu.';body.append(help);
     body.append(field('Sahne içi kısa yazı (isteğe bağlı)',scene.stage.caption,v=>{if(v.trim())scene.stage.caption=v;else delete scene.stage.caption;}));
+    body.append(selectField('Hikâye anı ses tasarımı',[['','Özel vurgu yok'],['quiet','Bu anda müziği sakinleştir'],['contact','Nesne teması'],['reveal','Cevap / sonuç vurgusu']],scene.sound?.quiet?'quiet':scene.sound?.accent||'',v=>{if(v==='quiet')scene.sound={quiet:true};else if(v)scene.sound={accent:v};else delete scene.sound;draw();}));
+    if(scene.sound?.accent){const cue=field('Ses vurgusunun başladığı kelime (isteğe bağlı)',scene.sound.at_word,v=>{if(v.trim())scene.sound.at_word=Number(v);else delete scene.sound.at_word;});const input=cue.querySelector('input');input.type='number';input.min='1';input.step='1';body.append(cue);}
   }draw();return box;
 }
 function renderRecommendedWorlds(){
@@ -683,6 +700,7 @@ $('btnVisualPreview').onclick=async()=>{
     const url=new URL(res.url,location.origin);if(url.origin!==location.origin)throw new Error('Önizleme adresi geçersiz.');
     visualPlaying=false;cancelAnimationFrame(visualTick);$('visualSeek').value='0';$('visualSeek').max=String(res.duration||1);showVisualTime();
     $('visualFrame').src=url.href;$('visualFrame').classList.remove('hidden');$('previewEmpty').classList.add('hidden');
+    window.renderStoryboard?.(res.frames || []);
     $('visualHint').textContent='≈ '+fmt(res.duration||0)+' · Süre ve kelime zamanları tahminidir. Sessiz önizleme; ses kredisi kullanılmadı.';
     ['btnPlayVisual','btnPauseVisual','visualSeek'].forEach(id=>$(id).disabled=false);
   }catch(e){notify('Görsel önizleme hazırlanamadı: '+e.message);$('visualHint').textContent='Önizleme oluşturulamadı. Hata giderildikten sonra tekrar deneyebilirsin.';}

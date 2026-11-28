@@ -31,6 +31,11 @@ import editorial
 import draft_store
 import composition_preview
 import check_scenes
+import production
+import delivery
+import sfx
+import channel
+from app import studio
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
 
@@ -239,6 +244,7 @@ class Pipeline:
         st['brand']=brand.summary()
         st['direction_options']={'sets':direction.SETS,'props':direction.PROPS,'actions':direction.ACTIONS,
                                  'emotions':direction.EMOTIONS,'shots':direction.SHOTS}
+        st['studio']=studio.snapshot(self,st.get('draft'))
         draft = st.get("draft")
         if isinstance(draft, dict) and not narration.validate(draft) and draft.get("engine") == "elevenlabs":
             st["preview"]["takes"] = voice_cache.list_takes(self.root / ".voice-cache", build.voice_request(draft))
@@ -247,6 +253,12 @@ class Pipeline:
             slug and (self.out_dir() / f"{slug}.mp4").exists()
         )
         return st
+
+    def studio_action(self,name,data,*,port=8765):
+        return studio.action(self,name,data,port=port)
+
+    def stage_backup(self,data):
+        return studio.stage_backup(self,data)
 
     def _restore_draft(self, snapshot: bytes | None) -> None:
         draft_path = self.draft_dir / "scenes.json"
@@ -299,7 +311,7 @@ class Pipeline:
                 return {'ok':False,'errors':['Kapak zamanı 0–600 saniye arasında olmalı.'],'warnings':[],'message':'Kapak zamanını düzelt.'}
             fixed['cover_at']=cover
         synced = core.sync_say(fixed)
-        delivery_errors = check_scenes.validate_scene_ids(synced.get('scenes')) + narration.validate(synced) + supporting.validate(synced, root=self.root) + blocking.validate(synced) + storytelling.validate(synced)[0] + direction.validate(synced)
+        delivery_errors = check_scenes.validate_scene_ids(synced.get('scenes')) + narration.validate(synced) + supporting.validate(synced, root=self.root) + blocking.validate(synced) + storytelling.validate(synced)[0] + direction.validate(synced) + delivery.validate(synced) + sfx.validate(synced,self.root)
         if delivery_errors:
             return {"ok": False, "errors": delivery_errors, "warnings": [], "message": "Anlatım ayarlarını düzelt."}
         old = self._status.get("draft")
@@ -382,11 +394,11 @@ class Pipeline:
         finally:
             self.lock.release()
 
-    def upload_media(self, name: str, data: bytes) -> dict:
+    def upload_media(self, name: str, data: bytes,metadata=None) -> dict:
         if not self.lock.acquire(blocking=False):
             return {'ok': False, 'message': 'meşgul'}
         try:
-            return {'ok': True, 'src': media_store.import_media(self.root, name, data)}
+            return {'ok': True, 'src': media_store.import_media(self.root, name, data,metadata=metadata)}
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
             return {'ok': False, 'message': str(exc)}
         finally:
@@ -459,7 +471,7 @@ class Pipeline:
         allowed = [(w.id, w.desc) for w in worlds.WORLDS.values()]
 
         writer_template = (self.prompts_dir / "writer.txt").read_text(encoding="utf-8")
-        full_writer_prompt = core.writer_prompt(idea, nn, previous, writer_template, allowed, allowed_styles)
+        full_writer_prompt = core.writer_prompt(idea, nn, previous, writer_template, allowed, allowed_styles,root=self.root)
         measured = self.measurements()
         if measured['records']:
             full_writer_prompt += '\n\n' + engagement.training_summary(measured['records'])
@@ -516,7 +528,7 @@ class Pipeline:
             self._status["state"] = "writing"
             self._status["step"] = "Taslak onarılıyor"
             repair_template = (self.prompts_dir / "repair.txt").read_text(encoding="utf-8")
-            full_repair_prompt = core.repair_prompt(self._status["errors"], repair_template)
+            full_repair_prompt = core.repair_prompt(self._status["errors"], repair_template,root=self.root)
             task_path.write_text(full_repair_prompt, encoding="utf-8")
 
             draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
@@ -573,7 +585,7 @@ class Pipeline:
                 pass
 
         auditor_template = (self.prompts_dir / "auditor.txt").read_text(encoding="utf-8")
-        full_auditor_prompt = core.auditor_prompt(self._status["warnings"], auditor_template)
+        full_auditor_prompt = core.auditor_prompt(self._status["warnings"], auditor_template,root=self.root)
         task_path.write_text(full_auditor_prompt, encoding="utf-8")
 
         draft_snapshot = draft_path.read_bytes() if draft_path.exists() else None
@@ -726,6 +738,7 @@ class Pipeline:
             self._set_preview("error", f"Ses önizlemesi başarısız (kod {code}). " + " ".join(tail[-3:]))
 
     def start_render(self) -> bool:
+        if production.busy(self.root):return False
         if not self.lock.acquire(blocking=False):
             return False
 
@@ -793,6 +806,16 @@ class Pipeline:
         code = procs.run_render(log_line)
 
         if code == 0:
+            try:
+                effective=json.loads(root_scenes_path.read_text(encoding='utf-8'))
+                draft_store.save(draft_path,effective,'Tamamlanan üretim: seçili ses ve varlıklar')
+                self._status['draft']=effective
+                manifests=delivery.list_outputs(self.root,self.out_dir())
+                manifest=next((m for m in manifests if m.get('slug')==effective.get('slug') and m.get('ok')),None)
+                if manifest:
+                    channel.remember_episode(self.root,effective,{**manifest,'video':str(self.out_dir()/(effective['slug']+'.mp4'))},output_root=self.out_dir())
+            except (OSError,ValueError,KeyError,TypeError) as exc:
+                log_line('Çıktı hafızası güncellenemedi: '+str(exc))
             draft = self._status.get("draft")
             if not draft:
                 try:
@@ -819,6 +842,8 @@ class Pipeline:
             self._status["state"] = "done"
             self._status["step"] = "Tamamlandı"
             self._status["message"] = message
+        elif code == 2:
+            self._status.update(state='ready',step='Durduruldu',message='Üretim durduruldu; tamamlanan aşamalar korundu.')
         else:
             self._status["state"] = "error"
             self._status["step"] = "Hata"

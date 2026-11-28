@@ -12,10 +12,12 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import composition_preview
+import delivery
+import project_archive
 
 STATIC = Path(__file__).resolve().parent / "static"
 PORT = 8765
-MEDIA_TYPES = {".mp4": "video/mp4", ".png": "image/png", ".mp3": "audio/mpeg", '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.webm':'video/webm', '.mov':'video/quicktime'}
+MEDIA_TYPES = {".mp4": "video/mp4", ".png": "image/png", ".mp3": "audio/mpeg", '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.webm':'video/webm', '.mov':'video/quicktime','.m4a':'audio/mp4','.wav':'audio/wav','.srt':'text/plain; charset=utf-8','.vtt':'text/vtt; charset=utf-8','.zip':'application/zip'}
 
 
 def _media_file(out_dir: Path, raw_name: str) -> Path | None:
@@ -75,7 +77,7 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self.wfile.write(body)
             elif path == '/favicon.ico':
                 self.send_response(204);self.end_headers()
-            elif path in ('/static/studio.css','/static/studio.js'):
+            elif path in ('/static/studio.css','/static/studio.js','/static/release.js'):
                 self._send_file(STATIC/Path(path).name)
             elif path.startswith('/static/fonts/'):
                 name=path.rsplit('/',1)[-1]
@@ -85,6 +87,19 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self._send_file(file)
             elif path == "/api/status":
                 self._json(pipeline.status())
+            elif path == '/oauth/youtube/callback':
+                result=pipeline.studio_action('youtube-callback',urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query),port=self.server.server_address[1])
+                self._json({'ok':result.get('ok',False),'message':'YouTube bağlantısı tamamlandı. Kömür paneline dönebilirsin.' if result.get('ok') else result.get('message','Bağlantı tamamlanamadı.')},200 if result.get('ok') else 400)
+            elif path.startswith('/backup/'):
+                match=re.fullmatch(r'/backup/([a-f0-9]{32})\.zip',path)
+                file=project_archive.backup_file(pipeline.root,match[1]) if match else None
+                if file is None:return self.send_error(404)
+                self._send_file(Path(file))
+            elif path.startswith('/studio-file/'):
+                match=re.fullmatch(r'/studio-file/([a-f0-9]{32})/([^/]+)',path)
+                file=delivery.resolve(pipeline.root,pipeline.out_dir(),match[1],urllib.parse.unquote(match[2])) if match else None
+                if file is None:return self.send_error(404)
+                self._send_file(file)
             elif path == "/preview.mp3":
                 f = pipeline.preview_file()
                 if f is None:
@@ -125,16 +140,22 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             if origin and origin not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
                 return self._json({"ok": False, "message": "İzin verilmeyen kaynak."}, 403)
             path = urllib.parse.urlsplit(self.path).path
-            if path == '/api/assets':
+            if path in ('/api/assets','/api/backup-import'):
                 if (self.headers.get('Content-Type') or '').split(';')[0].lower() != 'application/octet-stream':
                     return self._json({'ok': False, 'message': 'Dosya bekleniyor.'},415)
                 try:
                     n=int(self.headers.get('Content-Length') or 0)
-                    if not 0<n<=50*1024*1024: raise ValueError()
+                    maximum=200 if path=='/api/backup-import' else 50
+                    if not 0<n<=maximum*1024*1024: raise ValueError()
                 except ValueError:
-                    return self._json({'ok':False,'message':'Dosya en fazla 50 MB olmalı.'},413)
+                    return self._json({'ok':False,'message':'Dosya izin verilen boyutu aşıyor.'},413)
+                if path=='/api/backup-import':
+                    res=pipeline.stage_backup(self.rfile.read(n))
+                    return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
                 name=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('name',[''])[0]
-                res=pipeline.upload_media(name,self.rfile.read(n))
+                query=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                metadata={k:query[k][0] for k in ('source','credit','license') if k in query}
+                res=pipeline.upload_media(name,self.rfile.read(n),metadata=metadata) if metadata else pipeline.upload_media(name,self.rfile.read(n))
                 return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
             if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
                 return self._json({"ok": False, "message": "JSON bekleniyor."}, 415)
@@ -143,6 +164,10 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 data = self._body()
             except (ValueError, UnicodeError):
                 return self._json({"ok": False, "message": "Geçerli bir JSON nesnesi gönder."}, 400)
+            if path.startswith('/api/studio/'):
+                action=path[len('/api/studio/'):]
+                res=pipeline.studio_action(action,data,port=self.server.server_address[1])
+                return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
             if path == "/api/write":
                 idea = str(data.get("idea", "")).strip()
                 if not idea:

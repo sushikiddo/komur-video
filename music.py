@@ -90,14 +90,44 @@ def _num(x: float) -> str:
     return repr(round(float(x), 3))
 
 
+def score(cfg):
+    """Quiet story beats use the same contact/reveal words as the visible action."""
+    import sfx
+    if not sfx.designed(cfg):
+        return []
+    windows = []
+    for scene in cfg.get('scenes', []):
+        if scene.get('sound', {}).get('quiet') is True:
+            start, end = sfx.anchors(scene)
+            if end > start:
+                windows.append((round(start, 3), round(end, 3), -9.0))
+    return sorted(windows)
+
+
+def _quiet_filter(windows):
+    values = []
+    for start, end, db in windows or []:
+        if not all(type(x) in (int,float) and math.isfinite(x) for x in (start,end,db)) or start<0 or end<=start or not -60<=db<=0:
+            raise ValueError('Sessiz hikâye aralığı geçersiz.')
+        values.append(f'if(between(t,{_num(start)},{_num(end)}),{10**(db/20):.6f},1)')
+    if not values:
+        return ''
+    expression = values[0]
+    for value in values[1:]:
+        expression = f'min({expression},{value})'
+    return f",volume='{expression}':eval=frame"
+
+
 def mix_graph(video_len: float, track_len: float | None, offset: float, volume_db: float,
-              events: list[tuple[str, float, float]], tail: float = 1.3) -> str | None:
+              events: list[tuple[str, float, float]], tail: float = 1.3, *,
+              ambience=False, ambience_db=-32.0, quiet=None) -> str | None:
     """
     -filter_complex dizgesi (saf). Girdiler sırayla: 0 = ses, 1 = müzik (track_len varsa), sonra her efekt olayı.
     Müzik yok ve efekt yok -> None (eski tek adımlı komut kullanılır).
     """
-    if track_len is None and not events:
+    if track_len is None and not events and not ambience:
         return None
+    quiet_filter = _quiet_filter(quiet)
     parts = [f"[0:a]{LOUDNORM},apad=pad_dur={tail}" + (",asplit=2[v][vk]" if track_len else "[v]")]
     labels = ["[v]"]
     nxt = 1
@@ -117,7 +147,7 @@ def mix_graph(video_len: float, track_len: float | None, offset: float, volume_d
             parts.append(f"[mx]atrim=0:{_num(video_len)},asetpts=PTS-STARTPTS[m]")
         base = volume_db + PAUSE_LIFT_DB
         parts.append(f"[m]afade=t=in:st=0:d={FADE_IN},afade=t=out:st={_num(video_len - FADE_OUT)}:d={FADE_OUT},"
-                     f"volume={_num(base)}dB[mf]")
+                     f"volume={_num(base)}dB{quiet_filter}[mf]")
         parts.append(f"[mf][vk]sidechaincompress=threshold={DUCK_THRESHOLD}:ratio={DUCK_RATIO}:"
                      f"attack={DUCK_ATTACK_MS}:release={DUCK_RELEASE_MS}:makeup=1[mus]")
         labels.append("[mus]")
@@ -126,15 +156,24 @@ def mix_graph(video_len: float, track_len: float | None, offset: float, volume_d
         ms = int(round(t * 1000))
         parts.append(f"[{nxt + k}:a]volume={_num(gain)}dB,adelay={ms}|{ms}[e{k}]")
         labels.append(f"[e{k}]")
+    if ambience:
+        if type(ambience_db) not in (int,float) or not math.isfinite(ambience_db) or not -60<=ambience_db<=-18:
+            raise ValueError('Ambiyans seviyesi -60 ile -18 dB arasında olmalı.')
+        parts.append(f'[{nxt+len(events)}:a]atrim=0:{_num(video_len)},asetpts=PTS-STARTPTS,{LOUDNORM},'
+                     f'volume={_num(ambience_db)}dB{quiet_filter},afade=t=in:st=0:d=0.4,'
+                     f'afade=t=out:st={_num(max(0,video_len-.5))}:d=0.5[amb]')
+        labels.append('[amb]')
     parts.append(f"{''.join(labels)}amix=inputs={len(labels)}:duration=longest:normalize=0,{LOUDNORM},"
                  f"atrim=0:{_num(video_len)}[out]")
     return ";".join(parts)
 
 
-def mix_command(voice, track, sfx_paths, graph: str, out) -> list[str]:
+def mix_command(voice, track, sfx_paths, graph: str, out, *, ambience=None) -> list[str]:
     cmd = ["ffmpeg", "-y", "-i", str(voice)]
     if track:
         cmd += ["-i", str(track)]
     for p in sfx_paths:
         cmd += ["-i", str(p)]
+    if ambience:
+        cmd += ['-stream_loop','-1','-i',str(ambience)]
     return cmd + ["-filter_complex", graph, "-map", "[out]", "-ar", "44100", "-c:a", "aac", "-b:a", "160k", str(out)]
