@@ -1,0 +1,218 @@
+{
+  "cover_at": 1.5,
+  "engine": "elevenlabs",
+  "gap": 0.08,
+  "hook_index": 0,
+  "hooks": [
+    {
+      "head": [
+        "2 KOPYA VARDI",
+        "İKİSİ DE GİTTİ"
+      ],
+      "label": "Kopya ve yedek çelişkisi",
+      "text": "Kömür'ün 2 kopyası vardı. Bir klasör silindi, ikisi de gitti."
+    },
+    {
+      "head": [
+        "DOSYAYI ÇOĞALTMAK",
+        "KORUMAYA YETER Mİ?"
+      ],
+      "label": "Çoğaltma yanılgısı sorusu",
+      "text": "Bir dosyayı yanına çoğaltmak, onu kaybolmaktan korur mu?"
+    },
+    {
+      "head": [
+        "KOPYA ALDIN",
+        "PEKİ YA GİDERSE?"
+      ],
+      "label": "Aynı yer riski durumu",
+      "text": "Yanına kopyasını koydun. Peki o klasör silinirse ne olacak?"
+    }
+  ],
+  "max_pause": 0.65,
+  "model": "eleven_v4",
+  "music": {
+    "mood": "warm playful instrumental",
+    "id": "39525679446d45d7b39e99524cf13db2",
+    "volume_db": -29
+  },
+  "post": {
+    "description": "Dosyayı aynı klasöre çoğaltmak ile ayrı yere yedek almak aynı şey mi? Kömür masa başında dosyayı kurtarıyor.\nBilgi kaynağı: https://www.cisa.gov/secure-our-world/back-up-data",
+    "tags": {
+      "instagram": [
+        "#yedekleme",
+        "#verigüvenliği",
+        "#teknoloji",
+        "#ipucu",
+        "#komur",
+        "#bilgisayar",
+        "#dosyayönetimi",
+        "#backup"
+      ],
+      "tiktok": [
+        "#yedekleme",
+        "#teknoloji",
+        "#bilgisayar",
+        "#ipucu",
+        "#komur"
+      ],
+      "youtube": [
+        "#Yedekleme",
+        "#Teknoloji",
+        "#İpucu",
+        "#Shorts"
+      ]
+    },
+    "title": "Dosyayı Çoğaltmak ile Yedek Almak Aynı Şey mi?"
+  },
+  "scenes": [
+    {
+      "beat": "hook",
+      "blocking": "sor",
+      "head": [
+        "2 KOPYA VARDI",
+        "İKİSİ DE GİTTİ"
+      ],
+      "id": "hook",
+      "say": "Kömür'ün 2 kopyası vardı. Bir klasör silindi, ikisi de gitti.",
+      "stage": {
+        "action": "inspect",
+        "at_word": 2,
+        "camera_reason": "Kömür masa başında dosyayı inceler",
+        "caption": "Açıklayıcı model",
+        "emotion": "curious",
+        "object_id": "proje-dosyasi",
+        "prop": "file",
+        "reveal_word": 6,
+        "set": "desk",
+        "shot": "medium"
+      },
+      "text": "Kömür'ün 2 kopyası vardı. Bir klasör silindi, ikisi de gitti.",
+      "tone": "merakli",
+      "visual": "none"
+    },
+    {
+      "beat": "tension",
+      "blocking": "tepki",
+      "head": [
+        "KLASÖR SİLİNİNCE",
+        "İKİSİ DE GİDER"
+      ],
+      "id": "yanilgi",
+      "say": "Çünkü ikisi de aynı klasördeydi. Kömür dosyayı çoğaltmıştı ama yerini değiştirmemişti.",
+      "stage": {
+        "action": "try",
+        "at_word": 2,
+        "camera_reason": "Klasör silinirken detaya yaklaşma",
+        "caption": "Açıklayıcı model",
+        "emotion": "thinking",
+        "object_id": "proje-dosyasi",
+        "prop": "file",
+        "reveal_word": 6,
+        "set": "desk",
+        "shot": "close"
+      },
+      "text": "Çünkü ikisi de aynı klasördeydi. Kömür dosyayı çoğaltmıştı ama yerini değiştirmemişti.",
+      "tone": "ciddi",
+      "visual": "none"
+    },
+    {
+      "beat": "proof",
+      "blocking": "goster",
+      "head": [
+        "AYNI KONUM",
+        "YEDEK DEĞİLDİR"
+      ],
+      "id": "mekanizma",
+      "say": "Bir de disk bozulsa? Aynı diskteki kopyalar birlikte kaybolabilir. Yedek, bu ortak riski azaltmalı.",
+      "support": {
+        "alt": "Aynı ortamdaki kopya ile ayrı depolamadaki yedek akışının karşılaştırması",
+        "at_word": 3,
+        "kind": "diagram",
+        "labels": [
+          "AYNI DİSK",
+          "AYRI YEDEK"
+        ],
+        "model": "flow",
+        "reveal_word": 10,
+        "title": "Açıklayıcı model"
+      },
+      "text": "Bir de disk bozulsa? Aynı diskteki kopyalar birlikte kaybolabilir. Yedek, bu ortak riski azaltmalı.",
+      "tone": "ciddi",
+      "visual": "none"
+    },
+    {
+      "beat": "payoff",
+      "blocking": "yaklas",
+      "head": [
+        "AYRI YERDEKİ",
+        "TARİHLİ KOPYA"
+      ],
+      "id": "cozum",
+      "say": "Bu panel yedeği ayrı bir dosya olarak indiriyor. Kömür tarihli kopyayı başka bir yerde saklayıp ona dönebilir.",
+      "text": "Bu panel yedeği ayrı bir dosya olarak indiriyor. Kömür tarihli kopyayı başka bir yerde saklayıp ona dönebilir.",
+      "tone": "sakin",
+      "visual": "none",
+      "support": {
+        "kind": "image",
+        "src": "assets/support/d50f6adade7a4a9381790c43b9072d5b.png",
+        "alt": "Gerçek yerel panelin yedek hazırlama ve geri yükleme düğmeleri",
+        "title": "Gerçek uygulama ekranı",
+        "source": "Kömür Video yerel test paneli, http://127.0.0.1:18768/; 28.11.2026 gerçek uygulama ekranı.",
+        "credit": "Kömür Video proje ekranı; açıklayıcı arayüz görüntüsü.",
+        "license": "Proje sahibinin yazılım ekranı; proje içi örnek kullanım.",
+        "at_word": 2,
+        "reveal_word": 6
+      }
+    },
+    {
+      "beat": "callback",
+      "blocking": "anlat",
+      "head": [
+        "KOPYA ÇOĞALTIR",
+        "YEDEK KURTARIR"
+      ],
+      "id": "cta",
+      "say": "Mesele dosyanın kaç tane olduğu değil, aynı kazadan kurtulabilmesi. 2 kopya, tek klasörün kaderine bağlı kalmasın.",
+      "stage": {
+        "action": "point",
+        "at_word": 2,
+        "camera_reason": "Kapanışta izleyiciye kuralı açıklama",
+        "caption": "Açıklayıcı model",
+        "emotion": "pleased",
+        "object_id": "proje-dosyasi",
+        "prop": "file",
+        "reveal_word": 6,
+        "set": "desk",
+        "shot": "medium"
+      },
+      "text": "Mesele dosyanın kaç tane olduğu değil, aynı kazadan kurtulabilmesi. 2 kopya, tek klasörün kaderine bağlı kalmasın.",
+      "tone": "sakin",
+      "visual": "none"
+    }
+  ],
+  "slug": "15-dosya-cogaltmak-ile-yedek-almak",
+  "story": {
+    "payoff_scene": "cozum",
+    "promise": "Dosyayı aynı yere kopyalamak ile ayrı yere yedek almak arasındaki farkı açıklamak.",
+    "series": "bir-soru",
+    "takeaway": "Aynı ortamdaki kopya riski kaldırmaz, gerçek yedek ayrı ve tarihli kopyadır."
+  },
+  "style": "hikaye",
+  "title": "Dosyayı Çoğaltmak ile Yedek Almak Aynı Şey mi?",
+  "voice": "QKYtglm8EuIgEe3ZmvUj",
+  "voice_settings": {
+    "similarity_boost": 0.75,
+    "stability": 0.5
+  },
+  "world": "atolye",
+  "delivery": {
+    "platform": "shorts",
+    "clean": true,
+    "subtitles": true
+  },
+  "sound_design": {
+    "enabled": true
+  },
+  "sfx": true
+}
