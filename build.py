@@ -960,6 +960,8 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
     if any(s.get('stage') for s in sc):
         css.append(direction.CSS)
         css.append('#root.story-film .sub.stage-sub {top:1120px;left:120px;right:300px;} #root.story-film .sub.stage-sub span {font-size:44px;line-height:1.15;} #root #komur {z-index:8;} #root.story-film .scene.with-stage .head {top:300px;}')
+    if any(s.get('support') or s.get('stage') for s in sc):
+        css.append('#root.story-film .lab-tag { display: none; }')
     profile_css = delivery.css(cfg)
     if profile_css:
         css.append(profile_css)
