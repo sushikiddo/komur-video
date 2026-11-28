@@ -58,3 +58,11 @@ Ses gerçek ElevenLabs kaydıdır. Hizalama/sessizlik ve ses varlığı teknik o
 En zayıf sahne, “duvarın arkasında ne var?” varsayımını genel karşılaştırma modeliyle gösteren ikinci sahne. Konuya özel çizilmiş bir duvar/ufuk kesiti bunu daha somut anlatabilir. Mevcut örnekte bu açıkça açıklayıcı model olarak etiketlidir; gerçek gözlem/deney diye sunulmaz.
 
 Son kullanıcı isteği: dünya seçimine 135×240 resim önizlemesi eklendi. Gerçek kompozisyonlardan oluşturulan 29 WebP toplam 299.420 bayt; çevrimdışı paketlenir. Sunucu/varlık testlerinin 10’u geçti, 29 dosya tarayıcıdan HTTP 200 ile okundu, Sera/Neon/Yağmur seçimi sırasında resim/alt metin güncellendi. Eksik resim geri dönüşü ve yol kaçışı kontrol edildi. Tarayıcıdaki tek 404 favicon isteğidir.
+
+## Nihai sürüm — 28 Kasım 2026
+
+Üç ayrı gerçek örnek tamamlandı: dosya yedeği (gerçek yerel ürün ekranı ve akış modeli), açık devre (açık anahtar/kapalı yol aynı sonuç kelimesinde), kutu hikâyesi (kapağın altından mevcut modelde görünen kurdeleli hediye). Gemini taslakları görseldeki nesneye göre editoryal olarak düzeltildi; çizilmemiş top anlatımı kaldırıldı. Aynı nesnenin son durumu takip eden planda korunur.
+
+Kompozisyon kontrolleri geçti; olay/telefon/kesim kareleri incelendi. Gerçek altı MP4 medya/süre/ses ve çözülen karelerle denetlendi, hata yok. Teknoloji ve bilimde birkaç kısa altyazı için telefon okuma hızı uyarıları korundu; temiz MP4 ve SRT/VTT aynı sesle sunulur. Gerçek ekranın küçük düğme yazıları en zayıf ayrıntıdır; ana düşünce büyük altyazıyla ayrıca anlatılır, arayüz görseli gerçek işlem kaydı/kanıtı diye sunulmaz. Ses ölçüldü, dinlenmedi; kullanıcı henüz dinlemediğini söyledi. Doğallık/virallik puanı yok.
+
+820 test geçti, 3 yerel symlink atlandı. Ücretli belirsizlik günlüğü, ses/görsel fingerprint, tam taşınabilir kaynak ve eski indirme hash sınırı inceleme sonrası kapandı. Canlı panelde masaüstü/390px, 6 kare storyboard ve 3×6 dosya Range indirmesi hatasızdır. Gerçek bilim sesi iptal/devamında ikinci TTS olmadı. Anahtarlar/oturumlar yedekte yok; özel repo ve main koruması doğrulandı. Dinleme ve Google oturumu kullanıcıya ait bekleyen işlemlerdir.
