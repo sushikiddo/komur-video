@@ -78,7 +78,8 @@ def prepare(cfg):
                     and previous['stage']['set']==stage['set'] and previous['stage']['prop']==stage['prop']
                     and not stage.get('reset',False))
         initial = previous['_stage_continuity']['final'] if same else False
-        final = initial or stage['action'] in ('try','resolve','enter')
+        changing = ('try','resolve') if stage['prop']=='battery' else ('try','resolve','enter')
+        final = initial or stage['action'] in changing
         scene['_stage_continuity']={'initial':initial,'final':final,'same_object':same}
         previous=scene
     return cfg
@@ -227,7 +228,7 @@ _PROPS = {
 
 
 _PROPS.update({
-    'battery': '''<g class="stage-object"><rect x="565" y="275" width="135" height="200" rx="18" fill="#d5bc78" stroke="#435c55" stroke-width="6"/><path d="M605 260H660V275H605Z" fill="#435c55"/><path d="M632 300V335M615 318H649M615 445H649" stroke="#435c55" stroke-width="8"/><path d="M700 318H793V430H700" fill="none" stroke="#627b71" stroke-width="9"/><circle cx="793" cy="370" r="29" fill="#8a9c92"/><g class="stage-consequence"><rect x="583" y="348" width="99" height="72" rx="5" fill="#83b37d"/><circle cx="793" cy="370" r="29" fill="#ffe099"/><path d="M793 320V305M831 345L844 338M830 394L843 403" stroke="#ffe099" stroke-width="6"/></g></g>''',
+    'battery': '''<g class="stage-object"><rect x="565" y="275" width="135" height="200" rx="18" fill="#d5bc78" stroke="#435c55" stroke-width="6"/><path d="M605 260H660V275H605Z" fill="#435c55"/><path d="M632 300V335M615 318H649M615 445H649" stroke="#435c55" stroke-width="8"/><path class="stage-circuit-wire" d="M700 318H724M766 318H793V430H700" fill="none" stroke="#627b71" stroke-width="9"/><g fill="#e9d5ac" stroke="#435c55" stroke-width="4"><circle cx="724" cy="318" r="6"/><circle cx="766" cy="318" r="6"/></g><path class="stage-before" d="M724 318L758 285" fill="none" stroke="#435c55" stroke-width="9" stroke-linecap="round"/><circle cx="793" cy="370" r="29" fill="#8a9c92"/><g class="stage-consequence"><path class="stage-switch-closed" d="M724 318H766" fill="none" stroke="#435c55" stroke-width="9" stroke-linecap="round"/><rect x="583" y="348" width="99" height="72" rx="5" fill="#83b37d"/><circle cx="793" cy="370" r="29" fill="#ffe099"/><path d="M793 320V305M831 345L844 338M830 394L843 403" stroke="#ffe099" stroke-width="6"/></g></g>''',
     'magnet': '''<g class="stage-object"><path d="M567 290V400Q567 472 637 472Q707 472 707 400V290" fill="none" stroke="#a85f50" stroke-width="38"/><path d="M567 290V335M707 290V335" stroke="#b8c6bf" stroke-width="38"/><g class="stage-metal"><rect x="760" y="260" width="65" height="34" rx="4" fill="#71898b" stroke="#435c55" stroke-width="4"/></g><g class="stage-consequence" fill="none" stroke="#e8c580" stroke-width="4"><path d="M555 270Q637 190 719 270M578 260Q637 215 696 260" stroke-dasharray="8 8"/></g></g>''',
     'gear': '''<g class="stage-object" fill="#b0bdb1" stroke="#435c55" stroke-width="8"><g class="stage-gear-a"><circle cx="610" cy="365" r="70"/><path d="M610 273V302M610 428V457M518 365H547M673 365H702M545 300L565 320M655 410L675 430M545 430L565 410M655 320L675 300" stroke-width="22"/><circle cx="610" cy="365" r="18" fill="#e9d5ac"/></g><g class="stage-gear-b"><circle cx="756" cy="365" r="52"/><path d="M756 291V319M756 411V439M682 365H710M802 365H830" stroke-width="19"/><circle cx="756" cy="365" r="14" fill="#e9d5ac"/></g><path class="stage-consequence" d="M590 250L615 233L631 263M760 280L779 264L792 288" fill="none" stroke="#b87649"/></g>''',
     'scale': '''<g class="stage-object"><path d="M650 480V250M580 495H720" stroke="#516d65" stroke-width="13" stroke-linecap="round"/><g class="stage-beam"><path d="M545 285H755" stroke="#516d65" stroke-width="12"/><path d="M550 285L516 392H584ZM750 285L716 392H784Z" fill="#d9ba77" stroke="#6f775d" stroke-width="4"/><g class="stage-consequence"><rect x="525" y="359" width="48" height="32" fill="#ad7457"/><rect x="730" y="367" width="35" height="24" fill="#86a39a"/></g></g><circle cx="650" cy="285" r="14" fill="#d9ba77"/></g>''',
@@ -262,14 +263,19 @@ def animation(scene):
     zoom = _ZOOM[a['shot']]
     state=scene.get('_stage_continuity')
     initial=bool(state and state['initial'])
+    prop, action = a['prop'], a['action']
+    active = action in (('try','resolve') if prop=='battery' else ('enter','try','resolve'))
     lines = [_js('set', sel + ' .stage-camera', f'scale: {zoom}, svgOrigin: "450 520"', start),
              _js('set', sel + ' .stage-consequence, ' + sel + ' .stage-pilot', f'opacity: {1 if initial else 0}', start),
              _js('set', sel + ' .stage-caption', 'opacity: 0, y: 8', start)]
     # Prop changes finish early enough to leave a readable still reaction.
-    if state is None or state['final']:
+    show_result=initial or active if prop=='battery' else state is None or state['final']
+    if show_result:
         lines.append(_to(sel + ' .stage-consequence', 'opacity: 1, immediateRender: false', reveal, end, .22))
-    prop, action = a['prop'], a['action']
-    active = action in ('enter', 'try', 'resolve')
+    if prop=='battery':
+        lines.append(_js('set',sel+' .stage-before',f'opacity: {0 if initial else 1}',start))
+        if active and not initial:
+            lines.append(_to(sel+' .stage-before','opacity: 0',reveal,end,.1))
     # A direct seek into the second scene reconstructs the object's previous state.
     poses={'wall':('.stage-door','scaleX: .12, svgOrigin: "594 420"'),
            'file':('.stage-flap','rotation: -32, y: -40, svgOrigin: "550 325"'),
