@@ -4,7 +4,9 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import stat
+import sys
 import zipfile
 
 import pytest
@@ -303,3 +305,53 @@ def test_source_config_import_cannot_expand_safe_setting_allowlist(tmp_path):
     api = archive_module()
     with pytest.raises(ValueError):
         api.stage(tmp_path, packed({'source/app/config.json':b'{"api_key":"private"}'}))
+
+
+def test_actual_runtime_source_archive_imports_without_installed_project_or_secrets(tmp_path):
+    api = archive_module()
+    repository = Path(__file__).resolve().parents[1]
+    root, extracted, out = [tmp_path/name for name in ('source-project', 'extracted', 'out')]
+    # Copy real runtime source into a bounded project fixture, without media/cache
+    # or credentials. Selection is independent of the archive's source allowlist.
+    selected = list(repository.glob('*.py')) + [repository/'Video Yap.bat']
+    for directory, extensions in [('app', {'.py', '.txt', '.json'}),
+                                  ('worlds', {'.py'}), ('tools', {'.py', '.mjs'}),
+                                  ('windows', {'.ps1', '.bat'})]:
+        for path in (repository/directory).rglob('*'):
+            if path.is_file() and path.suffix in extensions and not any(
+                    part in {'draft', '__pycache__'} for part in path.relative_to(repository).parts):
+                selected.append(path)
+    for path in selected:
+        put(root, path.relative_to(repository).as_posix(), path.read_bytes())
+    expected_config = json.loads((repository/'app/config.json').read_text(encoding='utf-8'))
+    put(root, '.env', 'do-not-export')
+    put(root, '.studio/connections/youtube.json', '{"token":"fake-token"}')
+    archive_result = api.create(root, out)
+    with zipfile.ZipFile(archive_result['path']) as archive:
+        names = archive.namelist()
+        assert 'source/worlds/__init__.py' in names
+        assert 'source/Video Yap.bat' in names
+        assert 'source/windows/kurulum.ps1' in names
+        for name in names:
+            assert 'do-not-export' not in archive.read(name).decode('utf-8', errors='ignore')
+            if name.startswith('source/'):
+                put(extracted, name.removeprefix('source/'), archive.read(name))
+    script = '''
+import compileall, json, pathlib, sys
+root = pathlib.Path.cwd()
+sys.path.insert(0, str(root))
+assert compileall.compile_dir(root, quiet=1)
+import build, worlds, app.server, app.pipeline
+for module in (build, worlds, app.server, app.pipeline):
+    assert pathlib.Path(module.__file__).resolve().is_relative_to(root)
+config = json.loads((root/'app/config.json').read_text(encoding='utf-8'))
+assert set(config) <= {'writer_model', 'auditor_model', 'timeout'}
+assert not (root/'.env').exists()
+assert not (root/'.studio/connections').exists()
+print(json.dumps(config, sort_keys=True))
+'''
+    result = subprocess.run([sys.executable, '-I', '-c', script], cwd=extracted,
+                            text=True, capture_output=True, timeout=30)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(result.stdout) == {key:expected_config[key] for key in
+                                         ('writer_model', 'auditor_model', 'timeout') if key in expected_config}

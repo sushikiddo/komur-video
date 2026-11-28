@@ -80,12 +80,16 @@ def _source_path(relative):
     p = PurePosixPath(relative)
     if len(p.parts) == 1:
         return p.suffix.lower() in {'.py', '.html', '.css', '.js', '.md'} or p.name in {
-            'package.json', 'package-lock.json', 'requirements.txt', 'LICENSE', 'meta.json'}
+            'package.json', 'package-lock.json', 'requirements.txt', 'LICENSE', 'meta.json', 'Video Yap.bat'}
     if relative in {'app/config.json', 'app/prompts/writer.txt',
                     'app/prompts/auditor.txt', 'app/prompts/repair.txt'}:
         return True
     if p.parts[0] == 'tools':
         return p.suffix.lower() in {'.py', '.mjs'}
+    if p.parts[0] == 'worlds':
+        return p.suffix.lower() == '.py'
+    if p.parts[0] == 'windows':
+        return p.suffix.lower() in {'.ps1', '.bat'}
     if p.parts[0] in {'app', 'docs', 'tests', 'scripts', 'compositions'}:
         if len(p.parts) > 1 and p.parts[1] in {'draft', 'tmp', 'out'}:
             return False
@@ -315,7 +319,7 @@ def _collect(root, out, draft_path):
         contents[name] = _encoded(_source_config(raw)) if name == 'source/app/config.json' else raw
     # Walk only bounded known trees; never descend into caches, jobs or secrets.
     paths = [p for p in root.iterdir() if p.is_file() and not _linked(p)]
-    for folder in ('app', 'docs', 'tests', 'scripts', 'tools', 'compositions', 'assets'):
+    for folder in ('app', 'docs', 'tests', 'scripts', 'tools', 'worlds', 'windows', 'compositions', 'assets'):
         paths.extend(_walk(root/folder))
     for path in paths:
         relative = path.relative_to(root).as_posix()

@@ -8,7 +8,9 @@ okumaları, ham MP3 ve kelime saatleriyle birlikte korunur. İlgisiz ses önbell
 ve tamamlanmamış okumalar yedeğe alınmaz.
 
 Kaynak Python/HTML/CSS/JS dosyaları, belgeler ve yerel font/vendor dosyaları
-`source/` altında ayrıca bulunur. `tools/` içindeki Python/MJS yardımcıları ve
+`source/` altında ayrıca bulunur. `worlds/` Python dünya paketi, `windows/`
+altındaki PowerShell/BAT kurulum ve başlatma dosyaları, kökteki `Video Yap.bat`,
+`tools/` içindeki Python/MJS yardımcıları ve
 `app/prompts/` altındaki `writer.txt`, `auditor.txt`, `repair.txt` çalışma
 istemleri de taşınır. `app/config.json` yalnız `writer_model`, `auditor_model`
 ve `timeout` alanlarıyla dışa aktarılır; diğer alanlar yedeğe girmez. Model
@@ -84,3 +86,8 @@ kimlik bilgilerinin korunmasını, kötü niyetli ZIP sınırlarını ve ikinci 
 değiştirmesinde zorlanan hatadan toplu geri almayı denetler. İşletim sistemi
 symlink oluşturma yetkisi vermiyorsa hedef symlink testi atlanır; ZIP içindeki
 symlink reddi ve bağlı üst klasör denetimi ayrıca çalışır.
+Gerçek proje kaynaklarından oluşturulan ayrı bir arşivin `source/` içeriği
+geçici bir klasöre çıkarılıp Python dosyaları derlenir; `build`, `worlds`,
+`app.server` ve `app.pipeline` bu klasörden içe aktarılır. Bu kanıt harici
+hesaba bağlanmaz, render veya ses isteği yapmaz; yapılandırma korunurken
+anahtar/token dosyalarının kaynak kuruluma girmediğini de denetler.
