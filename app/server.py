@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import mimetypes
 import re
+import time
 import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,6 +18,8 @@ import project_archive
 
 STATIC = Path(__file__).resolve().parent / "static"
 PORT = 8765
+REJECT_BODY_LIMIT = 64 * 1024
+REJECT_BODY_TIMEOUT = .25
 MEDIA_TYPES = {".mp4": "video/mp4", ".png": "image/png", ".mp3": "audio/mpeg", '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.webm':'video/webm', '.mov':'video/quicktime','.m4a':'audio/mp4','.wav':'audio/wav','.srt':'text/plain; charset=utf-8','.vtt':'text/vtt; charset=utf-8','.zip':'application/zip'}
 
 
@@ -55,6 +58,40 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+
+        def _drain_rejected_body(self) -> None:
+            """Avoid Windows resets when a small body follows rejected headers.
+
+            The deadline is total, so a slow sender cannot restart the timeout
+            with every byte. Large or invalid declared bodies are never read.
+            """
+            self.close_connection = True
+            try:
+                remaining = int(self.headers.get('Content-Length') or 0)
+            except ValueError:
+                return
+            if not 0 < remaining <= REJECT_BODY_LIMIT:
+                return
+            previous_timeout = self.connection.gettimeout()
+            deadline = time.monotonic() + REJECT_BODY_TIMEOUT
+            try:
+                while remaining:
+                    budget = deadline - time.monotonic()
+                    if budget <= 0:
+                        break
+                    self.connection.settimeout(budget)
+                    chunk = self.rfile.read1(min(remaining, 8192))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            except OSError:
+                pass  # Incomplete/disconnected requests still receive the error if possible.
+            finally:
+                self.connection.settimeout(previous_timeout)
+
+        def _reject_json(self, data: dict, code: int) -> None:
+            self._drain_rejected_body()
+            self._json(data, code)
 
         def _body(self) -> dict:
             n = int(self.headers.get("Content-Length") or 0)
@@ -132,23 +169,25 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self.send_error(404)
 
         def do_POST(self) -> None:
-            if not self._local_host():return self.send_error(403,'Local host required')
+            if not self._local_host():
+                self._drain_rejected_body()
+                return self.send_error(403,'Local host required')
             # Başka bir sitenin tarayıcı üzerinden istek atıp render (kredi) başlatmasını engelle:
             # yalnızca JSON (tarayıcı CORS ön kontrolü yapar) ve kendi adresimizden gelen istekler.
             origin = self.headers.get("Origin")
             port = self.server.server_address[1]
             if origin and origin not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
-                return self._json({"ok": False, "message": "İzin verilmeyen kaynak."}, 403)
+                return self._reject_json({"ok": False, "message": "İzin verilmeyen kaynak."}, 403)
             path = urllib.parse.urlsplit(self.path).path
             if path in ('/api/assets','/api/backup-import'):
                 if (self.headers.get('Content-Type') or '').split(';')[0].lower() != 'application/octet-stream':
-                    return self._json({'ok': False, 'message': 'Dosya bekleniyor.'},415)
+                    return self._reject_json({'ok': False, 'message': 'Dosya bekleniyor.'},415)
                 try:
                     n=int(self.headers.get('Content-Length') or 0)
                     maximum=200 if path=='/api/backup-import' else 50
                     if not 0<n<=maximum*1024*1024: raise ValueError()
                 except ValueError:
-                    return self._json({'ok':False,'message':'Dosya izin verilen boyutu aşıyor.'},413)
+                    return self._reject_json({'ok':False,'message':'Dosya izin verilen boyutu aşıyor.'},413)
                 if path=='/api/backup-import':
                     res=pipeline.stage_backup(self.rfile.read(n))
                     return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
@@ -158,7 +197,7 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 res=pipeline.upload_media(name,self.rfile.read(n),metadata=metadata) if metadata else pipeline.upload_media(name,self.rfile.read(n))
                 return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
             if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
-                return self._json({"ok": False, "message": "JSON bekleniyor."}, 415)
+                return self._reject_json({"ok": False, "message": "JSON bekleniyor."}, 415)
             path = urllib.parse.urlsplit(self.path).path
             try:
                 data = self._body()

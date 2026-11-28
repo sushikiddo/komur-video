@@ -10,6 +10,7 @@ import http.client
 import io
 import json
 import threading
+import time
 import urllib.parse
 import zipfile
 
@@ -285,3 +286,70 @@ def test_host_and_origin_gate_all_new_route_families(served_final, method, path,
 ])
 def test_studio_actions_require_json_objects(served_final, headers, raw, expected):
     assert request(served_final, '/api/studio/profile', method='POST', headers=headers, raw=raw)[0] == expected
+
+
+class DelayedBodyConnection(http.client.HTTPConnection):
+    """Put the body in a later packet, after the server has parsed headers."""
+    def send(self, data):
+        if data == b'{}':
+            time.sleep(.01)
+        return super().send(data)
+
+
+@pytest.mark.parametrize('path,headers,expected', [
+    ('/api/backup-import', {'Content-Type': 'application/json'}, 415),
+    ('/api/studio/profile', {'Content-Type': 'text/plain'}, 415),
+    ('/api/studio/profile', {'Content-Type': 'application/json', 'Origin': 'https://attacker.invalid'}, 403),
+    ('/api/studio/profile', {'Content-Type': 'application/json', 'Host': 'attacker.invalid'}, 403),
+])
+def test_early_rejection_delivers_complete_response_with_delayed_small_body(served_final, path, headers, expected):
+    _, port = served_final
+    before = snapshot(served_final)['studio']['profile']
+    for _ in range(8):
+        connection = DelayedBodyConnection('127.0.0.1', port, timeout=3)
+        try:
+            connection.request('POST', path, body=b'{}', headers=headers)
+            response = connection.getresponse()
+            body = response.read()
+            assert response.status == expected
+            assert len(body) == int(response.getheader('Content-Length'))
+        finally:
+            connection.close()
+    assert snapshot(served_final)['studio']['profile'] == before
+
+
+def test_incomplete_rejected_small_body_has_one_bounded_deadline(served_final):
+    _, port = served_final
+    connection = http.client.HTTPConnection('127.0.0.1', port, timeout=1.5)
+    try:
+        started = time.monotonic()
+        connection.request('POST', '/api/backup-import', body=b'{', headers={
+            'Content-Type': 'application/json', 'Content-Length': '2'})
+        response = connection.getresponse()
+        assert response.status == 415 and json.loads(response.read())['ok'] is False
+        assert time.monotonic() - started < 1.5
+    finally:
+        connection.close()
+    assert snapshot(served_final)['studio']['job']['state'] == 'idle'
+
+
+@pytest.mark.parametrize('length,content_type,expected', [
+    ('65537', 'application/json', 415),
+    (str(201*1024*1024), 'application/octet-stream', 413),
+    ('not-a-length', 'application/json', 415),
+])
+def test_early_rejection_never_reads_large_or_invalid_declared_bodies(served_final, monkeypatch, length, content_type, expected):
+    # An accidental attempt to read would exceed this deadline. The response must
+    # arrive while the socket still has a deliberately unavailable request body.
+    from app import server
+    monkeypatch.setattr(server, 'REJECT_BODY_TIMEOUT', 2.0, raising=False)
+    _, port = served_final
+    connection = http.client.HTTPConnection('127.0.0.1', port, timeout=1.0)
+    try:
+        connection.request('POST', '/api/backup-import', body=b'', headers={
+            'Content-Type': content_type, 'Content-Length': length})
+        response = connection.getresponse()
+        assert response.status == expected
+        assert json.loads(response.read())['ok'] is False
+    finally:
+        connection.close()
