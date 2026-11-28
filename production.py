@@ -113,10 +113,11 @@ def _valid_cached_take(root,cfg,key):
             if not isinstance(_json(meta),dict) or not isinstance(rows,list) or not rows:continue
             last=-1.0
             for row in rows:
-                if (not isinstance(row,list) or len(row)!=3 or not isinstance(row[0],str) or not row[0]
-                    or not _finite(row[1]) or not _finite(row[2]) or row[2]<row[1] or row[1]<last):
+                # voice_cache writes words as {"w","s","e"} rows.
+                if (not isinstance(row,dict) or set(row)!={'w','s','e'} or not isinstance(row['w'],str) or not row['w']
+                    or not _finite(row['s']) or not _finite(row['e']) or row['e']<row['s'] or row['s']<last):
                     raise ValueError('Geçersiz kelime saatleri.')
-                last=row[1]
+                last=row['s']
             return True
         except (OSError,ValueError,TypeError):continue
     return False

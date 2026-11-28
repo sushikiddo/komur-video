@@ -246,7 +246,7 @@ def build_voice_whole(cfg, *, scratch=None, output=None, scenes_path=None, fresh
             else:
                 result = elevenlabs_whole(cfg, " ".join(spoken), path)
             speech_audio.validate_words(result, duration(path))
-            expected = [narration.lower(re.sub(r"\W", "", w)) for w in narration.words(" ".join(spoken))]
+            expected = [narration.lower(re.sub(r"\W", "", w)) for w in narration.words(" ".join(spoken)) if re.search(r"\w", w)]
             actual = [narration.lower(re.sub(r"\W", "", w["w"])) for w in result]
             if expected != actual:
                 raise ValueError("Ses sağlayıcısının kelimeleri metinle eşleşmiyor; kayıt kullanılmadı.")
@@ -263,7 +263,7 @@ def build_voice_whole(cfg, *, scratch=None, output=None, scenes_path=None, fresh
     cfg["_raw_voice"] = str(mp3)
     cfg["_raw_starts"] = []
     protected, offset = set(), 0
-    expected_counts = [[len(narration.spoken_word(token, cfg).split()) if eleven else
+    expected_counts = [[len(narration.spoken_tokens(token, cfg)) if eleven else
                         len(re.findall(r"\w+(?:'\w+)?", sayi.spoken(token)))
                         for token in display_words(scene["text"])] for scene in cfg["scenes"]]
     expected = sum(sum(counts) for counts in expected_counts)
@@ -282,7 +282,7 @@ def build_voice_whole(cfg, *, scratch=None, output=None, scenes_path=None, fresh
     for s in cfg["scenes"]:
         disp = display_words(s["text"])
         # ekrandaki her kelime seste kaç kelime ("5.6" -> "beş nokta altı" = 3)
-        counts = [len(narration.spoken_word(d, cfg).split()) if eleven else len(re.findall(r"\w+(?:'\w+)?", sayi.spoken(d)))
+        counts = [len(narration.spoken_tokens(d, cfg)) if eleven else len(re.findall(r"\w+(?:'\w+)?", sayi.spoken(d)))
                   for d in disp]
         n = sum(counts)
         mine, k = words[k:k + n], k + n
@@ -1163,6 +1163,8 @@ def produce(cfg):
     supporting.resolve(cfg,root=ROOT)
     out=Path(os.environ.get('KOMUR_OUT') or ROOT/'out');out.mkdir(parents=True,exist_ok=True)
     TMP.mkdir(parents=True,exist_ok=True);ASSETS.mkdir(parents=True,exist_ok=True)
+    # Icons are free; fetch them before the job fingerprint so a resume sees the same inputs.
+    bgart.ensure_icons(cfg,root=ROOT)
     cached=production.cost(ROOT,cfg)['cached']
     with production.Run(ROOT,cfg,out=out,cached=cached) as job:
         timed_file=job.folder/'timed.json'
@@ -1179,9 +1181,11 @@ def produce(cfg):
             total=build_voice_whole(cfg,scenes_path=ROOT/'scenes.json')
             production.atomic_json(timed_file,cfg)
             job.complete('voice',[ASSETS/'voice.m4a',timed_file],{'duration':total,'take':cfg.get('voice_take')})
+        # timed.json may predate the icon data; the clean video needs it even when compose is reused.
+        bgart.ensure_icons(cfg,root=ROOT)
         if not job.valid('compose'):
             job.begin('compose');print('Görüntü kompozisyonu hazırlanıyor.',flush=True)
-            bgart.ensure_icons(cfg,root=ROOT);build_html(cfg,total,include_captions=cfg['delivery'].get('subtitles',True))
+            build_html(cfg,total,include_captions=cfg['delivery'].get('subtitles',True))
             job.complete('compose',[ROOT/'index.html'])
         if not job.valid('check'):
             job.begin('check');print('Kompozisyon kontrolü yapılıyor.',flush=True)

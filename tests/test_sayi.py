@@ -71,3 +71,31 @@ def test_voice_reads_digits_as_words_and_subtitles_keep_digits(tmp_path, monkeyp
     assert a["wt"][1][1:] == (1.0, 3.5)  # "beş" başlangıcı .. "altı" sonu
     assert [w for w, _, _ in b["wt"]] == ["%30", "hızlı."]
     assert b["wt"][0][1:] == (5.0, 6.5)
+
+
+def test_punctuation_only_pronunciation_tokens_do_not_reject_paid_voice(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "TMP", tmp_path / ".build")
+    monkeypatch.setattr(build, "ASSETS", tmp_path / "assets")
+    monkeypatch.setattr(build, "ROOT", tmp_path)
+    (tmp_path / ".build").mkdir()
+    (tmp_path / "assets").mkdir()
+    import re
+
+    def fake_eleven(cfg, text, mp3):
+        mp3.write_bytes(b"test-audio")
+        # Gerçek hizalama gibi: harf/rakam içermeyen parçalar ("-") kelime sayılmaz.
+        spoken = [w for w in text.split() if re.search(r"\w", w)]
+        return [{"w": w, "s": i * 1.0, "e": i * 1.0 + 0.5} for i, w in enumerate(spoken)]
+
+    monkeypatch.setattr(build, "elevenlabs_whole", fake_eleven)
+    monkeypatch.setattr(build, "tighten_pauses", lambda src, words, mp, **kw: src)
+    from array import array
+    monkeypatch.setattr(build.speech_audio, "read_pcm", lambda path: array('h', [1000]*44100))
+    monkeypatch.setattr(build, "duration", lambda p: 10.0)
+    monkeypatch.setattr(build, "run", lambda *a: None)
+    cfg = {"engine": "elevenlabs", "voice": "v", "model": "m", "pronunciations": {"API": "ey - pi - ay"},
+           "scenes": [{"id": "a", "text": "API geldi."}, {"id": "b", "text": "Çok hızlı."}]}
+    build.build_voice_whole(cfg)
+    a, b = cfg["scenes"]
+    assert [w for w, _, _ in a["wt"]] == ["API", "geldi."]
+    assert [w for w, _, _ in b["wt"]] == ["Çok", "hızlı."]

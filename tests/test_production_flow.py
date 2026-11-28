@@ -35,3 +35,62 @@ def test_failed_encode_resumes_without_regenerating_voice(tmp_path,monkeypatch):
     assert output_layout.destination(tmp_path/'out',f'{cfg["slug"]}.srt').is_file()
     assert output_layout.destination(tmp_path/'out',f'{cfg["slug"]}-universal-paket.zip').is_file()
     assert all(output_layout.is_final(p.name) for p in (tmp_path/'out').iterdir())
+
+
+def _bg_setup(tmp_path,monkeypatch,*,clean,old_journal=False):
+    import bgart
+    monkeypatch.setattr(build,'ROOT',tmp_path);monkeypatch.setattr(build,'TMP',tmp_path/'.build')
+    monkeypatch.setattr(build,'ASSETS',tmp_path/'assets');build.ASSETS.mkdir()
+    monkeypatch.setenv('KOMUR_OUT',str(tmp_path/'out'))
+    cfg=config();cfg['delivery']={'clean':clean,'platform':'universal'};cfg['scenes'][0]['bg']='rocket'
+    (tmp_path/'scenes.json').write_text(json.dumps(cfg))
+    def fetch(query,slug,run,root):
+        folder=root/bgart.BG_DIR;folder.mkdir(parents=True,exist_ok=True)
+        files=[folder/f'{slug}-{i}.png' for i in range(3)]
+        for f in files:f.write_bytes(b'icon')
+        return files
+    monkeypatch.setattr(bgart,'_fetch',fetch);monkeypatch.setattr(bgart,'fill_ratio',lambda p,run=None:.2)
+    calls={'voice':0,'check':0,'render':0,'clean_art':[]}
+    def voice(data,**kwargs):
+        calls['voice']+=1
+        timed,total=__import__('composition_preview').timed_draft(data)
+        data.update(timed);(build.ASSETS/'voice.m4a').write_bytes(b'voice')
+        if old_journal:  # timed.json written before icons were fetched ahead of the voice step
+            for scene in data['scenes']:scene.pop('_bgart',None)
+        return total
+    real_html=build.build_html
+    def html(data,total,**kwargs):
+        if kwargs.get('output_root'):calls['clean_art'].append('_bgart' in data['scenes'][0])
+        return real_html(data,total,**kwargs)
+    monkeypatch.setattr(build,'build_voice_whole',voice)
+    monkeypatch.setattr(build,'build_html',html)
+    monkeypatch.setattr(build,'run',lambda *args:Path(args[-1]).write_bytes(b'png'))
+    monkeypatch.setattr(delivery,'inspect',lambda *args:{'ok':True,'errors':[],'warnings':[]})
+    monkeypatch.setattr(delivery,'render_assets',lambda *args:None)
+    return cfg,calls
+
+
+def test_resume_after_first_icon_download_keeps_the_same_job(tmp_path,monkeypatch):
+    cfg,calls=_bg_setup(tmp_path,monkeypatch,clean=False)
+    def hf(args,cwd=None):
+        calls[args[0]]+=1
+        if args[0]=='render':
+            if calls['render']==1:raise ValueError('encode failed')
+            Path(args[-1]).write_bytes(b'encoded video')
+    monkeypatch.setattr(build,'_hyperframes',hf,raising=False)
+    with pytest.raises(ValueError,match='encode'):build.produce(copy.deepcopy(cfg))
+    result=build.produce(copy.deepcopy(cfg))
+    assert result['ok'] and calls['voice']==1 and calls['check']==1
+
+
+def test_resumed_clean_video_keeps_background_icons(tmp_path,monkeypatch):
+    cfg,calls=_bg_setup(tmp_path,monkeypatch,clean=True,old_journal=True)
+    def hf(args,cwd=None):
+        calls[args[0]]+=1
+        if args[0]=='render':
+            if calls['render']==2:raise ValueError('clean render failed')
+            Path(args[-1]).write_bytes(b'encoded video')
+    monkeypatch.setattr(build,'_hyperframes',hf,raising=False)
+    with pytest.raises(ValueError,match='clean'):build.produce(copy.deepcopy(cfg))
+    build.produce(copy.deepcopy(cfg))
+    assert calls['clean_art']==[True,True]

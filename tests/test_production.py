@@ -50,7 +50,7 @@ def test_uncertain_paid_voice_is_not_automatically_retried(tmp_path):
     import build,voice_cache
     def generated(path):
         path.write_bytes(b'cached whole-script audio')
-        return [['Bir',0,.5],['örnek.',.5,1]]
+        return [{'w':'Bir','s':0,'e':.5},{'w':'örnek.','s':.5,'e':1}]
     ident,_,_=voice_cache.obtain(tmp_path/'.voice-cache',build.voice_request(cfg()),generated)
     chosen=cfg();chosen['voice_take']=ident
     with production.Run(tmp_path,chosen,out=tmp_path/'out',cached=True) as job:
@@ -171,3 +171,19 @@ def test_other_successful_voice_does_not_clear_previous_uncertain_request(tmp_pa
         job.begin('voice',spend_possible=True);job.complete('voice',[artifact])
     with pytest.raises(ValueError,match='ses'):
         with production.Run(tmp_path,cfg(),out=tmp_path/'out'):pass
+
+
+def test_valid_cached_take_in_the_written_format_clears_uncertainty(tmp_path):
+    import build,voice_cache
+    with pytest.raises(RuntimeError):
+        with production.Run(tmp_path,cfg(),out=tmp_path/'out') as job:
+            job.begin('voice',spend_possible=True)
+            raise RuntimeError('lost response')
+    key=voice_cache.request_key(build.voice_request(cfg()))
+    folder=tmp_path/'.voice-cache'/key/('b'*32);folder.mkdir(parents=True)
+    (folder/'raw.mp3').write_bytes(b'cached')
+    (folder/'take.json').write_text('{}',encoding='utf-8')
+    words=[{'w':'Bir','s':0.1,'e':0.4},{'w':'örnek.','s':0.5,'e':1.0}]
+    (folder/'words.json').write_text(json.dumps(words),encoding='utf-8')
+    with production.Run(tmp_path,cfg(),out=tmp_path/'out',cached=True):pass
+    assert key not in json.loads((tmp_path/'.studio/voice-requests.json').read_text(encoding='utf-8'))['uncertain']

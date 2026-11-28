@@ -26,6 +26,11 @@ def spoken_word(word, cfg):
     return sayi.spoken(word)
 
 
+def spoken_tokens(word, cfg):
+    # Provider alignment drops tokens without letters/digits (e.g. "-" in "ey - pi - ay").
+    return [token for token in spoken_word(word, cfg).split() if re.search(r"\w", token)]
+
+
 def spoken_text(text, cfg):
     # Keep delivery tags out of dictionary matching and number normalization.
     return "".join(part if part.startswith("[") or part.isspace() else spoken_word(part, cfg)
