@@ -69,3 +69,45 @@ def test_concrete_explanatory_models_have_seekable_mechanism_motion():
         markup=supporting.markup(s)
         assert f'model-{model}' in markup
         assert 'mechanism' in markup and 'mechanism' in supporting.animation(s)
+
+
+def test_battery_svg_has_a_real_wire_gap_and_distinct_open_and_closed_switch():
+    markup=direction.markup(scene(prop='battery',action='inspect'))
+    svg=ET.fromstring(markup[markup.index('<svg'):markup.index('</svg>')+6])
+    paths={path.get('class'):path for path in svg.iter('{http://www.w3.org/2000/svg}path') if path.get('class')}
+    wire=paths['stage-circuit-wire'].get('d')
+    # The fixed wire stops at each electrode instead of bridging the switch.
+    assert 'H724' in wire and 'M766 318' in wire
+    assert paths['stage-before'].get('d')=='M724 318L758 285'
+    closed=next(path for group in svg.iter('{http://www.w3.org/2000/svg}g')
+                if group.get('class')=='stage-consequence'
+                for path in group.iter('{http://www.w3.org/2000/svg}path')
+                if path.get('class')=='stage-switch-closed')
+    assert closed.get('d')=='M724 318H766'
+
+
+def test_failed_battery_inspection_never_closes_switch_or_lights_bulb():
+    for tracked in (True,False):
+        failed=scene(prop='battery',action='inspect')
+        if not tracked:del failed['stage']['object_id']
+        direction.prepare({'scenes':[failed]})
+        animation=direction.animation(failed)
+        assert not any('stage-consequence' in line and 'opacity: 1' in line for line in animation.splitlines())
+        assert not any('stage-before' in line and 'opacity: 0' in line for line in animation.splitlines())
+
+
+def test_battery_closes_at_result_word_and_remains_closed_in_following_point_shot():
+    for action in ('try','resolve'):
+        closed=scene(prop='battery',action=action)
+        point=scene('b',prop='battery',action='point')
+        point['start']=3
+        point['wt']=[(word,start+3,end+3) for word,start,end in point['wt']]
+        direction.prepare({'scenes':[closed,point]})
+        closing=direction.animation(closed)
+        assert any('stage-before' in line and 'opacity: 0' in line and '1.8000' in line
+                   for line in closing.splitlines())
+        held=direction.animation(point)
+        assert any('stage-consequence' in line and 'opacity: 1' in line and '3.0000' in line
+                   for line in held.splitlines())
+        assert any('stage-before' in line and 'opacity: 0' in line and '3.0000' in line
+                   for line in held.splitlines())
