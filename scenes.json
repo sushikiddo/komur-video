@@ -6,217 +6,251 @@
   "hooks": [
     {
       "head": [
-        "KÖMÜR ROKETE BİNDİ",
-        "YA YOL BİTERSE?"
+        "HİÇ SİMÜLASYONDA",
+        "OLDUĞUNU DÜŞÜNDÜN MÜ?"
       ],
-      "label": "Roketle uçuş çelişkisi",
-      "text": "Kömür rokete bindi. Uzayın ucunda bir duvara çarpar mı?"
+      "label": "Simülasyon şüphesi",
+      "text": "Hiç devasa bir simülasyonun içinde yaşadığını düşündün mü?"
     },
     {
       "head": [
-        "UZAYIN SONUNDA",
-        "BİR KAPI MI VAR?"
+        "EVRENİN ÇÖZÜNÜRLÜĞÜ",
+        "BİR YERDE BİTER Mİ?"
       ],
-      "label": "Uzayın sonu sorusu",
-      "text": "Uzayın sonunda bir kapı olsa, arkasında ne olurdu?"
+      "label": "Piksel ve sınır sorusu",
+      "text": "Bir ekrana çok yakından bakınca pikselleri görürsün. Peki evrene baksak ne olur?"
     },
     {
       "head": [
-        "HEP DÜZ UÇSAN",
-        "YOL BİTER Mİ?"
+        "DÜNYA DEV BİR",
+        "KOD PARÇASI MI?"
       ],
-      "label": "Duvar arama tahmini",
-      "text": "Bir roket düşün. Hep düz gidersen uzay bir yerde biter mi?"
+      "label": "Kodlanmış evren tahmini",
+      "text": "Tüm bu dünya, gelecekte yazılmış devasa bir bilgisayar programı olabilir mi?"
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "id": "39525679446d45d7b39e99524cf13db2",
-    "mood": "mysterious ambient space exploration",
-    "name": "Astral Generated Music: 39525679"
+    "mood": "mysterious ambient synth pulse",
+    "id": "f64d913a42824e16b02d4e897f5abd59",
+    "name": "Astral Generated Music: f64d913a"
   },
   "post": {
-    "description": "Gördüğümüz evrenin sınırı neden bir duvar değil? Kömür roketi, hayali bir kapıyı ve lambayı kullanarak görüş ufkunu anlatıyor.\nKaynak: https://www.amnh.org/exhibitions/permanent/scales-of-the-universe/observable\nNASA: https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-does-webb-see-back-in-time/",
+    "description": "Fizikte mevcut kuramların ötesine geçemediği çok küçük bir ölçek var: Planck uzunluğu. Kömür, bunun evrenin pikseli sayılıp sayılmayacağını ve simülasyon iddiasını inceliyor.",
     "tags": {
       "instagram": [
-        "#uzay",
-        "#evren",
-        "#bilim",
-        "#astronomi",
-        "#space",
-        "#universe",
+        "#simulasyon",
         "#fizik",
+        "#bilim",
+        "#planck",
+        "#evren",
+        "#simulation",
         "#komur",
-        "#kozmos"
+        "#felsefe",
+        "#kuantum"
       ],
       "tiktok": [
-        "#uzay",
+        "#simulasyon",
         "#bilim",
+        "#fizik",
         "#evren",
-        "#astronomi",
         "#komur"
       ],
       "youtube": [
-        "#Uzay",
-        "#Evren",
+        "#Simülasyon",
         "#Bilim",
+        "#Fizik",
         "#Shorts"
       ]
     },
-    "title": "Roketle Uzayın Sonundaki Duvara Çarpar mısın? Kozmik Ufuk"
+    "title": "Hiç Simülasyonda Yaşadığını Düşündün mü? Evrenin Pikseli Var mı?"
   },
   "scenes": [
     {
       "beat": "hook",
+      "blocking": "sor",
       "head": [
-        "KÖMÜR ROKETE BİNDİ",
-        "YA YOL BİTERSE?"
+        "HİÇ SİMÜLASYONDA",
+        "OLDUĞUNU DÜŞÜNDÜN MÜ?"
       ],
       "id": "hook",
-      "say": "Kömür rokete bindi. Uzayın ucunda bir duvara çarpar mı?",
+      "say": "Hiç devasa bir simülasyonun içinde yaşadığını düşündün mü?",
       "stage": {
         "action": "enter",
-        "at_word": 2,
+        "at_word": 1,
         "caption": "Açıklayıcı model",
         "emotion": "curious",
-        "prop": "rocket",
-        "reveal_word": 3,
-        "set": "space",
+        "prop": "globe",
+        "reveal_word": 4,
+        "set": "abstract",
         "shot": "wide"
       },
-      "text": "Kömür rokete bindi. Uzayın ucunda bir duvara çarpar mı?",
+      "text": "Hiç devasa bir simülasyonun içinde yaşadığını düşündün mü?",
       "tone": "merakli",
       "visual": "none"
     },
     {
       "beat": "question",
+      "blocking": "yaklas",
       "head": [
-        "KAPIYI AÇTI",
-        "UZAY BİTMEDİ"
+        "EKRANA YAKLAŞINCA",
+        "PİKSELLER ÇIKAR"
       ],
-      "id": "duvar",
-      "say": "Kömür kapıyı itti. Kapı açıldı ama uzay burada bitmedi. Zaten bu duvar, sadece kafamızdaki benzetme.",
+      "id": "ekran",
+      "say": "Kömür ekrana yaklaştı. Yeterince yakından bakınca pürüzsüz görüntü karelere, yani piksellere ayrılır.",
       "stage": {
-        "action": "try",
-        "at_word": 3,
-        "caption": "Hayali duvar",
+        "action": "inspect",
+        "at_word": 2,
+        "caption": "Ekran pikselleri",
         "emotion": "thinking",
-        "prop": "wall",
-        "reveal_word": 5,
-        "set": "space",
+        "prop": "phone",
+        "reveal_word": 11,
+        "set": "desk",
         "shot": "medium"
       },
-      "text": "Kömür kapıyı itti. Kapı açıldı ama uzay burada bitmedi. Zaten bu duvar, sadece kafamızdaki benzetme.",
-      "tone": "merakli",
+      "text": "Kömür ekrana yaklaştı. Yeterince yakından bakınca pürüzsüz görüntü karelere, yani piksellere ayrılır.",
+      "tone": "sakin",
       "visual": "none"
     },
     {
       "beat": "tension",
+      "blocking": "sor",
       "head": [
-        "IŞIK BİTİNCE",
-        "ODA BİTER Mİ?"
+        "PEKİ EVRENİN DE",
+        "PİKSELLERİ VAR MI?"
       ],
-      "id": "lamba",
-      "say": "Kömür lambayı yaktı. Aydınlık dairenin dışında karanlık var. Ama oda, ışığın bittiği yerde bitmiyor. Bu sadece bir benzetme.",
+      "id": "sinir",
+      "say": "Peki ya gerçeklik? Uzayı istediğimiz kadar küçük parçalara bölebilir miyiz, yoksa doğanın da bir çözünürlüğü var mı?",
       "stage": {
-        "action": "try",
-        "at_word": 2,
-        "caption": "Açıklayıcı benzetme",
-        "emotion": "thinking",
-        "prop": "lamp",
-        "reveal_word": 3,
-        "set": "desk",
+        "action": "inspect",
+        "at_word": 3,
+        "caption": "Açıklayıcı model",
+        "emotion": "curious",
+        "prop": "globe",
+        "reveal_word": 15,
+        "set": "abstract",
         "shot": "medium"
       },
-      "text": "Kömür lambayı yaktı. Aydınlık dairenin dışında karanlık var. Ama oda, ışığın bittiği yerde bitmiyor. Bu sadece bir benzetme.",
+      "text": "Peki ya gerçeklik? Uzayı istediğimiz kadar küçük parçalara bölebilir miyiz, yoksa doğanın da bir çözünürlüğü var mı?",
+      "tone": "merakli",
+      "visual": "none"
+    },
+    {
+      "beat": "proof",
+      "blocking": "goster",
+      "head": [
+        "PLANCK UZUNLUĞU",
+        "KURAMSAL ALT SINIR"
+      ],
+      "id": "planck",
+      "say": "Mevcut fizik kuramları Planck uzunluğunun altında anlamlı bir mesafe ölçemiyor. Bu ölçek, teorik bir alt sınır olarak görülüyor.",
+      "support": {
+        "alt": "Mevcut fizik kuramlarının ölçüm sınırını gösteren Planck uzunluğu sınır diyagramı.",
+        "at_word": 4,
+        "kind": "diagram",
+        "labels": [
+          "ÖLÇÜLEBİLEN ÖLÇEK",
+          "PLANCK SINIRI"
+        ],
+        "model": "boundary",
+        "reveal_word": 16,
+        "title": "Açıklayıcı model"
+      },
+      "text": "Mevcut fizik kuramları Planck uzunluğunun altında anlamlı bir mesafe ölçemiyor. Bu ölçek, teorik bir alt sınır olarak görülüyor.",
       "tone": "ciddi",
       "visual": "none"
     },
     {
       "beat": "reveal",
-      "blocking": "goster",
+      "blocking": "yaklas",
       "head": [
-        "GÖRDÜĞÜMÜZ SINIR",
-        "BİR DUVAR DEĞİL"
+        "SINIR OLMASI",
+        "KANIT MIDIR?"
       ],
-      "id": "ufuk",
-      "say": "Uzayda da bir görüş sınırımız var. Bazı yerlerden gelen ışığın bize ulaşacak zamanı olmadı. Gördüğümüz sınır, fiziksel bir duvar değil.",
+      "id": "kod",
+      "say": "Bu sınır, dijital bir ızgarayı andırıyor. Fakat bir alt sınırın varlığı, bir bilgisayarda kodlandığımızı tek başına kanıtlamaz.",
       "support": {
-        "alt": "Gözlemlenebilir evren sınırı fiziksel bir duvar değil, ışığın bize ulaşabildiği kozmik ufuktur.",
-        "at_word": 4,
+        "alt": "Dijital ızgara benzetmesi ile simülasyon kanıtı arasındaki farkı gösteren açıklayıcı karşılaştırma diyagramı.",
+        "at_word": 3,
         "kind": "diagram",
         "labels": [
-          "BİZE ULAŞAN IŞIK",
-          "GÖZLEM SINIRI"
+          "IZGARA BENZETMESİ",
+          "KANIT DEĞİL"
         ],
-        "model": "boundary",
-        "reveal_word": 19,
+        "model": "comparison",
+        "reveal_word": 17,
         "title": "Açıklayıcı model"
       },
-      "text": "Uzayda da bir görüş sınırımız var. Bazı yerlerden gelen ışığın bize ulaşacak zamanı olmadı. Gördüğümüz sınır, fiziksel bir duvar değil.",
+      "text": "Bu sınır, dijital bir ızgarayı andırıyor. Fakat bir alt sınırın varlığı, bir bilgisayarda kodlandığımızı tek başına kanıtlamaz.",
+      "tone": "ciddi",
       "visual": "none"
     },
     {
       "beat": "payoff",
+      "blocking": "anlat",
       "head": [
-        "GÖRÜŞÜMÜZ SINIRLI",
-        "PEKİ YA EVREN?"
+        "SİMÜLASYON MU",
+        "DOĞA YASASI MI?"
       ],
       "id": "cevap",
-      "say": "O yüzden görebildiğim yer bitti demek, uzay bitti demek değil. Evrenin tamamının ne kadar büyük olduğunu hâlâ bilmiyoruz.",
+      "say": "Şimdilik bu, mevcut fizik kuramlarının ulaştığı temel bir sınır. Simülasyonda yaşadığımız fikri ise kanıtlanmış bir gerçek değil.",
       "stage": {
         "action": "resolve",
-        "at_word": 1,
+        "at_word": 4,
         "caption": "Açıklayıcı model",
         "emotion": "pleased",
-        "prop": "rocket",
-        "reveal_word": 12,
-        "set": "space",
+        "prop": "globe",
+        "reveal_word": 14,
+        "set": "abstract",
         "shot": "medium"
       },
-      "text": "O yüzden görebildiğim yer bitti demek, uzay bitti demek değil. Evrenin tamamının ne kadar büyük olduğunu hâlâ bilmiyoruz.",
+      "text": "Şimdilik bu, mevcut fizik kuramlarının ulaştığı temel bir sınır. Simülasyonda yaşadığımız fikri ise kanıtlanmış bir gerçek değil.",
       "tone": "sakin",
       "visual": "none"
     },
     {
       "beat": "callback",
-      "blocking": "anlat",
+      "blocking": "tepki",
       "head": [
-        "DUVARI BULAMADI",
-        "KAPI ZİLİ GEREKSİZMİŞ"
+        "KÖMÜR MAMA ARAR",
+        "PİKSEL FARK ETMEZ"
       ],
       "id": "cta",
-      "say": "Kömür tuğla duvar arıyordu. Karşımıza çıkan, ışığın bize yetişebildiği sınır oldu. Rokete kapı zili takmaya gerek yokmuş.",
+      "say": "Kömür pikselleri ararken yine mamasının peşine düştü. Dünya kod olsa bile mamayı zamanında vermek gerekiyor.",
       "stage": {
         "action": "resolve",
         "at_word": 1,
-        "caption": "Açıklayıcı model",
         "emotion": "pleased",
-        "prop": "rocket",
+        "prop": "box",
         "reveal_word": 12,
-        "set": "space",
+        "set": "desk",
         "shot": "medium"
       },
-      "text": "Kömür tuğla duvar arıyordu. Karşımıza çıkan, ışığın bize yetişebildiği sınır oldu. Rokete kapı zili takmaya gerek yokmuş.",
-      "tone": "merakli",
+      "text": "Kömür pikselleri ararken yine mamasının peşine düştü. Dünya kod olsa bile mamayı zamanında vermek gerekiyor.",
+      "tone": "gulerek",
       "visual": "none"
     }
   ],
-  "slug": "14-uzayin-sonundaki-duvar",
+  "slug": "18-simulasyonda-mi-yasiyoruz",
   "story": {
     "payoff_scene": "cevap",
-    "promise": "Roketle uzayın derinliklerine uçtuğumuzda fiziksel bir duvara ulaşıp ulaşamayacağımızı açıklamak.",
+    "promise": "Planck uzunluğu sınırından yola çıkarak simülasyonda yaşayıp yaşamadığımız iddiasını incelemek.",
     "series": "bir-soru",
-    "takeaway": "Gözlemlenebilir evrenin sınırı uzayın fiziksel kenarı değil, ışığın bize ulaşabildiği mesafedir."
+    "takeaway": "Evrendeki Planck uzunluğu gibi alt sınırlar simülasyon benzetmesi doğursa da bir bilgisayarda olduğumuzu kanıtlamaz."
   },
-  "style": "mit-gercek",
-  "title": "Uzayın Sonunda Duvar Var mı?",
+  "style": "hikaye",
+  "title": "Hiç Simülasyonda Yaşadığını Düşündün mü?",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.5
   },
-  "voice_take": "995268711b034899aad9a2e4be13342b",
-  "world": "uzay"
+  "world": "okyanus",
+  "delivery": {
+    "platform": "universal",
+    "clean": true,
+    "subtitles": true
+  },
+  "voice_take": "ae94643f4a8245ffb6ebf8a5c7f29336"
 }
