@@ -1,0 +1,221 @@
+{
+  "cover_at": 1.4,
+  "delivery": {
+    "platform": "shorts",
+    "clean": true,
+    "subtitles": true
+  },
+  "engine": "elevenlabs",
+  "gap": 0.08,
+  "hook_index": 0,
+  "hooks": [
+    {
+      "head": [
+        "PİLİ DEĞİŞTİRDİ",
+        "LAMBA YANMADI"
+      ],
+      "label": "Yeni pil takma çelişkisi",
+      "text": "Kömür pili değiştirdi, lamba yine yanmadı. Sorun pilde mi, açık devrede mi?"
+    },
+    {
+      "head": [
+        "YENİ PİL TAKTI",
+        "IŞIK YANMADI"
+      ],
+      "label": "Yeni pil sorusu",
+      "text": "Yeni pil taktığın halde lamba neden yanmaz? Sorun pilde mi, yoksa açık devrede mi?"
+    },
+    {
+      "head": [
+        "PİL Mİ BOŞ",
+        "YOL MU KOPUK?"
+      ],
+      "label": "Kopuk yol tahmini",
+      "text": "Lamba yanmayınca hemen yeni pil ararız. Peki ya asıl suçlu devredeki kopuk yolsa?"
+    }
+  ],
+  "max_pause": 0.65,
+  "model": "eleven_v4",
+  "music": {
+    "mood": "warm playful instrumental",
+    "id": "39525679446d45d7b39e99524cf13db2",
+    "volume_db": -29
+  },
+  "post": {
+    "description": "Kömür lambanın pilini yeniledi ama ışık yine yanmadı. Sorun pilde mi yoksa kopuk kabloda mı? Açık ve kapalı devre modeliyle inceliyoruz.\nKaynak: https://www.bbc.co.uk/bitesize/topics/zq99q6f/articles/zs7g4j6",
+    "tags": {
+      "instagram": [
+        "#elektrik",
+        "#fizik",
+        "#fenbilgisi",
+        "#devre",
+        "#bilim",
+        "#komur",
+        "#circuit",
+        "#science",
+        "#acikdevre"
+      ],
+      "tiktok": [
+        "#elektrik",
+        "#fenbilgisi",
+        "#fizik",
+        "#acikdevre",
+        "#komur"
+      ],
+      "youtube": [
+        "#Devre",
+        "#Elektrik",
+        "#FenBilimleri",
+        "#AcikDevre",
+        "#Shorts"
+      ]
+    },
+    "title": "Lamba Neden Yanmıyor? Boş Pil mi, Açık Devre mi?"
+  },
+  "scenes": [
+    {
+      "beat": "hook",
+      "blocking": "sor",
+      "head": [
+        "PİLİ DEĞİŞTİRDİ",
+        "LAMBA YANMADI"
+      ],
+      "id": "hook",
+      "say": "Kömür pili değiştirdi, lamba yine yanmadı. Sorun pilde mi, açık devrede mi?",
+      "stage": {
+        "action": "inspect",
+        "at_word": 3,
+        "camera_reason": "Kömürün atölye masasındaki pil ve lamba modeline bakışı",
+        "caption": "Açıklayıcı model",
+        "emotion": "curious",
+        "object_id": "pil-devresi",
+        "prop": "battery",
+        "reveal_word": 6,
+        "set": "workshop",
+        "shot": "wide"
+      },
+      "text": "Kömür pili değiştirdi, lamba yine yanmadı. Sorun pilde mi, açık devrede mi?",
+      "tone": "merakli",
+      "visual": "none"
+    },
+    {
+      "beat": "tension",
+      "blocking": "tepki",
+      "head": [
+        "PİL DOPDOLU",
+        "KABLO TEMASSIZ"
+      ],
+      "id": "kopuk",
+      "say": "Modeldeki pil dopdolu. Fakat küçük devredeki kablo ucu lambaya temas etmiyor.",
+      "stage": {
+        "action": "inspect",
+        "at_word": 3,
+        "camera_reason": "Yanmayan lambanın pil yuvasına ve kablo ucuna yakın plan",
+        "caption": "Açıklayıcı model",
+        "emotion": "thinking",
+        "object_id": "pil-devresi",
+        "prop": "battery",
+        "reveal_word": 11,
+        "set": "workshop",
+        "shot": "close"
+      },
+      "text": "Modeldeki pil dopdolu. Fakat küçük devredeki kablo ucu lambaya temas etmiyor.",
+      "tone": "ciddi",
+      "visual": "none"
+    },
+    {
+      "beat": "reveal",
+      "blocking": "goster",
+      "head": [
+        "KOPUK YOLDA",
+        "AKIM OLUŞMAZ"
+      ],
+      "id": "akim",
+      "say": "Bu açıklayıcı modele bakalım. Devrede kopuk bir yol varken pil dolu olsa bile sürekli akım oluşamaz.",
+      "support": {
+        "alt": "Kopuk yolda açık devre oluşur ve akım akamaz, yol tamamlanınca devre kapanır.",
+        "at_word": 4,
+        "kind": "diagram",
+        "labels": [
+          "AÇIK DEVRE",
+          "KAPALI DEVRE"
+        ],
+        "model": "circuit",
+        "reveal_word": 14,
+        "title": "Açıklayıcı model"
+      },
+      "text": "Bu açıklayıcı modele bakalım. Devrede kopuk bir yol varken pil dolu olsa bile sürekli akım oluşamaz.",
+      "tone": "ciddi",
+      "visual": "none"
+    },
+    {
+      "beat": "payoff",
+      "blocking": "yaklas",
+      "head": [
+        "DEVRE TAMAMLANDI",
+        "IŞIK YANDI"
+      ],
+      "id": "isik",
+      "say": "Kömür açıkta kalan kabloyu yerine bağladı. Yol tamamlanıp kapalı devre oluşunca lamba hemen yandı.",
+      "stage": {
+        "action": "resolve",
+        "at_word": 6,
+        "camera_reason": "Kablo birleşince lambanın yanışını ve Kömürün sevincini gösterme",
+        "caption": "Açıklayıcı model",
+        "emotion": "pleased",
+        "object_id": "pil-devresi",
+        "prop": "battery",
+        "reveal_word": 14,
+        "set": "workshop",
+        "shot": "medium"
+      },
+      "text": "Kömür açıkta kalan kabloyu yerine bağladı. Yol tamamlanıp kapalı devre oluşunca lamba hemen yandı.",
+      "tone": "sakin",
+      "visual": "none"
+    },
+    {
+      "beat": "callback",
+      "blocking": "anlat",
+      "head": [
+        "BOŞ PİL DEĞİL",
+        "AÇIK DEVREYMİŞ"
+      ],
+      "id": "cta",
+      "say": "Meğer sorun pilde değil, açık devredeymiş. Lambaya durmadan yeni pil takmadan önce, devredeki yola bakmak gerekiyormuş.",
+      "stage": {
+        "action": "point",
+        "at_word": 4,
+        "camera_reason": "Kömürün ilk soruya gülümseyerek yanıt verişi",
+        "caption": "Açıklayıcı model",
+        "emotion": "pleased",
+        "object_id": "pil-devresi",
+        "prop": "battery",
+        "reveal_word": 6,
+        "set": "workshop",
+        "shot": "medium"
+      },
+      "text": "Meğer sorun pilde değil, açık devredeymiş. Lambaya durmadan yeni pil takmadan önce, devredeki yola bakmak gerekiyormuş.",
+      "tone": "sakin",
+      "visual": "none"
+    }
+  ],
+  "sfx": true,
+  "slug": "16-lamba-neden-yanmiyor",
+  "sound_design": {
+    "enabled": true
+  },
+  "story": {
+    "payoff_scene": "isik",
+    "promise": "Lambanın yeni pile rağmen neden yanmadığını açık devre modeliyle açıklamak.",
+    "series": "nerede-hata",
+    "takeaway": "Devrede kopuk bir yol varsa pil dolu olsa bile sürekli akım oluşmaz ve lamba yanmaz."
+  },
+  "style": "hikaye",
+  "title": "Lamba Neden Yanmıyor? Boş Pil mi, Açık Devre mi?",
+  "voice": "QKYtglm8EuIgEe3ZmvUj",
+  "voice_settings": {
+    "similarity_boost": 0.75,
+    "stability": 0.5
+  },
+  "world": "laboratuvar"
+}
