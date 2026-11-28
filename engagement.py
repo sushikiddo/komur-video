@@ -145,7 +145,12 @@ def save_import_batch(path: Path, batch: list[dict]) -> dict:
                     index = i
                 elif existing["period_start"] <= row["period_end"] and row["period_start"] <= existing["period_end"]:
                     raise ValueError("Aynı video için çakışan ölçüm dönemi var; aynı dönemi güncelleyin.")
-            saved = dict(row, recorded_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+            values = {key: value for key, value in row.items() if key not in ("id", "recorded_at")}
+            if index is not None:
+                previous = {key: value for key, value in records[index].items() if key not in ("id", "recorded_at")}
+                if values == previous:
+                    continue
+            saved = dict(values, recorded_at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
             if index is None:
                 saved["id"] = hashlib.sha256(("youtube:" + ":".join((row["youtube_video_id"], row["period_start"], row["period_end"]))).encode()).hexdigest()[:32]
                 if any(r["id"] == saved["id"] for r in records):
@@ -158,6 +163,8 @@ def save_import_batch(path: Path, batch: list[dict]) -> dict:
                 updated += 1
         if len(records) > _MAX_RECORDS:
             raise ValueError("Ölçüm dosyası kayıt sınırına ulaştı.")
+        if imported == 0 and updated == 0:
+            return {"imported": 0, "updated": 0, "record_count": len(batch)}
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
                                          prefix=".metrics-", suffix=".tmp", delete=False) as stream:
             temporary = Path(stream.name)
