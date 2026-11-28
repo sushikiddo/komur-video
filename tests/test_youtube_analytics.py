@@ -49,6 +49,34 @@ def test_csv_period_upsert_and_training_compatibility(yt, tmp_path):
     assert "completions" not in rows(tmp_path)[0]
 
 
+def test_identical_reimport_is_noop_even_after_clock_advances_and_changed_metrics_update(yt, tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+
+    class Clock(datetime):
+        current = datetime(2026, 11, 1, 9, 0, tzinfo=timezone.utc)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.current
+
+    monkeypatch.setattr(engagement, "datetime", Clock)
+    text = f"Content,Views,Average view duration\n{VIDEO},100,0:30\n"
+    yt.import_csv(tmp_path, text, MAPPING, START, END)
+    original = rows(tmp_path)[0]
+    path = tmp_path / ".engagement" / "metrics.json"
+    original_bytes = path.read_bytes()
+    Clock.current = datetime(2026, 11, 2, 10, 0, tzinfo=timezone.utc)
+    repeated = yt.import_csv(tmp_path, text, MAPPING, START, END)
+    assert repeated["imported"] == 0 and repeated["updated"] == 0
+    assert rows(tmp_path) == [original] and path.read_bytes() == original_bytes
+    changed = yt.import_csv(tmp_path, text.replace(",100,", ",200,"), MAPPING, START, END)
+    saved = rows(tmp_path)
+    assert changed["updated"] == 1 and len(saved) == 1
+    assert saved[0]["id"] == original["id"] and saved[0]["views"] == 200
+    assert saved[0]["recorded_at"] == "2026-11-02T10:00:00+00:00"
+    assert saved[0]["recorded_at"] != original["recorded_at"]
+
+
 def test_turkish_csv_semicolon_decimal_and_missing_metric(yt, tmp_path):
     yt.import_csv(tmp_path, f'İçerik;Görüntüleme;Ortalama görüntüleme süresi;İzlenme süresi (saat)\n{VIDEO};125;00:12;0,5\n{OTHER};0;;\n', MAPPING, START, END)
     a, b = rows(tmp_path)
