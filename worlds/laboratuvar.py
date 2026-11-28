@@ -40,6 +40,7 @@ WORLD = World(
       .lab-tube.t2 i { background: #e5484daa; height: 40%; }
       .lab-tag { position: absolute; top: 60px; right: 40px; font: 600 30px var(--font-body); color: #fff; background: #0b2540;
         padding: 10px 20px; border-radius: 8px; }
+      #root.story-film .lab-tag { display: none; }
       .head { top: 190px; text-align: left; line-height: 1.05; text-transform: none; }
       .head span { text-shadow: none; }
       .l1 { font: 600 48px var(--font-body); color: var(--accent); text-transform: uppercase; letter-spacing: 4px; }

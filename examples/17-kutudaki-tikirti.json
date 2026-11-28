@@ -1,0 +1,222 @@
+{
+  "cover_at": 1.8,
+  "delivery": {
+    "platform": "shorts",
+    "clean": true,
+    "subtitles": true
+  },
+  "engine": "elevenlabs",
+  "gap": 0.08,
+  "hook_index": 0,
+  "hooks": [
+    {
+      "head": [
+        "KUTUDAN BİR",
+        "TIKIRTI GELDİ"
+      ],
+      "label": "Kutudaki tıkırtı olayı",
+      "text": "Kutunun içinden bir tıkırtı geldi. Kömür içeride dev bir şey var sandı."
+    },
+    {
+      "head": [
+        "KUTUDA NE VAR?",
+        "DEV BİR ŞEY Mİ?"
+      ],
+      "label": "Kutudaki gizem sorusu",
+      "text": "Kutudan garip sesler geliyor. Sence içeride dev bir yaratık mı saklanıyor?"
+    },
+    {
+      "head": [
+        "TIKIRTI SESİ",
+        "KORKUTTU"
+      ],
+      "label": "Korku ve merak tahmini",
+      "text": "Kutudan gelen her ses büyük bir tehlike midir? Kömür kapağı aralamaya hazırlanıyor."
+    }
+  ],
+  "max_pause": 0.65,
+  "model": "eleven_v4",
+  "music": {
+    "mood": "warm playful instrumental",
+    "id": "39525679446d45d7b39e99524cf13db2",
+    "volume_db": -29
+  },
+  "post": {
+    "description": "Kömür bir tıkırtı duydu, hayalindeki canavar kutudan büyüktü. Kapağın altında ne var? Kurgusal Kömür karakter hikâyesi; gerçek olay veya deney kaydı değildir.",
+    "tags": {
+      "instagram": [
+        "#komur",
+        "#kedi",
+        "#kedivideosu",
+        "#komik",
+        "#eglence",
+        "#hikaye",
+        "#catlife",
+        "#animation",
+        "#shortstory"
+      ],
+      "tiktok": [
+        "#komur",
+        "#kedi",
+        "#kediler",
+        "#eglence",
+        "#hikaye",
+        "#komik"
+      ],
+      "youtube": [
+        "#Kömür",
+        "#Kedi",
+        "#Hikaye",
+        "#Komik",
+        "#Shorts"
+      ]
+    },
+    "title": "Kutudaki Dev Gizem! Kömür Ne Buldu?"
+  },
+  "scenes": [
+    {
+      "beat": "hook",
+      "blocking": "tepki",
+      "head": [
+        "KUTUDAN BİR",
+        "TIKIRTI GELDİ"
+      ],
+      "id": "hook",
+      "say": "Kutunun içinden bir tıkırtı geldi. Kömür içeride dev bir şey var sandı.",
+      "stage": {
+        "action": "react",
+        "at_word": 5,
+        "camera_reason": "Kömürün kutudan gelen sese irkilerek tepki vermesi",
+        "caption": "Kurgusal hikâye modeli",
+        "emotion": "surprised",
+        "object_id": "gizemli-kutu",
+        "prop": "box",
+        "reveal_word": 7,
+        "set": "desk",
+        "shot": "wide"
+      },
+      "text": "Kutunun içinden bir tıkırtı geldi. Kömür içeride dev bir şey var sandı.",
+      "tone": "gizemli",
+      "visual": "none"
+    },
+    {
+      "beat": "question",
+      "blocking": "sor",
+      "head": [
+        "UZAKTAN İNCELEDİ",
+        "SES DEVAM ETTİ"
+      ],
+      "id": "inceleme",
+      "say": "Önce kutuyu uzaktan dikkatle süzdü. Tıkırtı bir durup bir tekrar ediyordu.",
+      "stage": {
+        "action": "inspect",
+        "at_word": 3,
+        "camera_reason": "Kömürün kutuyu uzaktan temkinli gözlerle süzüşü",
+        "caption": "Kurgusal hikâye modeli",
+        "emotion": "curious",
+        "object_id": "gizemli-kutu",
+        "prop": "box",
+        "reveal_word": 7,
+        "set": "desk",
+        "shot": "medium"
+      },
+      "text": "Önce kutuyu uzaktan dikkatle süzdü. Tıkırtı bir durup bir tekrar ediyordu.",
+      "tone": "merakli",
+      "visual": "none"
+    },
+    {
+      "beat": "tension",
+      "blocking": "yaklas",
+      "head": [
+        "KAPAĞI YAVAŞÇA",
+        "ARALADI"
+      ],
+      "id": "aralama",
+      "say": "Bir adım yaklaştı. Patisini kapağın üstüne koydu. Kutunun içi hâlâ görünmüyordu.",
+      "stage": {
+        "action": "inspect",
+        "at_word": 6,
+        "camera_reason": "Kutu kapağının hafifçe aralanması ve Kömürün merakı",
+        "caption": "Kurgusal hikâye modeli",
+        "emotion": "thinking",
+        "object_id": "gizemli-kutu",
+        "prop": "box",
+        "reveal_word": 8,
+        "set": "desk",
+        "shot": "close"
+      },
+      "text": "Bir adım yaklaştı. Patisini kapağın üstüne koydu. Kutunun içi hâlâ görünmüyordu.",
+      "tone": "fisilti",
+      "visual": "none"
+    },
+    {
+      "beat": "reveal",
+      "blocking": "goster",
+      "head": [
+        "CANAVAR BEKLİYORDU",
+        "HEDİYE ÇIKTI"
+      ],
+      "id": "payoff",
+      "say": "Kapağı kaldırınca kurdeleli küçük bir hediye belirdi. Kömür canavar bekliyordu, karşısına paket çıktı.",
+      "stage": {
+        "action": "resolve",
+        "at_word": 2,
+        "camera_reason": "Kutunun içindeki küçük topun ortaya çıkışı",
+        "caption": "Kurgusal hikâye modeli",
+        "emotion": "pleased",
+        "object_id": "gizemli-kutu",
+        "prop": "box",
+        "reveal_word": 7,
+        "set": "desk",
+        "shot": "medium"
+      },
+      "text": "Kapağı kaldırınca kurdeleli küçük bir hediye belirdi. Kömür canavar bekliyordu, karşısına paket çıktı.",
+      "tone": "gulerek",
+      "visual": "none"
+    },
+    {
+      "beat": "callback",
+      "blocking": "anlat",
+      "head": [
+        "KORKUSU GEÇTİ",
+        "MERAKI BAŞLADI"
+      ],
+      "id": "cta",
+      "say": "Tıkırtı yapan o kutuya bak, ne kadar da büyük görünmüştü. Hediyeyi kimin bıraktığını hâlâ bilmiyor. Şimdi başka bir merak başladı.",
+      "stage": {
+        "action": "point",
+        "at_word": 3,
+        "camera_reason": "Kömürün rahatlayıp gülümseyerek durumu kabullenmesi",
+        "caption": "Kurgusal hikâye modeli",
+        "emotion": "pleased",
+        "object_id": "gizemli-kutu",
+        "prop": "box",
+        "reveal_word": 7,
+        "set": "desk",
+        "shot": "medium"
+      },
+      "text": "Tıkırtı yapan o kutuya bak, ne kadar da büyük görünmüştü. Hediyeyi kimin bıraktığını hâlâ bilmiyor. Şimdi başka bir merak başladı.",
+      "tone": "sakin",
+      "visual": "none"
+    }
+  ],
+  "sfx": true,
+  "slug": "17-kutudaki-tikirti",
+  "sound_design": {
+    "enabled": true
+  },
+  "story": {
+    "payoff_scene": "payoff",
+    "promise": "Kutudan gelen korkutucu tıkırtının ardındaki gizemi çözmek.",
+    "series": "deniyor",
+    "takeaway": "Kutudan gelen büyük gürültü, dibinde yuvarlanan küçücük bir toptan ibaretti."
+  },
+  "style": "hikaye",
+  "title": "Kutudaki Gizemli Tıkırtı! Kömür Ne Buldu?",
+  "voice": "QKYtglm8EuIgEe3ZmvUj",
+  "voice_settings": {
+    "similarity_boost": 0.75,
+    "stability": 0.5
+  },
+  "world": "gece"
+}

@@ -325,7 +325,7 @@ def test_actual_runtime_source_archive_imports_without_installed_project_or_secr
         put(root, path.relative_to(repository).as_posix(), path.read_bytes())
     expected_config = json.loads((repository/'app/config.json').read_text(encoding='utf-8'))
     put(root, '.env', 'do-not-export')
-    put(root, '.studio/connections/youtube.json', '{"token":"fake-token"}')
+    put(root, '.studio/connections/youtube.json',  '{"token":"fake-token"}')
     archive_result = api.create(root, out)
     with zipfile.ZipFile(archive_result['path']) as archive:
         names = archive.namelist()
