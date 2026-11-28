@@ -2,6 +2,7 @@ import copy,json
 from pathlib import Path
 import pytest
 import build,delivery,production
+import output_layout
 from test_composition_preview import config
 
 
@@ -31,5 +32,6 @@ def test_failed_encode_resumes_without_regenerating_voice(tmp_path,monkeypatch):
     result=build.produce(copy.deepcopy(cfg))
     assert result['ok'] and calls=={'voice':1,'check':1,'render':2}
     assert production.status(tmp_path)['state']=='done'
-    assert (tmp_path/'out'/f'{cfg["slug"]}.srt').is_file()
-    assert (tmp_path/'out'/f'{cfg["slug"]}-universal-paket.zip').is_file()
+    assert output_layout.destination(tmp_path/'out',f'{cfg["slug"]}.srt').is_file()
+    assert output_layout.destination(tmp_path/'out',f'{cfg["slug"]}-universal-paket.zip').is_file()
+    assert all(output_layout.is_final(p.name) for p in (tmp_path/'out').iterdir())

@@ -15,6 +15,7 @@ import uuid
 import zipfile
 
 import production
+import output_layout
 
 PROFILES={
     'universal':{'name':'Ortak güvenli alan','left':120,'right':300,'caption_y':1120},
@@ -133,7 +134,7 @@ def resolve(root,out,ident,name):
         _,data=_manifest(root,ident);item=data['files'].get(name)
         if not item:return None
         path=Path(item['path']).resolve();out=Path(out).resolve()
-        return path if (path.is_relative_to(out) and path.is_file()
+        return path if (output_layout.contains(out,path) and path.is_file()
                         and production.digest(path)==item.get('sha256')) else None
     except (OSError,ValueError,KeyError,TypeError):return None
 
@@ -142,7 +143,7 @@ def register(root,out,cfg,files,report):
     ident=uuid.uuid4().hex;records={};roles={}
     for role,raw in files.items():
         path=Path(raw).resolve()
-        if not path.is_relative_to(Path(out).resolve()) or not path.is_file():raise ValueError('Çıktı klasörü dışındaki dosya kaydedilemez.')
+        if not output_layout.contains(out,path) or not path.is_file():raise ValueError('Çıktı klasörü dışındaki dosya kaydedilemez.')
         records[path.name]={'path':str(path),'sha256':production.digest(path)};roles[role]=path.name
     video=Path(files['video'])
     data={'id':ident,'slug':cfg['slug'],'platform':cfg.get('delivery',{}).get('platform','universal'),
@@ -208,7 +209,8 @@ def publish(root,out,cfg,timed,video,clean,cover,report,folder):
     staged={};old={};installed=[]
     try:
         for role,path in prepared.items():
-            target=out/names[role];pending=out/('.'+uuid.uuid4().hex+'.part');shutil.copy2(path,pending);staged[role]=(target,pending)
+            target=output_layout.destination(out,names[role]);target.parent.mkdir(parents=True,exist_ok=True)
+            pending=target.parent/('.'+uuid.uuid4().hex+'.part');shutil.copy2(path,pending);staged[role]=(target,pending)
             if target.is_symlink():raise ValueError('Çıktı yolu sembolik bağlantı olamaz.')
             if target.exists():
                 backup=folder/('previous-'+names[role]);shutil.copy2(target,backup);old[role]=backup

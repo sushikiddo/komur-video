@@ -20,4 +20,4 @@ Kullanıcı A/B sesleri henüz dinlemediğini bildirdi. Ses tercihi/dinleme onay
 
 ## İşletim
 
-Panel: http://127.0.0.1:8765/ . Örnek teslimleri D:\Kömür Video klasöründedir. Kullanıcının mevcut taslağı, `.env`, geçmişi ve eski çıktıları korunur. Yedekte kaynak kod bulunur ama geri yükleme yüklenen kodu kurmaz/çalıştırmaz; anahtar ve OAuth bağlantıları taşınmaz. Kaynak kurulum/Gemini CLI gereksinimleri mevcut Windows kurulum rehberinde kalır.
+Panel: http://127.0.0.1:8765/ . Videolar ve kapaklar `D:\Kömür Video` klasöründedir. Metin, ses, altyazı, rapor ve ZIP dosyaları aynı diskteki `D:\Kömür Kaynak Video Bilgileri` klasöründe tutulur; yeni üretimler ve yedekten gelen çıktılar da bu ayrımı korur. Panelin indirmeleri kayıtlı dosya özetiyle iki klasörden servis edilir. Kullanıcının mevcut taslağı, `.env`, geçmişi ve eski çıktıları korunur. Yedekte kaynak kod bulunur ama geri yükleme yüklenen kodu kurmaz/çalıştırmaz; anahtar ve OAuth bağlantıları taşınmaz. Kaynak kurulum/Gemini CLI gereksinimleri mevcut Windows kurulum rehberinde kalır.

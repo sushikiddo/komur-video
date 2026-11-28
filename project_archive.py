@@ -17,6 +17,7 @@ import time
 import uuid
 import zipfile
 import zlib
+import output_layout
 
 MAX_ARCHIVE_BYTES = 200 * 1024 * 1024
 MAX_MEMBER_BYTES = 200 * 1024 * 1024
@@ -375,9 +376,10 @@ def _collect(root, out, draft_path):
                 if '/' in filename:
                     raise ValueError('Geçersiz çıktı dosyası.')
                 target = Path(item['path']).absolute()
-                if not target.is_relative_to(out):
+                if not output_layout.contains(out,target):
                     raise ValueError('Çıktı yapılandırılmış klasör dışında.')
-                target = _safe(out, target.relative_to(out).as_posix())
+                base = out if target.is_relative_to(out) else output_layout.sources(out)
+                target = _safe(base, target.relative_to(base).as_posix())
                 if not target.is_file() or target.stat().st_size > MAX_MEMBER_BYTES:
                     raise ValueError('Çıktı bulunamadı veya fazla büyük.')
                 temporary[f'outputs/{path.stem}/{filename}'] = target.read_bytes()
@@ -469,7 +471,8 @@ def restore(root, out, ident):
                 replacements[_safe(root, relative)] = data
         for delivery_id, data in deliveries.items():
             for filename, item in data['files'].items():
-                target = _safe(out, f'restored-{ident}/{delivery_id}/{filename}')
+                base = output_layout.destination(out,filename).parent
+                target = _safe(base, f'restored-{ident}/{delivery_id}/{filename}')
                 replacements[target] = contents[f'outputs/{delivery_id}/{filename}']
                 item['path'] = str(target)
             # Approval is a hash-bound recorded user action, never inferred.

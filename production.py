@@ -14,6 +14,7 @@ import uuid
 
 import check_scenes
 import draft_store
+import output_layout
 
 PHASES=('voice','compose','check','encode','package')
 HEX32=re.compile(r'[0-9a-f]{32}')
@@ -262,7 +263,7 @@ class Run:
         artifacts=[]
         for path in paths:
             path=Path(path).resolve()
-            if not (path.is_relative_to(self.root) or path.is_relative_to(self.out)) or not path.is_file():
+            if not (path.is_relative_to(self.root) or output_layout.contains(self.out,path)) or not path.is_file():
                 raise ValueError('Üretim dosyası beklenen klasörde değil.')
             if phase=='voice' and path.stat().st_size==0:
                 raise ValueError('Başarılı ses adımı boş dosya içeremez.')
@@ -284,7 +285,7 @@ class Run:
         for item in step.get('artifacts',[]):
             try:
                 path=Path(item['path']).resolve()
-                if not (path.is_relative_to(self.root) or path.is_relative_to(self.out)) or digest(path)!=item['sha256']:return False
+                if not (path.is_relative_to(self.root) or output_layout.contains(self.out,path)) or digest(path)!=item['sha256']:return False
             except (OSError,KeyError,ValueError):return False
         return True
 
