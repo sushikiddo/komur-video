@@ -11,6 +11,7 @@ import math
 import re
 
 import narration
+import brand
 
 SETS = ('space', 'desk', 'street', 'workshop', 'abstract')
 PROPS = ('rocket', 'wall', 'lamp', 'phone', 'file', 'box', 'balloon', 'none', 'battery', 'magnet', 'gear', 'scale', 'globe')
@@ -245,7 +246,7 @@ def markup(scene):
     a = _stage(scene)
     if not a: return ''
     label = f'Kömür, {_WORLD_LABELS[a["set"]]} içinde {_LABELS[a["prop"]]} ile etkileşiyor.'
-    caption = a.get('caption')
+    caption = brand.visible_caption(a.get('caption'))
     caption_html = f'<p class="stage-caption">{html.escape(caption)}</p>' if isinstance(caption, str) and caption.strip() else ''
     sky, floor = _PALETTES[a['set']]
     return (f'<div class="story-stage stage-set-{a["set"]} stage-prop-{a["prop"]} stage-shot-{a["shot"]}" role="img" aria-label="{html.escape(label, quote=True)}">'
@@ -266,8 +267,9 @@ def animation(scene):
     prop, action = a['prop'], a['action']
     active = action in (('try','resolve') if prop=='battery' else ('enter','try','resolve'))
     lines = [_js('set', sel + ' .stage-camera', f'scale: {zoom}, svgOrigin: "450 520"', start),
-             _js('set', sel + ' .stage-consequence, ' + sel + ' .stage-pilot', f'opacity: {1 if initial else 0}', start),
-             _js('set', sel + ' .stage-caption', 'opacity: 0, y: 8', start)]
+             _js('set', sel + ' .stage-consequence, ' + sel + ' .stage-pilot', f'opacity: {1 if initial else 0}', start)]
+    if brand.visible_caption(a.get('caption')):
+        lines.append(_js('set', sel + ' .stage-caption', 'opacity: 0, y: 8', start))
     # Prop changes finish early enough to leave a readable still reaction.
     show_result=initial or active if prop=='battery' else state is None or state['final']
     if show_result:
@@ -313,7 +315,7 @@ def animation(scene):
         lines.append(_to(sel+' '+target,props,reveal,end,.55,'power2.inOut'))
         if prop=='gear':
             lines.append(_to(sel+' .stage-gear-b','rotation: -60, svgOrigin: "756 365"',reveal,end,.55,'power2.inOut'))
-    if a.get('caption'):
+    if brand.visible_caption(a.get('caption')):
         lines.append(_to(sel + ' .stage-caption', 'opacity: 1, y: 0, immediateRender: false', reveal, end, .24))
     return '\n'.join(lines)
 

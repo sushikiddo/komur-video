@@ -6,3 +6,5 @@ Hikâye/sahne hataları story, hooks, hook_index, beat, support veya blocking il
 {storyguide}
 
 {brandguide}
+
+Görsel tercihi: olayı somut animasyon, gerçek veya gerçekçi görüntüyle göster. "Açıklayıcı model"/"Görsel örnek" metinlerini konuşma ve ekranda kullanma. Gerçek kayıt ve canlandırma ayrımını kaynak metadata ve post.description içinde doğru belirt. Nokta-ok şemasını otomatik fallback yapma.

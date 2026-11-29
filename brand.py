@@ -2,6 +2,17 @@
 from __future__ import annotations
 
 RECOMMENDED_WORLDS = ('gece', 'atolye', 'muze')
+
+
+def visible_caption(value):
+    """Production notes stay in metadata, never become the film's narration or labels."""
+    if not isinstance(value,str):return ''
+    import narration
+    label=value.strip()
+    normalized=narration.lower(label)
+    if normalized.startswith(('açıklayıcı model','açıklayıcı benzetme','kurgusal hikâye modeli','görsel örnek')):
+        return ''
+    return label
 IDENTITY = (
     "Kömür sıcak, meraklı bir kara kedidir. İzleyiciyle aynı olayı izler, ayrıntıya bakar, "
     "küçük bir deneme yapar ve sonucu anlaşılır kılar. Mizah yanlış adrese giden bir dosya "
@@ -35,6 +46,14 @@ def training_context(root=None) -> str:
         'seri, anlatım style ve görsel world ayrı kararlardır. '
         'Aynı Kömür, okunur başlıklar ve ölçülü hareket kanal kimliğini taşır. '
         'Görsel, süs olarak konu adı tekrarlamak yerine olayda neyin değiştiğini göstersin.'
+        '\nGörsel anlatım tercihi: izleyici somut olayı görsün. Gerçek görüntü, gerçekçi canlandırma '
+        'veya nesnenin gerçekten eylem yaptığı animasyon kullan. Her hikâyeye aynı dosya/kutu, '
+        'nokta-ok şeması veya durağan ikon koyma. "Açıklayıcı model", "görsel örnek", '
+        '"bu modele bakalım" gibi üretim ifadelerini konuşma, başlık ve caption içine yazma. '
+        'Kaynak ve canlandırma bilgisi post.description ile medya metadata alanlarında bulunur; '
+        'üretilmiş bir sahneyi gerçek arşiv kaydı diye sunma. Yerel image/video desteklerinde '
+        'presentation:"scene" seçerek görseli geniş sahne olarak göster. Görsel yoksa yalnız '
+        'konuya uyan somut stage eylemini kullan; uydurma dosya yolu yazma.'
         '\nSomut nesne seçimi: stage.prop eski rocket/wall/lamp/phone/file/box/balloon/none '
         'yanında battery (pil/devre), magnet (mıknatıs/demir), gear (birbirine geçen dişliler), '
         'scale (iki kefeli terazi), globe (Dünya modeli) olabilir. Elektriği pilin devresiyle, '
@@ -62,4 +81,9 @@ def training_context(root=None) -> str:
     if root is not None:
         import channel
         base += '\n\n' + channel.context(root)
+        import json,media_store
+        media=[m for m in media_store.library(root) if m['kind'] in ('image','video')]
+        if media:
+            base+='\n\nKullanılabilir yerel görseller (yalnız gerçekten aynı konuyu destekliyorsa seç):\n'
+            base+='\n'.join(json.dumps({k:m[k]for k in ('path','name','kind','source','credit','license')},ensure_ascii=False) for m in media[-16:])
     return base

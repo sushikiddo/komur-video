@@ -37,7 +37,7 @@ def test_media_paths_escape_and_missing_files_rejected_before_generation(tmp_pat
     assert supporting.validate({'scenes':[s]},root=tmp_path)==[]
     text=supporting.markup(s)
     assert 'muted' in text and 'data-start=' in text and 'A &lt; B' in text
-    assert 'Kaynak &lt;örnek&gt;' in text
+    assert 'Kaynak &lt;örnek&gt;' not in text  # attribution is exported in the post description
 
 
 def test_wrong_model_anchors_and_bad_arrays_are_errors():

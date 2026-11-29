@@ -195,7 +195,8 @@ def publish(root,out,cfg,timed,video,clean,cover,report,folder):
     srt,vtt=subtitles(timed)
     prepared={'video':Path(video),'cover':Path(cover)}
     if clean:prepared['clean']=Path(clean)
-    post=build.post_text(cfg['post']) if isinstance(cfg.get('post'),dict) and 'tags' in cfg['post'] else cfg.get('title','')
+    import supporting
+    post=build.post_text(supporting.attributed_post(cfg)) if isinstance(cfg.get('post'),dict) and 'tags' in cfg['post'] else cfg.get('title','')
     for role,text,suffix in [('srt',srt,'.srt'),('vtt',vtt,'.vtt'),('post',post,'-aciklama.txt'),
                              ('report',json.dumps(report,ensure_ascii=False,indent=2),'-kontrol.json')]:
         path=folder/(slug+suffix);path.write_text(text,encoding='utf-8');prepared[role]=path

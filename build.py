@@ -963,12 +963,13 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
     if any(s.get('support') or s.get('stage') for s in sc):
         css.append('#root.story-film .lab-tag { display: none; }')
         css.append('#root.story-film .mast {top:100px;left:120px;right:120px;z-index:9;background:var(--paper);}')
+        css.append('#root.story-film .mast span {display:none;}')
     profile_css = delivery.css(cfg)
     if profile_css:
         css.append(profile_css)
     engine_css = "".join("\n      " + c for c in css)
     # Acting scenes cut on the word clock; a world's full-frame flash would hide the action.
-    transition = 'none' if any(s.get('stage') for s in sc) else world.transition
+    transition = 'none' if any(s.get('stage') or s.get('support',{}).get('presentation')=='scene' for s in sc) else world.transition
     fx_js = worlds.transition_js(transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
     if fx_js:
         fx_js = "\n      " + fx_js
@@ -1108,7 +1109,7 @@ def post_text(post):
 def write_post(cfg, out):
     """scenes.json'da post varsa videonun yanına <slug>-aciklama.txt yazar."""
     if cfg.get("post"):
-        (Path(out) / f"{cfg['slug']}-aciklama.txt").write_text(post_text(cfg["post"]), encoding="utf-8")
+        (Path(out) / f"{cfg['slug']}-aciklama.txt").write_text(post_text(supporting.attributed_post(cfg)), encoding="utf-8")
 
 
 def render(cfg):

@@ -28,10 +28,12 @@ def keys(scene,index):
     def key(t,x,y,scale,flip):return {'time':round(t,4),'x':x,'y':y,'scale':scale,'flip':flip}
     left=index%2==0
     home=key(start,210 if left else 840,-80,.58,1 if left else -1)
-    right=left or bool(a)  # explanatory stage reserves the right-hand mascot lane
-    side=key(cue,890 if right else 96,-1080,.32,-1 if right else 1)
+    wide=a.get('presentation')=='scene'
+    right=left if wide else left or bool(a)
+    # Wide footage owns the whole upper stage; the mascot gestures from below it.
+    side=key(cue,820 if right else 220,-100,.58,-1 if right else 1) if wide else key(cue,890 if right else 96,-1080,.32,-1 if right else 1)
     close=key(reveal,510,-50,.82,1)
-    if mode=='goster':return [home,side,key(reveal,side['x'],side['y']-25,.34,side['flip'])]
+    if mode=='goster':return [home,side,key(reveal,side['x'],side['y']-(5 if wide else 25),.6 if wide else .34,side['flip'])]
     if mode=='gec':return [home,key(cue,840 if left else 210,-90,.6,-1 if left else 1)]
     if mode in ('sor','yaklas'):return [home,close]
     if mode=='tepki':return [home,key(cue,home['x']+(-40 if left else 40),-100,.52,home['flip']),close]

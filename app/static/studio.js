@@ -109,12 +109,13 @@ function supportFields(s) {
   const body=document.createElement('div');details.appendChild(body);
   function draw() {
     body.innerHTML='';
-    body.appendChild(selectField('Görsel türü',[['','Yok'],['diagram','Açıklayıcı model'],['image','Fotoğraf / görsel'],['video','Video / ekran kaydı'],['catalog','Katalogdan nesne']],(s.support||{}).kind,value=>{
+    body.appendChild(selectField('Görsel türü',[['','Yok'],['diagram','Şema / grafik (isteğe bağlı)'],['image','Fotoğraf / görsel'],['video','Video / ekran kaydı'],['catalog','İkon (dekor)']],(s.support||{}).kind,value=>{
       if(!value)delete s.support;
       else s.support={kind:value,alt:(s.head||[]).join(' '),...(value==='diagram'?{model:'boundary',labels:['Görünen','Ötesi']}:{})};
       draw();
     }));
     const a=s.support;if(!a)return;
+    if(['image','video'].includes(a.kind))body.appendChild(selectField('Görsel yerleşimi',[['card','Kart'],['scene','Geniş sahne']],a.presentation||'card',v=>{a.presentation=v;}));
     body.appendChild(field('Görselin anlattığı şey',a.alt,v=>a.alt=v));
     body.appendChild(field('Kısa görsel başlığı',a.title,v=>{if(v.trim())a.title=v;else delete a.title;}));
     if(a.kind==='diagram') {

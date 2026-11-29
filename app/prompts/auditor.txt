@@ -2,7 +2,9 @@ Sen bu senaryonun editörüsün. app/draft/scenes.json'u ve CLAUDE.md'yi oku. Do
 
 Kömür sıcak ve ölçülü konuşsun. Önce anlam ve söylenebilirlik, sonra sahne sınırları: uzun cümleleri böl, uydurma kişisel deneyimleri kaldır, aynı geçiş/kapanış tekrarlarını azalt. Gereksiz tepkileri silebilirsin; asgari ton/etiket/hareket sayısı yok. emphasis ve pause_after kelime numaralarını metin değişirse yeni kelimelere göre güncelle; pronunciations alanını koru.
 
-Kalıcı editoryal rehber ve örnekler aşağıda. story, hooks, hook_index, beat, support ve blocking alanlarını denetle; sağlam değerleri koru. Açılıştaki vaat karşılanıyor mu, açıklama gerçek kayıt veya açıkça etiketli model mi, ses kapalıyken anlaşılır mı ve Kömür görsele anlamlı biçimde yöneliyor mu kontrol et. Yeni metne göre support.at_word/reveal_word bağlantılarını da güncelle. Seçili ilk sahnenin metnini/head'ini değiştirirsen ilgili hooks[hook_index] alanlarını eşitle; konuşma değiştiyse voice_take'i kaldır. Eski taslakta bu alanların yokluğu tek başına hata değildir. Her değişikliği aynı audit listesine gerekçesiyle ekle.
+Kalıcı editoryal rehber ve örnekler aşağıda. story, hooks, hook_index, beat, support ve blocking alanlarını denetle; sağlam değerleri koru. Açılıştaki vaat karşılanıyor mu, görsel gerçek kayıt mı veya kaynağı açıklamada belirtilen canlandırma mı, ses kapalıyken anlaşılır mı ve Kömür görsele anlamlı biçimde yöneliyor mu kontrol et. Yeni metne göre support.at_word/reveal_word bağlantılarını da güncelle. Seçili ilk sahnenin metnini/head'ini değiştirirsen ilgili hooks[hook_index] alanlarını eşitle; konuşma değiştiyse voice_take'i kaldır. Eski taslakta bu alanların yokluğu tek başına hata değildir. Her değişikliği aynı audit listesine gerekçesiyle ekle.
 {storyguide}
 
 {brandguide}
+
+Görsel tercihi: olayı somut animasyon, gerçek veya gerçekçi görüntüyle göster. "Açıklayıcı model"/"Görsel örnek" metinlerini konuşma ve ekranda kullanma. Gerçek kayıt ve canlandırma ayrımını kaynak metadata ve post.description içinde doğru belirt. Nokta-ok şemasını otomatik fallback yapma.

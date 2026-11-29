@@ -7,6 +7,7 @@ import re
 
 import bgart
 import narration
+import brand
 
 ROOT = Path(__file__).resolve().parent
 KINDS = ('diagram', 'image', 'video', 'catalog')
@@ -32,6 +33,8 @@ def validate(cfg, root=ROOT):
         def error(message): errors.append(f'HATA: [{sid}] destek görseli: {message}')
         if not isinstance(a,dict) or a.get('kind') not in KINDS:
             error('kind diagram/image/video/catalog olmalı.'); continue
+        if a.get('presentation','card') not in ('card','scene'):
+            error('presentation card veya scene olmalı.')
         for key,maximum in (('alt',240),('title',100),('credit',500),('source',500),('license',500)):
             v=a.get(key)
             if (key=='alt' or v is not None) and (not isinstance(v,str) or not v.strip() or len(v)>maximum):
@@ -139,10 +142,27 @@ def markup(scene):
         visual=f'<img class="support-media" src="{e(src)}" alt="{e(a["alt"])}">'
     labels=a.get('labels',[])
     labels_html=''.join(f'<span>{e(x)}</span>' for x in labels)
-    kind_label='AÇIKLAYICI MODEL' if a['kind']=='diagram' else 'GÖRSEL ÖRNEK'
-    return (f'<div class="support" role="img" aria-label="{e(a["alt"])}"><div class="support-label">{kind_label}</div>'
-            f'<div class="support-title">{e(a.get("title",""))}</div>{visual}<div class="support-labels">{labels_html}</div>'
-            f'<div class="support-credit">{e(a.get("credit",""))}</div></div>')
+    if a.get('presentation')=='scene':
+        return f'<div class="support support-scene" role="img" aria-label="{e(a["alt"])}">{visual}</div>'
+    title=brand.visible_caption(a.get('title'))
+    title_html=f'<div class="support-title">{e(title)}</div>' if title else ''
+    return (f'<div class="support" role="img" aria-label="{e(a["alt"])}">'
+            f'{title_html}{visual}<div class="support-labels">{labels_html}</div></div>')
+
+
+def attributed_post(cfg):
+    """Keep attribution with each platform description rather than burning it into the shot."""
+    import copy
+    post=copy.deepcopy(cfg['post']);notes=[]
+    for scene in cfg.get('scenes',[]):
+        a=scene.get('support',{})
+        if a.get('kind') not in ('image','video','catalog'):continue
+        parts=[a.get(k) for k in ('credit','source','license')]
+        parts=[v.strip() for v in parts if isinstance(v,str) and v.strip() and v.strip()!='unknown']
+        line=' · '.join(dict.fromkeys(parts))
+        if line and line not in notes and not all(p in post.get('description','') for p in parts):notes.append(line)
+    if notes:post['description']=post.get('description','')+'\n\nGörsel kaynakları:\n'+'\n'.join(notes)
+    return post
 
 
 def animation(scene):
@@ -158,6 +178,8 @@ def animation(scene):
     lines=[f'tl.fromTo("{selector}", {{opacity: 0}}, {{opacity: 1, duration: 0.22, immediateRender: false}}, {start:.3f});']
     if a['kind']=='video':
         lines.append(f'tl.to("{selector}", {{opacity: 0, duration: 0.12}}, {max(start,end-.12):.3f});')
+    if a['kind']=='image' and a.get('presentation')=='scene':
+        lines.append(f'tl.fromTo("{selector} .support-media", {{scale: 1.015}}, {{scale: 1.065, duration: {max(.1,end-start):.3f}, ease: "none", immediateRender: false}}, {start:.3f});')
     if a['kind']=='diagram':
         lines.append(f'tl.fromTo("{selector} .answer", {{opacity: 0}}, {{opacity: 1, duration: 0.25, immediateRender: false}}, {reveal:.3f});')
         lines.append(f'tl.to("{selector} .support-labels span:not(:first-child)", {{opacity: 1, duration: 0.2}}, {reveal:.3f});')
@@ -189,6 +211,8 @@ CSS='''
       .support-labels span { flex: 1; }
       .support-credit { font: 500 28px var(--font-body); margin-top: 14px; }
       .support-media { width: 100%; height: 340px; object-fit: contain; margin: 16px 0; background: #f5f1e7; border-radius: 18px; }
+      #root.story-film .support.support-scene { top:500px; left:70px; right:70px; height:600px; overflow:hidden; border-radius:20px; }
+      .support.support-scene .support-media { display:block; width:100%; height:100%; margin:0; object-fit:cover; border-radius:0; }
       .catalog-illustration { background: var(--accent); border-radius: 0; -webkit-mask: var(--catalog-image) center/contain no-repeat; mask: var(--catalog-image) center/contain no-repeat; }
       #root.story-film .sub, #root.story-film .sub.high { top: 1060px; left: 120px; right: 300px; }
       #root.story-film .sub span { font-size: 44px; line-height: 1.18; padding: 10px 18px; }
