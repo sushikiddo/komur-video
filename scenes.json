@@ -1,7 +1,7 @@
 {
   "cover_at": 1.4,
   "delivery": {
-    "clean": true,
+    "clean": false,
     "platform": "universal",
     "subtitles": true
   },
@@ -11,250 +11,664 @@
   "hooks": [
     {
       "head": [
-        "BU ADAM ÖLDÜ",
-        "FOTOĞRAFLAR KALDI"
+        "80 MİLYON AĞAÇ YIKILDI",
+        "ORTADA KRATER YOK"
       ],
-      "label": "Kurtulan fotoğraflar çelişkisi",
-      "text": "Yanardağ patlamasından sağ çıkamadı ama çektiği son fotoğraflar kurtuldu. Peki bu nasıl oldu?"
+      "label": "Kratersiz devasa patlama çelişkisi",
+      "text": "1908'de Sibirya'da 80 milyon ağaç bir anda yerle bir oldu ama ortada tek bir krater bile yoktu. Peki bu devasa yıkıma ne sebep oldu?"
     },
     {
       "head": [
-        "KAÇIŞ YOKKEN",
-        "NE YAPARSIN?"
+        "KRATERİ OLMAYAN",
+        "DEV PATLAMA"
       ],
-      "label": "Son saniye kararı sorusu",
-      "text": "Üzerine dev bir kül bulutu gelirken kaçamayacağını anlasan, son saniyede ne yapardın?"
+      "label": "Görünmeyen çukur sorusu",
+      "text": "Sibirya ormanını yerle bir eden patlamanın merkezine giden araştırmacılar neden tek bir krater bile bulamadı?"
     },
     {
       "head": [
-        "FİLMİ KORUYAN",
-        "GÖVDE SİPERİ"
+        "GÖKTE PARÇALANAN",
+        "METEOR ETKİSİ"
       ],
-      "label": "Tarihe kalan miras tahmini",
-      "text": "Fotoğrafçı hayatını kaybetti ama filmi çantasına saklayıp üstüne kapanarak tarihe bir miras bıraktı."
+      "label": "Havadaki patlama tahmini",
+      "text": "Yere hiç çarpmayan bir göktaşı, yaklaşık 80 milyon ağacı nasıl devirebilir?"
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "id": "9576615219594e298267d568d82da5ae",
-    "mood": "tense dramatic cinematic pulse",
-    "name": "Astral Generated Music: 95766152"
+    "mood": "mysterious dramatic tension atmospheric pulse",
+    "id": "c86d4768b26c40588052c2d3e8e573bd",
+    "name": "Astral Generated Music: c86d4768"
   },
   "post": {
-    "description": "1980 yılında Saint Helens Yanardağı patlarken fotoğrafçı Robert Landsburg kaçamayacağını anladı ve filmini gövdesiyle korudu. Kömür, bu fedakarlıkla tarihe kalan son fotoğrafların hikâyesini anlatıyor.\n\nGerçek patlama kaydı USGS / Don Swanson’a aittir (Public Domain); Robert Landsburg’un kendi fotoğrafları bu videoda kullanılmamıştır. Fotoğrafçı, çanta ve film yakın planları bu video için üretilmiş canlandırmalardır.",
+    "description": "30 Haziran 1908 sabahı Sibirya'da yaklaşık 80 milyon ağacı deviren Tunguska olayında neden bir krater oluşmadı? Kömür, göktaşının yere çarpmadan havada parçalanıp şok dalgası oluşturmasını inceliyor.\n\nBu videodaki sahne görselleri ve canlandırmalar anlatım için üretilmiştir; gerçek arşiv kaydı değildir.",
     "tags": {
       "instagram": [
-        "#robertlandsburg",
-        "#sthelens",
-        "#yanardag",
-        "#fotograf",
+        "#tunguska",
+        "#bilim",
+        "#gizem",
+        "#meteor",
+        "#uzay",
         "#tarih",
-        "#volkan",
-        "#history",
-        "#photography",
-        "#komur"
+        "#astronomi",
+        "#komur",
+        "#sibirya"
       ],
       "tiktok": [
-        "#robertlandsburg",
-        "#sthelens",
-        "#yanardag",
-        "#fotograf",
-        "#tarih",
+        "#tunguska",
+        "#bilim",
+        "#uzay",
+        "#meteor",
+        "#gizem",
         "#komur"
       ],
       "youtube": [
-        "#Tarih",
-        "#Fotoğraf",
-        "#Yanardağ",
+        "#Tunguska",
+        "#Bilim",
+        "#Uzay",
         "#Shorts"
       ]
     },
-    "title": "Bu Adam Öldü Ama Son Fotoğrafları Kurtuldu! Robert Landsburg"
+    "title": "80 Milyon Ağaç Devrildi Ama Krater Nerede? Tunguska Olayı"
   },
   "pronunciations": {
-    "Helens": "Helıns",
-    "Landsburg": "Lendsbörg",
-    "Robert": "Rabırt",
-    "Saint": "Sent"
+    "Kulik": "Kulik",
+    "Leonid": "Leonid",
+    "Podkamennaya": "Potkamennaya",
+    "Sibirya": "Sibirya",
+    "Tunguska": "Tunguska"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
       "head": [
-        "BU ADAM ÖLDÜ",
-        "FOTOĞRAFLAR KALDI"
+        "80 MİLYON AĞAÇ YIKILDI",
+        "ORTADA KRATER YOK"
       ],
       "id": "hook",
-      "say": "Yanardağ patlamasından sağ çıkamadı ama çektiği son fotoğraflar kurtuldu. Peki bu nasıl oldu?",
+      "layout": "kart",
+      "say": "1908'de Sibirya'da 80 milyon ağaç bir anda yerle bir oldu ama ortada tek bir krater bile yoktu. Peki bu devasa yıkıma ne sebep oldu?",
       "support": {
-        "alt": "Saint Helens yanardağından yükselen gerçek kül bulutu",
-        "at_word": 1,
-        "credit": "USGS / Don Swanson, Saint Helens, 18 Mayıs 1980; havadan çekilen gerçek patlama görüntüsü.",
-        "kind": "video",
-        "license": "Public Domain (USGS kaynak sayfasında doğrulandı).",
         "presentation": "scene",
-        "source": "https://www.usgs.gov/media/videos/mount-st-helens-eruption-may-18-1980",
-        "src": "assets/support/275e10f09a5e4e8899ef41bf4d8be5a8.mp4"
+        "alt": "Devasa bir patlamayla merkezden dışa doğru yere devrilmiş Sibirya tayga ormanı ağaçları, ufukta duman ve gökyüzünde parlak şafak ışığı, sinematik 3:2 kadraj.",
+        "generation_key": "2642e7fa15b0e4c709f4cc988dc6ec6eb9d67a7641f70b48cf11348cec2cdcf3",
+        "kind": "image",
+        "src": "assets/support/e6026fd50daf4b9181cc86c6946ebe65.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Yanardağ patlamasından sağ çıkamadı ama çektiği son fotoğraflar kurtuldu. Peki bu nasıl oldu?",
+      "text": "1908'de Sibirya'da 80 milyon ağaç bir anda yerle bir oldu ama ortada tek bir krater bile yoktu. Peki bu devasa yıkıma ne sebep oldu?",
       "tone": "merakli",
-      "visual": "none"
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#1e293b",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "orman_zemini",
+              "paths": [
+                {
+                  "d": "M0 500 L940 500 L940 600 L0 600 Z",
+                  "fill": "#0f172a",
+                  "stroke": "none",
+                  "width": 0
+                }
+              ]
+            },
+            {
+              "appear": 0.1,
+              "move": {
+                "rotate": 75,
+                "scale": 1,
+                "x": 40,
+                "y": 80
+              },
+              "name": "devrilen_agaclar",
+              "origin": [
+                470,
+                500
+              ],
+              "paths": [
+                {
+                  "d": "M250 500 L250 320 L270 320 L270 500 Z M450 500 L450 300 L470 300 L470 500 Z M650 500 L650 330 L670 330 L670 500 Z",
+                  "fill": "#334155",
+                  "stroke": "#475569",
+                  "width": 2
+                }
+              ]
+            },
+            {
+              "appear": 0.2,
+              "move": {
+                "rotate": 0,
+                "scale": 1.2,
+                "x": 0,
+                "y": 0
+              },
+              "name": "patlama_isigi",
+              "origin": [
+                470,
+                200
+              ],
+              "paths": [
+                {
+                  "d": "M470 120 L490 180 L550 180 L500 220 L520 280 L470 240 L420 280 L440 220 L390 180 L450 180 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#fbbf24",
+                  "width": 3
+                }
+              ]
+            }
+          ]
+        },
+        "mode": "realistic",
+        "prompt": "Devasa bir patlamayla merkezden dışa doğru yere devrilmiş Sibirya tayga ormanı ağaçları, ufukta duman ve gökyüzünde parlak şafak ışığı, sinematik 3:2 kadraj."
+      }
     },
     {
       "beat": "question",
       "blocking": "goster",
       "head": [
-        "SAİNT HELENS",
-        "1980 PATLAMASI"
+        "SİBİRYA 1908",
+        "DEV PATLAMA"
       ],
-      "id": "patlama",
-      "say": "Fotoğrafçı Robert Landsburg, 1980 yılında Saint Helens Yanardağı patlarken dağın tam karşısındaydı.",
+      "id": "olay",
+      "layout": "kart",
+      "say": "30 Haziran sabahı Podkamennaya Tunguska nehri yakınlarında, yüzlerce kilometreden duyulan şiddetli bir gürültü koptu.",
       "support": {
-        "alt": "1980 dönemi fotoğrafçısının yanardağı izlediği gerçekçi canlandırma",
-        "at_word": 1,
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
-        "kind": "image",
-        "license": "Bu proje için üretilmiş görsel.",
         "presentation": "scene",
-        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
-        "src": "assets/support/0edbf45099754ba1b3c95b1e7a5f647e.png"
+        "alt": "Sibirya'da Podkamennaya Tunguska nehri ve etrafındaki tayga ormanı üzerinde havada yayılan devasa şok dalgası, sabah erken saat atmosferi.",
+        "generation_key": "69b1b867a7d2da7a71e8ac1c74514c4f76393a860d17a5e80cef3f2f2e913c3c",
+        "at_word": 1,
+        "reveal_word": 13,
+        "kind": "image",
+        "src": "assets/support/665871d947e944cfb65dbe959ae8e1e8.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Fotoğrafçı Robert Landsburg, 1980 yılında Saint Helens Yanardağı patlarken dağın tam karşısındaydı.",
+      "text": "30 Haziran sabahı Podkamennaya Tunguska nehri yakınlarında, yüzlerce kilometreden duyulan şiddetli bir gürültü koptu.",
       "tone": "ciddi",
-      "visual": "none"
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#0f172a",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "nehir_ve_tepeler",
+              "paths": [
+                {
+                  "d": "M0 450 Q300 420 470 480 T940 450 L940 600 L0 600 Z",
+                  "fill": "#1e293b",
+                  "stroke": "none",
+                  "width": 0
+                },
+                {
+                  "d": "M100 600 Q350 510 500 550 T900 600 Z",
+                  "fill": "#38bdf8",
+                  "stroke": "none",
+                  "width": 0
+                }
+              ]
+            },
+            {
+              "appear": 0.2,
+              "at_word": 8,
+              "move": {
+                "rotate": 0,
+                "scale": 1.5,
+                "x": 0,
+                "y": -20
+              },
+              "name": "ses_ve_basinc_dalgasi",
+              "origin": [
+                470,
+                250
+              ],
+              "paths": [
+                {
+                  "d": "M370 250 A100 100 0 1 0 570 250 A100 100 0 1 0 370 250 Z",
+                  "fill": "none",
+                  "stroke": "#e2e8f0",
+                  "width": 4
+                },
+                {
+                  "d": "M310 250 A160 160 0 1 0 630 250 A160 160 0 1 0 310 250 Z",
+                  "fill": "none",
+                  "stroke": "#94a3b8",
+                  "width": 2
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "realistic",
+        "prompt": "Sibirya'da Podkamennaya Tunguska nehri ve etrafındaki tayga ormanı üzerinde havada yayılan devasa şok dalgası, sabah erken saat atmosferi.",
+        "reveal_word": 13
+      }
     },
     {
       "beat": "tension",
-      "blocking": "tepki",
+      "blocking": "yaklas",
       "head": [
-        "KÜL BULUTU GELDİ",
-        "KAÇIŞ YOLU YOKTU"
+        "EKİPLER GİTTİ",
+        "ÇUKUR BULAMADI"
       ],
-      "id": "kacis",
-      "say": "Devasa kül ve kaya bulutu hızla yaklaşıyordu. Landsburg oradan sağ çıkamayacağını fark etti.",
+      "id": "arastirma",
+      "layout": "kart",
+      "say": "1927'de bölgeye ulaşan ilk araştırma ekibinin lideri Leonid Kulik, dev bir krater bulmayı bekliyordu.",
       "support": {
-        "alt": "Yanardağın yamaçlarından yayılan külün gerçek USGS görüntüsü",
-        "at_word": 1,
-        "credit": "USGS / Don Swanson, Saint Helens, 18 Mayıs 1980; havadan çekilen gerçek patlama görüntüsü.",
-        "kind": "video",
-        "license": "Public Domain (USGS kaynak sayfasında doğrulandı).",
         "presentation": "scene",
-        "source": "https://www.usgs.gov/media/videos/mount-st-helens-eruption-may-18-1980",
-        "src": "assets/support/275e10f09a5e4e8899ef41bf4d8be5a8.mp4"
+        "alt": "1920'lerde Sibirya taygasında araştırma yapan kaşif figürü, simetrik devrilmiş ağaç gövdeleri arasında kratersiz orman zeminini inceliyor.",
+        "generation_key": "82c7884424c0f7ba4d309df3fc77528e35c8af5ddee390a9be386976d05b395c",
+        "at_word": 1,
+        "reveal_word": 12,
+        "kind": "image",
+        "src": "assets/support/0b38e33051ef4fc3b07ff4d059da28ce.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Devasa kül ve kaya bulutu hızla yaklaşıyordu. Landsburg oradan sağ çıkamayacağını fark etti.",
-      "tone": "ciddi",
-      "visual": "none"
+      "text": "1927'de bölgeye ulaşan ilk araştırma ekibinin lideri Leonid Kulik, dev bir krater bulmayı bekliyordu.",
+      "tone": "merakli",
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#1e293b",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "gozlemci_silueti",
+              "paths": [
+                {
+                  "d": "M200 520 L230 420 L250 420 L270 520 Z M230 400 A20 20 0 1 0 250 400 A20 20 0 1 0 230 400 Z",
+                  "fill": "#475569",
+                  "stroke": "#64748b",
+                  "width": 2
+                }
+              ]
+            },
+            {
+              "appear": 0.1,
+              "at_word": 6,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 30,
+                "y": 0
+              },
+              "name": "duz_zemin_agaclar",
+              "origin": [
+                470,
+                480
+              ],
+              "paths": [
+                {
+                  "d": "M350 520 L600 520 L850 520",
+                  "fill": "none",
+                  "stroke": "#cbd5e1",
+                  "width": 3
+                },
+                {
+                  "d": "M400 520 L480 490 M550 520 L640 500 M700 520 L780 495",
+                  "fill": "none",
+                  "stroke": "#94a3b8",
+                  "width": 4
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "realistic",
+        "prompt": "1920'lerde Sibirya taygasında araştırma yapan kaşif figürü, simetrik devrilmiş ağaç gövdeleri arasında kratersiz orman zeminini inceliyor.",
+        "reveal_word": 12
+      }
     },
     {
       "beat": "proof",
       "blocking": "goster",
       "head": [
-        "FİLMİ SAKLADI",
-        "ÜZERİNE KAPANDI"
+        "AĞAÇLAR YATMIŞ",
+        "KRATER YOK"
       ],
-      "id": "siper",
-      "say": "Kaçmak yerine son ana kadar deklanşöre bastı. Filmi geri sarıp çantasına koydu ve gövdesiyle üzerine kapandı.",
+      "id": "kanit",
+      "layout": "kart",
+      "say": "Ağaçlar merkezden dışa, kelebek kanadı gibi yatmıştı. Ama merkezde çarpma krateri yoktu. Bunca ağaç nasıl devrildi?",
       "support": {
-        "alt": "Ellerin film makarasını ve kamerayı çantaya yerleştirdiği canlandırma",
-        "at_word": 1,
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
-        "kind": "image",
-        "license": "Bu proje için üretilmiş görsel.",
         "presentation": "scene",
-        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
-        "src": "assets/support/f92de8863f634e4aae64ec184966ae91.png"
+        "alt": "Kuş bakışı hava perspektifinden devrilmiş ağaçların radyal kelebek deseni, merkezinde krater olmayan yanmış orman zemini.",
+        "generation_key": "63a7a950189cf344a292b9d0423e2083d398703093c5fef0a605a398062f515c",
+        "at_word": 1,
+        "reveal_word": 11,
+        "kind": "image",
+        "src": "assets/support/d053b8a4bcd242f39558c06fb056c45f.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Kaçmak yerine son ana kadar deklanşöre bastı. Filmi geri sarıp çantasına koydu ve gövdesiyle üzerine kapandı.",
+      "text": "Ağaçlar merkezden dışa, kelebek kanadı gibi yatmıştı. Ama merkezde çarpma krateri yoktu. Bunca ağaç nasıl devrildi?",
       "tone": "ciddi",
-      "visual": "none"
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#0f172a",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "merkez_noktasi",
+              "paths": [
+                {
+                  "d": "M460 300 A10 10 0 1 0 480 300 A10 10 0 1 0 460 300 Z",
+                  "fill": "#ef4444",
+                  "stroke": "#f87171",
+                  "width": 2
+                }
+              ]
+            },
+            {
+              "appear": 0.2,
+              "at_word": 4,
+              "move": {
+                "rotate": 0,
+                "scale": 1.1,
+                "x": 0,
+                "y": 0
+              },
+              "name": "isınsal_devrilen_desen",
+              "origin": [
+                470,
+                300
+              ],
+              "paths": [
+                {
+                  "d": "M440 280 L250 170 M440 320 L240 420 M500 280 L690 170 M500 320 L700 420",
+                  "fill": "none",
+                  "stroke": "#cbd5e1",
+                  "width": 3
+                },
+                {
+                  "d": "M430 300 L180 300 M510 300 L760 300",
+                  "fill": "none",
+                  "stroke": "#94a3b8",
+                  "width": 3
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "realistic",
+        "prompt": "Kuş bakışı hava perspektifinden devrilmiş ağaçların radyal kelebek deseni, merkezinde krater olmayan yanmış orman zemini.",
+        "reveal_word": 11
+      }
     },
     {
       "beat": "reveal",
       "blocking": "yaklas",
       "head": [
-        "GÖVDE SİPER OLDU",
-        "FİLM KURTARILDI"
+        "YERE ÇARPMADI",
+        "HAVADA PATLADI"
       ],
-      "id": "buluntu",
-      "say": "Haftalar sonra bulunduğunda hayatını kaybetmişti. Fakat bedeni siper olduğu için çantadaki film kurtulmuştu.",
+      "id": "mekanizma",
+      "layout": "kart",
+      "say": "Çünkü göktaşı yere hiç çarpmadı. Atmosferin basıncına dayanamayıp yerden yaklaşık 8 kilometre yukarıda patladı.",
       "support": {
-        "alt": "Korunmuş kamera ve film makarasını taşıyan çantanın yakın planı",
-        "at_word": 1,
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
-        "kind": "image",
-        "license": "Bu proje için üretilmiş görsel.",
         "presentation": "scene",
-        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
-        "src": "assets/support/f92de8863f634e4aae64ec184966ae91.png"
+        "alt": "Göktaşının atmosfer sürtünmesiyle yerin 8 kilometre yukarısında parlak alev topu halinde havada parçalanışı, aşağı doğru yayılan şok konisi.",
+        "generation_key": "089a9e42567be9488aa8cdca2402b1aa8859f17ca4784169d36069c2378ad7ba",
+        "at_word": 1,
+        "reveal_word": 11,
+        "kind": "image",
+        "src": "assets/support/07e1152ca16b45ea94eb192dd411ac9d.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Haftalar sonra bulunduğunda hayatını kaybetmişti. Fakat bedeni siper olduğu için çantadaki film kurtulmuştu.",
+      "text": "Çünkü göktaşı yere hiç çarpmadı. Atmosferin basıncına dayanamayıp yerden yaklaşık 8 kilometre yukarıda patladı.",
       "tone": "ciddi",
-      "visual": "none"
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#020617",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "yeryuzu_seviyesi",
+              "paths": [
+                {
+                  "d": "M0 550 L940 550 L940 600 L0 600 Z",
+                  "fill": "#0f172a",
+                  "stroke": "#1e293b",
+                  "width": 1
+                }
+              ]
+            },
+            {
+              "appear": 0.1,
+              "at_word": 2,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 80,
+                "y": 60
+              },
+              "name": "yaklasan_meteor",
+              "origin": [
+                300,
+                150
+              ],
+              "paths": [
+                {
+                  "d": "M220 100 L320 180 M240 90 L340 170",
+                  "fill": "none",
+                  "stroke": "#f97316",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.3,
+              "at_word": 13,
+              "move": {
+                "rotate": 0,
+                "scale": 1.4,
+                "x": 0,
+                "y": 0
+              },
+              "name": "havada_infilak",
+              "origin": [
+                470,
+                220
+              ],
+              "paths": [
+                {
+                  "d": "M470 160 L500 210 L560 220 L510 260 L530 320 L470 280 L410 320 L430 260 L380 220 L440 210 Z",
+                  "fill": "#e11d48",
+                  "stroke": "#facc15",
+                  "width": 3
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "realistic",
+        "prompt": "Göktaşının atmosfer sürtünmesiyle yerin 8 kilometre yukarısında parlak alev topu halinde havada parçalanışı, aşağı doğru yayılan şok konisi.",
+        "reveal_word": 11
+      }
     },
     {
       "beat": "payoff",
       "blocking": "gec",
       "head": [
-        "TARİHE KALAN",
-        "SON KARELER"
+        "ŞOK DALGASI",
+        "ORMANI DEVİRDİ"
       ],
       "id": "cevap",
-      "say": "O kareler banyo edildi ve patlama anını dünyaya gösterdi. Bir fotoğrafçı son saniyesini mesleğine adadı.",
+      "layout": "kart",
+      "say": "Yere ulaşan şey dev bir kaya parçası değil, havadaki patlamanın oluşturduğu güçlü şok dalgasıydı.",
       "support": {
-        "alt": "Işıklı masada incelenen film şeridinin gerçekçi canlandırması",
-        "at_word": 1,
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
-        "kind": "image",
-        "license": "Bu proje için üretilmiş görsel.",
         "presentation": "scene",
-        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
-        "src": "assets/support/e5f28df5150544fe8e9f6c2129cb76ef.png"
+        "alt": "Havadan yere doğru inen dikey basınç cephesi ve orman ağaçlarını deviren güçlü hava şoku, sinematik canlandırma.",
+        "generation_key": "fbacfca0a258460f9a5e9f87e8d175031c1c55b49589f26ae515996be715984a",
+        "at_word": 1,
+        "reveal_word": 13,
+        "kind": "image",
+        "src": "assets/support/9d1d147365ec45d4a516b34965626962.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "O kareler banyo edildi ve patlama anını dünyaya gösterdi. Bir fotoğrafçı son saniyesini mesleğine adadı.",
+      "text": "Yere ulaşan şey dev bir kaya parçası değil, havadaki patlamanın oluşturduğu güçlü şok dalgasıydı.",
       "tone": "sakin",
-      "visual": "none"
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#0f172a",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "asagi_inen_konik_dalga",
+              "paths": [
+                {
+                  "d": "M470 150 L200 520 L740 520 Z",
+                  "fill": "#38bdf8",
+                  "stroke": "#7dd3fc",
+                  "width": 2
+                }
+              ]
+            },
+            {
+              "appear": 0.2,
+              "at_word": 13,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 0,
+                "y": 10
+              },
+              "name": "yerdeki_etki",
+              "origin": [
+                470,
+                520
+              ],
+              "paths": [
+                {
+                  "d": "M150 520 Q470 480 790 520",
+                  "fill": "none",
+                  "stroke": "#f59e0b",
+                  "width": 4
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "realistic",
+        "prompt": "Havadan yere doğru inen dikey basınç cephesi ve orman ağaçlarını deviren güçlü hava şoku, sinematik canlandırma.",
+        "reveal_word": 13
+      }
     },
     {
       "beat": "callback",
-      "blocking": "goster",
+      "blocking": "tepki",
       "head": [
-        "KÖMÜR ALBÜME BAKTI",
-        "BÜYÜK BİR MİRAS"
+        "KRATER YOKTU",
+        "PATLAMA HAVADAYDI"
       ],
       "id": "cta",
-      "say": "Kömür fotoğraflara bakıp sessizce patisini uzattı. Bazen bir insan gider, geride bıraktığı cesaret zamana meydan okur.",
+      "layout": "kart",
+      "say": "Kömür haritada krater aramayı bıraktı. Bazen en büyük izi bırakan şey, yere hiç dokunmamış olabilir.",
       "support": {
-        "alt": "Kamera ile korunmuş film şeridinin yakın planı",
-        "at_word": 1,
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
-        "kind": "image",
-        "license": "Bu proje için üretilmiş görsel.",
         "presentation": "scene",
-        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
-        "src": "assets/support/e5f28df5150544fe8e9f6c2129cb76ef.png"
+        "alt": "Eski bir Sibirya haritası üzerinde büyüteç ve notlar, odada sakin ışık, araştırmanın sonucunu temsil eden sahne.",
+        "generation_key": "2ece923f9a1be79752b91c684b416501d70124560f85295d3992ff8806dd1b21",
+        "at_word": 1,
+        "reveal_word": 9,
+        "kind": "image",
+        "src": "assets/support/718252f6c9564558bf851daad814fcca.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Kömür fotoğraflara bakıp sessizce patisini uzattı. Bazen bir insan gider, geride bıraktığı cesaret zamana meydan okur.",
+      "text": "Kömür haritada krater aramayı bıraktı. Bazen en büyük izi bırakan şey, yere hiç dokunmamış olabilir.",
       "tone": "sakin",
-      "visual": "none"
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#1e293b",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "arastirma_masasi_harita",
+              "paths": [
+                {
+                  "d": "M220 380 L720 380 L680 540 L180 540 Z",
+                  "fill": "#e2e8f0",
+                  "stroke": "#94a3b8",
+                  "width": 3
+                },
+                {
+                  "d": "M300 440 A40 40 0 1 0 380 440 A40 40 0 1 0 300 440 Z",
+                  "fill": "none",
+                  "stroke": "#ef4444",
+                  "width": 2
+                }
+              ]
+            },
+            {
+              "appear": 0.2,
+              "at_word": 3,
+              "move": {
+                "rotate": 0,
+                "scale": 1.1,
+                "x": 0,
+                "y": 0
+              },
+              "name": "buyutec_ve_isaret",
+              "origin": [
+                500,
+                450
+              ],
+              "paths": [
+                {
+                  "d": "M460 420 A30 30 0 1 0 520 420 A30 30 0 1 0 460 420 Z M510 445 L550 490",
+                  "fill": "#f8fafc",
+                  "stroke": "#0284c7",
+                  "width": 3
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "realistic",
+        "prompt": "Eski bir Sibirya haritası üzerinde büyüteç ve notlar, odada sakin ışık, araştırmanın sonucunu temsil eden sahne.",
+        "reveal_word": 9
+      }
     }
   ],
-  "slug": "19-kurtulan-son-fotograflar",
+  "slug": "20-tunguska-patlamasi",
   "story": {
     "payoff_scene": "cevap",
-    "promise": "1980 yanardağ patlamasından kurtulamayan fotoğrafçının son karelerinin nasıl kurtulduğunu anlatmak.",
+    "promise": "1908 Tunguska patlamasının yaklaşık 80 milyon ağacı devirmesine rağmen ardında neden krater bırakmadığını açıklamak.",
     "series": "bir-soru",
-    "takeaway": "Robert Landsburg, 1980 patlamasından kaçamayacağını anlayınca filmi gövdesiyle koruyarak o anın karelerini tarihe bırakmıştır."
+    "takeaway": "Tunguska'da göktaşı yere çarpmamış, atmosfer basıncı nedeniyle yaklaşık 8 kilometre yukarıda patlayarak ormanı şok dalgasıyla devirmiştir."
   },
-  "style": "soru-cevap",
-  "title": "Bu Adam Öldü Ama Çektiği Son Fotoğraflar Kurtuldu",
+  "style": "klasik",
+  "title": "Tunguska Olayı: Krateri Olmayan Devasa Patlama",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.5
   },
-  "voice_take": "fbe54f3c795a4e30bc71175f69ad54f6",
-  "world": "gazete"
+  "world": "defter",
+  "voice_take": "b25dfaeea1454b3a924836f4497a47c9"
 }
