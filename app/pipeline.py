@@ -848,3 +848,6 @@ class Pipeline:
             self._status["state"] = "error"
             self._status["step"] = "Hata"
             self._status["message"] = f"Render işlemi başarısız oldu (kod {code})."
+            detail=next((line.partition('ValueError: ')[2] for line in reversed(self._status['log'])
+                         if line.startswith('ValueError: ')), '')
+            if detail:self._status['message']+=' '+detail

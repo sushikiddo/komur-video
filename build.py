@@ -962,6 +962,7 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
         css.append('#root.story-film .sub.stage-sub {top:1120px;left:120px;right:300px;} #root.story-film .sub.stage-sub span {font-size:44px;line-height:1.15;} #root #komur {z-index:8;} #root.story-film .scene.with-stage .head {top:300px;}')
     if any(s.get('support') or s.get('stage') for s in sc):
         css.append('#root.story-film .lab-tag { display: none; }')
+        css.append('#root.story-film .mast {top:100px;left:120px;right:120px;z-index:9;background:var(--paper);}')
     profile_css = delivery.css(cfg)
     if profile_css:
         css.append(profile_css)
@@ -1147,9 +1148,21 @@ def render(cfg):
 
 def _hyperframes(args,cwd=None):
     import shutil
-    command=[shutil.which('npx') or 'npx','--yes','hyperframes@0.9.104',*map(str,args)]
+    args=list(map(str,args))
+    if args and args[0]=='check' and '--json' not in args:args.append('--json')
+    command=[shutil.which('npx') or 'npx','--yes','hyperframes@0.9.104',*args]
     result=subprocess.run(command,cwd=cwd or ROOT,capture_output=True,text=True,encoding='utf-8',errors='replace')
     if result.returncode:
+        if args and args[0]=='check':
+            try:
+                report=json.loads(result.stdout)
+                failures=[f for section in report.values() if isinstance(section,dict)
+                          for f in section.get('findings',[]) if f.get('severity')=='error']
+                if failures:
+                    detail='; '.join(f'{f.get("code","kontrol")}: {f.get("text") or f.get("selector","")} — {f.get("message","")}'
+                                     for f in failures[:4])
+                    raise ValueError('HyperFrames kompozisyon kontrolü başarısız: '+detail)
+            except (json.JSONDecodeError,AttributeError,TypeError):pass
         raise ValueError('HyperFrames işlemi başarısız: '+(result.stdout[-1800:]+result.stderr[-600:]))
 
 
