@@ -115,17 +115,19 @@ def test_busy_producer_cannot_start_a_second_visual_worker(tmp_path,monkeypatch)
 
 def test_image_worker_uses_isolated_output_and_does_not_inherit_api_keys(tmp_path,monkeypatch):
     monkeypatch.setenv('PRIVATE_API_KEY','do-not-forward')
-    monkeypatch.setenv('CODEX_HOME',str(tmp_path/'codex-home'))
-    monkeypatch.setattr(visuals.shutil,'which',lambda name:'codex')
+    brain=tmp_path/'agy-brain'
+    monkeypatch.setenv('AGY_BRAIN_ROOT',str(brain))
+    monkeypatch.setattr(visuals.shutil,'which',lambda name:'agy' if name=='agy' else None)
     def run(args,**kwargs):
-        assert kwargs['timeout']==600 and 'PRIVATE_API_KEY' not in kwargs['env']
-        assert '--ignore-user-config' in args and '--sandbox' in args
-        workspace=Path(args[args.index('--cd')+1])
+        assert kwargs['timeout']==300 and 'PRIVATE_API_KEY' not in kwargs['env']
+        assert '--dangerously-skip-permissions' in args and '--model' in args
+        workspace=Path(kwargs['cwd'])
         assert workspace.is_relative_to(tmp_path/'.build/visual-workers')
         session='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
-        folder=tmp_path/'codex-home/generated_images'/session;folder.mkdir(parents=True)
-        (folder/'generated.png').write_bytes(PNG)
-        return SimpleNamespace(returncode=0,stdout=json.dumps({'type':'thread.started','thread_id':session}))
+        folder=brain/session;folder.mkdir(parents=True)
+        out_img=folder/'generated.png'
+        out_img.write_bytes(PNG)
+        return SimpleNamespace(returncode=0,stdout=json.dumps({'path':str(out_img)}))
     monkeypatch.setattr(visuals.subprocess,'run',run)
     assert visuals.generate(tmp_path,'a bee')==PNG
 
@@ -144,13 +146,13 @@ def test_new_drafts_require_plans_but_real_local_media_is_allowed():
 
 
 def test_image_worker_cannot_adopt_another_sessions_image(tmp_path,monkeypatch):
-    monkeypatch.setenv('CODEX_HOME',str(tmp_path/'codex-home'))
-    monkeypatch.setattr(visuals.shutil,'which',lambda name:'codex')
-    other=tmp_path/'codex-home/generated_images/other-session';other.mkdir(parents=True)
-    (other/'other.png').write_bytes(PNG)
+    brain=tmp_path/'agy-brain'
+    monkeypatch.setenv('AGY_BRAIN_ROOT',str(brain))
+    monkeypatch.setattr(visuals.shutil,'which',lambda name:'agy' if name=='agy' else None)
+    outside=tmp_path/'outside.png';outside.write_bytes(PNG)
     monkeypatch.setattr(visuals.subprocess,'run',lambda *args,**kwargs:SimpleNamespace(returncode=0,
-        stdout=json.dumps({'type':'thread.started','thread_id':'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'})))
-    with pytest.raises(ValueError,match='görüntü'):visuals.generate(tmp_path,'a bee')
+        stdout=json.dumps({'path':str(outside)})))
+    with pytest.raises(ValueError,match='Antigravity'):visuals.generate(tmp_path,'a bee')
 
 
 def test_gemini_write_flow_prepares_visuals_before_draft_is_ready(pipeline_env,monkeypatch):

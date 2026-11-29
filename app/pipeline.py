@@ -271,6 +271,24 @@ class Pipeline:
     def start_assistant(self,data):
         return self.helpers.start('assistant',data)
 
+    def retry_visuals(self):
+        if not self.lock.acquire(blocking=False):
+            return {'ok': False, 'message': 'meşgul'}
+        try:
+            draft = copy.deepcopy(self._status.get('draft'))
+            if not isinstance(draft, dict) or not draft.get('scenes'):
+                return {'ok': False, 'message': 'Önce bir taslak hazırla.'}
+            logs = []
+            warnings = visuals.prepare(self.root, draft, lambda msg: logs.append(msg), force_retry=True)
+            saved = self._save_draft_locked(draft)
+            if not saved.get('ok'):
+                return saved
+            return {'ok': True, 'warnings': warnings, 'logs': logs, 'message': 'Gemini görselleri yenilendi.' if not warnings else 'Bazı sahnelerde animasyon yedeği kullanıldı.'}
+        except (OSError, ValueError) as exc:
+            return {'ok': False, 'message': str(exc)}
+        finally:
+            self.lock.release()
+
     def studio_action(self,name,data,*,port=8765):
         return studio.action(self,name,data,port=port)
 
@@ -327,6 +345,19 @@ class Pipeline:
             if type(cover) not in (int,float) or not math.isfinite(cover) or not 0<=cover<=600:
                 return {'ok':False,'errors':['Kapak zamanı 0–600 saniye arasında olmalı.'],'warnings':[],'message':'Kapak zamanını düzelt.'}
             fixed['cover_at']=cover
+        if 'cover_mode' in scenes:
+            cmode=scenes['cover_mode']
+            if cmode not in ('poster','frame'):
+                return {'ok':False,'errors':['Kapak türü poster veya frame olmalı.'],'warnings':[],'message':'Kapak türünü düzelt.'}
+            fixed['cover_mode']=cmode
+        if 'visual_bible' in scenes:
+            vb=scenes['visual_bible']
+            if not isinstance(vb,str) or len(vb)>320:
+                return {'ok':False,'errors':['Görsel dil en fazla 320 karakter metin olmalı.'],'warnings':[],'message':'Görsel dili kısalt.'}
+            if vb.strip():
+                fixed['visual_bible']=vb.strip()
+            else:
+                fixed.pop('visual_bible',None)
         synced = core.sync_say(fixed)
         delivery_errors = check_scenes.validate_scene_ids(synced.get('scenes')) + narration.validate(synced) + supporting.validate(synced, root=self.root) + blocking.validate(synced) + storytelling.validate(synced)[0] + direction.validate(synced) + delivery.validate(synced) + sfx.validate(synced,self.root)
         if delivery_errors:

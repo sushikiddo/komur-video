@@ -1281,7 +1281,16 @@ def produce(cfg):
             report['clean']=clean_report
         cover=job.folder/'cover.png';requested=cfg.get('cover_at',2.)
         if type(requested) not in (int,float) or not math.isfinite(requested) or requested<0:raise ValueError('Geçersiz kapak zamanı.')
-        run('ffmpeg','-y','-ss',str(min(requested,max(0,total-.08))),'-i',pending,'-frames:v','1',cover)
+        cover_done = False
+        if cfg.get('cover_mode', 'frame') == 'poster':
+            try:
+                import cover as cover_mod
+                cover_mod.render_cover(cfg, cover, root=ROOT)
+                cover_done = cover.is_file() and cover.stat().st_size > 0
+            except (OSError, ValueError, RuntimeError):
+                cover_done = False
+        if not cover_done:
+            run('ffmpeg','-y','-ss',str(min(requested,max(0,total-.08))),'-i',pending,'-frames:v','1',cover)
         if not cover.is_file() or not cover.stat().st_size:raise ValueError('Kapak üretilemedi.')
         job.check_cancel()
         manifest=delivery.publish(ROOT,out,cfg,cfg,pending,clean,cover,report,job.folder)

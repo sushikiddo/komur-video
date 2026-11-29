@@ -26,6 +26,6 @@ Aşağıdaki kalıcı hikâye rehberini ve iyi/kötü örnekleri bu senaryoya uy
 
 {brandguide}
 
-Görsel tercihi: olayı somut animasyon, gerçek veya gerçekçi görüntüyle göster. "Açıklayıcı model"/"Görsel örnek" metinlerini konuşma ve ekranda kullanma. Gerçek kayıt ve canlandırma ayrımını kaynak metadata ve post.description içinde doğru belirt. Nokta-ok şemasını otomatik fallback yapma.
+Görsel tercihi: olayı somut animasyon, gerçek veya gerçekçi görüntüyle göster. Kökte isteğe bağlı "visual_bible": "<tüm sahnelerde aynı film havasını koruyan 1-2 cümlelik ışık, renk paleti ve kamera dili tarifi>" yaz ki Gemini görsel üretimi bütün sahneleri tek bir filmden çıkmış gibi tutarlı üretsin. "Açıklayıcı model"/"Görsel örnek" metinlerini konuşma ve ekranda kullanma. Gerçek kayıt ve canlandırma ayrımını kaynak metadata ve post.description içinde doğru belirt. Nokta-ok şemasını otomatik fallback yapma.
 
 Yazımın son geçişi: karakterin hedefi, engeli, seçimi ve sonucu konuşmada anlaşılır olsun; mekanizma anlatırken hayali dram kurma. Olayın doğal itirazını cevapla, sahneleri neden-sonuçla bağla. Türkçeyi tek parça konuşur gibi sadeleştir, gereksiz ünlem/etiketi azalt. Kaynaksız düşünce veya replik ekleme. En son ses/görsel kelime bağlarını seçili konuşmayla eşitle.

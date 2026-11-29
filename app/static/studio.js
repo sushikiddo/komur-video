@@ -717,7 +717,30 @@ renderTakes=function(){
   for(const t of takes){const card=document.createElement('article');card.className='take-card'+(draft.voice_take===t.id?' selected':'');const header=document.createElement('header');const title=document.createElement('strong');title.textContent=t.label||'Saklanan okuma';const b=document.createElement('button');b.className='ghost';b.textContent=draft.voice_take===t.id?'Render için seçili':'Bu okumayı seç';b.onclick=()=>{draft.voice_take=t.id;dirty();renderTakes();};header.append(title,b);const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src='/voice-take/'+encodeURIComponent(t.id)+'.mp3';audio.setAttribute('aria-label',(t.label||'Saklanan okuma')+' · ham kayıt');audio.onplay=()=>document.querySelectorAll('audio').forEach(a=>{if(a!==audio)a.pause();});const hint=document.createElement('p');hint.className='sub';hint.textContent='Ham kayıt · yeniden dinlemek ücretsiz';card.append(header,audio,hint);box.append(card);}
 };
 const originalRenderPost=renderPost;
-renderPost=function(){originalRenderPost();const f=field('Kapak karesi (saniye)',draft.cover_at??2.6,v=>{draft.cover_at=Number(v);});const input=f.querySelector('input');input.type='number';input.min='0';input.step='0.1';$('post').append(f);};
+renderPost=function(){
+  originalRenderPost();
+  const modeWrap=document.createElement('div');modeWrap.className='field';
+  const ml=document.createElement('label');ml.textContent='Kapak türü';
+  const sel=document.createElement('select');
+  for(const [val,lbl] of [['poster','Özel poster kapak (altyazısız)'],['frame','Video karesi (saniye)']]){
+    const o=document.createElement('option');o.value=val;o.textContent=lbl;sel.append(o);
+  }
+  sel.value=draft.cover_mode||'frame';
+  sel.onchange=()=>{draft.cover_mode=sel.value;dirty();};
+  modeWrap.append(ml,sel);$('post').append(modeWrap);
+  const f=field('Kapak karesi (saniye)',draft.cover_at??2.6,v=>{draft.cover_at=Number(v);});
+  const input=f.querySelector('input');input.type='number';input.min='0';input.step='0.1';$('post').append(f);
+  const vb=field('Ortak görsel dil (visual_bible · isteğe bağlı)',draft.visual_bible||'',v=>{draft.visual_bible=v;});
+  $('post').append(vb);
+  const retryBtn=document.createElement('button');retryBtn.type='button';retryBtn.className='ghost';
+  retryBtn.textContent='Gemini görsellerini tekrar üret';
+  retryBtn.onclick=async()=>{
+    retryBtn.disabled=true;
+    try{const res=await api('/api/visuals/retry',{});notify(res.message||'Tamamlandı.',!res.ok);await poll();}
+    catch(e){notify(e.message);}finally{retryBtn.disabled=false;}
+  };
+  $('post').append(retryBtn);
+};
 function downloadDraft(){
   const url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=(draft?.slug||'komur')+'-taslak.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
