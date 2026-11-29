@@ -348,6 +348,7 @@ def reset_animation(scene):
     lines += [_js('set', '#' + ident, f'rotation: 0, svgOrigin: "{origin}"', start) for ident, origin in _JOINTS]
     lines += [_js('set', '#' + ident, f'x: 0, y: 0, rotation: 0, svgOrigin: "{origin}"', start)
               for ident, origin in (('komur-upper', '200 510'), ('komur-head', '200 320'))]
+    lines += blocking.expression_reset(start)
     return '\n'.join(lines)
 
 
@@ -419,6 +420,7 @@ def mascot_animation(scene, index, first=False):
             lines.append(_to('#arm-right', 'rotation: -18, svgOrigin: "295 360"', reveal, end, .27))
         lines.append(_to('#komur', pose((home - recoil if action == 'react' else near - 15), tilt=_EMOTION[a['emotion']]['tilt']), reveal, end, .32))
     lines.append(blocking.posture_animation(scene,mode=action,mood=a['emotion'],cue=cue,reveal=reveal))
+    lines.append(blocking.expression_animation(scene,mode=action,mood=a['emotion'],cue=cue,reveal=reveal))
     mood = _EMOTION[a['emotion']]
     lines.append(_to('#ears', f'rotation: {mood["ears"]}, svgOrigin: "200 170"', reveal, end, .19))
     lines.append(_to('#pupils', f'x: {mood["pupils"]}, y: {-3 if a["emotion"] == "thinking" else 0}', reveal, end, .18))

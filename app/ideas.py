@@ -21,8 +21,25 @@ import production
 import storytelling
 import supporting
 
-CATEGORIES={'all':'Karışık','ai':'Yapay zekâ ve teknoloji','science':'Bilim','history':'Tarih','daily':'Günlük merak'}
-STYLES={'any':'Konuya uygun','curious':'Merak uyandıran','calm':'Sakin ve duygulu','energetic':'Hızlı ve enerjik'}
+CATEGORIES={
+    'all':'Karışık (genel Reels)',
+    'mystery':'Az bilinen gerçek gizemler ve olaylar',
+    'science':'Bilim, fizik ve şaşırtıcı mekanizmalar',
+    'history':'Tarihten gözden kaçan gerçek hikâyeler',
+    'psychology':'Psikoloji ve insan algısı paradoksları',
+    'engineering':'Mühendislik, tasarım ve gizli detaylar',
+    'nature':'Doğa, canlılar ve uzay',
+    'daily':'Günlük hayatın görünmeyen kuralları',
+    'ai':'Yapay zekâ ve teknoloji',
+}
+STYLES={
+    'any':'Konuya uygun',
+    'twist':'Ters köşe / paradoks açılışı',
+    'documentary':'Gerçekçi mini belgesel',
+    'curious':'Merak uyandıran',
+    'calm':'Sakin ve duygulu',
+    'energetic':'Hızlı ve enerjik',
+}
 ACTIONS=('naturalize','hook','visual')
 LIMIT=100
 MODEL='gemini-3.8-flash-medium'

@@ -42,6 +42,17 @@ Yeni taslakta `hooks` listesine aynı fikre açılan 3 alternatif koy (sözleşm
 - `dogru-sanilan` — **Doğru sanılan**: somut bir varsayım, onu sınırlayan kanıt, yerine kullanılacak daha hassas kural. Bir uç iddiayı başka bir uç iddiayla değiştirme.
 - `bir-soru` — **Bir soru, bir cevap**: tek somut soru, kısa tahmin anı, açıklanan mekanizma, doğrudan cevap.
 - `nerede-hata` — **Nerede hata?**: hata anı, olası neden, kanıtla ayrılan neden, aynı örnekte düzeltme. Gerçek ekran yoksa somut canlandırma kullan; kaynağı ve temsil niteliğini paylaşım açıklamasında belirt.
+- `perde-arkasi` — **Perde arkası**: görünür sonucun arkasındaki gizli kuralı, mühendislik tasarımını veya doğa mekanizmasını adım adım aç.
+- `tek-karar` — **Tek karar**: tarihten, bilimden veya gerçek hayattan tek bir kırılma kararını, o anın kısıtları ve belgelenmiş sonucuyla anlat.
+- `gorunmeyen-ayrinti` — **Gözden kaçan**: herkesin her gün gördüğü ama fark etmediği tek bir nesne, iz veya ayrıntıdan yola çıkıp büyük hikâyeyi aç.
+
+## Yüksek-tutmalı genel Reels anlatım mimarisi
+
+- **0–3 sn Paradoks / Somut Anomali:** İlk cümle ansiklopedi tanımı değil, anında zihinsel çelişki açan somut bir gözlem olsun ("1908'de 80 milyon ağaç yıkıldı ama ortada tek bir krater yoktu", "Uçak pencerelerinin altındaki o minik delik cam kırılmasın diye değil…").
+- **Her 7–10 saniyede mikro-ödül + yeni halka:** Her sahne önceki sahnenin bıraktığı küçük soruyu somut bir kanıtla cevaplarken doğal olarak sıradaki soruyu doğursun ("ama / o yüzden / tam tersine"). İzleyici 15 saniye boyunca sadece giriş dinlemesin.
+- **Sahneler arası gerçekçi neden-sonuç bağı:** Sahneler birbirinden bağımsız bilgi kartları gibi durmasın; bir sahnedeki nesne, kısıt veya eylem doğrudan sonraki sahnedeki zorluğu üretsin.
+- **Başa dönen kapanış (Loop-back / Payoff):** Son cümle açılıştaki soruyu veya nesneyi yeni bir gözle tamamlasın; kuru özet veya "takip et" kapanışı yerine izleyicinin aklında kalacak tek net düşünceyle bitsin.
+- **Canlı ve mimikli Kömür:** Kömür'ün kaş, kulak, göz bebeği, göz kapağı, ağız ifadesi ve kuyruğu sahnedeki `tone` ve `blocking` değerlerine göre oynar. Bu yüzden her sahnede anlatının duygusal kırılmasına uygun `tone` (`merakli`, `saskin`, `ciddi`, `alayci`, `heyecanli`, `gulerek`, `gizemli`, `sakin`, `fisilti`) ve `blocking` (`sor`, `goster`, `yaklas`, `tepki`, `anlat`, `gec`) seç; tüm videoyu tekdüze `anlat` bırakma, ama ciddi/acı konularda abartılı neşeye de kaçma.
 
 ## Kanıt ve açıklayıcı görsel
 

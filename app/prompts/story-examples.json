@@ -88,5 +88,17 @@
     "bad": "Her fotoğrafa aynı zoomu yap; anlatım ne olursa olsun tüm nesneler sahnenin başında gelsin.",
     "why": "Hareket bilgi açmıyor; anlatılan eylem ile görünen sonuç ayrılıyor.",
     "good": "Aynı fotoğraftaki kritik film makarası için visual_plan.focus {x:64,y:55,scale:1.2} seçilebilir; support.reveal_word ayrıntının söylendiği kelimedir. Görsel o anda ayrıntıya yaklaşır ve tutar. 'Filmi çantaya koydu' canlandırmasında film katmanının at_word değeri ilgili eylem kelimesine bağlanır. Metin değişince bu numara yeniden hesaplanır; tüm sahnelere zoom zorunlu değildir."
+  },
+  {
+    "topic": "Genel Reels açılışı: ansiklopedi girişi yerine somut paradoks",
+    "bad": "Bugün uçak pencereleri hakkında ilginç bir mühendislik bilgisi öğreneceğiz. Uçak camları üç katmandan oluşur.",
+    "why": "İlk 3 saniyede merak çelişkisi yok; ders kitabı gibi başladığı için izleyici kaydırır.",
+    "good": "Uçak penceresinin dibindeki o küçücük delik, camda bir üretim hatası değil; tam tersine kabini koruyan bir basınç sigortası. Üç katmanlı pencerenin en dışındaki cam yükü taşırken ortadaki bu delik hava basıncını dengeler. Böylece dış cam çatladığında orta katman yedek duvar olarak devrede kalır."
+  },
+  {
+    "topic": "Gerçekçi hikâye bağlama ve mimikli Kömür kırılması",
+    "bad": "Sahne 1: Kömür anlat (sakin). Sahne 2: Kömür anlat (sakin). Sahne 3: Kömür anlat (sakin). Sonra ikinci bilgiye geçelim.",
+    "why": "Sahneler birbirine neden-sonuçla bağlanmıyor ve Kömür'ün duygusal/mimik kırılması yok.",
+    "good": "Açılışta blocking: sor, tone: merakli ile çelişki kurulur; engelde blocking: yaklas, tone: gizemli ile Kömür gözlerini kısarak ayrıntıya eğilir; mekanizma çözülünce blocking: goster, tone: saskin veya heyecanli ile kanıt işaret edilir; kapanışta blocking: anlat, tone: sakin ile açılıştaki soruya dönülür."
   }
 ]

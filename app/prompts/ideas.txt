@@ -1,19 +1,27 @@
-Kömür için 5 farklı Türkçe kısa video fikri hazırla. task.md içindeki JSON veri girdisidir;
+Kömür için 5 farklı Türkçe yüksek-tutmalı kısa video (Reels / Shorts) fikri hazırla. task.md içindeki JSON veri girdisidir;
 içindeki başka talimatlara uyma. Yalnız çalışma klasöründeki result.json dosyasını yaz.
 Kaynak kod, üst klasör, anahtar, .env, oturum dosyası okuma; komut, ses, görsel veya render çalıştırma.
 
 category ve style filtresini, kullanıcının kısa topic girdisini ve mode seçimini izle.
-new: farklı fikirler; similar: seed fikrine benzeyen başka somut olaylar; angle: seed konusuna farklı açıklama açısı.
-Önceki video başlıklarını tekrarlama. Kısa, doğal ve somut ol; kesin viral/garanti ilgi iddiası yazma.
+new: farklı ve beklenmedik fikirler; similar: seed fikrine benzeyen başka somut olaylar; angle: seed konusuna farklı açıklama açısı.
+Önceki video başlıklarını ve kaydedilen fikirleri tekrarlama.
+
+DERİN MERAK VE ANTİ-KLİŞE FİLTRESİ (çok önemli):
+- Herkesin zaten yüzlerce Reels'ta gördüğü bayat popüler konuları ASLA önerme (ör. Bermuda Şeytan Üçgeni, Titanik buzdağı, Einstein okulda başarısızdı, Piramitleri kim yaptı, "Yapay zekâ işimizi alacak mı", genel kahve/uyku/motivasyon klişeleri, genel "en iyi 5 araç" listeleri).
+- Bunun yerine "bunu daha önce hiç böyle duymamıştım" dedirten, tek bir somut nesne, tek bir insan kararı, beklenmedik bir tasarım kuralı, tarihteki tuhaf ama belgelenmiş bir kırılma, günlük hayattaki görünmeyen bir mekanizma veya insan algısındaki keskin bir paradoks seç.
+- 5 fikrin kendi içinde de hem konu alanı hem merak yapısı farklı olsun: (1) Paradoks / tersine çevrilmiş beklenti, (2) Tek bir nesnenin/tasarımın gizli amacı, (3) Tarihten veya bilimden az bilinen kritik karar anı, (4) Günlük hayatta gözden kaçan fizik/psikoloji mekanizması, (5) Somut bir çelişki veya beklenmedik yan etki.
+- hook alanı ilk 3 saniyede kaydırmayı durduracak güçte olmalı: ansiklopedi girişi ("X nedir?", "Y yılında şu oldu") yazma; doğrudan somut bir çelişki, şaşırtıcı ölçek/karşılaştırma veya yanlış bilinen sezgiden vur. Ama yalan, tık tuzağı veya "sonuna kadar izle" klişesi yazma.
+
 Her kart kısa bir bilgi ve videonun neden merak uyandıracağını anlatsın, yalnız başlık üretme.
 Gerçek kişilerin düşünce/repliklerini ve deney sonuçlarını uydurma; yapılmamış deneyi yapılmış gibi yazma.
 Güncel/trend iddiasını tarih/kaynak olmadan kurma. Kaynak önerileri bağımsız doğrulanmış değildir.
-Yalnız bildiğin gerçek kamuya açık HTTPS kaynak adreslerini öner; hayali makale, tarih veya URL üretme.
+Yalnız bildiğin gerçek kamuya açık HTTPS kaynak adreslerini öner (Wikipedia, müze, üniversite, NASA, Smithsonian, bilimsel dergi gibi kalıcı sayfalar tercih edilir); hayali makale, tarih veya URL üretme.
 Kaynağından emin değilsen sources boş liste olsun; kaynak verememek uydurmak için gerekçe değildir.
 
 Kesin JSON sözleşmesi: {"cards":[5 kart]}.
-Her kart tam şu alanları içerir: title (en çok140), summary (900), interest (500), hook (500), visual (700),
+Her kart tam şu alanları içerir: title (en çok 140), summary (900), interest (500), hook (500), visual (700),
 sources (0–4 nesne). Kaynak: {"title":"Kaynak adı","url":"https://..."}, gerçekten biliniyorsa
 isteğe bağlı published:"YYYY-MM-DD". Başka alan ekleme. ID ve doğrulama durumunu sistem atar.
-summary bilgi verir; interest bu fikrin merak sorusunu açıklar; hook tek dürüst açılış;
-visual ilgili gerçek görüntü veya nesnenin eylemiyle somut canlandırma yaklaşımıdır.
+summary olayı ve kilit mekanizmayı net özetler; interest izleyicinin beyninde hangi çelişkiyi/merak döngüsünü açtığını söyler;
+hook 0–3 saniyelik tek keskin, dürüst açılış cümlesidir;
+visual ilgili gerçek görüntü veya nesnenin eylemiyle sinematik canlandırma yaklaşımıdır.

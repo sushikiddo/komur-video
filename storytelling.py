@@ -26,6 +26,18 @@ SERIES = {
         "name": "Nerede hata?",
         "guide": "Belirli bir hata anını göster, olası nedeni sorgulat, neden ve düzeltmeyi aynı örnekte bağla.",
     },
+    "perde-arkasi": {
+        "name": "Perde arkası",
+        "guide": "Görünür sonucun arkasındaki gizli kuralı, mühendislik kararını veya doğa/sistem mekanizmasını adım adım aç.",
+    },
+    "tek-karar": {
+        "name": "Tek karar",
+        "guide": "Gerçek bir olayda tek bir kritik seçimi veya kırılma anını, o anın kısıtları ve doğrulanmış sonucuyla anlat.",
+    },
+    "gorunmeyen-ayrinti": {
+        "name": "Gözden kaçan",
+        "guide": "Herkesin baktığı ama fark etmediği küçük bir nesne, iz veya tasarım detayından yola çıkıp büyük hikâyeyi aç.",
+    },
 }
 BEATS = ("hook", "question", "tension", "proof", "reveal", "payoff", "callback")
 _PROMPTS = Path(__file__).resolve().parent / "app" / "prompts"

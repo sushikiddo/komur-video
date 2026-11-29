@@ -56,7 +56,12 @@
     sources.append(node('p','Bu bağlantılar Gemini’nin araştırma önerileridir. İddiaları senaryoya almadan önce kaynağından kontrol et.','sub'));
     for(const source of card.sources||[]){
       try{const url=new URL(source.url);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)continue;
-        const a=node('a',source.title||url.hostname);a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';sources.append(a);
+        const row=node('div',undefined,'row');
+        const a=node('a',source.title||url.hostname);a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';row.append(a);
+        if(url.protocol==='https:'){
+          const pull=button('Metni çek',()=>fetchSourceIntoIdea(url.href),'ghost');pull.dataset.workspaceAction='';row.append(pull);
+        }
+        sources.append(row);
         if(source.published)sources.append(node('small','Gemini’nin belirttiği tarih: '+source.published));
       }catch(_){}
     }
@@ -192,7 +197,29 @@
     b.onclick=()=>mode(b.dataset.ideaMode);
     b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();mode(e.key==='Home'?'manual':e.key==='End'?'discover':ideaMode==='manual'?'discover':'manual');document.querySelector('[data-idea-mode="'+ideaMode+'"]')?.focus();}};
   });
+  async function fetchSourceIntoIdea(explicitUrl){
+    const input=$('sourceUrl'),status=$('sourceFetchStatus'),btn=$('btnFetchSource');
+    const url=String(explicitUrl||(input?input.value:'')).trim();
+    if(!url){if(status)status.textContent='Önce bir HTTPS kaynak adresi yapıştır.';return;}
+    if(btn)btn.disabled=true;
+    if(status)status.textContent='Kaynak okunuyor…';
+    try{
+      const res=await api('/api/source/fetch',{url});
+      if(!res.ok)throw new Error(res.message||'Kaynak okunamadı.');
+      const cur=$('idea').value.trim();
+      $('idea').value=(cur?cur+'\n\n':'')+res.brief;
+      if(input&&!explicitUrl)input.value='';
+      mode('manual');setArea('idea');updateWorkflowButtons();
+      if(status)status.textContent='Eklendi: '+res.title+' ('+res.char_count+' karakter).';
+      notify('Doğrulanmış kaynak özeti fikir alanına eklendi.',false);
+    }catch(e){
+      if(status)status.textContent=e.message;
+      notify(e.message);
+    }finally{if(btn)btn.disabled=false;}
+  }
+
   $('btnIdeas')&&($('btnIdeas').onclick=()=>ideaRequest());
+  $('btnFetchSource')&&($('btnFetchSource').onclick=()=>fetchSourceIntoIdea());
   $('idea').addEventListener('input',updateWorkflowButtons);
   $('narrationPreset')?.addEventListener('change',updateWorkflowButtons);
   $('btnApplyPreset')&&($('btnApplyPreset').onclick=()=>{

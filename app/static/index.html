@@ -138,8 +138,16 @@
 </div>
 <div id="ideaManual" role="tabpanel" aria-labelledby="btnIdeaManual">
 <label for="idea">Video fikri</label>
-<textarea id="idea" rows="6" placeholder="Örn. Uzaya çıkan bir balon neden sonunda patlıyor? Kömür kendi balonuyla denesin.">
+<textarea id="idea" rows="6" placeholder="Örn. Uçak pencerelerinin dibindeki minik delik neden var? Veya bir tarih/bilim gizemi yaz.">
 </textarea>
+<div class="source-fetch-row">
+<label for="sourceUrl">Doğrulanmış kaynak ekle <span class="optional">İsteğe bağlı · Wikipedia veya HTTPS makale</span></label>
+<div class="row">
+<input id="sourceUrl" type="url" maxlength="1000" placeholder="https://tr.wikipedia.org/wiki/...">
+<button id="btnFetchSource" type="button" class="ghost">Kaynağı çek ve fikre ekle</button>
+</div>
+<p id="sourceFetchStatus" class="sub" role="status" aria-live="polite"></p>
+</div>
 <div class="row">
 <button id="btnWrite" class="go">Bu fikirden hikâye yaz</button>
 <button id="btnRewrite" class="ghost" disabled>Aynı fikirle tekrar yaz</button>
@@ -148,11 +156,11 @@
 </div>
 <div id="ideaDiscovery" class="hidden" role="tabpanel" aria-labelledby="btnIdeaDiscovery">
 <div class="idea-brief"><h2>Bugün neyi merak ediyoruz?</h2>
-<p class="sub">Gemini sana 5 ayrı başlangıç önersin. Birini seçip geliştirebilir veya sonra kullanmak için saklayabilirsin.</p>
+<p class="sub">Gemini sana popüler klişelerden uzak, şaşırtıcı 5 ayrı başlangıç önersin. Birini seçip geliştirebilir veya sonra kullanmak için saklayabilirsin.</p>
 <label for="ideaTopic">Aklında bir yön var mı? <span class="optional">İsteğe bağlı</span></label>
-<input id="ideaTopic" maxlength="500" placeholder="Örn. her gün kullandığımız ama nasıl çalıştığını bilmediğimiz şeyler">
-<div class="two"><div><label for="ideaCategory">Konu</label><select id="ideaCategory"><option value="all">Karışık öneriler</option><option value="ai">Yapay zekâ ve teknoloji</option><option value="science">Bilim ve doğa</option><option value="history">Tarih ve gerçek hikâyeler</option><option value="daily">Günlük hayatın merakları</option></select></div>
-<div><label for="ideaStyle">Anlatım</label><select id="ideaStyle"><option value="any">Konuya uygun</option><option value="curious">Merak uyandıran</option><option value="calm">Sakin ve duygulu</option><option value="energetic">Hızlı ve enerjik</option></select></div></div>
+<input id="ideaTopic" maxlength="500" placeholder="Örn. her gün gördüğümüz ama arkasındaki mantığı bilmediğimiz detaylar">
+<div class="two"><div><label for="ideaCategory">Konu</label><select id="ideaCategory"><option value="all">Karışık (genel Reels)</option><option value="mystery">Az bilinen gerçek gizemler</option><option value="science">Bilim ve şaşırtıcı mekanizmalar</option><option value="history">Tarihten gözden kaçan hikâyeler</option><option value="psychology">Psikoloji ve insan algısı</option><option value="engineering">Mühendislik ve tasarım detayları</option><option value="nature">Doğa ve uzay</option><option value="daily">Günlük hayatın gizli kuralları</option><option value="ai">Yapay zekâ ve teknoloji</option></select></div>
+<div><label for="ideaStyle">Anlatım</label><select id="ideaStyle"><option value="any">Konuya uygun</option><option value="twist">Ters köşe / paradoks</option><option value="documentary">Gerçekçi mini belgesel</option><option value="curious">Merak uyandıran</option><option value="calm">Sakin ve duygulu</option><option value="energetic">Hızlı ve enerjik</option></select></div></div>
 <button id="btnIdeas" type="button" class="go">Bana 5 fikir öner</button>
 <p id="ideaStatus" class="sub" role="status" aria-live="polite">Fikir bulmak ses üretimini başlatmaz.</p></div>
 <div id="ideaResults" class="idea-grid" aria-label="Önerilen video fikirleri"></div>

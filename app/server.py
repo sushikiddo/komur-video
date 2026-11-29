@@ -15,6 +15,7 @@ from pathlib import Path
 import composition_preview
 import delivery
 import project_archive
+import source_fetch
 
 STATIC = Path(__file__).resolve().parent / "static"
 PORT = 8765
@@ -215,6 +216,12 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                         '/api/assistant':pipeline.start_assistant}[path]
                 res=method(data)
                 return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
+            if path == '/api/source/fetch':
+                try:
+                    res = source_fetch.fetch(data.get('url', ''))
+                except ValueError as exc:
+                    return self._json({'ok': False, 'message': str(exc)}, 400)
+                return self._json(res, 200)
             if path == "/api/write":
                 idea = str(data.get("idea", "")).strip()
                 if not idea:

@@ -116,6 +116,110 @@ def rest_animation(scene):
     lines=[f'tl.set("#{ident}", {{rotation: 0, svgOrigin: "{origin}"}}, {start:.4f});' for ident,origin in JOINTS]
     lines += [f'tl.set("#{ident}", {{x: 0, y: 0, rotation: 0, svgOrigin: "{origin}"}}, {start:.4f});'
               for ident,origin in (('komur-upper','200 510'),('komur-head','200 320'))]
+    lines += expression_reset(start)
+    return '\n'.join(lines)
+
+
+_EXPRESSIONS = {
+    'merakli':   dict(bl=(-7,-9),  br=(-2,5),   el=-7,  er=4,  ll=0.04, lr=0.14, cl=24, cr=24, ps=1.10, mouth='smirk',   wl=-3, wr=3,  tail=-10),
+    'curious':   dict(bl=(-7,-9),  br=(-2,5),   el=-7,  er=4,  ll=0.04, lr=0.14, cl=24, cr=24, ps=1.10, mouth='smirk',   wl=-3, wr=3,  tail=-10),
+    'saskin':    dict(bl=(-13,-5), br=(-13,5),  el=-11, er=11, ll=0.0,  lr=0.0,  cl=26, cr=26, ps=1.18, mouth='neutral', wl=-5, wr=5,  tail=-15),
+    'surprised': dict(bl=(-13,-5), br=(-13,5),  el=-11, er=11, ll=0.0,  lr=0.0,  cl=26, cr=26, ps=1.18, mouth='neutral', wl=-5, wr=5,  tail=-15),
+    'ciddi':     dict(bl=(4,10),   br=(4,-10),  el=-4,  er=4,  ll=0.28, lr=0.28, cl=26, cr=26, ps=0.90, mouth='serious', wl=1,  wr=-1, tail=4),
+    'serious':   dict(bl=(4,10),   br=(4,-10),  el=-4,  er=4,  ll=0.28, lr=0.28, cl=26, cr=26, ps=0.90, mouth='serious', wl=1,  wr=-1, tail=4),
+    'uzgun':     dict(bl=(2,-12),  br=(2,12),   el=-12, er=12, ll=0.26, lr=0.26, cl=26, cr=26, ps=0.94, mouth='serious', wl=2,  wr=-2, tail=8),
+    'gizemli':   dict(bl=(3,8),    br=(-3,-4),  el=-5,  er=6,  ll=0.32, lr=0.18, cl=26, cr=26, ps=0.94, mouth='serious', wl=-2, wr=2,  tail=-6),
+    'fisilti':   dict(bl=(2,6),    br=(2,-6),   el=-6,  er=6,  ll=0.26, lr=0.26, cl=24, cr=24, ps=0.96, mouth='serious', wl=-1, wr=1,  tail=-4),
+    'alayci':    dict(bl=(-9,-11), br=(5,-9),   el=-8,  er=3,  ll=0.10, lr=0.36, cl=22, cr=26, ps=0.96, mouth='smirk',   wl=-2, wr=6,  tail=-9),
+    'heyecanli': dict(bl=(-10,-4), br=(-10,4),  el=-9,  er=9,  ll=0.0,  lr=0.0,  cl=10, cr=10, ps=1.16, mouth='smile',   wl=-6, wr=6,  tail=-16),
+    'gulerek':   dict(bl=(-6,-4),  br=(-6,4),   el=-6,  er=6,  ll=0.0,  lr=0.0,  cl=5,  cr=5,  ps=1.08, mouth='smile',   wl=-4, wr=4,  tail=-12),
+    'pleased':   dict(bl=(-6,-4),  br=(-6,4),   el=-6,  er=6,  ll=0.0,  lr=0.0,  cl=7,  cr=7,  ps=1.08, mouth='smile',   wl=-4, wr=4,  tail=-12),
+    'thinking':  dict(bl=(4,9),    br=(-5,-6),  el=-6,  er=5,  ll=0.28, lr=0.14, cl=26, cr=26, ps=0.95, mouth='serious', wl=1,  wr=-2, tail=-5),
+    'sakin':     dict(bl=(-1,0),   br=(-1,0),   el=-2,  er=2,  ll=0.06, lr=0.06, cl=22, cr=22, ps=1.00, mouth='neutral', wl=-1, wr=1,  tail=-4),
+}
+
+
+def expression_reset(start):
+    """Explicit neutral facial & tail state at scene cut; never touches #mouth or #pupils."""
+    t = f'{start:.4f}'
+    return [
+        f'tl.set("#brow-left", {{y: 0, rotation: 0, svgOrigin: "140 154"}}, {t});',
+        f'tl.set("#brow-right", {{y: 0, rotation: 0, svgOrigin: "260 154"}}, {t});',
+        f'tl.set("#ear-left", {{rotation: 0, svgOrigin: "130 165"}}, {t});',
+        f'tl.set("#ear-right", {{rotation: 0, svgOrigin: "270 165"}}, {t});',
+        f'tl.set("#expr-lid-l", {{scaleY: 0, svgOrigin: "140 160"}}, {t});',
+        f'tl.set("#expr-lid-r", {{scaleY: 0, svgOrigin: "260 160"}}, {t});',
+        f'tl.set("#cheek-l", {{y: 26}}, {t});',
+        f'tl.set("#cheek-r", {{y: 26}}, {t});',
+        f'tl.set("#pupil-l", {{scaleX: 1, scaleY: 1, svgOrigin: "140 218"}}, {t});',
+        f'tl.set("#pupil-r", {{scaleX: 1, scaleY: 1, svgOrigin: "260 218"}}, {t});',
+        f'tl.set("#whiskers-l", {{rotation: 0, svgOrigin: "150 294"}}, {t});',
+        f'tl.set("#whiskers-r", {{rotation: 0, svgOrigin: "250 294"}}, {t});',
+        f'tl.set("#tail", {{rotation: 0, svgOrigin: "286 480"}}, {t});',
+        f'tl.set("#mouth-neutral", {{opacity: 1}}, {t});',
+        f'tl.set("#mouth-smile", {{opacity: 0}}, {t});',
+        f'tl.set("#mouth-serious", {{opacity: 0}}, {t});',
+        f'tl.set("#mouth-smirk", {{opacity: 0}}, {t});',
+    ]
+
+
+def _pick_expression(scene, mode=None, mood=None):
+    if mood in _EXPRESSIONS:
+        return _EXPRESSIONS[mood]
+    tone = scene.get('tone')
+    if tone in _EXPRESSIONS:
+        return _EXPRESSIONS[tone]
+    mode_fallback = {
+        'sor': 'merakli', 'tepki': 'saskin', 'yaklas': 'gizemli',
+        'goster': 'merakli', 'gec': 'heyecanli', 'anlat': 'sakin',
+    }.get(mode or scene.get('blocking'), 'sakin')
+    return _EXPRESSIONS[mode_fallback]
+
+
+def expression_animation(scene, mode=None, mood=None, cue=None, reveal=None):
+    """Finite, seek-safe facial & tail acting synchronized with cue and reveal beats."""
+    start = scene['start']; end = start + scene['dur']; span = max(0., scene['dur'])
+    if cue is None:
+        poses = keys(scene, 0)
+        cue = poses[1]['time'] if len(poses) > 1 else start + span * .18
+    if reveal is None:
+        support = scene.get('support', {})
+        reveal = supporting.word_time(scene, support.get('reveal_word'), scene['speech'] * .6)
+    cue = max(start, min(cue, end))
+    reveal = max(cue, min(reveal, end))
+    settle = min(end, reveal + min(.22, (end - reveal) * .3))
+    expr = _pick_expression(scene, mode=mode, mood=mood)
+    lines = []
+    # Phase 1 (start -> cue): move into the scene's emotional expression
+    lines.append(_to('#brow-left', f'y: {expr["bl"][0]}, rotation: {expr["bl"][1]}, svgOrigin: "140 154"', start, cue, .22))
+    lines.append(_to('#brow-right', f'y: {expr["br"][0]}, rotation: {expr["br"][1]}, svgOrigin: "260 154"', start, cue, .22))
+    lines.append(_to('#ear-left', f'rotation: {expr["el"]}, svgOrigin: "130 165"', start, cue, .2))
+    lines.append(_to('#ear-right', f'rotation: {expr["er"]}, svgOrigin: "270 165"', start, cue, .2))
+    lines.append(_to('#expr-lid-l', f'scaleY: {expr["ll"]}, svgOrigin: "140 160"', start, cue, .2))
+    lines.append(_to('#expr-lid-r', f'scaleY: {expr["lr"]}, svgOrigin: "260 160"', start, cue, .2))
+    lines.append(_to('#cheek-l', f'y: {expr["cl"]}', start, cue, .22))
+    lines.append(_to('#cheek-r', f'y: {expr["cr"]}', start, cue, .22))
+    lines.append(_to('#pupil-l', f'scaleX: {expr["ps"]}, scaleY: {expr["ps"]}, svgOrigin: "140 218"', start, cue, .2))
+    lines.append(_to('#pupil-r', f'scaleX: {expr["ps"]}, scaleY: {expr["ps"]}, svgOrigin: "260 218"', start, cue, .2))
+    lines.append(_to('#whiskers-l', f'rotation: {expr["wl"]}, svgOrigin: "150 294"', start, cue, .18))
+    lines.append(_to('#whiskers-r', f'rotation: {expr["wr"]}, svgOrigin: "250 294"', start, cue, .18))
+    lines.append(_to('#tail', f'rotation: {expr["tail"]}, svgOrigin: "286 480"', start, cue, .35, 'sine.inOut'))
+    for shape in ('neutral', 'smile', 'serious', 'smirk'):
+        lines.append(_to(f'#mouth-{shape}', f'opacity: {1 if shape == expr["mouth"] else 0}', start, cue, .12))
+    # Phase 2 (reveal -> settle): expressive beat accent on ears, whiskers & tail
+    if reveal < settle:
+        lines.append(_to('#ear-left', f'rotation: {expr["el"] - 3}, svgOrigin: "130 165"', reveal, settle, .14))
+        lines.append(_to('#ear-right', f'rotation: {expr["er"] + 3}, svgOrigin: "270 165"', reveal, settle, .14))
+        lines.append(_to('#whiskers-l', f'rotation: {expr["wl"] - 3}, svgOrigin: "150 294"', reveal, settle, .14))
+        lines.append(_to('#whiskers-r', f'rotation: {expr["wr"] + 3}, svgOrigin: "250 294"', reveal, settle, .14))
+        lines.append(_to('#tail', f'rotation: {expr["tail"] * 0.4:.2f}, svgOrigin: "286 480"', reveal, settle, .22, 'sine.inOut'))
+    # Phase 3 (settle -> end): relaxed hold
+    if settle < end:
+        lines.append(_to('#ear-left', f'rotation: {expr["el"] * 0.6:.2f}, svgOrigin: "130 165"', settle, end, .32, 'sine.inOut'))
+        lines.append(_to('#ear-right', f'rotation: {expr["er"] * 0.6:.2f}, svgOrigin: "270 165"', settle, end, .32, 'sine.inOut'))
+        lines.append(_to('#whiskers-l', f'rotation: {expr["wl"] * 0.5:.2f}, svgOrigin: "150 294"', settle, end, .32, 'sine.inOut'))
+        lines.append(_to('#whiskers-r', f'rotation: {expr["wr"] * 0.5:.2f}, svgOrigin: "250 294"', settle, end, .32, 'sine.inOut'))
+        lines.append(_to('#tail', f'rotation: {expr["tail"] * 0.75:.2f}, svgOrigin: "286 480"', settle, end, .4, 'sine.inOut'))
     return '\n'.join(lines)
 
 
@@ -134,7 +238,7 @@ def gesture_animation(scene):
                 'yaklas':(14,-14),'gec':(-12,12),'anlat':(6,-10)}[mode]
     # Keep an informative pointing arm clear; quiet mood suppresses the other flourishes.
     angles=(left*amount,right if mode=='goster' else right*amount)
-    lines=[rest_animation(scene),posture_animation(scene,cue=cue,reveal=reveal)]
+    lines=[rest_animation(scene),posture_animation(scene,cue=cue,reveal=reveal),expression_animation(scene,cue=cue,reveal=reveal)]
     look=start+(cue-start)*.2
     lines.append(_to('#pupils',f'x: {5 if quiet else 8}, y: {-7 if scene.get("support",{}).get("presentation")=="scene" else 0}',look,cue,.16))
     for n,((ident,origin),angle) in enumerate(zip(JOINTS[:2],angles)):

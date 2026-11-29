@@ -498,6 +498,8 @@ KOMUR_SVG = """
     <radialGradient id="iris" cx="50%" cy="38%" r="60%">
       <stop offset="0" stop-color="#f4f56a"/><stop offset="1" stop-color="#9aa51c"/>
     </radialGradient>
+    <clipPath id="eye-clip-l"><circle cx="140" cy="215" r="50"/></clipPath>
+    <clipPath id="eye-clip-r"><circle cx="260" cy="215" r="50"/></clipPath>
   </defs>
   <g id="leg-left">
     <path d="M155 510 Q155 555 143 594" fill="none" stroke="#171a23" stroke-width="48" stroke-linecap="round"/>
@@ -510,6 +512,11 @@ KOMUR_SVG = """
     <path d="M271 606 V617 M288 605 V614" stroke="#d8d4ca" stroke-width="3" stroke-linecap="round"/>
   </g>
   <g id="komur-upper">
+  <g id="tail">
+    <path d="M286 480 Q358 466 376 396 Q384 354 358 336" fill="none" stroke="#2c3344" stroke-width="30" stroke-linecap="round"/>
+    <path d="M286 480 Q358 466 376 396 Q384 354 358 336" fill="none" stroke="#12141b" stroke-width="24" stroke-linecap="round"/>
+    <circle cx="358" cy="336" r="10" fill="#fffaf0"/>
+  </g>
   <g id="arm-left">
     <path d="M105 360 Q63 390 55 448" fill="none" stroke="#171a23" stroke-width="43" stroke-linecap="round"/>
     <ellipse cx="54" cy="456" rx="25" ry="29" fill="#fffaf0"/>
@@ -524,10 +531,14 @@ KOMUR_SVG = """
   <path d="M120 330 Q200 300 280 330 L265 430 L135 430 Z" fill="#fffaf0"/>
   <g id="komur-head">
   <g id="ears">
-    <polygon points="78,190 62,28 182,118" fill="#171a23"/>
-    <polygon points="98,165 88,72 160,122" fill="#2b303c"/>
-    <polygon points="322,190 338,28 218,118" fill="#171a23"/>
-    <polygon points="302,165 312,72 240,122" fill="#2b303c"/>
+    <g id="ear-left">
+      <polygon points="78,190 62,28 182,118" fill="#171a23"/>
+      <polygon points="98,165 88,72 160,122" fill="#2b303c"/>
+    </g>
+    <g id="ear-right">
+      <polygon points="322,190 338,28 218,118" fill="#171a23"/>
+      <polygon points="302,165 312,72 240,122" fill="#2b303c"/>
+    </g>
   </g>
   <ellipse cx="200" cy="215" rx="158" ry="135" fill="#171a23"/>
   <g transform="translate(200 120)">
@@ -542,21 +553,45 @@ KOMUR_SVG = """
     <circle cx="140" cy="215" r="43" fill="url(#iris)"/>
     <circle cx="260" cy="215" r="43" fill="url(#iris)"/>
     <g id="pupils">
-      <ellipse cx="140" cy="218" rx="25" ry="31" fill="#0b0c10"/>
-      <ellipse cx="260" cy="218" rx="25" ry="31" fill="#0b0c10"/>
-      <circle cx="128" cy="202" r="10" fill="#fff"/><circle cx="248" cy="202" r="10" fill="#fff"/>
-      <circle cx="150" cy="232" r="4.5" fill="#fff"/><circle cx="270" cy="232" r="4.5" fill="#fff"/>
+      <g id="pupil-l">
+        <ellipse cx="140" cy="218" rx="25" ry="31" fill="#0b0c10"/>
+        <circle cx="128" cy="202" r="10" fill="#fff"/>
+        <circle cx="150" cy="232" r="4.5" fill="#fff"/>
+      </g>
+      <g id="pupil-r">
+        <ellipse cx="260" cy="218" rx="25" ry="31" fill="#0b0c10"/>
+        <circle cx="248" cy="202" r="10" fill="#fff"/>
+        <circle cx="270" cy="232" r="4.5" fill="#fff"/>
+      </g>
+    </g>
+    <g clip-path="url(#eye-clip-l)">
+      <rect id="expr-lid-l" x="86" y="160" width="108" height="62" fill="#171a23"/>
+      <ellipse id="cheek-l" cx="140" cy="274" rx="56" ry="30" fill="#171a23"/>
+    </g>
+    <g clip-path="url(#eye-clip-r)">
+      <rect id="expr-lid-r" x="206" y="160" width="108" height="62" fill="#171a23"/>
+      <ellipse id="cheek-r" cx="260" cy="274" rx="56" ry="30" fill="#171a23"/>
     </g>
     <ellipse class="lid" cx="140" cy="215" rx="52" ry="52" fill="#171a23"/>
     <ellipse class="lid" cx="260" cy="215" rx="52" ry="52" fill="#171a23"/>
   </g>
+  <path id="brow-left" d="M98 156 Q140 144 176 158" fill="none" stroke="#d8dce6" stroke-width="6.5" stroke-linecap="round" opacity="0.78"/>
+  <path id="brow-right" d="M224 158 Q260 144 302 156" fill="none" stroke="#d8dce6" stroke-width="6.5" stroke-linecap="round" opacity="0.78"/>
   <path d="M188 272 L212 272 L200 286 Z" fill="#3a3f4c"/>
-  <path d="M180 298 Q190 308 200 296 Q210 308 220 298" stroke="#4a5060" stroke-width="5"
+  <path id="mouth-neutral" d="M180 298 Q190 308 200 296 Q210 308 220 298" stroke="#80889c" stroke-width="5.5"
         fill="none" stroke-linecap="round"/>
+  <path id="mouth-smile" d="M172 294 Q200 322 228 294" stroke="#9aa3b8" stroke-width="6"
+        fill="none" stroke-linecap="round" opacity="0"/>
+  <path id="mouth-serious" d="M180 304 Q200 298 220 304" stroke="#858da2" stroke-width="5.5"
+        fill="none" stroke-linecap="round" opacity="0"/>
+  <path id="mouth-smirk" d="M180 304 Q202 306 226 290" stroke="#9aa3b8" stroke-width="5.5"
+        fill="none" stroke-linecap="round" opacity="0"/>
   <ellipse id="mouth" cx="200" cy="312" rx="13" ry="11" fill="#5a1d2a"/>
-  <g stroke="#f2f2f2" stroke-width="4.5" stroke-linecap="round">
+  <g id="whiskers-l" stroke="#f2f2f2" stroke-width="4.5" stroke-linecap="round">
     <line x1="150" y1="282" x2="40" y2="262"/><line x1="150" y1="294" x2="34" y2="300"/>
     <line x1="152" y1="306" x2="48" y2="338"/>
+  </g>
+  <g id="whiskers-r" stroke="#f2f2f2" stroke-width="4.5" stroke-linecap="round">
     <line x1="250" y1="282" x2="360" y2="262"/><line x1="250" y1="294" x2="366" y2="300"/>
     <line x1="248" y1="306" x2="352" y2="338"/>
   </g>
@@ -874,6 +909,8 @@ def komur_js(cfg, total, subs):
                       f'ease: "back.out(1.6)"}}, {s["start"]:.2f});')
         if not s.get('blocking'):
             js.append(f'tl.to("#ears", {{rotate: {dx / 4}, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}}, {s["start"]:.2f});')
+            js.append('\n'.join(blocking.expression_reset(s['start'])))
+            js.append(blocking.expression_animation(s))
         for index in ([] if s.get('blocking') else s.get("emphasis", [])):
             if index <= len(s.get("wt", [])):
                 at = s["wt"][index-1][1]
