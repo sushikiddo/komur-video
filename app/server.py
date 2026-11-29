@@ -145,6 +145,11 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 if f is None:
                     return self.send_error(404)
                 self._send_file(Path(f))
+            elif path == "/preview-free.mp3":
+                f = pipeline.free_preview_file()
+                if f is None:
+                    return self.send_error(404)
+                self._send_file(Path(f))
             elif path.startswith(("/video/", "/cover/")):
                 self._send_media(path.split("/", 2)[2])
             elif path.startswith('/asset/'):
@@ -224,6 +229,18 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 return self._json(res, 200)
             if path == '/api/visuals/retry':
                 res = pipeline.retry_visuals()
+                return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
+            if path == '/api/preview-free':
+                res = pipeline.preview_free(data)
+                return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
+            if path == '/api/queue/save':
+                res = pipeline.queue_save(data)
+                return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
+            if path == '/api/queue/load':
+                res = pipeline.queue_load(str(data.get('id', '')))
+                return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
+            if path == '/api/queue/delete':
+                res = pipeline.queue_delete(str(data.get('id', '')))
                 return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
             if path == "/api/write":
                 idea = str(data.get("idea", "")).strip()

@@ -16,6 +16,7 @@ import blocking
 import check_scenes
 import direction
 import draft_store
+import engagement
 import narration
 import production
 import storytelling
@@ -317,9 +318,19 @@ class StudioAssistant:
             seed=next((c for c in stored['cards']+stored['favorites'] if c['id']==request['seed_id']),None)
             if seed is None:raise ValueError('Seçilen fikir artık listede değil; yeniden seç.')
         previous=self.pipe._recent_titles(None)
-        result=self._run('ideas.txt',{'request':request,'seed':seed,'previous_titles':previous,
+        metrics_summary=''
+        try:
+            records=engagement.read_records(self.pipe.root/'.engagement'/'metrics.json')
+            if records:
+                metrics_summary=engagement.training_summary(records)
+        except (OSError,ValueError):
+            metrics_summary=''
+        payload={'request':request,'seed':seed,'previous_titles':previous,
             'saved_titles':[c['title'] for c in stored['favorites']],
-            'category_description':CATEGORIES[request['category']],'style_description':STYLES[request['style']]})
+            'category_description':CATEGORIES[request['category']],'style_description':STYLES[request['style']]}
+        if metrics_summary:
+            payload['performance_context']=metrics_summary
+        result=self._run('ideas.txt',payload)
         if not isinstance(result,dict) or set(result)!={'cards'} or not isinstance(result['cards'],list) or len(result['cards'])!=5:
             raise ValueError('Gemini beş geçerli fikir döndürmedi. Önceki fikirlerin korunuyor; yeniden deneyebilirsin.')
         cards=[_card(c,category=request['category'],style=request['style']) for c in result['cards']]

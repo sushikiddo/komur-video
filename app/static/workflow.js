@@ -182,7 +182,52 @@
     details.append(note,picks,label,select,apply,status);card.append(details);timingViews.set(s.id,draw);draw();
   }
 
-  function renderWorkspace(){renderIdeas();renderAssistantProposal();updateWorkflowButtons();}
+  let queueKey='';
+  function renderQueue(){
+    const box=$('queueList');if(!box||!st)return;
+    const slots=st.queue||[];
+    const key=JSON.stringify(slots);if(key===queueKey)return;queueKey=key;
+    box.replaceChildren();
+    if(!slots.length){box.append(node('p','Henüz kuyruğa kaydedilmiş taslak yok.','release-empty'));return;}
+    for(const slot of slots){
+      const card=node('article',undefined,'idea-card');
+      card.append(node('h3',slot.title),node('p',`${slot.slug||'taslak'} · ${slot.scene_count} sahne · ${slot.world} · ${slot.saved_at.slice(0,16).replace('T',' ')}`,'sub'));
+      const row=node('div',undefined,'row');
+      const load=button('Yükle',async()=>{
+        if(busy())return;
+        try{const res=await api('/api/queue/load',{id:slot.id});if(!res.ok)throw new Error(res.message||'Yüklenemedi.');queueKey='';notify(res.message,false);await poll();setArea('story');}
+        catch(e){notify(e.message);}
+      },'go');
+      const del=button('Sil',async()=>{
+        if(busy())return;
+        try{const res=await api('/api/queue/delete',{id:slot.id});if(!res.ok)throw new Error(res.message||'Silinemedi.');queueKey='';notify(res.message,false);await poll();}
+        catch(e){notify(e.message);}
+      },'ghost');
+      row.append(load,del);card.append(row);box.append(card);
+    }
+  }
+
+  function renderWorkspace(){renderIdeas();renderAssistantProposal();renderQueue();updateWorkflowButtons();}
+  $('btnQueueSave')&&($('btnQueueSave').onclick=async()=>{
+    if(busy())return;
+    if(edited&&!(await save()))return;
+    try{const res=await api('/api/queue/save',{});if(!res.ok)throw new Error(res.message||'Kaydedilemedi.');queueKey='';notify(res.message,false);await poll();}
+    catch(e){notify(e.message);}
+  });
+  $('btnFreePreview')&&($('btnFreePreview').onclick=async()=>{
+    if(busy())return;
+    if(edited&&!(await save()))return;
+    const btn=$('btnFreePreview'),msg=$('freePreviewMsg'),audio=$('freePreviewAudio');
+    btn.disabled=true;if(msg)msg.textContent='Ücretsiz taslak ses (Edge TTS) hazırlanıyor…';
+    try{
+      const res=await api('/api/preview-free',{});
+      if(!res.ok)throw new Error(res.message||'Ücretsiz prova hazırlanamadı.');
+      if(msg)msg.textContent=res.message;
+      if(audio){audio.src=res.url;audio.classList.remove('hidden');audio.load();audio.play().catch(()=>{});}
+      notify(res.message,false);
+    }catch(e){if(msg)msg.textContent=e.message;notify(e.message);}
+    finally{btn.disabled=false;}
+  });
   Object.assign(window,{updateWorkflowButtons,renderWorkspace,appendSceneAssistant,appendWordTiming,renderAssistantProposal,refreshWordTiming:s=>timingViews.get(s.id)?.()});
   $('workflowBack')&&($('workflowBack').onclick=()=>{const index=steps.indexOf(currentArea==='voice'?'look':currentArea);if(index>0)setArea(steps[index-1]);});
   $('workflowNext')&&($('workflowNext').onclick=async()=>{

@@ -35,6 +35,8 @@ import production
 import delivery
 import sfx
 import channel
+import draft_queue
+import edge_preview
 import visuals
 from app import studio
 from app.ideas import StudioAssistant
@@ -250,6 +252,10 @@ class Pipeline:
         st['studio']=studio.snapshot(self,st.get('draft'))
         st['ideas']=self.helpers.snapshot()
         st['assistant']=copy.deepcopy(self.helpers.assistant)
+        try:
+            st['queue']=draft_queue.list_slots(self.root)
+        except (OSError,ValueError):
+            st['queue']=[]
         draft = st.get("draft")
         if isinstance(draft, dict) and not narration.validate(draft) and draft.get("engine") == "elevenlabs":
             st["preview"]["takes"] = voice_cache.list_takes(self.root / ".voice-cache", build.voice_request(draft))
@@ -284,6 +290,84 @@ class Pipeline:
             if not saved.get('ok'):
                 return saved
             return {'ok': True, 'warnings': warnings, 'logs': logs, 'message': 'Gemini görselleri yenilendi.' if not warnings else 'Bazı sahnelerde animasyon yedeği kullanıldı.'}
+        except (OSError, ValueError) as exc:
+            return {'ok': False, 'message': str(exc)}
+        finally:
+            self.lock.release()
+
+    def free_preview_file(self) -> Path | None:
+        path = self.root / '.build' / 'free-preview.mp3'
+        return path if path.is_file() else None
+
+    def preview_free(self, data: dict | None = None) -> dict:
+        if not self.lock.acquire(blocking=False):
+            return {'ok': False, 'message': 'meşgul'}
+        try:
+            draft = copy.deepcopy(self._status.get('draft'))
+            if not isinstance(draft, dict) or not draft.get('scenes'):
+                return {'ok': False, 'message': 'Önce bir taslak hazırla.'}
+            voice = (data or {}).get('voice', edge_preview.DEFAULT_VOICE)
+            rate = (data or {}).get('rate', '+4%')
+            target = self.root / '.build' / 'free-preview.mp3'
+            res = edge_preview.synthesize(draft, target, voice=voice, rate=rate)
+            return {
+                'ok': True,
+                'url': f'/preview-free.mp3?t={int(time.time() * 1000)}',
+                'duration': res['duration'],
+                'word_count': res['word_count'],
+                'voice_label': res['voice_label'],
+                'credits_used': 0,
+                'message': f"Ücretsiz prova hazır ({res['duration']} sn · {res['word_count']} kelime · 0 kredi).",
+            }
+        except (OSError, ValueError, RuntimeError) as exc:
+            return {'ok': False, 'message': f'Ücretsiz prova hazırlanamadı: {exc}'}
+        finally:
+            self.lock.release()
+
+    def queue_save(self, data: dict | None = None) -> dict:
+        if not self.lock.acquire(blocking=False):
+            return {'ok': False, 'message': 'meşgul'}
+        try:
+            draft = copy.deepcopy(self._status.get('draft'))
+            if not isinstance(draft, dict) or not draft.get('scenes'):
+                return {'ok': False, 'message': 'Kuyruğa kaydetmek için açık bir taslak gerekli.'}
+            slot_id = (data or {}).get('id')
+            res = draft_queue.save_slot(self.root, draft, idea=self.last_idea, slot_id=slot_id)
+            return {**res, 'message': 'Taslak kuyruğa kaydedildi.'}
+        except (OSError, ValueError) as exc:
+            return {'ok': False, 'message': str(exc)}
+        finally:
+            self.lock.release()
+
+    def queue_load(self, slot_id: str) -> dict:
+        if not self.lock.acquire(blocking=False):
+            return {'ok': False, 'message': 'meşgul'}
+        try:
+            loaded = draft_queue.load_slot(self.root, slot_id)
+            draft_file = self.draft_dir / 'scenes.json'
+            if draft_file.exists():
+                try:
+                    draft_store.remember(draft_file, 'Kuyruk geçişi öncesi yedek')
+                except (OSError, ValueError):
+                    pass
+            saved = self._save_draft_locked(loaded['draft'])
+            if not saved.get('ok'):
+                return saved
+            if loaded.get('idea'):
+                self.last_idea = loaded['idea']
+                (self.draft_dir / 'idea.txt').write_text(loaded['idea'], encoding='utf-8')
+            return {'ok': True, 'title': loaded['title'], 'slots': draft_queue.list_slots(self.root), 'message': f"Taslak yüklendi: {loaded['title']}"}
+        except (OSError, ValueError) as exc:
+            return {'ok': False, 'message': str(exc)}
+        finally:
+            self.lock.release()
+
+    def queue_delete(self, slot_id: str) -> dict:
+        if not self.lock.acquire(blocking=False):
+            return {'ok': False, 'message': 'meşgul'}
+        try:
+            res = draft_queue.delete_slot(self.root, slot_id)
+            return {**res, 'message': 'Taslak kuyruktan silindi.'}
         except (OSError, ValueError) as exc:
             return {'ok': False, 'message': str(exc)}
         finally:

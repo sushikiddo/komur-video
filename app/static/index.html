@@ -166,6 +166,11 @@
 <div id="ideaResults" class="idea-grid" aria-label="Önerilen video fikirleri"></div>
 <details class="section favorites-panel"><summary>Sonra kullanmak için sakladıklarım</summary><div id="ideaFavorites" class="idea-grid"></div></details>
 </div>
+<details class="section queue-panel"><summary>Taslak kuyruğu (çoklu proje)</summary>
+<p class="sub">Birden fazla video taslağını saklayıp aralarında güvenle geçiş yapabilirsin. Geçiş öncesi açık taslak geçmişe yedeklenir.</p>
+<div class="row"><button id="btnQueueSave" type="button" class="ghost">Açık taslağı kuyruğa kaydet</button></div>
+<div id="queueList" class="idea-grid"></div>
+</details>
 <details class="advanced-panel section"><summary>Kanal ayarları, geçmiş ve yedekler</summary><div class="advanced-content">
 <details class="section"><summary>Başlangıç denetimi ve taşınabilir yedek</summary>
 <p class="sub">Denetim gerekli araçları ve kaynakları kontrol eder. Yedek; taslakları, rehberi, kayıtları ve ilgili medyayı taşır. API anahtarları ve Google oturumu dahil edilmez.</p>
@@ -269,7 +274,10 @@
 <div class="row">
 <button id="btnPreview">Seçili bölümü hazırla / dinle</button>
 <button id="btnNewTake" class="ghost">Yeni okuma üret · kredi kullanır</button>
+<button id="btnFreePreview" type="button" class="ghost">Ücretsiz taslak sesi dinle (Edge TTS · 0 kredi)</button>
 </div>
+<div id="freePreviewMsg" class="sub" role="status" aria-live="polite"></div>
+<audio id="freePreviewAudio" class="hidden" controls aria-label="Ücretsiz taslak ses provası"></audio>
 <div id="previewMsg" class="msg" role="status">
 </div>
 <audio id="previewAudio" class="hidden" controls aria-label="Ses önizlemesi">
