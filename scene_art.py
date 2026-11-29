@@ -9,10 +9,19 @@ PATH = re.compile(r'[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\s-]+')
 
 
 def number(value, low, high):
-    return type(value) in (int, float) and math.isfinite(value) and low <= value <= high
+    return type(value) in (int, float) and low <= value <= high and math.isfinite(value)
 
 
-def validate(art):
+def validate_focus(focus):
+    """A bounded framing instruction, never generated CSS or a pixel treatment."""
+    if (not isinstance(focus,dict) or set(focus)!={'x','y','scale'} or
+            not number(focus.get('x'),0,100) or not number(focus.get('y'),0,100) or
+            not number(focus.get('scale'),1,1.35)):
+        return ['Görsel odağı x/y (0–100) ve scale (1–1.35) içermeli.']
+    return []
+
+
+def validate(art, word_count=None):
     if not isinstance(art, dict) or set(art)-{'background', 'layers'}:
         return ['Canlandırma background ve layers içeren nesne olmalı.']
     errors=[]
@@ -22,7 +31,7 @@ def validate(art):
     if not isinstance(layers,list) or not 1 <= len(layers) <= 12:
         return errors+['Canlandırma 1–12 nesne katmanı içermeli.']
     for layer in layers:
-        if not isinstance(layer,dict) or set(layer)-{'name','paths','move','appear','origin'}:
+        if not isinstance(layer,dict) or set(layer)-{'name','paths','move','appear','origin','at_word'}:
             errors.append('Canlandırma katmanı geçersiz.');continue
         if not isinstance(layer.get('name'),str) or not 1 <= len(layer['name']) <= 100:
             errors.append('Nesnenin kısa bir adı olmalı.')
@@ -48,6 +57,10 @@ def validate(art):
             for key,low,high in [('x',-940,940),('y',-600,600),('rotate',-360,360),('scale',.1,3)]:
                 if key in move and not number(move[key],low,high):errors.append('Nesne hareketi sınır dışında.')
         if not number(layer.get('appear',0),0,.8):errors.append('Nesne giriş zamanı 0–0.8 olmalı.')
+        anchor=layer.get('at_word')
+        if 'at_word' in layer and (type(anchor) is not int or anchor<1 or
+                (word_count is not None and anchor>word_count)):
+            errors.append('Nesne at_word değeri konuşma içindeki pozitif kelime numarası olmalı.')
         origin=layer.get('origin',[470,300])
         if not isinstance(origin,list) or len(origin)!=2 or not number(origin[0],0,940) or not number(origin[1],0,600):
             errors.append('Dönüş merkezi çizim alanında iki koordinat olmalı.')
@@ -55,14 +68,23 @@ def validate(art):
     return errors
 
 
-def validate_plan(plan):
-    if not isinstance(plan,dict) or set(plan)-{'mode','prompt','animation'}:
+def validate_plan(plan, word_count=None):
+    if not isinstance(plan,dict) or set(plan)-{'mode','prompt','animation','focus','at_word','reveal_word'}:
         return ['Görsel planı mode, prompt ve animation içermeli.']
     errors=[]
     if plan.get('mode') not in ('realistic','animation'):errors.append('Görsel planı realistic veya animation olmalı.')
     if not isinstance(plan.get('prompt'),str) or not 10 <= len(plan['prompt'].strip()) <= 1600:
         errors.append('Görsel planı 10–1600 karakterlik somut olay tarifi içermeli.')
-    return errors+validate(plan.get('animation'))
+    if 'focus' in plan:errors+=validate_focus(plan['focus'])
+    for name in ('at_word','reveal_word'):
+        anchor=plan.get(name)
+        if name in plan and (type(anchor) is not int or anchor<1 or
+                (word_count is not None and anchor>word_count)):
+            errors.append(f'Görsel planı {name} konuşma içindeki pozitif kelime numarası olmalı.')
+    if (type(plan.get('at_word',1)) is int and type(plan.get('reveal_word')) is int and
+            plan.get('at_word',1)>plan['reveal_word']):
+        errors.append('Görsel planında cevap görselden önce açılamaz.')
+    return errors+validate(plan.get('animation'),word_count)
 
 
 def markup(art):
@@ -75,18 +97,24 @@ def markup(art):
     return '<svg class="support-media story-art" viewBox="0 0 940 600" aria-hidden="true">'+f'<path d="M0 0H940V600H0Z" fill="{art["background"]}"/>'+''.join(layers)+'</svg>'
 
 
-def animation(art,selector,start,end):
+def animation(art,selector,start,end,word_times=()):
     lines=[]
     for i,layer in enumerate(art['layers']):
         target=json.dumps(selector+f' .art-layer-{i}')
-        at=start+(end-start)*layer.get('appear',0)
-        duration=max(.05,end-at-.08)
+        anchor=layer.get('at_word')
+        spoken=type(anchor) is int and 1<=anchor<=len(word_times)
+        at=word_times[anchor-1][1] if spoken else start+(end-start)*layer.get('appear',0)
+        at=max(start,min(at,end-.05))
+        available=max(.01,end-at-.02)
+        # A narrated action makes one clear move, then holds its readable result.
+        # Old proportional plans retain their original continuous motion.
+        duration=min(1.2,available*.7) if spoken else max(.01,end-at-.08)
         move=layer.get('move',{})
         initial={'x':0,'y':0,'rotation':0,'scale':1,'svgOrigin':' '.join(map(str,layer.get('origin',[470,300])))}
         final={('rotation' if k=='rotate' else k):v for k,v in move.items()}
         final.update(duration=round(duration,4),ease='power1.inOut',immediateRender=False)
-        lines.append(f'tl.fromTo({target},{json.dumps(initial)},{json.dumps(final)},{at:.4f});')
-        if layer.get('appear',0):
+        if move:lines.append(f'tl.fromTo({target},{json.dumps(initial)},{json.dumps(final)},{at:.4f});')
+        if layer.get('appear',0) or spoken:
             lines.append(f'tl.set({target},{{opacity:0}},{start:.4f});')
-            lines.append(f'tl.to({target},{{opacity:1,duration:0.18,immediateRender:false}},{at:.4f});')
+            lines.append(f'tl.to({target},{{opacity:1,duration:{min(.18,available):.4f},immediateRender:false}},{at:.4f});')
     return '\n'.join(lines)

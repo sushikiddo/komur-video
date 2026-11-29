@@ -1,5 +1,13 @@
 # HyperFrames Composition Project
 
+## Project continuity
+
+Before changing the generation pipeline, narration or Kömür's acting, read
+`docs/proje-hafizasi.md` and the relevant guide linked there. Keep that durable
+project note current after verified changes; never put secrets or voice approval
+claims in memory. `app/prompts/story-guide.md` is the guidance automatically used
+by every Gemini writer, auditor and repair request.
+
 This folder is a [HyperFrames](https://hyperframes.heygen.com) video: HTML, CSS and seekable
 animations (GSAP by default) that the `hyperframes` CLI previews in the browser and renders to
 MP4.

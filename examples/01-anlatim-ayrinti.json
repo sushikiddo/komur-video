@@ -1,0 +1,96 @@
+{
+  "title": "Arının taşıdığı sarı yük",
+  "slug": "01-anlatim-ayrinti",
+  "world": "gece",
+  "gap": 0.16,
+  "cover_at": 7,
+  "story": {
+    "series": "bir-soru",
+    "takeaway": "Arının bacağındaki sarı yük polendir.",
+    "promise": "Sarı yükün ne olduğunu açıklamak.",
+    "payoff_scene": "ayrinti"
+  },
+  "scenes": [
+    {
+      "id": "soru",
+      "text": "Arının bacağındaki sarı şey ne?",
+      "say": "Arının bacağındaki sarı şey ne?",
+      "head": [
+        "SARI YÜK",
+        "NEDİR?"
+      ],
+      "beat": "hook",
+      "blocking": "sor",
+      "visual": "none",
+      "support": {
+        "presentation": "scene",
+        "alt": "Makro çekimde büyük sarı bir ayçiçeğinin taç yaprakları ve ortasındaki kahverengi tohum merkezine konmak üzere kanat çırpan tüylü bir bal arısı, sinematik doğal ışık ve sığ alan derinliği.",
+        "generation_key": "2b8413270595d3897405c59dfdbd2354119c68a176b97e62a331f7bcef67d39a",
+        "kind": "image",
+        "src": "assets/support/7eb2e4809a6e4c5c826f8074dd3936a2.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel.",
+        "at_word": 1
+      },
+      "tone": "merakli"
+    },
+    {
+      "id": "ayrinti",
+      "text": "Bacağına bak. O sarı yük, çiçekten topladığı polen.",
+      "say": "Bacağına bak. O sarı yük, çiçekten topladığı polen.",
+      "head": [
+        "BACAĞINDAKİ",
+        "POLEN"
+      ],
+      "beat": "reveal",
+      "blocking": "goster",
+      "visual": "none",
+      "support": {
+        "presentation": "scene",
+        "alt": "Makro çekimde büyük sarı bir ayçiçeğinin taç yaprakları ve ortasındaki kahverengi tohum merkezine konmak üzere kanat çırpan tüylü bir bal arısı, sinematik doğal ışık ve sığ alan derinliği.",
+        "generation_key": "2b8413270595d3897405c59dfdbd2354119c68a176b97e62a331f7bcef67d39a",
+        "kind": "image",
+        "src": "assets/support/7eb2e4809a6e4c5c826f8074dd3936a2.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel.",
+        "at_word": 1,
+        "focus": {
+          "x": 33,
+          "y": 48,
+          "scale": 1.28
+        },
+        "reveal_word": 4
+      },
+      "tone": "merakli"
+    },
+    {
+      "id": "cevap",
+      "text": "Nektar içeride taşınır. Dışarıda gördüğümüz ise polen yükü.",
+      "say": "Nektar içeride taşınır. Dışarıda gördüğümüz ise polen yükü.",
+      "head": [
+        "NEKTAR AYRI",
+        "POLEN AYRI"
+      ],
+      "beat": "callback",
+      "blocking": "anlat",
+      "visual": "none",
+      "support": {
+        "presentation": "scene",
+        "alt": "Makro çekimde büyük sarı bir ayçiçeğinin taç yaprakları ve ortasındaki kahverengi tohum merkezine konmak üzere kanat çırpan tüylü bir bal arısı, sinematik doğal ışık ve sığ alan derinliği.",
+        "generation_key": "2b8413270595d3897405c59dfdbd2354119c68a176b97e62a331f7bcef67d39a",
+        "kind": "image",
+        "src": "assets/support/7eb2e4809a6e4c5c826f8074dd3936a2.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel.",
+        "at_word": 1
+      },
+      "tone": "merakli"
+    }
+  ],
+  "bg": false,
+  "music": false,
+  "sfx": false
+}

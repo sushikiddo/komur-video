@@ -1,0 +1,108 @@
+{
+  "title": "Kömür oyunculuk provası: karanlık masa",
+  "slug": "komur-oyunculuk-karanlik-masa",
+  "world": "gece",
+  "gap": 0.12,
+  "music": false,
+  "bg": false,
+  "sfx": false,
+  "story": {
+    "series": "bir-soru",
+    "takeaway": "Karanlık masanın çözümü lambanın düğmesidir.",
+    "promise": "Kömür karanlık masayı nasıl aydınlatacak?",
+    "payoff_scene": "karar"
+  },
+  "post": {
+    "description": "Oyunculuk ve nesne etkileşimi için kurgusal canlandırma; gerçek bir olay kaydı değildir."
+  },
+  "scenes": [
+    {
+      "id": "engel",
+      "beat": "hook",
+      "head": [
+        "KARANLIK",
+        "MASA"
+      ],
+      "visual": "none",
+      "text": "Karanlık masada çalışamıyor. Önce lambanın düğmesini arıyor.",
+      "say": "Karanlık masada çalışamıyor. Önce lambanın düğmesini arıyor.",
+      "tone": "merakli",
+      "stage": {
+        "set": "workshop",
+        "prop": "lamp",
+        "action": "inspect",
+        "emotion": "curious",
+        "shot": "medium",
+        "object_id": "masa-lambasi",
+        "at_word": 4,
+        "reveal_word": 7
+      }
+    },
+    {
+      "id": "karar",
+      "beat": "proof",
+      "head": [
+        "KÜÇÜK",
+        "BİR HAMLE"
+      ],
+      "visual": "none",
+      "text": "Aradığı düğmeye basıyor. Masa bir anda aydınlanıyor.",
+      "say": "Aradığı düğmeye basıyor. Masa bir anda aydınlanıyor.",
+      "tone": "sakin",
+      "stage": {
+        "set": "workshop",
+        "prop": "lamp",
+        "action": "try",
+        "emotion": "thinking",
+        "shot": "medium",
+        "object_id": "masa-lambasi",
+        "at_word": 3,
+        "reveal_word": 7
+      }
+    },
+    {
+      "id": "sonuc",
+      "beat": "reveal",
+      "head": [
+        "IŞIK",
+        "YANDI"
+      ],
+      "visual": "none",
+      "text": "Artık elini çekip ışığın masaya vurmasını izliyor.",
+      "say": "Artık elini çekip ışığın masaya vurmasını izliyor.",
+      "tone": "ciddi",
+      "stage": {
+        "set": "workshop",
+        "prop": "lamp",
+        "action": "react",
+        "emotion": "serious",
+        "shot": "medium",
+        "object_id": "masa-lambasi",
+        "at_word": 3,
+        "reveal_word": 6
+      }
+    },
+    {
+      "id": "donus",
+      "beat": "callback",
+      "head": [
+        "ENGELİN",
+        "ÇÖZÜMÜ"
+      ],
+      "visual": "none",
+      "text": "Engel sandığı karanlık, tek bir düğmeyle çözülüyor.",
+      "say": "Engel sandığı karanlık, tek bir düğmeyle çözülüyor.",
+      "tone": "sakin",
+      "stage": {
+        "set": "workshop",
+        "prop": "lamp",
+        "action": "resolve",
+        "emotion": "pleased",
+        "shot": "medium",
+        "object_id": "masa-lambasi",
+        "at_word": 3,
+        "reveal_word": 7
+      }
+    }
+  ]
+}

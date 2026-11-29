@@ -3,7 +3,7 @@
     "topic": "Somut olay ve karşılanan vaat",
     "bad": "Yapay zekâ dünyayı değiştiriyor! Sonuna kadar izle, çok şaşıracaksın.",
     "why": "Konu, mekanizma ve cevaplanacak soru belirsiz; izleyiciye sebepsiz vaat veriyor.",
-    "good": "Dosya açık ama cevap başka bir fonksiyonu anlatıyor. Peki açık olması, dosyanın bağlamda olduğu anlamına gelir mi? Bu açıklayıcı modelde dosya pencerenin içinde, bağlam sınırının dışında. İlgili dosyayı bağlama ekleyince sorunun hangi parçayı kastettiği netleşir. Açık dosya ile verilen bağlam aynı şey değil."
+    "good": "Dosya açık ama cevap başka bir fonksiyonu anlatıyor. Açık olması yetmiyor mu? Penceredeki dosya, soruya verilen bağlamın dışında kalmış. İlgili dosyayı ekleyince hangi fonksiyonu sorduğumuz netleşiyor. Dosyayı açmakla soruya eklemek aynı işlem değil. Görsel aynı dosyayı önce sınır dışında, ardından içeride somut eylemle gösterir; kaynak ve canlandırma bilgisi açıklamadadır."
   },
   {
     "topic": "Üç dürüst açılış alternatifi",
@@ -12,16 +12,16 @@
     "good": "Olay: 'Komut çalıştı, ama yanlış klasörde.' Soru: 'Terminal şu an hangi klasörde?' Tahmin: 'Aynı komut, iki klasör. Sonuç aynı mı?' Üçü aynı ana fikre açılır: çalıştırmadan önce çalışma dizinini kontrol et. Yalnız seçili açılış konuşulur."
   },
   {
-    "topic": "Sahte deney yerine etiketli mekanizma",
+    "topic": "Sahte deney yerine gözlenebilir eylem",
     "bad": "Ben dün denedim, 3 saatlik işi 3 dakikada bitirdim. Ekranda %90 tasarruf yazsın.",
     "why": "Deney kaydı ve ölçüm verilmedi; kişisel hikâye, süre ve grafik uyduruyor.",
-    "good": "Gerçek bir süre ölçümümüz yok. Akışı bir modelle gösterelim: istek, değişiklik, kontrol. Buradaki soru hız rekoru değil; kontrol adımının atlanıp atlanmadığı. Diyagram başlığı 'Açıklayıcı model', etiketler 'İSTEK', 'DEĞİŞİKLİK', 'KONTROL' olsun."
+    "good": "Konuşma: 'Komut çalıştı. Ama yanlış klasörde bir dosya oluşturdu. Konumu değiştirip yeniden çalıştırınca dosya doğru yere gidiyor.' Aynı dosyanın yanlış ve doğru konumu animasyonda görülür. Bu, kaydı olmayan bir hız rekoruna dönüştürülmez; süre/yüzde eklenmez. Canlandırma bilgisi paylaşım açıklamasında tutulur."
   },
   {
     "topic": "Kelimede açılan görsel cevap",
     "bad": "Arka plana belirsiz bir kod fotoğrafı koy. Cevabı sahnenin başında göster, sonra ne olduğunu sor.",
     "why": "Görsel ilişkiyi açıklamıyor ve sorunun cevabını tahmin anından önce veriyor.",
-    "good": "Konuşma: 'Dosya açık, ama bağlamın dışında.' support: diagram, model: boundary, title: 'Açıklayıcı model', labels: ['DOSYA', 'BAĞLAM DIŞI'], alt: 'Dosya bağlam sınırının dışında kalıyor.', at_word: 1, reveal_word: 5. 'Dışında' kelimesinde dışarıda kalan dosya belirginleşsin."
+    "good": "Konuşma: 'Dosya açık, ama bağlamın dışında.' Açık pencere ve dosyayı göster; 'dışında' kelimesinde dosyanın sınırın dışında kaldığı görünür olsun. support.at_word: 1, reveal_word: 5. Mekanizma gerekliyse boundary kullanılabilir; görünür başlık 'DOSYA NEREDE?', etiketler ['DOSYA', 'BAĞLAM DIŞI']. Konuyu etikete indirgeme, dosyanın konumunu göster."
   },
   {
     "topic": "Anlamlı hareket ve karakter mizahı",
@@ -33,13 +33,13 @@
     "topic": "Kaynak ve sessiz anlaşılabilirlik",
     "bad": "Uygulamaya benzeyen bir ekran çiz, gerçek test sonucu diye göster. Kaynağa Resmi belge yaz.",
     "why": "Kaynak belirsiz ve sahte ekran kanıt olarak sunuluyor.",
-    "good": "Uygun gerçek yerel kayıt varsa assets altındaki var olan dosyayı kullan ve bilinen kaynağı credit alanında belirt. Kayıt yoksa title: 'Açıklayıcı model' olan flow diyagramı kur. Başlık 'YANLIŞ KLASÖR', etiketler 'KONUMU KONTROL ET' ve 'SONRA ÇALIŞTIR' ile ses kapalıyken de ana düşünce anlaşılsın."
+    "good": "Uygun gerçek yerel kayıt varsa assets altındaki var olan dosyayı kullan, bilinen kaynağı credit alanında belirt. Kayıt yoksa visual_plan ile aynı dosyanın yanlış klasöre gidip düzeltilmesini göster. Başlık 'YANLIŞ KLASÖR', etiket 'KONUMU KONTROL ET' ile ses kapalıyken de eylem anlaşılır. Canlandırma olduğu açıklamada belirtilir; uydurma resmi kaynak veya teknik üretim etiketi eklenmez."
   },
   {
     "topic": "Tek olay, sahnelenen eylem ve sıcak callback",
     "bad": "Sahne 1: roket ikonu. Sahne 2: telefon ikonu. Sahne 3: başarı grafiği. Kömür her sahnede zıplasın, bir kez de gülsün.",
     "why": "Birbiriyle ilişkisi olmayan nesneler olay oluşturmuyor. Hareket ve duygu kota olarak ekleniyor; başarı grafiği veri olmadan kanıt gibi görünüyor.",
-    "good": "Konuşma: 'Dosya açık. Ama cevap onu görmüyor. Bir bakalım: bu pencere açık dosyayı, bu sınır verilen bağlamı gösteriyor. Dosya sınırın dışında kalmış. Kapıyı tırmalamak yetmiyor; dosyayı bağlama eklemek gerekiyor. Şimdi aynı dosya içeride. Mesele dosyayı açmak değil, doğru yere vermek.' Bu açıklayıcı örnekte dosya aynı nesne olarak sürer. İlk önemli beat: stage {set:'desk',prop:'file',action:'inspect',emotion:'curious',shot:'medium',caption:'Açıklayıcı model'}. Deneme: aynı desk/file, action:'try', emotion:'thinking', shot:'close'. Cevap: aynı desk/file, action:'resolve', emotion:'pleased', shot:'medium'. Sınır mekanizması gerektiğinde etiketli support boundary diyagramıyla anlatılır; aynı sahneye ayrıca bg dosya ikonu eklenmez. Kapanış dosyanın baştaki yerini yeni anlamıyla hatırlatır. Gerçek bir ürün testi yapıldığı iddia edilmez."
+    "good": "Konuşma: 'Dosya açık. Ama cevap onu görmüyor. Açık olması yetmiyor mu? Bu dosya soruya eklenmemiş. Aynı dosyayı ekleyince hangi bölümü kastettiğimiz belli oluyor. Dosya zaten açıktı; eksik olan bağlantıydı.' Tek dosya aynı nesne olarak sürer. Kömür önce inceler, sonra hamleyi gösterir, sonuçta sakinleşir. Görsel dosyanın konumunu ve değişimini gösterir. Canlandırmanın kaynak bilgisi açıklamadadır. Kapanış baştaki açık dosyayı yeni anlamıyla tamamlar; gerçek ürün testi yapılmış gibi konuşulmaz."
   },
   {
     "topic": "Konuşma ritmi ve anlamlı duraklama",
@@ -58,5 +58,35 @@
     "bad": "Bu açılış kesin viral olur. Takip et, beğen, kaydet ve yorumlara EVET yaz.",
     "why": "Verisiz başarı iddiası var ve kapanış anlatılan soruyu cevaplamıyor.",
     "good": "Aynı komutun başka klasörde farklı davranmasının nedeni artık görünür: çalışma dizini. Açılışa dönüş: 'Komut doğruydu; adres yanlıştı.' Gerçek ölçüm yoksa kancaların kazananı söylenmez. İstenirse tek konu sorusu: 'Sen komuttan önce konuma bakıyor musun?'"
+  },
+  {
+    "topic": "Karar, engel ve nedensel anlatım",
+    "bad": "Kişi yürüyordu. Sonra bir sorun oldu. Sonra karar verdi. Sonra her şey değişti.",
+    "why": "Kimin ne istediği, neyi seçtiği ve sonucun neden doğduğu görünmüyor.",
+    "good": "Bir arşiv kaydı kameranın çantaya yerleştirildiğini belgeliyorsa bu gözlenebilir eylemi ve belgelenmiş sonucunu anlat. Kayda geçmeyen 'korkudan titredi', 'içinden ailesini düşündü' veya son söz ekleme. Aynı kamera ve çanta sonraki sahneye taşınsın; sonraki bilgi bu eylemin neyi koruduğunu açıklasın. Kaynaktaki boşluğu dramatik kurgu ile doldurma."
+  },
+  {
+    "topic": "İzleyicinin itirazı ve Kömürün bakışı",
+    "bad": "Buna inanamayacaksın. Tam da bu noktada asıl ilginç olan şey yaşandı. Sonunu bekle.",
+    "why": "Somut soru yerine hazır merak kalıpları var; cevap sebepsiz erteleniyor.",
+    "good": "Konuşma: 'Lamba yanmıyor. Ampul mü bozuk? Kabloya bak: uçlardan biri boşta. Bağlantı tamamlanınca ışık yanıyor. Sorun ampulde değil, açık devredeymiş.' Kömür boşta kalan ucu fark eder, izleyicinin ilk tahminini aynı gözlemle sınar. Bu bir canlandırmaysa gerçek deney yapıldı demez."
+  },
+  {
+    "topic": "Doğal Türkçe ve anlamın ses yönü",
+    "bad": "Söz konusu bağlantının gerçekleştirilmesiyle aydınlatmanın sağlanması mümkün olmaktadır. [excited] Müthiş! [gasps] İnanılmaz!",
+    "why": "Resmî adlaştırmalar gündelik konuşmayı ağırlaştırıyor; rastgele tepki sesin anlamını dağıtıyor.",
+    "good": "Konuşma: 'Bir uç boşta kalmış. O yüzden ışık yanmıyor. Bağlayınca devre tamamlanıyor.' Önce gözlem, ardından sebep ve sonuç gelir. emphasis yalnız kritik 'boşta' kelimesine, pause_after anlamlı cümle sonuna bağlanabilir. Bu alanların sese yeni perde/vurgu veya sessizlik eklediği iddia edilmez. Sonuçta sakin tone seçilebilir; yeni ses üretilmeden doğal okuma onayı verilmez."
+  },
+  {
+    "topic": "Duygusal ölçü ve biten hikâye",
+    "bad": "Acı bir olay yaşandı! Vay be, inanılmaz bir son! Takip et, beğen, kaydet!",
+    "why": "Acı, heyecan ve CTA için malzemeye dönüşüyor; açılış sorusunun cevabı eksik.",
+    "good": "Gerçek bir kayıp hikâyesinde belgelenmiş eylem ve sonucu sade anlat. Ses yönü ciddi/sakin kalır; zorunlu şaka, sevinç veya fısıltı eklenmez. Açılış 'Bu film nasıl kurtuldu?' ise son cümle kaynağın doğruladığı koruma eylemini tamamlasın; kayıt yoksa sonuç uydurulmasın. Genel takip çağrısı şart değildir."
+  },
+  {
+    "topic": "Görsel ayrıntının kelimede açılması",
+    "bad": "Her fotoğrafa aynı zoomu yap; anlatım ne olursa olsun tüm nesneler sahnenin başında gelsin.",
+    "why": "Hareket bilgi açmıyor; anlatılan eylem ile görünen sonuç ayrılıyor.",
+    "good": "Aynı fotoğraftaki kritik film makarası için visual_plan.focus {x:64,y:55,scale:1.2} seçilebilir; support.reveal_word ayrıntının söylendiği kelimedir. Görsel o anda ayrıntıya yaklaşır ve tutar. 'Filmi çantaya koydu' canlandırmasında film katmanının at_word değeri ilgili eylem kelimesine bağlanır. Metin değişince bu numara yeniden hesaplanır; tüm sahnelere zoom zorunlu değildir."
   }
 ]

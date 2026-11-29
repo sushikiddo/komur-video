@@ -509,6 +509,7 @@ KOMUR_SVG = """
     <ellipse cx="268" cy="602" rx="43" ry="23" fill="#fffaf0"/>
     <path d="M271 606 V617 M288 605 V614" stroke="#d8d4ca" stroke-width="3" stroke-linecap="round"/>
   </g>
+  <g id="komur-upper">
   <g id="arm-left">
     <path d="M105 360 Q63 390 55 448" fill="none" stroke="#171a23" stroke-width="43" stroke-linecap="round"/>
     <ellipse cx="54" cy="456" rx="25" ry="29" fill="#fffaf0"/>
@@ -521,6 +522,7 @@ KOMUR_SVG = """
   </g>
   <ellipse cx="200" cy="430" rx="125" ry="120" fill="#12141b"/>
   <path d="M120 330 Q200 300 280 330 L265 430 L135 430 Z" fill="#fffaf0"/>
+  <g id="komur-head">
   <g id="ears">
     <polygon points="78,190 62,28 182,118" fill="#171a23"/>
     <polygon points="98,165 88,72 160,122" fill="#2b303c"/>
@@ -557,6 +559,8 @@ KOMUR_SVG = """
     <line x1="152" y1="306" x2="48" y2="338"/>
     <line x1="250" y1="282" x2="360" y2="262"/><line x1="250" y1="294" x2="366" y2="300"/>
     <line x1="248" y1="306" x2="352" y2="338"/>
+  </g>
+  </g>
   </g>
 </svg>"""
 
@@ -845,7 +849,8 @@ def komur_js(cfg, total, subs):
             dx = 0  # surprise faces the viewer, with a small anticipatory head take
         tilt = {"fisilti": -1.2, "gizemli": -.8, "merakli": 1.2, "saskin": -2.2,
                 "heyecanli": 1.8, "gulerek": 1.3, "alayci": -1.4}.get(tone, 0)
-        js.append(f'tl.to("#komur", {{rotate: {tilt}, transformOrigin: "50% 100%", duration: 0.35}}, {s["start"]:.3f});')
+        if not s.get('blocking'):
+            js.append(f'tl.to("#komur", {{rotate: {tilt}, transformOrigin: "50% 100%", duration: 0.35}}, {s["start"]:.3f});')
         if not s.get('blocking'):
             js.append(f'tl.to("#pupils", {{x: {dx}, duration: 0.25}}, {s["start"]:.2f});')
         if s.get('blocking'):
@@ -867,8 +872,9 @@ def komur_js(cfg, total, subs):
             scale = 1.55 if s["visual"] == "none" else 1
             js.append(f'tl.to("#komur", {{scale: {scale}, transformOrigin: "50% 100%", duration: 0.45, '
                       f'ease: "back.out(1.6)"}}, {s["start"]:.2f});')
-        js.append(f'tl.to("#ears", {{rotate: {dx / 4}, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}}, {s["start"]:.2f});')
-        for index in s.get("emphasis", []):
+        if not s.get('blocking'):
+            js.append(f'tl.to("#ears", {{rotate: {dx / 4}, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}}, {s["start"]:.2f});')
+        for index in ([] if s.get('blocking') else s.get("emphasis", [])):
             if index <= len(s.get("wt", [])):
                 at = s["wt"][index-1][1]
                 js.append(f'tl.to("#komur", {{rotate: {rng.choice((-1.4, 1.4))}, transformOrigin: "50% 100%", duration: 0.14, yoyo: true, repeat: 1}}, {at:.3f});')
@@ -878,7 +884,12 @@ def komur_js(cfg, total, subs):
 def komur_svg(world):
     if not world.accessory:
         return KOMUR_SVG
-    return KOMUR_SVG.replace("</svg>", f'<g id="acc">{world.accessory}</g></svg>')
+    # Hats/glasses follow the face; the poster world's bow tie follows the torso.
+    accessory=f'<g id="acc">{world.accessory}</g>'
+    closing="  </g>\n  </g>\n</svg>"
+    attached=("  </g>\n"+accessory+"\n  </g>\n</svg>" if world.id=='poster'
+              else accessory+"\n"+closing)
+    return KOMUR_SVG.replace(closing,attached)
 
 
 # Düzen kuralları dünya CSS'inden sonra gelir ve daha özeldir (#root .scene.lay-*): dünyanın

@@ -118,7 +118,7 @@ def diff_scenes(old: dict, new: dict) -> list[dict]:
     new_scenes = {s["id"]: s for s in new_scenes_list if isinstance(s, dict) and "id" in s}
 
     compare_fields = ("head", "text", "ask", "note", "file", "title", "items", "tone",
-                      "beat", "support", "blocking", "stage", "emphasis", "pause_after")
+                      "beat", "support", "visual_plan", "blocking", "stage", "emphasis", "pause_after")
 
     for s_id, s_old in old_scenes.items():
         if s_id not in new_scenes:

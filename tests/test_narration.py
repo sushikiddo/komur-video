@@ -44,3 +44,39 @@ def test_repeated_opening_and_closing_against_previous_scripts():
     cfg = {"scenes": [{"text": "Bir rokete bindin. Dümdüz uçuyorsun."}, {"text": "Kömür'ü takip et."}]}
     assert any("açılış" in w for w in narration.editorial_warnings(cfg, [cfg]))
     assert any("kapanış" in w for w in narration.editorial_warnings(cfg, [cfg]))
+
+
+def test_editorial_pass_flags_observable_bait_formality_and_invented_inner_speech():
+    from copy import deepcopy
+    cfg = {"scenes": [{"id": "hook", "text": "Sonuna kadar izle. Söz konusu bağlantı sağlanmaktadır."},
+                      {"id": "choice", "text": "İçinden son kez bakayım dedi."},
+                      {"id": "end", "text": "Takip et, beğen ve kaydet."}]}
+    before = deepcopy(cfg)
+    warnings = narration.editorial_warnings(cfg)
+    assert any("Cevabı bekletme" in w for w in warnings)
+    assert any("Resmî anlatım" in w for w in warnings)
+    assert any("iç düşüncesi" in w for w in warnings)
+    assert any("yalnız paylaşım çağrısı" in w for w in warnings)
+    assert cfg == before  # Advisory: never rewrite speech or invalidate a paid take.
+    assert narration.validate(cfg) == []
+
+
+def test_delivery_advice_does_not_turn_optional_tones_or_emphasis_into_quotas():
+    cfg = {"scenes": [{"id": "a", "text": "[curious] Bir uç boşta. [gasps] Işık yanmıyor.", "emphasis": [1, 2, 3]}]}
+    warnings = narration.editorial_warnings(cfg)
+    assert any("Birden fazla ses etiketi" in w for w in warnings)
+    assert any("İkiden fazla vurgu" in w for w in warnings)
+    assert narration.editorial_warnings({"scenes": [{"text": "Bir uç boşta. Bu yüzden ışık yanmıyor."}]}) == []
+
+
+def test_completed_story_with_optional_specific_cta_is_not_cta_only_ending():
+    cfg = {"scenes": [{"text": "Lamba neden yanmıyor?"},
+                      {"text": "Bağlantı açık kalmış. Devreyi tamamlayınca ışık yanıyor. İstersen kaydet."}]}
+    assert not any("yalnız paylaşım çağrısı" in w for w in narration.editorial_warnings(cfg))
+    cfg['scenes'][-1]['text'] = 'Komut doğruydu, adres yanlıştı; istersen kaydet.'
+    assert not any("yalnız paylaşım çağrısı" in w for w in narration.editorial_warnings(cfg))
+
+
+def test_source_warning_is_specific_and_does_not_claim_fact_verification():
+    cfg = {"scenes": [{"text": "Kamerayı çantaya koydu. Bir süre sonra çanta bulundu."}]}
+    assert not any("iç düşüncesi" in w for w in narration.editorial_warnings(cfg))

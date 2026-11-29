@@ -2,9 +2,11 @@ app/draft/scenes.json kural denetiminden şu hatalarla geçemedi: {errors}. Yaln
 
 Doğal anlatım: eksik tone/etiket hata değildir. Asgari ton, tepki, hareket kotası uygulama. Uydurma kişisel deneyim ekleme. emphasis ve pause_after varsa metin değişince 1 tabanlı kelime numaralarını güncelle; pronunciations alanını koru.
 
-Hikâye/sahne hataları story, hooks, hook_index, beat, support veya blocking ile ilgiliyse yalnız hatalı alanları aşağıdaki sözleşmeyle onar. Yerel medya bulunamıyorsa kanıt uydurma; açıkça etiketli açıklayıcı diyagram kullan. Metin değişince support.at_word/reveal_word bağlantılarını yeniden hesapla; seçili açılışın hooks metni/head'i ile ilk sahneyi eşitle ve konuşma değiştiyse voice_take'i kaldır. Sağlam görselleri, diğer sahneleri ve eski alanları koru. Bu rehber sağlam metni baştan yazma talimatı değildir.
+Hikâye/sahne hataları story, hooks, hook_index, beat, support veya blocking ile ilgiliyse yalnız hatalı alanları aşağıdaki sözleşmeyle onar. Yerel medya bulunamıyorsa kanıt uydurma; visual_plan ile konuya özel gerçekçi görsel ve somut eylem animasyonu hazırla. Kaynak/canlandırma bilgisini metadata ve paylaşım açıklamasında tut; teknik üretim etiketini ekrana veya konuşmaya yazma. Metin değişince support.at_word/reveal_word bağlantılarını yeniden hesapla; seçili açılışın hooks metni/head'i ile ilk sahneyi eşitle ve konuşma değiştiyse voice_take'i kaldır. Sağlam görselleri, diğer sahneleri ve eski alanları koru. Bu rehber sağlam metni baştan yazma talimatı değildir.
 {storyguide}
 
 {brandguide}
 
 Görsel tercihi: olayı somut animasyon, gerçek veya gerçekçi görüntüyle göster. "Açıklayıcı model"/"Görsel örnek" metinlerini konuşma ve ekranda kullanma. Gerçek kayıt ve canlandırma ayrımını kaynak metadata ve post.description içinde doğru belirt. Nokta-ok şemasını otomatik fallback yapma.
+
+Onarılan konuşmada rehberin doğal Türkçe ve karar/sonuç bağını koru. Değişen kelimelere bağlı visual_plan.animation.layers[].at_word değerlerini de güncelle. Sağlam metni ve seçili ses kaydını sebepsiz değiştirme; konuşma değişirse voice_take seçimini kaldır.

@@ -70,3 +70,21 @@ def test_review_counts_filler_repetition_inside_one_scene():
     import editorial
     result = editorial.review({'scenes': [{'id': 'a', 'text': 'İşte dosya. İşte cevap.'}]})
     assert next(c for c in result['checks'] if c['id'] == 'repetition')['state'] == 'warn'
+
+
+def test_resolved_topic_animation_counts_as_visible_action_without_mutating_draft():
+    import editorial
+    draft = {'scenes': [{'id': 'result', 'beat': 'reveal', 'text': 'Kül kraterden yükselir.',
+                        'support': {'kind': 'animation', 'alt': 'Kraterden yükselen kül.'}}]}
+    before = deepcopy(draft)
+    checks = {c['id']: c['state'] for c in editorial.review(draft)['checks']}
+    assert checks['visible_action'] == 'pass'
+    assert draft == before
+
+
+def test_unresolved_visual_plan_is_not_yet_visible_evidence():
+    import editorial
+    draft = {'scenes': [{'id': 'result', 'beat': 'reveal', 'text': 'Kül kraterden yükselir.',
+                        'visual_plan': {'mode': 'realistic', 'prompt': 'Kraterden yükselen kül.'}}]}
+    checks = {c['id']: c['state'] for c in editorial.review(draft)['checks']}
+    assert checks['visible_action'] == 'warn'

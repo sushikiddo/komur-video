@@ -99,3 +99,26 @@ def test_recent_world_is_still_selectable(pipeline_env,monkeypatch):
     monkeypatch.setattr(pipe,'_banned',lambda nn:['muze'])
     world=next(w for w in pipe.status()['worlds'] if w['id']=='muze')
     assert world['allowed'] and world['recent']
+
+
+def test_saved_visual_direction_survives_editor_roundtrip_without_touching_speech(pipeline_env, monkeypatch):
+    prepare(pipeline_env)
+    pipe=Pipeline(pipeline_env,sync=True)
+    data=cfg()
+    art={'background':'#142030','layers':[{'name':'Film', 'at_word':2,
+         'paths':[{'d':'M100 100 H200 V200 H100 Z','fill':'#dce8ec'}], 'move':{'y':20}}]}
+    data['scenes'][1]['visual_plan']={'mode':'animation','prompt':'Çantanın içindeki film makarası.',
+        'animation':art,'at_word':1,'reveal_word':2,'focus':{'x':40,'y':50,'scale':1.2}}
+    data['scenes'][1]['support']={'kind':'animation','art':art,'presentation':'scene',
+        'alt':'Çantanın içindeki film.', 'at_word':1,'reveal_word':2,'focus':{'x':40,'y':50,'scale':1.2}}
+    monkeypatch.setattr(build,'build_voice',lambda *a,**k:pytest.fail('editing visuals must not generate voice'))
+    request=build.voice_request(core.sync_say(core.apply_fixed(cfg(),pipe.read_committed())))
+    result=pipe.save_draft(data,base_revision=pipe.status()['draft_revision'])
+    assert result['ok']
+    saved=pipe.status()['draft']
+    assert saved['scenes'][1]['visual_plan']==data['scenes'][1]['visual_plan']
+    assert saved['scenes'][1]['support']==data['scenes'][1]['support']
+    assert build.voice_request(saved)==request
+    changed=__import__('copy').deepcopy(saved)
+    changed['scenes'][1]['visual_plan']['focus']['scale']=1.25
+    assert any(d['field']=='visual_plan' for d in core.diff_scenes(saved,changed))

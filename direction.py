@@ -12,6 +12,7 @@ import re
 
 import narration
 import brand
+import blocking
 
 SETS = ('space', 'desk', 'street', 'workshop', 'abstract')
 PROPS = ('rocket', 'wall', 'lamp', 'phone', 'file', 'box', 'balloon', 'none', 'battery', 'magnet', 'gear', 'scale', 'globe')
@@ -345,6 +346,8 @@ def reset_animation(scene):
              _js('set', '#komur .lid', 'scaleY: 0, transformOrigin: "50% 0%"', start),
              _js('set', '#mouth', 'scaleX: 1, transformOrigin: "50% 50%"', start)]
     lines += [_js('set', '#' + ident, f'rotation: 0, svgOrigin: "{origin}"', start) for ident, origin in _JOINTS]
+    lines += [_js('set', '#' + ident, f'x: 0, y: 0, rotation: 0, svgOrigin: "{origin}"', start)
+              for ident, origin in (('komur-upper', '200 510'), ('komur-head', '200 320'))]
     return '\n'.join(lines)
 
 
@@ -365,6 +368,8 @@ def mascot_animation(scene, index, first=False):
     def pose(cx, y=ground, size=scale, tilt=0, opacity=1):
         return f'x: {cx - 240:.3f}, y: {y:.3f}, scaleX: {size:.4f}, scaleY: {size:.4f}, rotation: {tilt}, opacity: {opacity}, transformOrigin: "50% 100%"'
     action = a['action']
+    quiet = a['emotion']=='serious' or scene.get('tone') in ('ciddi','uzgun','sakin','fisilti')
+    recoil = 12 if quiet else 54
     home = 330 if action != 'react' else 495
     # Contact poses were measured in the rig's source coordinates. At -72
     # degrees its right paw lands at y~826; at rest, y~904.
@@ -398,9 +403,9 @@ def mascot_animation(scene, index, first=False):
     for (ident, origin), angle in zip(_JOINTS[:2], angles):
         lines.append(_to('#' + ident, f'rotation: {angle}, svgOrigin: "{origin}"', cue, reveal, .24))
     if action == 'inspect':
-        lines.append(_to('#komur', pose(near + 14, ground - 6, scale * 1.035, -7), cue, reveal, .32))
+        lines.append(_to('#komur', pose(near + (5 if quiet else 14), ground, scale, -2 if quiet else -5), cue, reveal, .32))
     if action == 'react':
-        lines.append(_to('#komur', pose(home - 54, ground - 12, scale * .95, -8), cue, reveal, .24))
+        lines.append(_to('#komur', pose(home - recoil, ground, scale, -2 if quiet else -6), cue, reveal, .24))
     if action == 'enter' and a['prop'] == 'rocket':
         # Shrink to the hatch, then replace the body with the pilot in the window.
         entry = cue + (reveal - cue) * .25
@@ -412,7 +417,8 @@ def mascot_animation(scene, index, first=False):
         # Withdrawal and reaction have a hold after them. Keep point gestures held.
         if action != 'point':
             lines.append(_to('#arm-right', 'rotation: -18, svgOrigin: "295 360"', reveal, end, .27))
-        lines.append(_to('#komur', pose((home - 54 if action == 'react' else near - 15), tilt=_EMOTION[a['emotion']]['tilt']), reveal, end, .32))
+        lines.append(_to('#komur', pose((home - recoil if action == 'react' else near - 15), tilt=_EMOTION[a['emotion']]['tilt']), reveal, end, .32))
+    lines.append(blocking.posture_animation(scene,mode=action,mood=a['emotion'],cue=cue,reveal=reveal))
     mood = _EMOTION[a['emotion']]
     lines.append(_to('#ears', f'rotation: {mood["ears"]}, svgOrigin: "200 170"', reveal, end, .19))
     lines.append(_to('#pupils', f'x: {mood["pupils"]}, y: {-3 if a["emotion"] == "thinking" else 0}', reveal, end, .18))

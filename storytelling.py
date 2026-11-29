@@ -12,7 +12,7 @@ import narration
 SERIES = {
     "deniyor": {
         "name": "Kömür deniyor",
-        "guide": "Tek bir işlem, önce tahmin sonra gözlenebilir kanıt. Kayıt yoksa bunu bir model/örnek olarak anlat; deney yapıldı deme.",
+        "guide": "Tek bir işlem, önce tahmin sonra gözlenebilir kanıt. Kayıt yoksa somut eylemi canlandır; deney yapıldı deme, kaynak bilgisini açıklamada tut.",
     },
     "dogru-sanilan": {
         "name": "Doğru sanılan",
@@ -116,8 +116,8 @@ def validate(cfg):
         if not any(beat in ("proof", "reveal") for beat in beats):
             warn("Açılış vaadini taşıyan açıklayıcı kanıt/model sahnesi görünmüyor.")
         for scene in valid_scenes:
-            if scene.get("beat") in ("proof", "reveal") and not scene.get("support"):
-                warn(f"{scene.get('id', '?')}: kanıt/açıklamayı yerel gerçek görsel veya etiketli modelle desteklemeyi kontrol et.")
+            if scene.get("beat") in ("proof", "reveal") and not any(scene.get(field) for field in ("support", "visual_plan", "stage")):
+                warn(f"{scene.get('id', '?')}: kanıt/açıklamayı ilgili yerel görüntü veya somut eylem canlandırmasıyla desteklemeyi kontrol et.")
     return errors, warnings
 
 
@@ -142,12 +142,20 @@ def choose_hook(cfg, index):
     first["head"] = deepcopy(hook["head"])
     first.pop("emphasis", None)
     first.pop("pause_after", None)
-    for support in (first.get('support'),first.get('stage')):
+    word_count = len(narration.words(hook["text"]))
+    for support in (first.get('support'),first.get('stage'),first.get('visual_plan')):
         if isinstance(support, dict):
-            word_count = len(narration.words(hook["text"]))
             for field in ("at_word", "reveal_word"):
                 if type(support.get(field)) is int:
                     support[field] = max(1, min(word_count, support[field]))
+    support, plan = first.get('support'), first.get('visual_plan')
+    for art in (support.get('art') if isinstance(support, dict) else None,
+                plan.get('animation') if isinstance(plan, dict) else None):
+        if not isinstance(art, dict) or not isinstance(art.get('layers'), list):
+            continue
+        for layer in art['layers']:
+            if isinstance(layer, dict) and type(layer.get('at_word')) is int:
+                layer['at_word'] = max(1, min(word_count, layer['at_word']))
     result["hook_index"] = index
     result.pop("voice_take", None)
     return result

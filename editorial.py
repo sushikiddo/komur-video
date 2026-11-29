@@ -82,7 +82,7 @@ def review(cfg) -> dict:
 
     def supported(scene):
         support = scene.get('support')
-        if isinstance(support, dict) and support.get('kind') in ('diagram', 'image', 'video'):
+        if isinstance(support, dict) and support.get('kind') in ('diagram', 'image', 'video', 'animation'):
             return True
         stage = scene.get('stage')
         return (isinstance(stage, dict) and stage.get('prop') not in (None, 'none')
@@ -93,7 +93,7 @@ def review(cfg) -> dict:
     visible_warn = bool(missing) or not any(supported(s) for s in scenes)
     check('visible_action', 'Önemli anlatımda eylem veya açıklayıcı destek', visible_warn)
     for scene in missing:
-        note(scene.get('id'), 'visible_action', 'Bu önemli beat için nesneyle eylem, etiketli model veya ilgili yerel görseli gözden geçir. Arka plan ikonu tek başına açıklama sayılmaz.')
+        note(scene.get('id'), 'visible_action', 'Bu önemli beat için ilgili görüntü veya nesnenin değişimi gösteren canlandırmasını gözden geçir. Arka plan ikonu tek başına açıklama sayılmaz.')
     if visible_warn and not missing:
         note(None, 'visible_action', 'Açıklayıcı destek veya nesneyle eylem görünmüyor. Eski taslak geçerlidir; önemli değişimi ses kapalıyken de anlaşılır kılmayı kontrol et.')
 
@@ -101,7 +101,7 @@ def review(cfg) -> dict:
     for i, text in enumerate(lowered):
         if _CLAIMS.search(text):
             claims.append(i)
-            note(sid(i), 'truthfulness', 'Kişisel deneyim, ölçüm veya başarı iddiası sinyali var. Kaydı/kaynağı elle doğrula; yoksa etiketli örnek veya ölçülü ifadeye dönüştür. Bu kontrol doğruluğa karar vermez.')
+            note(sid(i), 'truthfulness', 'Kişisel deneyim, ölçüm veya başarı iddiası sinyali var. Kaydı/kaynağı elle doğrula; yoksa iddiayı kaynakta doğrulanabilen bilgiyle sınırla. Bu kontrol doğruluğa karar vermez.')
     check('truthfulness', 'Kaynak gerektiren konuşma kalıpları', bool(claims))
     note(None, 'estimate', 'Süre tahmini 150 kelime/dakika varsayar; dinlenmiş veya ölçülmüş ses değildir. Hazırlık kontrolleri doğallık, mizah ya da izlenme başarısı puanlamaz.')
     word_count = sum(counts)

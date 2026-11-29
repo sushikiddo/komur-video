@@ -94,6 +94,18 @@ def editorial_warnings(cfg, previous=()):
         text = lower(tones.strip_tags(scene["text"]))
         if re.search(r"\b(ben denedim|denediğimde|saatlerce uğraştım|işte o zaman anladım)\b", text):
             warnings.append(f"UYARI: [{scene.get('id', '?')}] Deneyim ifadesini gerçek kayda dayandığını doğrulayarak kullan.")
+        sid = scene.get('id', '?')
+        if re.search(r"\b(sonuna kadar izle|birazdan öğreneceksin|cevabı sona sakladım|sonunu bekle)\b", text):
+            warnings.append(f"UYARI: [{sid}] Cevabı bekletme çağrısı var; merakı olayın gerçek kararına ve sonucuna bağla.")
+        if re.search(r"\b(söz konusu|bu bağlamda|gerçekleştirilmektedir|sağlanmaktadır|önem arz|bahsi geçen)\b", text):
+            warnings.append(f"UYARI: [{sid}] Resmî anlatım kalıbı var; aynı anlamı günlük Türkçeyle söylemeyi kontrol et.")
+        if re.search(r"\b(içinden|aklından)\b[^.!?…]{0,100}\b(dedi|geçirdi|düşündü)\b", text):
+            warnings.append(f"UYARI: [{sid}] Bir kişinin iç düşüncesi aktarılıyor; kayıt/kaynak yoksa düşünce veya replik uydurma, gözlenebilir eylemi anlat.")
+        if len(tones.find_tags(scene['text'])) > 1:
+            warnings.append(f"UYARI: [{sid}] Birden fazla ses etiketi var; yalnız anlamın gerektirdiği oyunculuğu koru, etiketler doğal okumayı garanti etmez.")
+        emphasis = scene.get('emphasis', [])
+        if isinstance(emphasis, list) and len(emphasis) > 2:
+            warnings.append(f"UYARI: [{sid}] İkiden fazla vurgu seçilmiş; düşünceyi taşıyan kelimeleri ayır, her vuruşu eşit güçte yapma.")
         for sentence in re.split(r"[.!?…]+", text):
             phrase = " ".join(re.findall(r"\w+", sentence))
             if len(phrase.split()) >= 4:
@@ -101,6 +113,15 @@ def editorial_warnings(cfg, previous=()):
                     warnings.append(f"UYARI: [anlatım] Cümle tekrarı: '{phrase}'.")
                 seen.add(phrase)
     if scenes:
+        closing = lower(tones.strip_tags(scenes[-1]['text']))
+        calls = r"\b(takip et|beğen|abone ol|kaydet|yorumlara yaz|yorum yap|paylaş)\b"
+        # Flag only recognizably pure social calls, never a story answer sharing
+        # the same sentence with one. This remains advice, not a speech rewrite.
+        remainder = re.sub(calls, '', closing)
+        social_words = {'ve', 'de', 'da', 'istersen', 'lütfen', 'beni', 'bizi', 'bunu',
+                        'kanalı', 'hesabı', 'videoyu', 'kömür', 'ü', 'arkadaşınla', 'arkadaşlarınla'}
+        if re.search(calls, closing) and set(re.findall(r"\w+", remainder)) <= social_words:
+            warnings.append(f"UYARI: [{scenes[-1].get('id', '?')}] Kapanış yalnız paylaşım çağrısı içeriyor; açılıştaki soruyu cevaplayan son cümleyi koru.")
         for index, name in ((0, "açılış"), (-1, "kapanış")):
             mine = lower(" ".join(words(scenes[index]["text"])[:6]))
             for old in previous:

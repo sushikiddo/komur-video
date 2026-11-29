@@ -27,7 +27,9 @@ def test_realistic_media_uses_wide_scene_without_burned_credits(tmp_path):
     html=supporting.markup(s)
     assert 'support-scene' in html and '<img' in html
     assert 'USGS / Example' not in html and 'Açıklayıcı model' not in html
-    assert 'scale' in supporting.animation(s)
+    assert 'scale' not in supporting.animation(s)  # hold a meaningful shot until directed otherwise
+    s['support']['focus']={'x':35,'y':60,'scale':1.2}
+    assert 'scale' in supporting.animation(s) and '.support-frame' in supporting.animation(s)
     s['support']['presentation']='scene; background:url(secret)'
     assert supporting.validate({'scenes':[s]},root=tmp_path)
 
@@ -55,9 +57,11 @@ def test_generator_guidance_requires_event_visuals_without_narrated_model_filler
     assert 'Açıklayıcı model' in text and 'konuşma' in text and 'gerçekçi' in text
 
 
-def test_wide_media_keeps_the_mascot_below_the_picture_and_moves_between_sides():
+def test_wide_media_keeps_the_mascot_below_the_picture_on_a_stable_mark():
     s=scene('image');s['support']['presentation']='scene';s['blocking']='goster'
     left=blocking.keys(s,0);right=blocking.keys(s,1)
     assert all(k['y']>=-120 for k in left+right)
-    assert left[1]['x']!=right[1]['x']
-    assert left[0]['x']!=left[1]['x']
+    assert left==right
+    assert left[0]['x']==left[1]['x']
+    s['komur']='sol'
+    assert blocking.keys(s,0)[0]['x']!=left[0]['x']

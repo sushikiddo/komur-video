@@ -28,8 +28,9 @@ def validate(cfg, root=ROOT):
     errors=[]
     scenes=cfg.get('scenes',[]) if isinstance(cfg,dict) else []
     for s in scenes if isinstance(scenes,list) else []:
+        n=len(narration.words(s.get('text',''))) if isinstance(s,dict) else 0
         if isinstance(s,dict) and 'visual_plan' in s:
-            errors.extend(f'HATA: [{s.get("id","?")}] {e}' for e in scene_art.validate_plan(s['visual_plan']))
+            errors.extend(f'HATA: [{s.get("id","?")}] {e}' for e in scene_art.validate_plan(s['visual_plan'],n))
         if not isinstance(s,dict) or 'support' not in s:
             continue
         a=s['support']; sid=s.get('id','?')
@@ -38,11 +39,14 @@ def validate(cfg, root=ROOT):
             error('kind diagram/image/video/catalog/animation olmalı.'); continue
         if a.get('presentation','card') not in ('card','scene'):
             error('presentation card veya scene olmalı.')
+        if 'focus' in a:
+            for message in scene_art.validate_focus(a['focus']):error(message)
+            if a['kind'] not in ('image','video','animation') or a.get('presentation')!='scene':
+                error('Odak yalnız geniş image/video/animation sahnesinde kullanılır.')
         for key,maximum in (('alt',240),('title',100),('credit',500),('source',500),('license',500)):
             v=a.get(key)
             if (key=='alt' or v is not None) and (not isinstance(v,str) or not v.strip() or len(v)>maximum):
                 error(f'{key} boş olmayan en fazla {maximum} karakterlik metin olmalı.')
-        n=len(narration.words(s.get('text','')))
         for key in ('at_word','reveal_word'):
             if key in a and (type(a[key]) is not int or not 1<=a[key]<=n):
                 error(f'{key} 1–{n} arası kelime numarası olmalı.')
@@ -54,7 +58,7 @@ def validate(cfg, root=ROOT):
             if not isinstance(labels,list) or not 2<=len(labels)<=4 or any(not isinstance(x,str) or not x.strip() or len(x)>55 for x in labels):
                 error('Model için 2–4 kısa etiket yaz (her biri en fazla 55 karakter).')
         elif a['kind']=='animation':
-            for message in scene_art.validate(a.get('art')):error(message)
+            for message in scene_art.validate(a.get('art'),n):error(message)
         elif a['kind']=='catalog':
             q=a.get('query')
             if not isinstance(q,str) or not re.fullmatch(r'[A-Za-z][A-Za-z -]{0,79}',q) or not 1<=len(q.split())<=4:
@@ -150,7 +154,7 @@ def markup(scene):
     labels=a.get('labels',[])
     labels_html=''.join(f'<span>{e(x)}</span>' for x in labels)
     if a.get('presentation')=='scene':
-        return f'<div class="support support-scene" role="img" aria-label="{e(a["alt"])}">{visual}</div>'
+        return f'<div class="support support-scene" role="img" aria-label="{e(a["alt"])}"><div class="support-frame">{visual}</div></div>'
     title=brand.visible_caption(a.get('title'))
     title_html=f'<div class="support-title">{e(title)}</div>' if title else ''
     return (f'<div class="support" role="img" aria-label="{e(a["alt"])}">'
@@ -184,11 +188,14 @@ def animation(scene):
     reveal=max(start,min(reveal,end-.15))
     lines=[f'tl.fromTo("{selector}", {{opacity: 0}}, {{opacity: 1, duration: 0.22, immediateRender: false}}, {start:.3f});']
     if a['kind']=='animation':
-        lines.append(scene_art.animation(a['art'],selector,start,end))
+        lines.append(scene_art.animation(a['art'],selector,start,end,scene.get('wt',())))
     if a['kind']=='video':
         lines.append(f'tl.to("{selector}", {{opacity: 0, duration: 0.12}}, {max(start,end-.12):.3f});')
-    if a['kind']=='image' and a.get('presentation')=='scene':
-        lines.append(f'tl.fromTo("{selector} .support-media", {{scale: 1.015}}, {{scale: 1.065, duration: {max(.1,end-start):.3f}, ease: "none", immediateRender: false}}, {start:.3f});')
+    if 'focus' in a and a.get('presentation')=='scene':
+        focus=a['focus']
+        origin=f'{focus["x"]}% {focus["y"]}%'
+        duration=min(.65,max(.01,end-reveal-.08))
+        lines.append(f'tl.fromTo("{selector} .support-frame", {{scale: 1, transformOrigin: "{origin}"}}, {{scale: {focus["scale"]}, duration: {duration:.3f}, ease: "power2.inOut", immediateRender: false}}, {reveal:.3f});')
     if a['kind']=='diagram':
         lines.append(f'tl.fromTo("{selector} .answer", {{opacity: 0}}, {{opacity: 1, duration: 0.25, immediateRender: false}}, {reveal:.3f});')
         lines.append(f'tl.to("{selector} .support-labels span:not(:first-child)", {{opacity: 1, duration: 0.2}}, {reveal:.3f});')
@@ -221,6 +228,7 @@ CSS='''
       .support-credit { font: 500 28px var(--font-body); margin-top: 14px; }
       .support-media { width: 100%; height: 340px; object-fit: contain; margin: 16px 0; background: #f5f1e7; border-radius: 18px; }
       #root.story-film .support.support-scene { top:500px; left:70px; right:70px; height:600px; overflow:hidden; border-radius:20px; }
+      .support.support-scene .support-frame { width:100%; height:100%; }
       .support.support-scene .support-media { display:block; width:100%; height:100%; margin:0; object-fit:cover; border-radius:0; }
       .catalog-illustration { background: var(--accent); border-radius: 0; -webkit-mask: var(--catalog-image) center/contain no-repeat; mask: var(--catalog-image) center/contain no-repeat; }
       #root.story-film .sub, #root.story-film .sub.high { top: 1060px; left: 120px; right: 300px; }

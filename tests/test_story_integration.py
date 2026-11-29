@@ -48,6 +48,30 @@ def test_all_three_gemini_steps_receive_permanent_guide():
         assert 'örnek' in text.lower()
 
 
+def test_permanent_editorial_workflow_reaches_writer_auditor_and_repair():
+    root = Path(__file__).resolve().parent.parent
+    prompts = root / 'app/prompts'
+    generated = [
+        core.writer_prompt('Bir kameranın hikâyesi', 20, [], (prompts/'writer.txt').read_text(encoding='utf-8')),
+        core.auditor_prompt(['Cevabı bekletme çağrısı var.'], (prompts/'auditor.txt').read_text(encoding='utf-8')),
+        core.repair_prompt(['Kelime bağı hatalı.'], (prompts/'repair.txt').read_text(encoding='utf-8')),
+    ]
+    for prompt in generated:
+        for decision in ('Karakterin kararı', 'Dürüst merak', 'Neden ve sonuç', "Kömür'ün bakışı",
+                         'İzleyicinin sorusu', 'Anlama göre ses yönetimi', 'Doğal Türkçe son geçişi',
+                         'Doğrulanmış somut ayrıntı', 'Ödenen açılış'):
+            assert decision in prompt
+        assert 'visual_plan.animation.layers[].at_word' in prompt
+        assert 'focus' in prompt
+        assert 'garanti değildir' in prompt
+    assert 'Cevabı bekletme çağrısı var.' in generated[1]
+    assert 'son editörlük geçişi' in generated[1]
+    # Positive examples must never prescribe the production labels banned by the guide.
+    examples = json.loads((prompts/'story-examples.json').read_text(encoding='utf-8'))
+    for example in examples:
+        assert 'Açıklayıcı model' not in example['good']
+
+
 def test_local_measurements_roundtrip_and_lock(pipeline_env):
     pipe=Pipeline(pipeline_env,sync=True)
     record={'slug':'99-sinir','platform':'instagram','test_id':'sinir','variant':'Soru','views':100,'viewed_3s':70,'completions':40}

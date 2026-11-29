@@ -1,0 +1,231 @@
+{
+  "title": "Yanardağ Patlamasından Kurtulan Fotoğraflar: Robert Landsburg",
+  "slug": "04-gemini-hikaye",
+  "world": "gece",
+  "style": "hikaye",
+  "engine": "elevenlabs",
+  "voice": "Alp",
+  "model": "eleven_v4",
+  "music": false,
+  "story": {
+    "series": "bir-soru",
+    "takeaway": "Robert Landsburg, 1980 patlamasında filmi çantasına koyup gövdesiyle koruyarak o anın karelerini tarihe bırakmıştır.",
+    "promise": "1980 yanardağ patlamasından kurtulamayan fotoğrafçının son karelerinin nasıl kurtulduğunu açıklamak.",
+    "payoff_scene": "cevap"
+  },
+  "hooks": [
+    {
+      "label": "Kurtulan fotoğraflar çelişkisi",
+      "head": [
+        "BU FOTOĞRAFLAR",
+        "NASIL KURTULDU?"
+      ],
+      "text": "18 Mayıs 1980'de Saint Helens Yanardağı patladı. Fotoğrafçı kurtulamadı; ama çektiği son kareler nasıl kurtuldu?"
+    },
+    {
+      "label": "Çantaya saklanan film sorusu",
+      "head": [
+        "PATLAMA GELİRKEN",
+        "FİLM NASIL KALDI?"
+      ],
+      "text": "Üzerine kül bulutu gelirken fotoğrafçı filmini nasıl korudu? 1980 Saint Helens patlamasından kalan kareler."
+    },
+    {
+      "label": "Belgelenmiş eylem ve kurtulan film",
+      "head": [
+        "GÖVDE SİPERİ",
+        "KURTULAN MAKARA"
+      ],
+      "text": "Yanardağ patlamasından sonra çanta ve içindeki korunmuş film bulundu."
+    }
+  ],
+  "hook_index": 0,
+  "post": {
+    "title": "Yanardağ Patlamasından Kurtulan Fotoğraflar: Robert Landsburg",
+    "description": "18 Mayıs 1980 Saint Helens patlamasında Robert Landsburg, filmini çantasına koyup üzerine kapanarak korudu. Bu videoda belgelenmiş eylem ve kurtulan karelerin hikâyesi anlatılıyor.\n\nGerçek patlama kaydı USGS / Don Swanson'a aittir (Public Domain). Fotoğrafçı, çanta ve film görüntüleri bu video için hazırlanan gerçekçi canlandırmalardır; Landsburg'un kendi fotoğrafları dahil değildir.",
+    "tags": {
+      "youtube": [
+        "#RobertLandsburg",
+        "#SaintHelens",
+        "#Tarih",
+        "#Fotoğraf",
+        "#Shorts"
+      ],
+      "tiktok": [
+        "#robertlandsburg",
+        "#sainthelens",
+        "#yanardag",
+        "#fotograf",
+        "#tarih",
+        "#komur"
+      ],
+      "instagram": [
+        "#robertlandsburg",
+        "#sainthelens",
+        "#yanardag",
+        "#fotograf",
+        "#tarih",
+        "#volcano",
+        "#history",
+        "#photography",
+        "#archive",
+        "#komur"
+      ]
+    }
+  },
+  "pronunciations": {
+    "Helens": "Helıns",
+    "Landsburg": "Lendsbörg",
+    "Robert": "Rabırt",
+    "Saint": "Sent"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "beat": "hook",
+      "blocking": "sor",
+      "head": [
+        "BU FOTOĞRAFLAR",
+        "NASIL KURTULDU?"
+      ],
+      "say": "18 Mayıs 1980'de Saint Helens Yanardağı patladı. Fotoğrafçı kurtulamadı; ama çektiği son kareler nasıl kurtuldu?",
+      "text": "18 Mayıs 1980'de Saint Helens Yanardağı patladı. Fotoğrafçı kurtulamadı; ama çektiği son kareler nasıl kurtuldu?",
+      "tone": "ciddi",
+      "visual": "none",
+      "support": {
+        "alt": "Saint Helens yanardağından yükselen gerçek kül bulutu",
+        "at_word": 1,
+        "credit": "USGS / Don Swanson, Saint Helens, 18 Mayıs 1980; havadan çekilen gerçek patlama görüntüsü.",
+        "kind": "video",
+        "license": "Public Domain (USGS kaynak sayfasında doğrulandı).",
+        "presentation": "scene",
+        "source": "https://www.usgs.gov/media/videos/mount-st-helens-eruption-may-18-1980",
+        "src": "assets/support/275e10f09a5e4e8899ef41bf4d8be5a8.mp4"
+      }
+    },
+    {
+      "id": "patlama",
+      "beat": "question",
+      "blocking": "goster",
+      "head": [
+        "SAINT HELENS",
+        "1980 PATLAMASI"
+      ],
+      "say": "Robert Landsburg patlama anında dağın yakınındaydı. Üzerine doğru gelen kül bulutunu kamerasıyla fotoğraflıyordu.",
+      "text": "Robert Landsburg patlama anında dağın yakınındaydı. Üzerine doğru gelen kül bulutunu kamerasıyla fotoğraflıyordu.",
+      "tone": "ciddi",
+      "visual": "none",
+      "support": {
+        "alt": "1980 dönemi fotoğrafçısının yanardağı izlediği gerçekçi canlandırma",
+        "at_word": 1,
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
+        "kind": "image",
+        "license": "Bu proje için üretilmiş görsel.",
+        "presentation": "scene",
+        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
+        "src": "assets/support/0edbf45099754ba1b3c95b1e7a5f647e.png"
+      }
+    },
+    {
+      "id": "kul-bulutu",
+      "beat": "tension",
+      "blocking": "tepki",
+      "head": [
+        "YAKLAŞAN KÜL",
+        "FİLM NASIL KURTULDU?"
+      ],
+      "say": "Kül bulutu hızla yaklaştı ve etrafı kapladı. Böyle bir patlamada kameradaki film nasıl kurtuldu?",
+      "text": "Kül bulutu hızla yaklaştı ve etrafı kapladı. Böyle bir patlamada kameradaki film nasıl kurtuldu?",
+      "tone": "ciddi",
+      "visual": "none",
+      "support": {
+        "alt": "Yanardağın yamaçlarından yayılan külün gerçek USGS görüntüsü",
+        "at_word": 1,
+        "credit": "USGS / Don Swanson, Saint Helens, 18 Mayıs 1980; havadan çekilen gerçek patlama görüntüsü.",
+        "kind": "video",
+        "license": "Public Domain (USGS kaynak sayfasında doğrulandı).",
+        "presentation": "scene",
+        "source": "https://www.usgs.gov/media/videos/mount-st-helens-eruption-may-18-1980",
+        "src": "assets/support/275e10f09a5e4e8899ef41bf4d8be5a8.mp4"
+      }
+    },
+    {
+      "id": "canta",
+      "beat": "proof",
+      "blocking": "goster",
+      "head": [
+        "ÇANTAYA KOYDU",
+        "ÜZERİNE KAPANDI"
+      ],
+      "say": "Landsburg filmi geri sarıp kamerayla birlikte çantasına koydu, ardından kendi gövdesiyle o çantanın üzerine kapandı.",
+      "text": "Landsburg filmi geri sarıp kamerayla birlikte çantasına koydu, ardından kendi gövdesiyle o çantanın üzerine kapandı.",
+      "tone": "ciddi",
+      "visual": "none",
+      "support": {
+        "alt": "Ellerin film makarasını ve kamerayı çantaya yerleştirdiği canlandırma",
+        "at_word": 1,
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
+        "focus": {
+          "scale": 1.2,
+          "x": 55,
+          "y": 60
+        },
+        "kind": "image",
+        "license": "Bu proje için üretilmiş görsel.",
+        "presentation": "scene",
+        "reveal_word": 7,
+        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
+        "src": "assets/support/f92de8863f634e4aae64ec184966ae91.png"
+      }
+    },
+    {
+      "id": "buluntu",
+      "beat": "reveal",
+      "blocking": "yaklas",
+      "head": [
+        "GÖVDE SİPERİ",
+        "KORUNAN FİLM"
+      ],
+      "say": "Daha sonra bulunduğunda hayatını kaybetmişti. Ama gövdesi siper olduğu için çantanın içindeki film korunmuştu.",
+      "text": "Daha sonra bulunduğunda hayatını kaybetmişti. Ama gövdesi siper olduğu için çantanın içindeki film korunmuştu.",
+      "tone": "ciddi",
+      "visual": "none",
+      "support": {
+        "alt": "Korunmuş kamera ve film makarasını taşıyan çantanın yakın planı",
+        "at_word": 1,
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
+        "kind": "image",
+        "license": "Bu proje için üretilmiş görsel.",
+        "presentation": "scene",
+        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
+        "src": "assets/support/f92de8863f634e4aae64ec184966ae91.png"
+      }
+    },
+    {
+      "id": "cevap",
+      "beat": "payoff",
+      "blocking": "gec",
+      "head": [
+        "TARİHE KALAN",
+        "PATLAMA ANI"
+      ],
+      "say": "O film geliştirildi ve 1980 patlamasında çektiği kareler bugüne ulaştı. Son kareleri kurtaran, çantanın üzerine kapanmasıydı.",
+      "text": "O film geliştirildi ve 1980 patlamasında çektiği kareler bugüne ulaştı. Son kareleri kurtaran, çantanın üzerine kapanmasıydı.",
+      "tone": "sakin",
+      "visual": "none",
+      "support": {
+        "alt": "Işıklı masada incelenen film şeridinin gerçekçi canlandırması",
+        "at_word": 1,
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
+        "kind": "image",
+        "license": "Bu proje için üretilmiş görsel.",
+        "presentation": "scene",
+        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
+        "src": "assets/support/e5f28df5150544fe8e9f6c2129cb76ef.png"
+      }
+    }
+  ],
+  "cover_at": 18,
+  "bg": false,
+  "sfx": false
+}

@@ -11,6 +11,7 @@ import time
 import re
 
 import media_store
+import narration
 import production
 import scene_art
 
@@ -89,7 +90,7 @@ def prepare(root,cfg,log=lambda message:None):
     """Mutate only visual fields; explicit user media and spoken words are preserved."""
     plans=[s for s in cfg.get('scenes',[]) if s.get('visual_plan') is not None]
     if not plans:return []
-    errors=[f'{s.get("id","?")}: {error}' for s in plans for error in scene_art.validate_plan(s['visual_plan'])]
+    errors=[f'{s.get("id","?")}: {error}' for s in plans for error in scene_art.validate_plan(s['visual_plan'],len(narration.words(s.get('text',''))))]
     if errors:raise ValueError('\n'.join(errors))
     root=Path(root).resolve()
     stream=production._lock(root)
@@ -138,8 +139,13 @@ def prepare(root,cfg,log=lambda message:None):
                         production.atomic_json(manifest,{'failed_at':time.time()})
                         log(f'{scene["id"]}: görsel servisi kullanılamadı; konuya özel canlandırma seçildi.')
             base={'presentation':'scene','alt':plan['prompt'][:240],'generation_key':key}
+            if 'focus' in plan:base['focus']=copy.deepcopy(plan['focus'])
+            elif 'focus' in old:base['focus']=copy.deepcopy(old['focus'])
+            # An authored plan owns both cues together: inheriting a stale reveal
+            # from an earlier support could put the answer before the new entrance.
+            cues=plan if any(name in plan for name in ('at_word','reveal_word')) else old
             for name in ('at_word','reveal_word'):
-                if name in old:base[name]=old[name]
+                if name in cues:base[name]=cues[name]
             if src:
                 base.update(kind='image',src=src,source='Codex image generation; bu proje için üretilmiştir.',
                             credit=CREDIT,license='Bu proje için üretilmiş görsel.')

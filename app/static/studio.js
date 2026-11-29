@@ -121,7 +121,18 @@ function supportFields(s) {
       draw();
     }));
     const a=s.support;if(!a)return;
-    if(['image','video'].includes(a.kind))body.appendChild(selectField('Görsel yerleşimi',[['card','Kart'],['scene','Geniş sahne']],a.presentation||'card',v=>{a.presentation=v;}));
+    if(['image','video'].includes(a.kind))body.appendChild(selectField('Görsel yerleşimi',[['card','Kart'],['scene','Geniş sahne']],a.presentation||'card',v=>{a.presentation=v;if(v!=='scene'){delete a.focus;if(s.visual_plan)delete s.visual_plan.focus;}draw();}));
+    if(['image','video','animation'].includes(a.kind)&&a.presentation==='scene') {
+      body.appendChild(selectField('Anlatılan ayrıntıya yaklaş',[['','Kadrajı koru'],['detail','Cevap kelimesinde ayrıntıyı aç']],a.focus?'detail':'',v=>{
+        if(v){a.focus={x:50,y:50,scale:1.15};if(s.visual_plan)s.visual_plan.focus={...a.focus};}
+        else {delete a.focus;if(s.visual_plan)delete s.visual_plan.focus;}
+        draw();
+      }));
+      if(a.focus)for(const [key,label,min,max,step] of [['x','Ayrıntının yatay konumu (%)',0,100,1],['y','Ayrıntının dikey konumu (%)',0,100,1],['scale','Yakınlaşma miktarı',1,1.35,.01]]) {
+        const control=field(label,a.focus[key],v=>{a.focus[key]=v.trim()?Number(v):null;if(s.visual_plan)s.visual_plan.focus={...a.focus};});
+        const input=control.querySelector('input');input.type='number';input.min=String(min);input.max=String(max);input.step=String(step);body.appendChild(control);
+      }
+    }
     body.appendChild(field('Görselin anlattığı şey',a.alt,v=>a.alt=v));
     body.appendChild(field('Kısa görsel başlığı',a.title,v=>{if(v.trim())a.title=v;else delete a.title;}));
     if(a.kind==='diagram') {
@@ -150,7 +161,10 @@ function supportFields(s) {
       body.appendChild(field('Kaynak / kullanım kredisi',a.credit,v=>a.credit=v));
     }
     for(const [key,label] of [['at_word','Görselin geldiği kelime numarası'],['reveal_word','Cevabın açıldığı kelime numarası']]) {
-      body.appendChild(field(label+' (isteğe bağlı)',a[key],v=>{if(v.trim())a[key]=Number(v);else delete a[key];}));
+      body.appendChild(field(label+' (isteğe bağlı)',a[key],v=>{
+        if(v.trim())a[key]=Number(v);else delete a[key];
+        if(s.visual_plan)for(const cue of ['at_word','reveal_word']){if(cue in a)s.visual_plan[cue]=a[cue];else delete s.visual_plan[cue];}
+      }));
     }
   }
   draw();return details;

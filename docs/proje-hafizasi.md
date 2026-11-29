@@ -1,0 +1,43 @@
+# Kömür proje hafızası
+
+Son güncelleme: 29 Kasım 2026. Bu dosya doğrulanmış kararları ve devamlılık kurallarını taşır. API anahtarı, `.env` içeriği veya özel kimlik bilgisi içermez.
+
+## Kullanıcının kalıcı tercihleri
+
+- Tek yetkili depo: `sushikiddo/komur-video`, özel depo, `main`. İlerleme burada tutulur; force push kullanılmaz.
+- Geliştirme: `C:\Users\PC\Documents\Codex\2026-11-27\git\work\komur-video`. Çalışan kurulum: `C:\Users\PC\Projects\komur-video`. Site: `http://127.0.0.1:8765/`.
+- Fikri ve senaryoyu Gemini üretir. Yazar `gemini-3.8-flash-medium`, denetçi `gemini-4-neon-medium`; kullanıcı istemedikçe model kimlikleri değiştirilmez.
+- Anlatım doğal Türkçe, karar/engel/sonuç ve dürüst merak üzerine kurulur. Kömür'ün ölçülü, meraklı bir bakış açısı vardır. Açılışın vaadi kapanışta karşılanır; zorunlu yorum/takip çağrısı yoktur.
+- Gerçek kişilere uydurma konuşma, iç düşünce, niyet, zaman veya sağlamlık derecesi atfedilmez. "Film kurtuldu"dan "zarar görmedi" sonucu çıkarılmaz.
+- Anlatılan olay güçlü ve ilgili görüntüyle desteklenir. Konuya özel gerçekçi canlandırma veya animasyon gerekir; aynı dekor ikonları, noktalar ve kutular her hikâyenin yedeği olmaz.
+- Üretim türü etiketleri ("Açıklayıcı model" gibi) videoda ve konuşmada görünmez. Canlandırma ve gerçek kayıt ayrımı paylaşım açıklamasında/kaynak metadata'da doğru tutulur.
+- Kömür sadece sağa sola gitmez. Sabit ayak, anlamlı bakış, baş/gövde/pati hareketi, kısa hazırlık ve durulma kullanılır. Ciddi konularda abartı küçülür. Normal geniş görsel sahneleri otomatik taraf değiştirmez.
+- Kullanıcı işlerin bölünmeden tamamlanmasını ister; bu görev için alt ajanlara açık izin verdi. İlgili beceriler kullanılabilir. Her iş sonunda doğrulanmış sonuçlar bu hafızaya eklenir.
+- Alp tam metin TTS ve ses önbelleği korunur. Kullanıcı A/B seslerini henüz dinlediğini söylemedi; dinleme veya insan onayı uydurulmaz. Sessiz testte TTS çağrılmaz.
+- `D:\Kömür Video` yalnız videolar/kapaklar içindir. Senaryo, ses, rapor ve kaynaklar `D:\Kömür Kaynak Video Bilgileri` altında tutulur.
+- Fotoğraflar uygulamasının ses düzeyi işi kullanıcı tarafından iptal edildi; tekrar sürdürülmez.
+
+## Üretim sahipliği ve son davranış
+
+- Kalıcı anlatım rehberi: `app/prompts/story-guide.md`; iyi/kötü örnekler: `story-examples.json`. `storytelling.training_context()` yazar, denetçi ve onarımın tümüne girer. Bunlar model ağırlıklarını değiştiren fine-tuning değildir.
+- `narration.py` danışma uyarıları verir; metni veya önbellekteki sesi kendiliğinden yeniden yazmaz. Doğal konuşma ve anlamlı ses yönlendirmesi mevcut Gemini denetçi geçişindedir.
+- `blocking.py` kelime zamanlı oyunculuğu, `direction.py` nesneyle teması, `build.py` iç içe SVG baş/gövde rig'ini yönetir. Şapka/gözlük başa, papyon gövdeye bağlıdır. Hareketler sonlu, deterministik ve seek-safe kalır.
+- `visuals.py` planı gerçekçi görsele/önbelleğe veya animasyona çözer. Codex native image_generation mevcut oturumuyla kullanılır; görseller rastgele global en yeni dosyadan alınmaz, yalnız başlatılan oturum kimliğinden alınır. Hizmet hatasında 6 saat tekrar deneme beklemesi ve konuya özel animasyon vardır.
+- `support.focus` / `visual_plan.focus`: `{x:0..100,y:0..100,scale:1..1.35}`; geniş image/video/animation sahnesinde anlatılan ayrıntıya yaklaşır. `reveal_word` anında yaklaşır, sonra durur. Koordinat senaryoda belirlenir; otomatik nesne tespiti değildir. Kamera değişikliği aynı görüntüyü yeniden ürettirmez.
+- `visual_plan.at_word/reveal_word` ve `animation.layers[].at_word` görünür konuşma kelimesine bağlıdır. Plan iki anahtardan birini verirse çifti plan yönetir; eski support kelime değerleriyle karışmaz. Katman hareketi kelimede başlar, eylemden sonra okunabilir biçimde durur.
+- Elle seçilen medya, kaynak/atıf ve ses önbelleği korunur. Yeni görsel düzenleyicisi odak ve kelime bağlarını hem plana hem çözülen desteğe yazar. Hook değişiminde kelime bağları yeni metnin sınırlarına getirilir; anlamının insan/model editör tarafından tekrar kontrolü gerekir.
+
+## İlgili belgeler ve kabul örnekleri
+
+- `docs/anlatim-ve-oyunculuk.md`: bu değişikliğin kapsamı ve kanıtları.
+- `docs/otomatik-gorsel-uretim.md`: güvenli görsel sözleşmesi ve servis/önbellek davranışı.
+- `examples/01-anlatim-ayrinti.json`: gerçekçi arı görüntüsündeki polen ayrıntısı, soru/cevap ve sabit oyunculuk.
+- `examples/02-anlatim-eylem.json`: sıcak gaz/kül, konuşma kelimesine bağlı nesne hareketi ve ciddi oyunculuk.
+- `examples/komur-oyunculuk-karanlik-masa.json`: aynı lamba ile amaç/hamle/sonuç, pati teması ve nesne sürekliliği.
+- `examples/04-gemini-hikaye.json`: gerçek Gemini yazar/denetçi kabul çıktısı; altı sahne, 87 kelime, aynı onaylı senaryoda olgu düzeltmesiyle tamamlandı. Sesli dinleme onayı değildir.
+- Bu sürümde 944 test geçti, 3 atlandı. Dört sessiz 1080×1920 örnek ve kapakları D diskinin `Anlatım ve Oyunculuk Testleri` alt klasörlerinde doğrulandı; kaynak raporları video klasörüne konmadı.
+- Önceki Video19 görselleri: USGS patlama kaydı Don Swanson'a aittir. Üretilen fotoğrafçı/film/çanta görüntüleri canlandırmadır; Landsburg'un kurtulan gerçek fotoğrafları diye sunulmaz.
+
+## Hafıza bağlantısı
+
+Kullanıcının 29 Kasım 2026 tarihli güncel talimatı tek kasayı `C:/Users/PC/Documents/Beyin` olarak belirler. Skill bu kasadaki `.agents/skills/beyin/SKILL.md`, güvenli CLI `py -3 C:/Users/PC/Documents/Beyin/beyin.py` dosyasıdır. Dış proje kodu ve bağımlılıkları kasaya taşınmaz; yalnız kaynak bağlantılı karar/sonuç notları ve receipt yazılır. Bu repo notu teknik devamlılık içindir, ikinci bir Beyin kasası değildir. Eski claude-mem hizmeti kapalıydı; genel eklenti tercihi değiştirilmedi.

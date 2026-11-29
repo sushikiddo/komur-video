@@ -95,7 +95,7 @@ def test_accessory_decor_fx_and_fonts_applied(demo, out, monkeypatch):
         decor='<div class="deco-x"></div>', accessory='<circle id="t"/>'))
     demo["world"] = "deneme"
     page = make(demo, out)
-    assert '<g id="acc"><circle id="t"/></g></svg>' in page
+    assert '<g id="acc"><circle id="t"/></g>' in page
     assert '<div class="dots"></div><div class="deco-x"></div>' in page
     assert '<div id="fx"></div>' in page
     assert "deneme-latin.woff2" in page and ".head { top: 300px; }" in page

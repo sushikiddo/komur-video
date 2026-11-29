@@ -147,6 +147,20 @@ def test_choose_hook_preserves_valid_anchors_and_legacy_draft_fields():
     assert chosen["pronunciations"] == {"API": "ey pi ay"}
 
 
+def test_choose_short_hook_bounds_automatic_and_resolved_animation_word_anchors():
+    cfg = draft()
+    cfg['scenes'][0]['visual_plan'] = {'at_word': 1, 'reveal_word': 5,
+                                     'animation': {'layers': [{'at_word': 5}, {'appear': .5}]}}
+    cfg['scenes'][0]['support']['art'] = {'layers': [{'at_word': 4}, {'at_word': 1}]}
+    original = copy.deepcopy(cfg)
+    chosen = module().choose_hook(cfg, 1)
+    assert chosen['scenes'][0]['visual_plan']['animation']['layers'] == [{'at_word': 2}, {'appear': .5}]
+    assert chosen['scenes'][0]['visual_plan']['at_word'] == 1
+    assert chosen['scenes'][0]['visual_plan']['reveal_word'] == 2
+    assert chosen['scenes'][0]['support']['art']['layers'] == [{'at_word': 2}, {'at_word': 1}]
+    assert cfg == original
+
+
 @pytest.mark.parametrize("changes", [{"scenes": []}, {"hooks": []}])
 def test_choose_hook_rejects_an_unusable_draft(changes):
     with pytest.raises(ValueError):
@@ -160,6 +174,15 @@ def test_editorial_warnings_describe_missing_evidence_without_quality_scores():
     assert errors == []
     assert any("kanıt" in warning.lower() or "görsel" in warning.lower() for warning in warnings)
     assert all("puan" not in warning.lower() and "%" not in warning for warning in warnings)
+
+
+@pytest.mark.parametrize('visual', ['visual_plan', 'stage'])
+def test_story_does_not_report_a_planned_concrete_shot_as_missing_support(visual):
+    cfg = draft()
+    cfg['scenes'][2].pop('support')
+    # Their own validators own the visual schemas; story only knows the support exists.
+    cfg['scenes'][2][visual] = {'planned': True}
+    assert module().validate(cfg) == ([], [])
 
 
 def test_training_context_loads_project_guide_and_machine_readable_examples():
