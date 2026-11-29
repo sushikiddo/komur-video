@@ -37,6 +37,7 @@ import sfx
 import channel
 import visuals
 from app import studio
+from app.ideas import StudioAssistant
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
 
@@ -86,6 +87,7 @@ class Pipeline:
             "dirty_scenes": False,
             "preview": {"state": "idle", "message": "", "version": 0},
         }
+        self.helpers=StudioAssistant(self)
 
     @property
     def draft_dir(self) -> Path:
@@ -246,6 +248,8 @@ class Pipeline:
         st['direction_options']={'sets':direction.SETS,'props':direction.PROPS,'actions':direction.ACTIONS,
                                  'emotions':direction.EMOTIONS,'shots':direction.SHOTS}
         st['studio']=studio.snapshot(self,st.get('draft'))
+        st['ideas']=self.helpers.snapshot()
+        st['assistant']=copy.deepcopy(self.helpers.assistant)
         draft = st.get("draft")
         if isinstance(draft, dict) and not narration.validate(draft) and draft.get("engine") == "elevenlabs":
             st["preview"]["takes"] = voice_cache.list_takes(self.root / ".voice-cache", build.voice_request(draft))
@@ -254,6 +258,18 @@ class Pipeline:
             slug and (self.out_dir() / f"{slug}.mp4").exists()
         )
         return st
+
+    def ideas_status(self):
+        return self.helpers.snapshot()
+
+    def start_ideas(self,data):
+        return self.helpers.start('ideas',data)
+
+    def favorite_idea(self,data):
+        return self.helpers.favorite(data)
+
+    def start_assistant(self,data):
+        return self.helpers.start('assistant',data)
 
     def studio_action(self,name,data,*,port=8765):
         return studio.action(self,name,data,port=port)

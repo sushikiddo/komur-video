@@ -19,6 +19,10 @@ Son güncelleme: 29 Kasım 2026. Bu dosya doğrulanmış kararları ve devamlıl
 
 ## Üretim sahipliği ve son davranış
 
+- Stüdyo dört ana adımdır: Fikir → Hikâye → Görünüm ve ses → Hazır video. `app/ideas.py` ve `app/static/workflow.js` Gemini fikir keşfi/favorileri, uygulanmamış sahne önerileri ve kelimeye tıklayarak zamanlamayı yönetir. Fikir ve öneri işi mevcut taslağı veya sesi kendiliğinden değiştirmez. Ayrıntı: `docs/studyo-ve-fikir-atolyesi.md`.
+- Fikirler `.studio/ideas.json` altında atomik saklanır ve taşınabilir yedeğe dahildir. Kaynaklar doğrulanmamış araştırma önerisidir; URL/tarih/trend uydurulmaz. Öneri uygulanırken eski tam istek bağlamı ve özgün sahne kontrol edilir; değiştirilmiş taslağa eski öneri uygulanmaz.
+- Yeni gerçekçi görsel planı sessiz provada kendi animasyon yedeğiyle gösterilir; prova görüntü/TTS servisi çağırmaz. Manuel medya ve mevcut uygun gerçek görseller korunur.
+
 - Kalıcı anlatım rehberi: `app/prompts/story-guide.md`; iyi/kötü örnekler: `story-examples.json`. `storytelling.training_context()` yazar, denetçi ve onarımın tümüne girer. Bunlar model ağırlıklarını değiştiren fine-tuning değildir.
 - `narration.py` danışma uyarıları verir; metni veya önbellekteki sesi kendiliğinden yeniden yazmaz. Doğal konuşma ve anlamlı ses yönlendirmesi mevcut Gemini denetçi geçişindedir.
 - `blocking.py` kelime zamanlı oyunculuğu, `direction.py` nesneyle teması, `build.py` iç içe SVG baş/gövde rig'ini yönetir. Şapka/gözlük başa, papyon gövdeye bağlıdır. Hareketler sonlu, deterministik ve seek-safe kalır.

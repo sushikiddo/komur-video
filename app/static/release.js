@@ -4,7 +4,7 @@
   let reviewScope = '', releaseKeys = {}, frames = [], frameDraft = '';
   let actionBusy = false, stagedBackup = null;
   const studio = () => st?.studio || {};
-  const busy = () => actionBusy || uploading || pending > 0 || BUSY.includes(st?.state) || st?.preview?.state === 'running' || ['running','cancel_requested'].includes(studio().job?.state);
+  const busy = () => actionBusy || uploading || pending > 0 || BUSY.includes(st?.state) || st?.preview?.state === 'running' || st?.ideas?.state==='running' || st?.assistant?.state==='running' || ['running','cancel_requested'].includes(studio().job?.state);
   const node = (tag, text, className) => {const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;};
   const put = (id,text) => {$(id).textContent=text;};
   const unchanged = (name,value) => {const key=JSON.stringify(value);if(releaseKeys[name]===key)return true;releaseKeys[name]=key;return false;};

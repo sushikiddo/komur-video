@@ -86,6 +86,32 @@ def generate(root,prompt):
         return data
 
 
+def _planned_support(plan,old):
+    base={'presentation':'scene','alt':plan['prompt'][:240],'generation_key':key_for(plan['prompt'])}
+    if 'focus' in plan:base['focus']=copy.deepcopy(plan['focus'])
+    elif 'focus' in old:base['focus']=copy.deepcopy(old['focus'])
+    cues=plan if any(name in plan for name in ('at_word','reveal_word')) else old
+    for name in ('at_word','reveal_word'):
+        if name in cues:base[name]=cues[name]
+    return base
+
+
+def preview(cfg):
+    """Resolve planned art on the rehearsal copy, without model, disk or cache work."""
+    planned=[]
+    for scene in cfg.get('scenes',[]):
+        plan=scene.get('visual_plan')
+        if not isinstance(plan,dict):continue
+        old=scene.get('support',{})
+        if old.get('kind') in ('image','video') and (not old.get('generation_key') or old['generation_key']==key_for(plan['prompt'])):
+            continue
+        scene['support']={**_planned_support(plan,old),'kind':'animation',
+                          'art':copy.deepcopy(plan['animation']),'credit':ANIMATION_CREDIT}
+        scene.pop('stage',None);scene.pop('bg',None)
+        if plan['mode']=='realistic':planned.append(scene['id'])
+    return planned
+
+
 def prepare(root,cfg,log=lambda message:None):
     """Mutate only visual fields; explicit user media and spoken words are preserved."""
     plans=[s for s in cfg.get('scenes',[]) if s.get('visual_plan') is not None]
@@ -138,14 +164,7 @@ def prepare(root,cfg,log=lambda message:None):
                     except (ValueError,OSError):
                         production.atomic_json(manifest,{'failed_at':time.time()})
                         log(f'{scene["id"]}: görsel servisi kullanılamadı; konuya özel canlandırma seçildi.')
-            base={'presentation':'scene','alt':plan['prompt'][:240],'generation_key':key}
-            if 'focus' in plan:base['focus']=copy.deepcopy(plan['focus'])
-            elif 'focus' in old:base['focus']=copy.deepcopy(old['focus'])
-            # An authored plan owns both cues together: inheriting a stale reveal
-            # from an earlier support could put the answer before the new entrance.
-            cues=plan if any(name in plan for name in ('at_word','reveal_word')) else old
-            for name in ('at_word','reveal_word'):
-                if name in cues:base[name]=cues[name]
+            base=_planned_support(plan,old)
             if src:
                 base.update(kind='image',src=src,source='Codex image generation; bu proje için üretilmiştir.',
                             credit=CREDIT,license='Bu proje için üretilmiş görsel.')

@@ -19,6 +19,7 @@ import storytelling
 import worlds
 import delivery
 import sfx
+import visuals
 
 ASSET_TYPES={'.png','.jpg','.jpeg','.webp','.svg','.woff2','.mp4','.webm','.mov'}
 
@@ -62,8 +63,9 @@ def create(cfg,root):
     cfg=check_scenes.public_config(cfg)
     root=Path(root);_validate(cfg,root)
     timed,total=timed_draft(cfg)
+    planned=visuals.preview(timed)
     # Source fingerprints prevent serving an older render after a code/visual update.
-    fingerprint=''.join((Path(__file__).parent/name).read_text(encoding='utf-8') for name in ('composition_preview.py','build.py','direction.py','supporting.py','blocking.py','scene_art.py'))
+    fingerprint=''.join((Path(__file__).parent/name).read_text(encoding='utf-8') for name in ('composition_preview.py','build.py','direction.py','supporting.py','blocking.py','scene_art.py','visuals.py'))
     key=hashlib.sha256((json.dumps(cfg,ensure_ascii=False,sort_keys=True)+fingerprint).encode()).hexdigest()[:32]
     folder=root/'.build/visual-previews'/key
     url=f'/draft-preview/{key}/index.html'
@@ -71,7 +73,8 @@ def create(cfg,root):
              'mid':round(s['start']+s['speech']*.6,3),'text':s['text'],
              'action':s.get('stage',{}).get('action') or s.get('blocking') or 'anlat',
              'url':url+'?at='+str(round(s['start']+s['speech']*.6,3))} for i,s in enumerate(timed['scenes'])]
-    result={'ok':True,'url':url,'duration':total,'timing':'estimated','frames':frames}
+    result={'ok':True,'url':url,'duration':total,'timing':'estimated','frames':frames,
+            'warnings':['Yeni gerçekçi görsel planları bu ücretsiz provada konuya özel canlandırmayla gösteriliyor; gerçekçi görüntü üretimde hazırlanır.'] if planned else []}
     if (folder/'index.html').is_file():return result
     # Match production media preparation on the rehearsal copy, never the user's draft.
     supporting.resolve(timed,root=root)

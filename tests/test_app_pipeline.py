@@ -19,6 +19,7 @@ from app.pipeline import Pipeline
 
 
 STATUS_KEYS = {
+    'ideas', 'assistant',
     'brand', 'readiness', 'history', 'draft_revision', 'direction_options', 'studio',
     'story_options',
     'engagement',

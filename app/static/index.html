@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#20231f">
-<title>Kömür — Üretim stüdyosu</title>
+<title>Kömür — Video stüdyosu</title>
 <link rel="stylesheet" href="/static/studio.css">
 <script src="/static/studio.js" defer>
 </script>
+<script src="/static/workflow.js" defer></script>
 <script src="/static/release.js" defer></script>
 </head>
 <body>
@@ -15,7 +16,7 @@
 <header class="projectbar">
 <a class="brand" href="/" aria-label="Kömür stüdyosu">
 <b>k.</b>
-<span>KÖMÜR<small>ÜRETİM STÜDYOSU</small>
+<span>KÖMÜR<small>VİDEO STÜDYOSU</small>
 </span>
 </a>
 <div class="project-name">
@@ -26,7 +27,7 @@
 <div class="top-actions">
 <button id="btnSave" class="ghost" disabled>Kaydet <kbd>Ctrl S</kbd>
 </button>
-<button id="btnRender" class="go" disabled>Videoyu üret ↗</button>
+<button id="btnRender" class="go" disabled>Videoyu hazırla</button>
 </div>
 </header>
 <div class="jobbar" aria-live="polite">
@@ -58,39 +59,106 @@
 </div>
 <div class="studio-shell">
 <nav class="workspace-nav" aria-label="Üretim adımları">
-<div class="nav-caption">ÇALIŞMA ALANI</div>
-<button data-area="idea" aria-current="false">
-<span>01</span> Fikir</button>
-<button data-area="story" aria-current="page">
-<span>02</span> Hikâye</button>
-<button data-area="voice" aria-current="false">
-<span>03</span> Ses</button>
-<button data-area="look" aria-current="false">
-<span>04</span> Görünüm</button>
-<button data-area="publish" aria-current="false">
-<span>05</span> Yayın</button>
+<div class="nav-caption">VİDEONUN YOLU</div>
+<button data-area="idea" aria-current="false"><span class="step-number">1</span><span class="step-copy">Fikir<small>Bir konu seç</small></span></button>
+<button data-area="story" aria-current="page"><span class="step-number">2</span><span class="step-copy">Hikâye<small>Anlatımı düzenle</small></span></button>
+<button data-area="look" aria-current="false"><span class="step-number">3</span><span class="step-copy">Görünüm ve ses<small>İzle, sonra dinle</small></span></button>
+<button data-area="publish" aria-current="false"><span class="step-number">4</span><span class="step-copy">Hazır video<small>Üret ve indir</small></span></button>
 <div class="nav-footer">Bir fikir.<br>Bir merak.<br>
 <strong>Bir Kömür videosu.</strong>
 </div>
 </nav>
+<aside class="preview-column" aria-label="Görsel önizleme ve hazırlık">
+<div class="preview-heading">
+<strong>Sessiz prova</strong>
+<span class="badge">SES KREDİSİ KULLANMAZ</span>
+</div>
+<button id="btnVisualPreview" class="preview-action" disabled>Sessiz provayı hazırla <span aria-hidden="true">↗</span>
+</button>
+<div class="portrait">
+<div id="previewEmpty" class="preview-empty">
+<div class="preview-monogram" aria-hidden="true">k.</div>
+<strong>Hikâyeyi hareket halinde gör.</strong>
+<p>Gerçek sahnelerden sessiz önizleme.<br>Ses kredisi kullanılmaz.</p>
+</div>
+<iframe id="visualFrame" class="hidden" title="Kömür görsel taslak önizlemesi">
+</iframe>
+</div>
+<div class="transport">
+<button id="btnPlayVisual" class="ghost" disabled aria-label="Görsel önizlemeyi oynat">▶</button>
+<button id="btnPauseVisual" class="ghost" disabled aria-label="Görsel önizlemeyi duraklat">Ⅱ</button>
+<label class="sr-only" for="visualSeek">Önizleme zamanı</label>
+<input type="range" id="visualSeek" min="0" max="1" step="0.1" value="0" disabled>
+<span id="visualTime">0:00</span>
+</div>
+
+<p id="visualHint" class="sub">Süre ve kelime zamanları tahminidir. Bu önizlemede ses üretilmez.</p>
+<details class="readiness"><summary>Hazırlık kontrolleri</summary>
+<div class="preview-heading">
+<h2>Üretim kontrolü</h2>
+<span id="readinessCount" class="sub">
+</span>
+</div>
+<div id="readinessStats" class="readiness-stats">
+</div>
+<div id="readinessChecks">
+<p class="sub">Taslak kaydedildiğinde gerçek kontroller görünür.</p>
+</div>
+<div id="readinessNotes">
+</div>
+<div id="checkBox" class="hidden">
+<ul id="checks" class="list">
+</ul>
+</div>
+</details>
+<details id="changesBox" class="hidden section">
+<summary>Denetçinin değişiklikleri</summary>
+<div id="changes">
+</div>
+</details>
+<details id="revertedBox" class="hidden section">
+<summary>Geri alınan dosyalar</summary>
+<ul id="reverted" class="list">
+</ul>
+</details>
+</aside>
 <main id="workspace" tabindex="-1">
 <section id="area-idea" class="work-area hidden">
 <div class="area-heading">
 <div>
-<span class="eyebrow">01 / FİKİR</span>
+<span class="eyebrow">1 / FİKİR</span>
 <h1>Ne anlatalım?</h1>
 </div>
 <span class="badge">Gemini ile</span>
 </div>
-<p class="intro">Tek bir soru, somut bir örnek, izleyicide kalacak bir fikir.</p>
+<p class="intro">Aklındaki konuyu yaz veya birlikte yeni bir fikir bulalım.</p>
+<div class="idea-mode-tabs" role="tablist" aria-label="Fikre nasıl başlayalım?">
+<button id="btnIdeaManual" type="button" role="tab" data-idea-mode="manual" aria-selected="true" aria-controls="ideaManual">Fikrim var</button>
+<button id="btnIdeaDiscovery" type="button" role="tab" data-idea-mode="discover" aria-selected="false" aria-controls="ideaDiscovery">Fikir bul</button>
+</div>
+<div id="ideaManual" role="tabpanel" aria-labelledby="btnIdeaManual">
 <label for="idea">Video fikri</label>
 <textarea id="idea" rows="6" placeholder="Örn. Uzaya çıkan bir balon neden sonunda patlıyor? Kömür kendi balonuyla denesin.">
 </textarea>
 <div class="row">
-<button id="btnWrite" class="go">Senaryo yaz ↗</button>
+<button id="btnWrite" class="go">Bu fikirden hikâye yaz</button>
 <button id="btnRewrite" class="ghost" disabled>Aynı fikirle tekrar yaz</button>
 </div>
-<p class="sub">Senaryo yazımı Gemini kullanır. Ses, dinleme veya üretim başlattığında hazırlanır.</p>
+<p class="sub">Gemini hikâyeyi hazırlayıp kontrol eder. Bu adımda ses üretilmez.</p>
+</div>
+<div id="ideaDiscovery" class="hidden" role="tabpanel" aria-labelledby="btnIdeaDiscovery">
+<div class="idea-brief"><h2>Bugün neyi merak ediyoruz?</h2>
+<p class="sub">Gemini sana 5 ayrı başlangıç önersin. Birini seçip geliştirebilir veya sonra kullanmak için saklayabilirsin.</p>
+<label for="ideaTopic">Aklında bir yön var mı? <span class="optional">İsteğe bağlı</span></label>
+<input id="ideaTopic" maxlength="500" placeholder="Örn. her gün kullandığımız ama nasıl çalıştığını bilmediğimiz şeyler">
+<div class="two"><div><label for="ideaCategory">Konu</label><select id="ideaCategory"><option value="all">Karışık öneriler</option><option value="ai">Yapay zekâ ve teknoloji</option><option value="science">Bilim ve doğa</option><option value="history">Tarih ve gerçek hikâyeler</option><option value="daily">Günlük hayatın merakları</option></select></div>
+<div><label for="ideaStyle">Anlatım</label><select id="ideaStyle"><option value="any">Konuya uygun</option><option value="curious">Merak uyandıran</option><option value="calm">Sakin ve duygulu</option><option value="energetic">Hızlı ve enerjik</option></select></div></div>
+<button id="btnIdeas" type="button" class="go">Bana 5 fikir öner</button>
+<p id="ideaStatus" class="sub" role="status" aria-live="polite">Fikir bulmak ses üretimini başlatmaz.</p></div>
+<div id="ideaResults" class="idea-grid" aria-label="Önerilen video fikirleri"></div>
+<details class="section favorites-panel"><summary>Sonra kullanmak için sakladıklarım</summary><div id="ideaFavorites" class="idea-grid"></div></details>
+</div>
+<details class="advanced-panel section"><summary>Kanal ayarları, geçmiş ve yedekler</summary><div class="advanced-content">
 <details class="section"><summary>Başlangıç denetimi ve taşınabilir yedek</summary>
 <p class="sub">Denetim gerekli araçları ve kaynakları kontrol eder. Yedek; taslakları, rehberi, kayıtları ve ilgili medyayı taşır. API anahtarları ve Google oturumu dahil edilmez.</p>
 <button id="btnPreflight" class="ghost release-action">Başlangıç denetimini çalıştır</button><div id="preflightReport" class="release-list"></div>
@@ -113,6 +181,7 @@
 <div id="historyList" class="stack">
 </div>
 </details>
+</div></details>
 </section>
 <div id="noDraft" class="empty hidden">
 <span class="eyebrow">YENİ BİR HİKÂYE</span>
@@ -124,8 +193,8 @@
 <section id="area-story" class="work-area">
 <div class="area-heading">
 <div>
-<span class="eyebrow">02 / HİKÂYE</span>
-<h1>Sahne sahne anlat.</h1>
+<span class="eyebrow">2 / HİKÂYE</span>
+<h1>Hikâyeyi birlikte kur.</h1>
 </div>
 <span id="sceneCount" class="badge">
 </span>
@@ -135,7 +204,7 @@
 <div id="storyFields">
 </div>
 </details>
-<details class="section" id="storyboardPanel"><summary>Storyboard · tüm sahneleri birlikte gör</summary>
+<details class="section" id="storyboardPanel"><summary>Tüm sahneleri birlikte gör</summary>
 <p id="storyboardHint" class="sub">Ücretsiz görsel önizlemeyi oluşturduğunda her sahnenin gerçek prova karesi, sözü ve eylemi burada görünür.</p>
 <div id="storyboard" class="storyboard"></div></details>
 <div class="scene-workbench">
@@ -152,11 +221,12 @@
 <section id="area-voice" class="work-area hidden">
 <div class="area-heading">
 <div>
-<span class="eyebrow">03 / SES</span>
+<span class="eyebrow">3 / GÖRÜNÜM VE SES</span>
 <h1>Kömür'ün sesini dinle.</h1>
 </div>
 <span class="badge">Alp · ElevenLabs</span>
 </div>
+<div class="step-tabs" aria-label="Görünüm ve ses seçenekleri"><button class="ghost" data-go="look">Görünüm</button><button class="ghost" data-go="voice" aria-current="page">Ses ve okuma</button></div>
 <p class="intro">İlk okuma ve yeni okuma üretimi ses kredisi kullanır. Saklanan kaydı tekrar dinlemek ücretsizdir.</p>
 <section class="release-card" aria-labelledby="costTitle"><h2 id="costTitle">Ses isteği ve kullanım</h2><div id="costSummary" class="release-stats"></div>
 <p id="quotaSummary" class="sub">Sağlayıcı kotası henüz sorgulanmadı.</p><button id="btnQuota" class="ghost release-action">Gerçek kotayı sorgula</button></section>
@@ -164,7 +234,7 @@
 <label for="profileVoice">Alp için ses ve okuma notları</label><textarea id="profileVoice" rows="3" maxlength="2000"></textarea>
 <button id="btnVoiceProfile" class="ghost release-action">Ses rehberini kaydet</button>
 <p class="sub">Bir okumayı dinlediğin ve beğendiğin işareti yalnız senin seçiminle kaydedilir. Favori kayıt gelecek metinlere otomatik atanmaz.</p><div id="takeReview"></div></details>
-<label for="voiceTake">Render için kullanılacak okuma</label>
+<label for="voiceTake">Videoda kullanılacak okuma</label>
 <select id="voiceTake">
 </select>
 <div id="takeCards" class="take-cards">
@@ -208,12 +278,14 @@
 <section id="area-look" class="work-area hidden">
 <div class="area-heading">
 <div>
-<span class="eyebrow">04 / GÖRÜNÜM</span>
+<span class="eyebrow">3 / GÖRÜNÜM VE SES</span>
 <h1>Hikâyenin dünyası.</h1>
 </div>
 <span class="badge">9:16 dikey</span>
 </div>
-<p class="intro">Dünya renkleri ve dekoru belirler. Kömür'ün oyunculuğunu her sahnenin içinde düzenle.</p>
+<div class="step-tabs" aria-label="Görünüm ve ses seçenekleri"><button class="ghost" data-go="look" aria-current="page">Görünüm</button><button class="ghost" data-go="voice">Ses ve okuma</button></div>
+<p class="intro">Bir dünya seç, renklerini ve dekorunu gör. Kömür'ün oyunculuğunu Hikâye adımında düzenleyebilirsin.</p>
+<section class="preset-panel"><h2>Nasıl anlatsın?</h2><label for="narrationPreset">Anlatım yönü</label><div class="preset-controls"><select id="narrationPreset"><option value="">Mevcut tonları koru</option><option value="curious">Meraklı anlatım</option><option value="calm">Sakin ve ölçülü</option><option value="energetic">Enerjik anlatım</option></select><button id="btnApplyPreset" class="ghost" type="button">Uygula</button></div><p id="presetHint" class="sub">Tüm sahnelerin ses yönünü değiştirir. Yeni ses otomatik üretilmez.</p></section>
 <div id="recommendedWorlds" class="world-picks">
 </div>
 <label for="world">Tüm görsel dünyalar</label>
@@ -242,8 +314,8 @@
 <section id="area-publish" class="work-area hidden">
 <div class="area-heading">
 <div>
-<span class="eyebrow">05 / YAYIN</span>
-<h1>Paylaşmaya hazırla.</h1>
+<span class="eyebrow">4 / HAZIR VİDEO</span>
+<h1>Son dokunuş, sonra hazır.</h1>
 </div>
 <span class="badge">Shorts / Reels / TikTok</span>
 </div>
@@ -296,59 +368,11 @@
 </section>
 </div>
 </main>
-<aside class="preview-column" aria-label="Görsel önizleme ve hazırlık">
-<div class="preview-heading">
-<strong>Görsel taslak</strong>
-<span class="badge">ÜCRETSİZ</span>
 </div>
-<div class="portrait">
-<div id="previewEmpty" class="preview-empty">
-<div class="preview-monogram" aria-hidden="true">k.</div>
-<strong>Hikâyeyi hareket halinde gör.</strong>
-<p>Gerçek sahnelerden sessiz önizleme.<br>Ses kredisi kullanılmaz.</p>
-</div>
-<iframe id="visualFrame" class="hidden" title="Kömür görsel taslak önizlemesi">
-</iframe>
-</div>
-<div class="transport">
-<button id="btnPlayVisual" class="ghost" disabled aria-label="Görsel önizlemeyi oynat">▶</button>
-<button id="btnPauseVisual" class="ghost" disabled aria-label="Görsel önizlemeyi duraklat">Ⅱ</button>
-<label class="sr-only" for="visualSeek">Önizleme zamanı</label>
-<input type="range" id="visualSeek" min="0" max="1" step="0.1" value="0" disabled>
-<span id="visualTime">0:00</span>
-</div>
-<button id="btnVisualPreview" class="preview-action" disabled>Görsel önizleme oluştur <span>↗</span>
-</button>
-<p id="visualHint" class="sub">Süre ve kelime zamanları tahminidir. Bu önizlemede ses üretilmez.</p>
-<section class="readiness">
-<div class="preview-heading">
-<h2>Üretim kontrolü</h2>
-<span id="readinessCount" class="sub">
-</span>
-</div>
-<div id="readinessStats" class="readiness-stats">
-</div>
-<div id="readinessChecks">
-<p class="sub">Taslak kaydedildiğinde gerçek kontroller görünür.</p>
-</div>
-<div id="readinessNotes">
-</div>
-<div id="checkBox" class="hidden">
-<ul id="checks" class="list">
-</ul>
-</div>
-</section>
-<details id="changesBox" class="hidden section">
-<summary>Denetçinin değişiklikleri</summary>
-<div id="changes">
-</div>
-</details>
-<details id="revertedBox" class="hidden section">
-<summary>Geri alınan dosyalar</summary>
-<ul id="reverted" class="list">
-</ul>
-</details>
-</aside>
-</div>
+<footer class="workflow-footer" aria-label="Sonraki adım">
+<button id="workflowBack" class="ghost" type="button">Geri</button>
+<p id="workflowHint" class="sub" role="status">Fikrini seçerek başla.</p>
+<button id="workflowNext" class="go" type="button">Hikâyeye geç <span aria-hidden="true">→</span></button>
+</footer>
 </body>
 </html>

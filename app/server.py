@@ -114,7 +114,7 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self.wfile.write(body)
             elif path == '/favicon.ico':
                 self.send_response(204);self.end_headers()
-            elif path in ('/static/studio.css','/static/studio.js','/static/release.js'):
+            elif path in ('/static/studio.css','/static/studio.js','/static/release.js','/static/workflow.js'):
                 self._send_file(STATIC/Path(path).name)
             elif path.startswith('/static/fonts/'):
                 name=path.rsplit('/',1)[-1]
@@ -124,6 +124,8 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self._send_file(file)
             elif path == "/api/status":
                 self._json(pipeline.status())
+            elif path == '/api/ideas':
+                self._json(pipeline.ideas_status())
             elif path == '/oauth/youtube/callback':
                 result=pipeline.studio_action('youtube-callback',urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query),port=self.server.server_address[1])
                 self._json({'ok':result.get('ok',False),'message':'YouTube bağlantısı tamamlandı. Kömür paneline dönebilirsin.' if result.get('ok') else result.get('message','Bağlantı tamamlanamadı.')},200 if result.get('ok') else 400)
@@ -206,6 +208,12 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             if path.startswith('/api/studio/'):
                 action=path[len('/api/studio/'):]
                 res=pipeline.studio_action(action,data,port=self.server.server_address[1])
+                return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
+            if path in ('/api/ideas/generate','/api/ideas/favorite','/api/assistant'):
+                method={'/api/ideas/generate':pipeline.start_ideas,
+                        '/api/ideas/favorite':pipeline.favorite_idea,
+                        '/api/assistant':pipeline.start_assistant}[path]
+                res=method(data)
                 return self._json(res,409 if res.get('message')=='meşgul' else 200 if res.get('ok') else 400)
             if path == "/api/write":
                 idea = str(data.get("idea", "")).strip()

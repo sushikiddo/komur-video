@@ -58,7 +58,7 @@ def _data_path(relative):
         return False
     if relative in {'scenes.json', 'app/draft/scenes.json', 'app/draft/idea.txt',
                     'app/draft/task.md', 'app/draft/audit.json', '.studio/channel.json',
-                    '.studio/episodes.json', '.engagement/metrics.json'}:
+                    '.studio/episodes.json', '.studio/ideas.json', '.engagement/metrics.json'}:
         return True
     if re.fullmatch(r'app/draft/versions/'+HEX64+r'(?:\.meta)?\.json', relative):
         return True
@@ -83,7 +83,8 @@ def _source_path(relative):
         return p.suffix.lower() in {'.py', '.html', '.css', '.js', '.md'} or p.name in {
             'package.json', 'package-lock.json', 'requirements.txt', 'LICENSE', 'meta.json', 'Video Yap.bat'}
     if relative in {'app/config.json', 'app/prompts/writer.txt',
-                    'app/prompts/auditor.txt', 'app/prompts/repair.txt'}:
+                    'app/prompts/auditor.txt', 'app/prompts/repair.txt',
+                    'app/prompts/ideas.txt', 'app/prompts/assistant.txt'}:
         return True
     if p.parts[0] == 'tools':
         return p.suffix.lower() in {'.py', '.mjs'}
@@ -255,6 +256,9 @@ def _validated(raw):
                         raise ValueError('Yedekte geçersiz JSON verisi.')
                 if name == 'source/app/config.json' and _json(data) != _source_config(data):
                     raise ValueError('Kaynak uygulama ayarları yalnız güvenli çalışma alanlarını içerebilir.')
+                if name == 'project/.studio/ideas.json':
+                    from app.ideas import validate_store
+                    validate_store(_json(data))
                 contents[name] = data
             _delivery_records(contents)
             return contents
@@ -328,7 +332,7 @@ def _collect(root, out, draft_path):
             add('source/'+relative, path)
         if _data_path(relative) and not relative.startswith('.studio/deliveries/'):
             add('project/'+relative, path)
-    for relative in ('.studio/channel.json', '.studio/episodes.json', '.engagement/metrics.json'):
+    for relative in ('.studio/channel.json', '.studio/episodes.json', '.studio/ideas.json', '.engagement/metrics.json'):
         path = _safe(root, relative)
         if path.is_file():
             add('project/'+relative, path)

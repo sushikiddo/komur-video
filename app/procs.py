@@ -20,6 +20,7 @@ def run_gemini(
     model: str,
     timeout: int,
     runner: Path | None = None,
+    working_root: Path | None = None,
 ) -> tuple[int, str]:
     if runner is None:
         user_profile = os.environ.get("USERPROFILE", "")
@@ -33,7 +34,7 @@ def run_gemini(
         "-File",
         str(runner),
         "-Dir",
-        str(ROOT),
+        str(working_root if working_root is not None else ROOT),
         "-Edit",
         "-HideSecrets",
         "-Model",
@@ -45,7 +46,7 @@ def run_gemini(
     try:
         proc = subprocess.run(
             cmd,
-            cwd=ROOT,
+            cwd=working_root if working_root is not None else ROOT,
             capture_output=True,
             text=True,
             encoding="utf-8",

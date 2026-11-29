@@ -30,12 +30,20 @@ function syncHook() {
   const first = draft?.scenes?.[0];
   if (hook && first) { hook.text = first.text; hook.head = [...(first.head || ['', ''])]; }
 }
-function dirty() { edited = true; updateButtons(); if(st&&draft){renderTakes();renderReadiness();} }
+function speechState(data) {return JSON.stringify([data?.scenes?.map(s=>[s.text,s.say,s.tone]),data?.pronunciations,data?.voice_settings]);}
+function dirty() {
+  if(draft&&st?.draft&&speechState(draft)!==speechState(st.draft))delete draft.voice_take;
+  edited = true; updateButtons(); if(st&&draft){renderTakes();renderReadiness();}
+}
 function setArea(area) {
+  if(!['idea','story','look','voice','publish'].includes(area))area='idea';
   currentArea = area;
-  document.querySelectorAll('[data-area]').forEach(b => b.setAttribute('aria-current', b.dataset.area === area ? 'page' : 'false'));
+  document.body.dataset.area=area;
+  document.querySelectorAll('[data-area]').forEach(b => b.setAttribute('aria-current', b.dataset.area === (area==='voice'?'look':area) ? 'step' : 'false'));
   document.querySelectorAll('.work-area').forEach(el => el.classList.toggle('hidden', el.id !== 'area-' + area));
   $('noDraft').classList.toggle('hidden', !!draft || area === 'idea');
+  $('btnRender').classList.toggle('hidden',area!=='publish');
+  window.updateWorkflowButtons?.();
 }
 
 
@@ -206,7 +214,8 @@ function renderScenes() {
     if (i !== selectedScene) return;
     const card = document.createElement("div");
     card.className = "scene";
-    card.innerHTML = `<h3><span>${i + 1}. ${esc(s.id)} <span class="kind">· ${esc(s.visual || "none")}</span></span></h3>`;
+    const beatNames={hook:'Açılış',question:'Soru',tension:'Merak',proof:'Kanıt',reveal:'Açıklama',payoff:'Sonuç',callback:'Kapanış'};
+    card.innerHTML = `<h3><span>Sahne ${i + 1}${beatNames[s.beat]?' · '+beatNames[s.beat]:''}</span></h3>`;
     const del = document.createElement("button");
     del.className = "del"; del.textContent = "Sil";
     del.disabled = draft.scenes.length < 2;
@@ -222,8 +231,10 @@ function renderScenes() {
       ['Çoğalt',()=>{const copy=structuredClone(s);copy.id=uniqueSceneId(s.id+'-kopya');draft.scenes.splice(i+1,0,copy);selectedScene=i+1;sceneStructureChanged();},false]]) {
       const button=document.createElement('button');button.className='ghost';button.textContent=label;button.disabled=disabled;button.onclick=action;tools.append(button);
     }
-    card.append(tools);
-    card.appendChild(selectField('Sahne düzeni', [['none','Yalın anlatım'],['ask','Soru balonu'],['made','Dosya / sonuç'],['list','Liste'],['vs','Karşılaştırma']],s.visual||'none',v=>{s.visual=v;renderScenes();}));
+    const advanced=document.createElement('details');advanced.className='scene-advanced section';
+    advanced.appendChild(Object.assign(document.createElement('summary'),{textContent:'Diğer sahne ayarları'}));
+    advanced.append(tools);
+    advanced.appendChild(selectField('Sahne düzeni', [['none','Yalın anlatım'],['ask','Soru balonu'],['made','Dosya / sonuç'],['list','Liste'],['vs','Karşılaştırma']],s.visual||'none',v=>{s.visual=v;renderScenes();}));
 
     const head = Array.isArray(s.head) ? s.head : ["", ""];
     const two = document.createElement("div");
@@ -247,11 +258,12 @@ function renderScenes() {
         card.appendChild(field(label+' açıklaması',s[key].text,v=>s[key].text=v,2));
       }
     }
-    card.appendChild(field("Konuşma metni", s.text, v => { s.text = v; s.say = v; if(i===0)syncHook(); updateTokenHelp(); renderSceneNav(); }, 3));
+    card.appendChild(field("Kömür ne söylesin?", s.text, v => { s.text = v; s.say = v; if(i===0)syncHook(); updateTokenHelp(); renderSceneNav(); window.refreshWordTiming?.(s); window.renderAssistantProposal?.(); }, 4));
+    window.appendSceneAssistant?.(card,s,i);
     card.appendChild(toneSelect(s));
-    const stageNames={anlat:'Anlatırken gezin',goster:'Görseli göster / yanına geç',sor:'İzleyiciye yaklaş ve sor',tepki:'Geri çekil / tepki ver',yaklas:'Vurguda yaklaş',gec:'Diğer yana geç'};
+    const stageNames={anlat:'Doğal anlat',goster:'Görsele bak ve göster',sor:'İzleyiciye sor',tepki:'Kısa tepki ver',yaklas:'Önemli ayrıntıya yaklaş',gec:'Sonraki adıma yer aç'};
     card.appendChild(selectField('Kömür hareketi',[['','Önceki yerleşim'],...Object.entries(stageNames)],s.blocking,v=>{if(v)s.blocking=v;else delete s.blocking;}));
-    if(draft.story)card.appendChild(selectField('Hikâyedeki görevi',(st.story_options?.beats||[]).map(v=>[v,({hook:'Açılış',question:'Tahmin / soru',tension:'Merak / gerilim',proof:'Kanıt / model',reveal:'Açıklama',payoff:'Sonuç',callback:'Açılışa dönüş'})[v]]),s.beat,v=>s.beat=v));
+    if(draft.story)advanced.appendChild(selectField('Hikâyedeki görevi',(st.story_options?.beats||[]).map(v=>[v,({hook:'Açılış',question:'Tahmin / soru',tension:'Merak / gerilim',proof:'Kanıt / model',reveal:'Açıklama',payoff:'Sonuç',callback:'Açılışa dönüş'})[v]]),s.beat,v=>s.beat=v));
     const fine = document.createElement('details');
     const fineSummary = document.createElement('summary');fineSummary.textContent='İnce ayar · vurgu ve duraklama';fine.append(fineSummary);
     const tokenHelp = document.createElement("div");
@@ -268,11 +280,15 @@ function renderScenes() {
       }));
     }
     fine.appendChild(bgField(s));
-    card.appendChild(stageFields(s));
+    window.appendWordTiming?.(card,s);
+    advanced.appendChild(stageFields(s));
     card.appendChild(supportFields(s));
-    card.appendChild(fine);
+    advanced.appendChild(fine);
+    card.appendChild(advanced);
     box.appendChild(card);
   });
+  window.renderAssistantProposal?.();
+  window.updateWorkflowButtons?.();
 }
 
 // Paylaşım metni: tek başlık + açıklama, etiketler platforma göre (boşlukla ayrılmış)
@@ -411,11 +427,12 @@ function renderReview() {
 
   renderScenes();
   renderVoice();
+  window.renderWorkspace?.();
   setArea(currentArea);
 }
 
 function updateButtons() {
-  const busy = pending > 0 || visualBusy || uploading || st && (BUSY.includes(st.state) || (st.preview || {}).state === "running");
+  const busy = pending > 0 || visualBusy || uploading || st && (BUSY.includes(st.state) || (st.preview || {}).state === "running" || st.ideas?.state==='running' || st.assistant?.state==='running' || st.studio?.job?.state==='running');
   const hasErrors = st && (st.errors || []).length > 0;
   $("btnWrite").disabled = busy;
   $("btnSave").disabled = busy || !draft;
@@ -433,6 +450,7 @@ function updateButtons() {
 
   $('saveState').textContent = pending ? 'İşlem sürüyor…' : edited ? 'Kaydedilmemiş düzenlemeler' : draft ? 'Tüm değişiklikler kaydedildi' : 'Yeni video';
   window.updateReleaseButtons?.();
+  window.updateWorkflowButtons?.();
   if(edited) {
     window.markStoryboardStale?.();
     remember();
@@ -461,11 +479,11 @@ function fmt(sec) {
 }
 
 function showStatus() {
-  const busy = BUSY.includes(st.state);
+  const busy = BUSY.includes(st.state) || st.ideas?.state==='running' || st.assistant?.state==='running';
   $("dot").className = "dot " + (busy ? "busy" : st.state === "error" ? "err" : st.state === "idle" ? "" : "ok");
-  $("step").textContent = st.step || (st.state === "idle" ? "Hazır" : st.state);
-  $("elapsed").textContent = busy && st.started ? "· " + fmt(Date.now() / 1000 - st.started) : "";
-  $("message").textContent = st.message || (st.state === "writing" ? "Gemini çalışıyor; bu adım birkaç dakika sürer." : "");
+  $("step").textContent = st.ideas?.state==='running'?'Fikirler hazırlanıyor':st.assistant?.state==='running'?'Sahne önerisi hazırlanıyor':st.step || ({idle:'Hazır',ready:'Hikâye hazır',done:'Video hazır',error:'İşlem tamamlanamadı'})[st.state] || st.state;
+  $("elapsed").textContent = busy && st.ideas?.state!=='running' && st.assistant?.state!=='running' && st.started ? "· " + fmt(Date.now() / 1000 - st.started) : "";
+  $("message").textContent = st.ideas?.state==='running'?st.ideas.message:st.assistant?.state==='running'?st.assistant.message:st.message || (st.state === "writing" ? "Gemini çalışıyor; bu adım birkaç dakika sürebilir." : "");
   $("message").className = "msg" + (st.state === "error" ? " err" : "");
 
   const log = st.log || [];
@@ -518,6 +536,7 @@ function showStatus() {
   showPreview();
   renderMeasurements();
   window.renderRelease?.();
+  window.renderWorkspace?.();
   updateButtons();
 }
 
@@ -725,6 +744,7 @@ $('btnVisualPreview').onclick=async()=>{
     $('visualFrame').src=url.href;$('visualFrame').classList.remove('hidden');$('previewEmpty').classList.add('hidden');
     window.renderStoryboard?.(res.frames || []);
     $('visualHint').textContent='≈ '+fmt(res.duration||0)+' · Süre ve kelime zamanları tahminidir. Sessiz önizleme; ses kredisi kullanılmadı.';
+    if(res.warnings?.length)$('visualHint').textContent+=' '+res.warnings.join(' ');
     ['btnPlayVisual','btnPauseVisual','visualSeek'].forEach(id=>$(id).disabled=false);
   }catch(e){notify('Görsel önizleme hazırlanamadı: '+e.message);$('visualHint').textContent='Önizleme oluşturulamadı. Hata giderildikten sonra tekrar deneyebilirsin.';}
   finally{visualBusy=false;updateButtons();}
