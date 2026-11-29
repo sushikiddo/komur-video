@@ -1,92 +1,105 @@
 {
   "cover_at": 1.4,
+  "delivery": {
+    "clean": true,
+    "platform": "universal",
+    "subtitles": true
+  },
   "engine": "elevenlabs",
   "gap": 0.08,
   "hook_index": 0,
   "hooks": [
     {
       "head": [
-        "HİÇ SİMÜLASYONDA",
-        "OLDUĞUNU DÜŞÜNDÜN MÜ?"
+        "BU ADAM ÖLDÜ",
+        "FOTOĞRAFLAR KALDI"
       ],
-      "label": "Simülasyon şüphesi",
-      "text": "Hiç devasa bir simülasyonun içinde yaşadığını düşündün mü?"
+      "label": "Kurtulan fotoğraflar çelişkisi",
+      "text": "Yanardağ patlamasından sağ çıkamadı ama çektiği son fotoğraflar kurtuldu. Peki bu nasıl oldu?"
     },
     {
       "head": [
-        "EVRENİN ÇÖZÜNÜRLÜĞÜ",
-        "BİR YERDE BİTER Mİ?"
+        "KAÇIŞ YOKKEN",
+        "NE YAPARSIN?"
       ],
-      "label": "Piksel ve sınır sorusu",
-      "text": "Bir ekrana çok yakından bakınca pikselleri görürsün. Peki evrene baksak ne olur?"
+      "label": "Son saniye kararı sorusu",
+      "text": "Üzerine dev bir kül bulutu gelirken kaçamayacağını anlasan, son saniyede ne yapardın?"
     },
     {
       "head": [
-        "DÜNYA DEV BİR",
-        "KOD PARÇASI MI?"
+        "FİLMİ KORUYAN",
+        "GÖVDE SİPERİ"
       ],
-      "label": "Kodlanmış evren tahmini",
-      "text": "Tüm bu dünya, gelecekte yazılmış devasa bir bilgisayar programı olabilir mi?"
+      "label": "Tarihe kalan miras tahmini",
+      "text": "Fotoğrafçı hayatını kaybetti ama filmi çantasına saklayıp üstüne kapanarak tarihe bir miras bıraktı."
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "mysterious ambient synth pulse",
-    "id": "f64d913a42824e16b02d4e897f5abd59",
-    "name": "Astral Generated Music: f64d913a"
+    "mood": "tense dramatic cinematic pulse",
+    "id": "9576615219594e298267d568d82da5ae",
+    "name": "Astral Generated Music: 95766152"
   },
   "post": {
-    "description": "Fizikte mevcut kuramların ötesine geçemediği çok küçük bir ölçek var: Planck uzunluğu. Kömür, bunun evrenin pikseli sayılıp sayılmayacağını ve simülasyon iddiasını inceliyor.",
+    "description": "1980 yılında Saint Helens Yanardağı patlarken fotoğrafçı Robert Landsburg kaçamayacağını anladı ve filmini gövdesiyle korudu. Kömür, bu fedakarlıkla tarihe kalan son fotoğrafların hikâyesini anlatıyor.",
     "tags": {
       "instagram": [
-        "#simulasyon",
-        "#fizik",
-        "#bilim",
-        "#planck",
-        "#evren",
-        "#simulation",
-        "#komur",
-        "#felsefe",
-        "#kuantum"
+        "#robertlandsburg",
+        "#sthelens",
+        "#yanardag",
+        "#fotograf",
+        "#tarih",
+        "#volkan",
+        "#history",
+        "#photography",
+        "#komur"
       ],
       "tiktok": [
-        "#simulasyon",
-        "#bilim",
-        "#fizik",
-        "#evren",
+        "#robertlandsburg",
+        "#sthelens",
+        "#yanardag",
+        "#fotograf",
+        "#tarih",
         "#komur"
       ],
       "youtube": [
-        "#Simülasyon",
-        "#Bilim",
-        "#Fizik",
+        "#Tarih",
+        "#Fotoğraf",
+        "#Yanardağ",
         "#Shorts"
       ]
     },
-    "title": "Hiç Simülasyonda Yaşadığını Düşündün mü? Evrenin Pikseli Var mı?"
+    "title": "Bu Adam Öldü Ama Son Fotoğrafları Kurtuldu! Robert Landsburg"
+  },
+  "pronunciations": {
+    "Helens": "Helıns",
+    "Landsburg": "Lendsbörg",
+    "Robert": "Rabırt",
+    "Saint": "Sent"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
       "head": [
-        "HİÇ SİMÜLASYONDA",
-        "OLDUĞUNU DÜŞÜNDÜN MÜ?"
+        "BU ADAM ÖLDÜ",
+        "FOTOĞRAFLAR KALDI"
       ],
       "id": "hook",
-      "say": "Hiç devasa bir simülasyonun içinde yaşadığını düşündün mü?",
+      "say": "Yanardağ patlamasından sağ çıkamadı ama çektiği son fotoğraflar kurtuldu. Peki bu nasıl oldu?",
       "stage": {
         "action": "enter",
         "at_word": 1,
-        "caption": "Açıklayıcı model",
+        "caption": "Tarihi arşiv",
         "emotion": "curious",
-        "prop": "globe",
-        "reveal_word": 4,
-        "set": "abstract",
+        "object_id": "tarihi-film",
+        "prop": "file",
+        "reveal_word": 8,
+        "set": "desk",
         "shot": "wide"
       },
-      "text": "Hiç devasa bir simülasyonun içinde yaşadığını düşündün mü?",
+      "text": "Yanardağ patlamasından sağ çıkamadı ama çektiği son fotoğraflar kurtuldu. Peki bu nasıl oldu?",
       "tone": "merakli",
       "visual": "none"
     },
@@ -94,70 +107,75 @@
       "beat": "question",
       "blocking": "yaklas",
       "head": [
-        "EKRANA YAKLAŞINCA",
-        "PİKSELLER ÇIKAR"
+        "SAİNT HELENS",
+        "1980 PATLAMASI"
       ],
-      "id": "ekran",
-      "say": "Kömür ekrana yaklaştı. Yeterince yakından bakınca pürüzsüz görüntü karelere, yani piksellere ayrılır.",
+      "id": "patlama",
+      "say": "Fotoğrafçı Robert Landsburg, 1980 yılında Saint Helens Yanardağı patlarken dağın tam karşısındaydı.",
       "stage": {
         "action": "inspect",
-        "at_word": 2,
-        "caption": "Ekran pikselleri",
-        "emotion": "thinking",
-        "prop": "phone",
-        "reveal_word": 11,
+        "at_word": 1,
+        "camera_reason": "Kömür'ün arşivdeki tarihi fotoğraf dosyasını incelemesini göstermek için orta plana geçiliyor.",
+        "caption": "1980 Saint Helens",
+        "emotion": "serious",
+        "object_id": "tarihi-film",
+        "prop": "file",
+        "reveal_word": 8,
         "set": "desk",
         "shot": "medium"
       },
-      "text": "Kömür ekrana yaklaştı. Yeterince yakından bakınca pürüzsüz görüntü karelere, yani piksellere ayrılır.",
-      "tone": "sakin",
+      "text": "Fotoğrafçı Robert Landsburg, 1980 yılında Saint Helens Yanardağı patlarken dağın tam karşısındaydı.",
+      "tone": "ciddi",
       "visual": "none"
     },
     {
       "beat": "tension",
-      "blocking": "sor",
+      "blocking": "tepki",
       "head": [
-        "PEKİ EVRENİN DE",
-        "PİKSELLERİ VAR MI?"
+        "KÜL BULUTU GELDİ",
+        "KAÇIŞ YOLU YOKTU"
       ],
-      "id": "sinir",
-      "say": "Peki ya gerçeklik? Uzayı istediğimiz kadar küçük parçalara bölebilir miyiz, yoksa doğanın da bir çözünürlüğü var mı?",
+      "id": "kacis",
+      "say": "Devasa kül ve kaya bulutu hızla yaklaşıyordu. Landsburg oradan sağ çıkamayacağını fark etti.",
       "stage": {
-        "action": "inspect",
-        "at_word": 3,
-        "caption": "Açıklayıcı model",
-        "emotion": "curious",
-        "prop": "globe",
-        "reveal_word": 15,
-        "set": "abstract",
-        "shot": "medium"
+        "action": "try",
+        "at_word": 1,
+        "camera_reason": "Tehlikenin büyüklüğünü ve kaçış olmadığını vurgulamak için yakın plana geçiliyor.",
+        "caption": "Kaçış yolu kapandı",
+        "emotion": "serious",
+        "object_id": "tarihi-film",
+        "prop": "file",
+        "reveal_word": 11,
+        "set": "desk",
+        "shot": "close"
       },
-      "text": "Peki ya gerçeklik? Uzayı istediğimiz kadar küçük parçalara bölebilir miyiz, yoksa doğanın da bir çözünürlüğü var mı?",
-      "tone": "merakli",
+      "text": "Devasa kül ve kaya bulutu hızla yaklaşıyordu. Landsburg oradan sağ çıkamayacağını fark etti.",
+      "tone": "ciddi",
       "visual": "none"
     },
     {
       "beat": "proof",
       "blocking": "goster",
       "head": [
-        "PLANCK UZUNLUĞU",
-        "KURAMSAL ALT SINIR"
+        "FİLMİ SAKLADI",
+        "ÜZERİNE KAPANDI"
       ],
-      "id": "planck",
-      "say": "Mevcut fizik kuramları Planck uzunluğunun altında anlamlı bir mesafe ölçemiyor. Bu ölçek, teorik bir alt sınır olarak görülüyor.",
+      "id": "siper",
+      "say": "Kaçmak yerine son ana kadar deklanşöre bastı. Filmi geri sarıp çantasına koydu ve gövdesiyle üzerine kapandı.",
       "support": {
-        "alt": "Mevcut fizik kuramlarının ölçüm sınırını gösteren Planck uzunluğu sınır diyagramı.",
-        "at_word": 4,
+        "alt": "Fotoğrafçının son anında filmi çantaya koyup gövdesiyle siper oluşunu gösteren açıklayıcı akış diyagramı.",
+        "at_word": 1,
         "kind": "diagram",
         "labels": [
-          "ÖLÇÜLEBİLEN ÖLÇEK",
-          "PLANCK SINIRI"
+          "FOTOĞRAFI ÇEKTİ",
+          "ÇANTAYA KOYDU",
+          "GÖVDESİYLE KORUDU"
         ],
-        "model": "boundary",
+        "model": "flow",
         "reveal_word": 16,
         "title": "Açıklayıcı model"
       },
-      "text": "Mevcut fizik kuramları Planck uzunluğunun altında anlamlı bir mesafe ölçemiyor. Bu ölçek, teorik bir alt sınır olarak görülüyor.",
+      "text": "Kaçmak yerine son ana kadar deklanşöre bastı. Filmi geri sarıp çantasına koydu ve gövdesiyle üzerine kapandı.",
       "tone": "ciddi",
       "visual": "none"
     },
@@ -165,24 +183,24 @@
       "beat": "reveal",
       "blocking": "yaklas",
       "head": [
-        "SINIR OLMASI",
-        "KANIT MIDIR?"
+        "GÖVDE SİPER OLDU",
+        "FİLM KURTARILDI"
       ],
-      "id": "kod",
-      "say": "Bu sınır, dijital bir ızgarayı andırıyor. Fakat bir alt sınırın varlığı, bir bilgisayarda kodlandığımızı tek başına kanıtlamaz.",
+      "id": "buluntu",
+      "say": "Haftalar sonra bulunduğunda hayatını kaybetmişti. Fakat bedeni siper olduğu için çantadaki film kurtulmuştu.",
       "support": {
-        "alt": "Dijital ızgara benzetmesi ile simülasyon kanıtı arasındaki farkı gösteren açıklayıcı karşılaştırma diyagramı.",
-        "at_word": 3,
+        "alt": "Dışarıdaki yıkıcı kül dalgasına karşı gövdenin filmi koruma sınırını gösteren açıklayıcı sınır diyagramı.",
+        "at_word": 1,
         "kind": "diagram",
         "labels": [
-          "IZGARA BENZETMESİ",
-          "KANIT DEĞİL"
+          "DIŞARIDAKİ ISI",
+          "KORUNAN FİLM"
         ],
-        "model": "comparison",
-        "reveal_word": 17,
+        "model": "boundary",
+        "reveal_word": 13,
         "title": "Açıklayıcı model"
       },
-      "text": "Bu sınır, dijital bir ızgarayı andırıyor. Fakat bir alt sınırın varlığı, bir bilgisayarda kodlandığımızı tek başına kanıtlamaz.",
+      "text": "Haftalar sonra bulunduğunda hayatını kaybetmişti. Fakat bedeni siper olduğu için çantadaki film kurtulmuştu.",
       "tone": "ciddi",
       "visual": "none"
     },
@@ -190,22 +208,24 @@
       "beat": "payoff",
       "blocking": "anlat",
       "head": [
-        "SİMÜLASYON MU",
-        "DOĞA YASASI MI?"
+        "TARİHE KALAN",
+        "SON KARELER"
       ],
       "id": "cevap",
-      "say": "Şimdilik bu, mevcut fizik kuramlarının ulaştığı temel bir sınır. Simülasyonda yaşadığımız fikri ise kanıtlanmış bir gerçek değil.",
+      "say": "O kareler banyo edildi ve patlama anını dünyaya gösterdi. Bir fotoğrafçı son saniyesini mesleğine adadı.",
       "stage": {
         "action": "resolve",
-        "at_word": 4,
-        "caption": "Açıklayıcı model",
-        "emotion": "pleased",
-        "prop": "globe",
-        "reveal_word": 14,
-        "set": "abstract",
+        "at_word": 1,
+        "camera_reason": "Kurtulan fotoğrafların dünyaya ulaşmasını ve tarihi anlamını göstermek için orta plana dönülüyor.",
+        "caption": "Tarihe kalan miras",
+        "emotion": "serious",
+        "object_id": "tarihi-film",
+        "prop": "file",
+        "reveal_word": 15,
+        "set": "desk",
         "shot": "medium"
       },
-      "text": "Şimdilik bu, mevcut fizik kuramlarının ulaştığı temel bir sınır. Simülasyonda yaşadığımız fikri ise kanıtlanmış bir gerçek değil.",
+      "text": "O kareler banyo edildi ve patlama anını dünyaya gösterdi. Bir fotoğrafçı son saniyesini mesleğine adadı.",
       "tone": "sakin",
       "visual": "none"
     },
@@ -213,44 +233,41 @@
       "beat": "callback",
       "blocking": "tepki",
       "head": [
-        "KÖMÜR MAMA ARAR",
-        "PİKSEL FARK ETMEZ"
+        "KÖMÜR ALBÜME BAKTI",
+        "BÜYÜK BİR MİRAS"
       ],
       "id": "cta",
-      "say": "Kömür pikselleri ararken yine mamasının peşine düştü. Dünya kod olsa bile mamayı zamanında vermek gerekiyor.",
+      "say": "Kömür fotoğraflara bakıp sessizce patisini uzattı. Bazen bir insan gider, geride bıraktığı cesaret zamana meydan okur.",
       "stage": {
         "action": "resolve",
         "at_word": 1,
-        "emotion": "pleased",
-        "prop": "box",
-        "reveal_word": 12,
+        "caption": "Zamana meydan okuyan cesaret",
+        "emotion": "thinking",
+        "object_id": "tarihi-film",
+        "prop": "file",
+        "reveal_word": 16,
         "set": "desk",
         "shot": "medium"
       },
-      "text": "Kömür pikselleri ararken yine mamasının peşine düştü. Dünya kod olsa bile mamayı zamanında vermek gerekiyor.",
-      "tone": "gulerek",
+      "text": "Kömür fotoğraflara bakıp sessizce patisini uzattı. Bazen bir insan gider, geride bıraktığı cesaret zamana meydan okur.",
+      "tone": "sakin",
       "visual": "none"
     }
   ],
-  "slug": "18-simulasyonda-mi-yasiyoruz",
+  "slug": "19-kurtulan-son-fotograflar",
   "story": {
     "payoff_scene": "cevap",
-    "promise": "Planck uzunluğu sınırından yola çıkarak simülasyonda yaşayıp yaşamadığımız iddiasını incelemek.",
+    "promise": "1980 yanardağ patlamasından kurtulamayan fotoğrafçının son karelerinin nasıl kurtulduğunu anlatmak.",
     "series": "bir-soru",
-    "takeaway": "Evrendeki Planck uzunluğu gibi alt sınırlar simülasyon benzetmesi doğursa da bir bilgisayarda olduğumuzu kanıtlamaz."
+    "takeaway": "Robert Landsburg, 1980 patlamasından kaçamayacağını anlayınca filmi gövdesiyle koruyarak o anın karelerini tarihe bırakmıştır."
   },
-  "style": "hikaye",
-  "title": "Hiç Simülasyonda Yaşadığını Düşündün mü?",
+  "style": "soru-cevap",
+  "title": "Bu Adam Öldü Ama Çektiği Son Fotoğraflar Kurtuldu",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.5
   },
-  "world": "okyanus",
-  "delivery": {
-    "platform": "universal",
-    "clean": true,
-    "subtitles": true
-  },
-  "voice_take": "ae94643f4a8245ffb6ebf8a5c7f29336"
+  "world": "gazete",
+  "voice_take": "fbe54f3c795a4e30bc71175f69ad54f6"
 }
