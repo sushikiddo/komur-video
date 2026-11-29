@@ -17,6 +17,7 @@ import draft_store
 import output_layout
 
 PHASES=('voice','compose','check','encode','package')
+PHASE_LABELS={'voice':'Ses','compose':'Sahne yerleşimi','check':'Görsel kontrol','encode':'Video oluşturma','package':'Dosyaları hazırlama'}
 HEX32=re.compile(r'[0-9a-f]{32}')
 HEX64=re.compile(r'[0-9a-f]{64}')
 
@@ -65,7 +66,7 @@ def _journal(data):
     steps=data.get('steps')
     if not isinstance(steps,dict) or set(steps)!=set(PHASES):raise ValueError('Üretim adımları geçersiz.')
     for step in steps.values():
-        if (not isinstance(step,dict) or step.get('state') not in ('pending','running','done')
+        if (not isinstance(step,dict) or step.get('state') not in ('pending','running','done','error','cancelled','interrupted')
             or not isinstance(step.get('artifacts'),list)):
             raise ValueError('Üretim adımı geçersiz.')
         for artifact in step['artifacts']:
@@ -209,6 +210,14 @@ def fingerprint(root,cfg):
 class Cancelled(Exception):pass
 
 
+def _failure_message(phase,error):
+    # Persist a useful bounded explanation, never arbitrary provider errors or credentials.
+    if phase=='check' and 'text_occluded' in str(error):
+        return 'Başlık veya altyazı başka bir öğeyle örtüşüyor. Yerleşimi düzeltip kaldığı yerden sürdürebilirsin; hazırlanan ses korunuyor.'
+    label=PHASE_LABELS.get(phase,'Üretim')
+    return f'{label} adımı tamamlanamadı. Ayrıntılar iş günlüğünde; başarılı aşamalar korundu.'
+
+
 class Run:
     def __init__(self,root,cfg,*,out,cached=False):
         self.root=Path(root).resolve();self.out=Path(out).resolve();self.cfg=copy.deepcopy(cfg)
@@ -302,9 +311,12 @@ class Run:
         try:
             if kind is not None:
                 self.data['state']='cancelled' if kind is Cancelled else 'error'
-                self.data['message']='İptal edildi; başarılı aşamalar korundu.' if kind is Cancelled else 'Üretim kesildi; son başarılı aşamadan devam edilebilir.'
+                self.data['message']='İptal edildi; başarılı aşamalar korundu.' if kind is Cancelled else _failure_message(self.data.get('phase'),error)
             elif self.data.get('state') not in ('done','cancelled'):
                 self.data['state']='interrupted'
+            if self.data.get('state') in ('error','cancelled','interrupted'):
+                for step in self.data.get('steps',{}).values():
+                    if step.get('state')=='running':step['state']=self.data['state']
             self._save()
         finally:
             if self.stream:_unlock(self.stream);self.stream=None
@@ -319,7 +331,10 @@ def status(root):
     if active and (Path(root)/'.studio'/('cancel-'+str(data.get('id')))).is_file():state='cancel_requested'
     uncertain=data.get('voice_uncertain',False) or data.get('voice_request_key') in requests['uncertain']
     return {'id':data.get('id'),'slug':data.get('slug'),'state':state,'phase':data.get('phase'),
-        'steps':[{'id':p,'state':data.get('steps',{}).get(p,{}).get('state','pending')} for p in PHASES],
+        # Old journals left a running step behind after failure/process loss. Project
+        # terminal state truthfully without mutating their durable checkpoint on read.
+        'steps':[{'id':p,'state':state if state in ('error','cancelled','interrupted') and data.get('steps',{}).get(p,{}).get('state')=='running'
+                  else data.get('steps',{}).get(p,{}).get('state','pending')} for p in PHASES],
         'can_resume':not active and state in ('interrupted','cancelled','error') and not uncertain,
         'message':'Önceki ses isteğinin sonucu belirsiz; otomatik tekrar yapılmayacak.' if uncertain else data.get('message','')}
 

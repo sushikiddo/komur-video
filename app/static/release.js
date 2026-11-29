@@ -60,7 +60,24 @@
   function renderMedia(){const rows=studio().media||[];if(unchanged('media',rows))return;const box=$('mediaLibrary');box.replaceChildren();if(!rows.length)return empty('mediaLibrary','Kütüphaneye henüz yerel medya eklenmedi.');for(const m of rows){const card=node('article',undefined,'release-item');card.append(node('h3',m.name||m.path||'Medya'),node('p',[m.kind||'medya','Kaynak: '+(m.source||'bilinmiyor'),'Lisans: '+(m.license||'bilinmiyor'),m.credit&&'Kredi: '+m.credit].filter(Boolean).join(' · ')));if(['audio','sound'].includes(m.kind)){const url=localURL(m.url||('/asset/'+encodeURIComponent((m.path||m.name||'').split(/[\\/]/).at(-1))));if(url){const a=node('audio');a.src=url;a.controls=true;a.preload='none';a.setAttribute('aria-label',m.name||'Yerel ses');card.append(a);}}box.append(card);}}
   $('btnLibraryUpload').onclick=async()=>{const file=$('libraryFile').files[0];if(!file){put('libraryMessage','Önce bir dosya seç.');return;}if(file.size>50*1024*1024){put('libraryMessage','En fazla 50 MB dosya seç.');return;}uploading=true;statusEpoch++;updateButtons();put('libraryMessage','Medya kütüphaneye aktarılıyor…');try{const query=new URLSearchParams({name:file.name,source:$('librarySource').value,license:$('libraryLicense').value,credit:$('libraryCredit').value});const r=await fetch('/api/assets?'+query,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});const data=await r.json();if(!r.ok||!data.ok)throw new Error(data.message||'Medya eklenemedi.');put('libraryMessage','Medya ve kaynak bilgisi kaydedildi.');$('libraryFile').value='';}catch(e){put('libraryMessage',e.message);}finally{uploading=false;await poll();if(draft){renderMusic();renderScenes();}updateButtons();}};
   $('platformProfile').onchange=$('cleanExport').onchange=()=>{if(!draft)return;draft.delivery={...(draft.delivery||{}),platform:$('platformProfile').value,clean:$('cleanExport').checked,subtitles:true};dirty();};
-  function renderJob(){const j=studio().job||{};put('jobProgress',j.steps?.length?j.steps.filter(s=>s.state==='done').length+'/'+j.steps.length+' adım'+(j.phase?' · '+j.phase:''):'');$('btnCancelJob').classList.toggle('hidden',!['running','cancel_requested'].includes(j.state));$('btnResumeJob').classList.toggle('hidden',!j.can_resume);$('btnCancelJob').textContent=j.state==='cancel_requested'?'Aşama sonunda duracak':'İşi iptal et';if(['interrupted','cancelled','error'].includes(j.state)&&j.message){put('message',j.message);}if(j.steps?.length){$('btnJobLog').disabled=false;const progress=j.steps.map(s=>(s.state==='done'?'✓ ':s.state==='running'?'→ ':'· ')+(s.label||s.id)+' · '+s.state).join('\n');$('log').textContent+=(($('log').textContent?'\n\n':'')+'Kalıcı üretim işi\n'+progress);}}
+  function renderJob(){
+    const j=studio().job||{},labels={voice:'Ses',compose:'Sahne yerleşimi',check:'Görsel kontrol',encode:'Video oluşturma',package:'Dosyaları hazırlama'};
+    const states={pending:'Bekliyor',running:'Sürüyor',done:'Tamamlandı',error:'Durduruldu',cancelled:'İptal edildi',interrupted:'Kesildi'};
+    const stopped=['interrupted','cancelled','error'].includes(j.state);
+    const phaseText=j.phase?' · '+(labels[j.phase]||j.phase)+(stopped?' · durduruldu':''):'';
+    put('jobProgress',j.steps?.length?j.steps.filter(s=>s.state==='done').length+'/'+j.steps.length+' adım'+phaseText:'');
+    $('btnCancelJob').classList.toggle('hidden',!['running','cancel_requested'].includes(j.state));
+    $('btnResumeJob').classList.toggle('hidden',!j.can_resume);
+    $('btnCancelJob').textContent=j.state==='cancel_requested'?'Aşama sonunda duracak':'İşi iptal et';
+    // The live pipeline has the precise failure. A generic checkpoint message must
+    // not hide it; after a restart the durable message remains a useful fallback.
+    if(stopped&&j.message&&!st.message)put('message',j.message);
+    if(j.steps?.length){
+      $('btnJobLog').disabled=false;
+      const progress=j.steps.map(s=>(s.state==='done'?'✓ ':s.state==='running'?'→ ':s.state==='error'?'✕ ':'· ')+(labels[s.id]||s.id)+' · '+(states[s.state]||s.state)).join('\n');
+      $('log').textContent+=(($('log').textContent?'\n\n':'')+'Kalıcı üretim işi\n'+progress);
+    }
+  }
   $('btnCancelJob').onclick=()=>action('cancel',{});
   $('btnResumeJob').onclick=()=>{if(edited){notify('Devam etmeden önce güncel taslağı kaydet.');return;}action('resume',{});};
   function renderPreflight(){const p=studio().preflight||{};if(unchanged('preflight',p))return;const box=$('preflightReport');box.replaceChildren();if(!p.checks?.length)return empty('preflightReport','Denetim henüz çalıştırılmadı.');for(const c of p.checks){const item=node('div',undefined,'release-item');item.append(node('strong',(c.state==='pass'?'✓ ':c.state==='fail'?'✕ ':'↗ ')+(c.label||c.id),c.state==='fail'?'err':c.state==='warn'?'warn':''));if(c.message)item.append(node('p',c.message));box.append(item);}}

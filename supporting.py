@@ -215,8 +215,8 @@ CSS='''
       .support-layer { position: absolute; inset: 0; pointer-events: none; }
       #root .scene.with-support .col { position: absolute; inset: 0; display: block; padding: 0; }
       #root.story-film .scene .head { position: absolute; top: 300px; left: 120px; right: 200px; margin: 0 !important; width: auto; }
-      #root.story-film .scene .head .l1 { font-size: 44px !important; letter-spacing: 3px; }
-      #root.story-film .scene .head .l2 { font-size: 70px !important; line-height: 1.15; }
+      #root.story-film .scene .head .l1 { font-size: 44px !important; letter-spacing: 3px; line-height: 1.5; }
+      #root.story-film .scene .head .l2 { font-size: 70px !important; line-height: 1.35; margin-top: 16px; }
       #root .scene.with-support .card { display: none; }
       .support { position: absolute; top: 520px; left: 120px; right: 300px; height: 510px; color: var(--ink); --accent: var(--ink); opacity: 0; }
       .support .answer, .support .support-labels span:not(:first-child) { opacity: 0; }

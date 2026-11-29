@@ -19,6 +19,8 @@ Son güncelleme: 29 Kasım 2026. Bu dosya doğrulanmış kararları ve devamlıl
 
 ## Üretim sahipliği ve son davranış
 
+- 29 Kasım 2026 Tunguska üretim hatası: `defter` dünyasında küçültülmüş başlık satırlarının yazı kutuları örtüşüp `text_occluded` hatası verdi. Hikâye başlıklarında açık satır yüksekliği/ikinci satır aralığı gerekir; denetim bastırılmaz. Başarısız üretim adımı `running` bırakılmaz; hata nedeni korunur ve önbellekli sesle güvenli sürdürme sunulur.
+
 - Stüdyo dört ana adımdır: Fikir → Hikâye → Görünüm ve ses → Hazır video. `app/ideas.py` ve `app/static/workflow.js` Gemini fikir keşfi/favorileri, uygulanmamış sahne önerileri ve kelimeye tıklayarak zamanlamayı yönetir. Fikir ve öneri işi mevcut taslağı veya sesi kendiliğinden değiştirmez. Ayrıntı: `docs/studyo-ve-fikir-atolyesi.md`.
 - Fikirler `.studio/ideas.json` altında atomik saklanır ve taşınabilir yedeğe dahildir. Kaynaklar doğrulanmamış araştırma önerisidir; URL/tarih/trend uydurulmaz. Öneri uygulanırken eski tam istek bağlamı ve özgün sahne kontrol edilir; değiştirilmiş taslağa eski öneri uygulanmaz.
 - Yeni gerçekçi görsel planı sessiz provada kendi animasyon yedeğiyle gösterilir; prova görüntü/TTS servisi çağırmaz. Manuel medya ve mevcut uygun gerçek görseller korunur.
