@@ -166,34 +166,15 @@
       .support-labels span { flex: 1; }
       .support-credit { font: 500 28px var(--font-body); margin-top: 14px; }
       .support-media { width: 100%; height: 340px; object-fit: contain; margin: 16px 0; background: #f5f1e7; border-radius: 18px; }
+      #root.story-film .support.support-scene { top:500px; left:70px; right:70px; height:600px; overflow:hidden; border-radius:20px; }
+      .support.support-scene .support-media { display:block; width:100%; height:100%; margin:0; object-fit:cover; border-radius:0; }
       .catalog-illustration { background: var(--accent); border-radius: 0; -webkit-mask: var(--catalog-image) center/contain no-repeat; mask: var(--catalog-image) center/contain no-repeat; }
       #root.story-film .sub, #root.story-film .sub.high { top: 1060px; left: 120px; right: 300px; }
       #root.story-film .sub span { font-size: 44px; line-height: 1.18; padding: 10px 18px; }
 
-
-      #root.story-film .scene.with-stage { background:var(--stage-sky); }
-      #root.story-film .scene.with-stage::before { content:""; position:absolute; left:0; right:0; top:1020px; bottom:0; background:var(--stage-floor); }
-      #root.story-film .scene.with-stage .col { position:absolute; inset:0; display:block; padding:0; }
-      #root.story-film .scene.with-stage .card { display:none; }
-      #root.story-film .scene.with-stage .head { top:250px; left:120px; right:200px; width:auto; margin:0 !important; }
-      #root.story-film .scene.with-stage .head .l1 { font-size:40px !important; letter-spacing:3px; }
-      #root.story-film .scene.with-stage .head .l2 { font-size:64px !important; line-height:1.1; }
-      #root.story-film .scene.with-stage .head span { color:var(--stage-ink); background:none; text-shadow:none; }
-      .story-stage { position:absolute; left:90px; top:500px; width:900px; height:560px; pointer-events:none; }
-      .story-stage .stage-art { display:block; width:900px; height:560px; overflow:visible; }
-      .story-stage .stage-consequence,.story-stage .stage-pilot { opacity:0; }
-      .story-stage .stage-caption { position:absolute; top:562px; left:15px; right:15px; margin:0; font:700 28px/1.18 var(--font-body); text-align:center; color:#25383d; opacity:0; }
-      #root.story-film .scene.with-stage .sub, #root.story-film .scene.with-stage .sub.high { top:1160px; left:110px; right:110px; }
-      #root.story-film .scene.with-stage .sub span { font-size:42px; line-height:1.2; }
-      #root.story-film .sub.stage-sub span { background:#17212bea; color:#fff4de; }
-#root.story-film .stage-theme-space { --stage-sky:#17223f; --stage-floor:#c7c0b1; --stage-ink:#fff4de; }
-#root.story-film .stage-theme-desk { --stage-sky:#e7dfcc; --stage-floor:#bc885e; --stage-ink:#25383d; }
-#root.story-film .stage-theme-street { --stage-sky:#e1dfcf; --stage-floor:#c6c4b7; --stage-ink:#25383d; }
-#root.story-film .stage-theme-workshop { --stage-sky:#c7cfbf; --stage-floor:#b2b6a6; --stage-ink:#25383d; }
-#root.story-film .stage-theme-abstract { --stage-sky:#e8d3bf; --stage-floor:#d5b691; --stage-ink:#25383d; }
-      #root.story-film .sub.stage-sub {top:1120px;left:120px;right:300px;} #root.story-film .sub.stage-sub span {font-size:44px;line-height:1.15;} #root #komur {z-index:8;} #root.story-film .scene.with-stage .head {top:300px;}
       #root.story-film .lab-tag { display: none; }
       #root.story-film .mast {top:100px;left:120px;right:120px;z-index:9;background:var(--paper);}
+      #root.story-film .mast span {display:none;}
       #root .sub,#root .sub.high,#root.story-film .sub,#root.story-film .sub.stage-sub {top:1120px;left:120px;right:300px;}#root .scene .head,#root.story-film .scene.with-stage .head {top:300px;left:120px;right:300px;}
     </style>
   </head>
@@ -201,80 +182,45 @@
     <div id="root" class="story-film" data-composition-id="main" data-start="0" data-duration="49.46" data-width="1080" data-height="1920">
       <div class="dots"></div><div class="mast"><b>KÖMÜR GAZETESİ</b><span>SAYI 1 · YAPAY ZEKÂ EKİ · ÜCRETSİZ</span></div>
 
-    <section id="sc-hook" class="clip scene with-stage stage-theme-desk" data-start="0.0" data-duration="6.462">
-      <div class="story-stage stage-set-desk stage-prop-file stage-shot-wide" role="img" aria-label="Kömür, çalışma masası içinde dosya ile etkileşiyor."><svg class="stage-art" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 0H900V560H0Z" fill="#e7dfcc"/><path d="M0 520H900V560H0Z" fill="#bc885e"/><g transform="translate(-90 0) scale(1.2 1)"><path d="M0 0H900V560H0Z" fill="#e7dfcc"/>
-      <path d="M40 0V335H315V0" fill="#b6ccce" stroke="#f8f4e7" stroke-width="16"/><path d="M177 0V335M40 172H315" stroke="#f8f4e7" stroke-width="12"/>
-      <path d="M0 382L900 342V560H0Z" fill="#bc885e"/><path d="M0 442L900 403M0 502L900 463" stroke="#aa764f" stroke-width="3"/>
-      <path class="stage-ground" d="M0 520H900" stroke="#8e603f" stroke-width="7"/>
-      <g stroke="#4e5558" stroke-width="5"><path d="M72 374V322H139V375" fill="#e8d5ac"/><path d="M139 333Q174 325 169 350Q164 369 140 358" fill="none"/></g>
-      <path d="M190 362H330V382H190Z" fill="#667e77"/><path d="M203 340H320V359H203Z" fill="#b26350"/><path d="M211 345H314" stroke="#eadfc5" stroke-width="7"/></g><g class="stage-camera"><ellipse class="stage-shadow" cx="650" cy="514" rx="118" ry="12" fill="#263d40" fill-opacity=".18"/><g class="stage-object"><path d="M540 232H600L624 254H786V503H540Z" fill="#b78c54" stroke="#795f45" stroke-width="6"/>
-      <g class="stage-consequence"><path d="M571 200L736 216L720 464L555 450Z" fill="#f2eddd" stroke="#aba68d" stroke-width="4"/><path d="M594 249L701 259M590 277L708 288M587 306L697 317" stroke="#9ba99f" stroke-width="8"/><path d="M608 364l21 23 47-53" fill="none" stroke="#688f79" stroke-width="10"/></g>
-      <path class="stage-flap" d="M540 296H786L763 503H520Z" fill="#d8b776" stroke="#795f45" stroke-width="6"/><path d="M570 327H650" stroke="#eee0b6" stroke-width="9"/></g></g></svg><p class="stage-caption">Tarihi arşiv</p></div><h1 class="head" data-layout-allow-overlap><span class="l1">BU ADAM ÖLDÜ</span><span class="l2" style="zoom:0.588">FOTOĞRAFLAR KALDI</span></h1>
+    <section id="sc-hook" class="clip scene with-support" data-start="0.0" data-duration="6.462">
+      <h1 class="head" data-layout-allow-overlap><span class="l1">BU ADAM ÖLDÜ</span><span class="l2" style="zoom:0.588">FOTOĞRAFLAR KALDI</span></h1>
+
+    </section><div id="support-layer-hook" class="support-layer"><div class="support support-scene" role="img" aria-label="Saint Helens yanardağından yükselen gerçek kül bulutu"><video id="support-video-hook" class="clip support-media" data-start="0.0800" data-duration="6.3820" src="assets/support/275e10f09a5e4e8899ef41bf4d8be5a8.mp4" muted playsinline></video></div></div>
+    <section id="sc-patlama" class="clip scene with-support" data-start="6.462" data-duration="6.896">
+      <div class="support support-scene" role="img" aria-label="1980 dönemi fotoğrafçısının yanardağı izlediği gerçekçi canlandırma"><img class="support-media" src="assets/support/0edbf45099754ba1b3c95b1e7a5f647e.png" alt="1980 dönemi fotoğrafçısının yanardağı izlediği gerçekçi canlandırma"></div><h1 class="head" data-layout-allow-overlap><span class="l1">SAİNT HELENS</span><span class="l2" style="zoom:0.714">1980 PATLAMASI</span></h1>
 
     </section>
-    <section id="sc-patlama" class="clip scene with-stage stage-theme-desk" data-start="6.462" data-duration="6.896">
-      <div class="story-stage stage-set-desk stage-prop-file stage-shot-medium" role="img" aria-label="Kömür, çalışma masası içinde dosya ile etkileşiyor."><svg class="stage-art" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 0H900V560H0Z" fill="#e7dfcc"/><path d="M0 520H900V560H0Z" fill="#bc885e"/><g transform="translate(-90 0) scale(1.2 1)"><path d="M0 0H900V560H0Z" fill="#e7dfcc"/>
-      <path d="M40 0V335H315V0" fill="#b6ccce" stroke="#f8f4e7" stroke-width="16"/><path d="M177 0V335M40 172H315" stroke="#f8f4e7" stroke-width="12"/>
-      <path d="M0 382L900 342V560H0Z" fill="#bc885e"/><path d="M0 442L900 403M0 502L900 463" stroke="#aa764f" stroke-width="3"/>
-      <path class="stage-ground" d="M0 520H900" stroke="#8e603f" stroke-width="7"/>
-      <g stroke="#4e5558" stroke-width="5"><path d="M72 374V322H139V375" fill="#e8d5ac"/><path d="M139 333Q174 325 169 350Q164 369 140 358" fill="none"/></g>
-      <path d="M190 362H330V382H190Z" fill="#667e77"/><path d="M203 340H320V359H203Z" fill="#b26350"/><path d="M211 345H314" stroke="#eadfc5" stroke-width="7"/></g><g class="stage-camera"><ellipse class="stage-shadow" cx="650" cy="514" rx="118" ry="12" fill="#263d40" fill-opacity=".18"/><g class="stage-object"><path d="M540 232H600L624 254H786V503H540Z" fill="#b78c54" stroke="#795f45" stroke-width="6"/>
-      <g class="stage-consequence"><path d="M571 200L736 216L720 464L555 450Z" fill="#f2eddd" stroke="#aba68d" stroke-width="4"/><path d="M594 249L701 259M590 277L708 288M587 306L697 317" stroke="#9ba99f" stroke-width="8"/><path d="M608 364l21 23 47-53" fill="none" stroke="#688f79" stroke-width="10"/></g>
-      <path class="stage-flap" d="M540 296H786L763 503H520Z" fill="#d8b776" stroke="#795f45" stroke-width="6"/><path d="M570 327H650" stroke="#eee0b6" stroke-width="9"/></g></g></svg><p class="stage-caption">1980 Saint Helens</p></div><h1 class="head" data-layout-allow-overlap><span class="l1">SAİNT HELENS</span><span class="l2" style="zoom:0.714">1980 PATLAMASI</span></h1>
+    <section id="sc-kacis" class="clip scene with-support" data-start="13.358" data-duration="6.005">
+      <h1 class="head" data-layout-allow-overlap><span class="l1">KÜL BULUTU GELDİ</span><span class="l2" style="zoom:0.625">KAÇIŞ YOLU YOKTU</span></h1>
 
-    </section>
-    <section id="sc-kacis" class="clip scene with-stage stage-theme-desk" data-start="13.358" data-duration="6.005">
-      <div class="story-stage stage-set-desk stage-prop-file stage-shot-close" role="img" aria-label="Kömür, çalışma masası içinde dosya ile etkileşiyor."><svg class="stage-art" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 0H900V560H0Z" fill="#e7dfcc"/><path d="M0 520H900V560H0Z" fill="#bc885e"/><g transform="translate(-90 0) scale(1.2 1)"><path d="M0 0H900V560H0Z" fill="#e7dfcc"/>
-      <path d="M40 0V335H315V0" fill="#b6ccce" stroke="#f8f4e7" stroke-width="16"/><path d="M177 0V335M40 172H315" stroke="#f8f4e7" stroke-width="12"/>
-      <path d="M0 382L900 342V560H0Z" fill="#bc885e"/><path d="M0 442L900 403M0 502L900 463" stroke="#aa764f" stroke-width="3"/>
-      <path class="stage-ground" d="M0 520H900" stroke="#8e603f" stroke-width="7"/>
-      <g stroke="#4e5558" stroke-width="5"><path d="M72 374V322H139V375" fill="#e8d5ac"/><path d="M139 333Q174 325 169 350Q164 369 140 358" fill="none"/></g>
-      <path d="M190 362H330V382H190Z" fill="#667e77"/><path d="M203 340H320V359H203Z" fill="#b26350"/><path d="M211 345H314" stroke="#eadfc5" stroke-width="7"/></g><g class="stage-camera"><ellipse class="stage-shadow" cx="650" cy="514" rx="118" ry="12" fill="#263d40" fill-opacity=".18"/><g class="stage-object"><path d="M540 232H600L624 254H786V503H540Z" fill="#b78c54" stroke="#795f45" stroke-width="6"/>
-      <g class="stage-consequence"><path d="M571 200L736 216L720 464L555 450Z" fill="#f2eddd" stroke="#aba68d" stroke-width="4"/><path d="M594 249L701 259M590 277L708 288M587 306L697 317" stroke="#9ba99f" stroke-width="8"/><path d="M608 364l21 23 47-53" fill="none" stroke="#688f79" stroke-width="10"/></g>
-      <path class="stage-flap" d="M540 296H786L763 503H520Z" fill="#d8b776" stroke="#795f45" stroke-width="6"/><path d="M570 327H650" stroke="#eee0b6" stroke-width="9"/></g></g></svg><p class="stage-caption">Kaçış yolu kapandı</p></div><h1 class="head" data-layout-allow-overlap><span class="l1">KÜL BULUTU GELDİ</span><span class="l2" style="zoom:0.625">KAÇIŞ YOLU YOKTU</span></h1>
-
-    </section>
+    </section><div id="support-layer-kacis" class="support-layer"><div class="support support-scene" role="img" aria-label="Yanardağın yamaçlarından yayılan külün gerçek USGS görüntüsü"><video id="support-video-kacis" class="clip support-media" data-start="13.4080" data-duration="5.9550" src="assets/support/275e10f09a5e4e8899ef41bf4d8be5a8.mp4" muted playsinline></video></div></div>
     <section id="sc-siper" class="clip scene with-support" data-start="19.363" data-duration="6.907">
-      <div class="support" role="img" aria-label="Fotoğrafçının son anında filmi çantaya koyup gövdesiyle siper oluşunu gösteren açıklayıcı akış diyagramı."><div class="support-label">AÇIKLAYICI MODEL</div><div class="support-title">Açıklayıcı model</div><svg class="model model-flow" viewBox="0 0 620 380" aria-hidden="true"><path d="M100 110 H300 V270 H500" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="9 7"/><circle class="step" cx="100" cy="110" r="35" fill="var(--accent)"/><circle class="step" cx="300" cy="110" r="35" fill="var(--accent)"/><circle class="answer" cx="300" cy="270" r="35" fill="var(--accent)"/><circle class="answer" cx="500" cy="270" r="35" fill="var(--accent)"/></svg><div class="support-labels"><span>FOTOĞRAFI ÇEKTİ</span><span>ÇANTAYA KOYDU</span><span>GÖVDESİYLE KORUDU</span></div><div class="support-credit"></div></div><h1 class="head" data-layout-allow-overlap><span class="l1">FİLMİ SAKLADI</span><span class="l2" style="zoom:0.667">ÜZERİNE KAPANDI</span></h1>
+      <div class="support support-scene" role="img" aria-label="Ellerin film makarasını ve kamerayı çantaya yerleştirdiği canlandırma"><img class="support-media" src="assets/support/f92de8863f634e4aae64ec184966ae91.png" alt="Ellerin film makarasını ve kamerayı çantaya yerleştirdiği canlandırma"></div><h1 class="head" data-layout-allow-overlap><span class="l1">FİLMİ SAKLADI</span><span class="l2" style="zoom:0.667">ÜZERİNE KAPANDI</span></h1>
 
     </section>
     <section id="sc-buluntu" class="clip scene with-support" data-start="26.27" data-duration="6.72">
-      <div class="support" role="img" aria-label="Dışarıdaki yıkıcı kül dalgasına karşı gövdenin filmi koruma sınırını gösteren açıklayıcı sınır diyagramı."><div class="support-label">AÇIKLAYICI MODEL</div><div class="support-title">Açıklayıcı model</div><svg class="model model-boundary" viewBox="0 0 620 380" aria-hidden="true"><circle cx="300" cy="190" r="145" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" stroke-width="4" stroke-dasharray="9 8"/><circle cx="300" cy="190" r="9" fill="currentColor"/><path d="M300 190 H438" stroke="currentColor" stroke-width="3"/><g class="answer"><circle cx="530" cy="130" r="12" fill="var(--accent)"/><circle cx="80" cy="240" r="10" fill="var(--accent)"/><path d="M460 60 L575 300" stroke="currentColor" stroke-width="2" stroke-dasharray="4 12"/></g></svg><div class="support-labels"><span>DIŞARIDAKİ ISI</span><span>KORUNAN FİLM</span></div><div class="support-credit"></div></div><h1 class="head" data-layout-allow-overlap><span class="l1">GÖVDE SİPER OLDU</span><span class="l2" style="zoom:0.667">FİLM KURTARILDI</span></h1>
+      <div class="support support-scene" role="img" aria-label="Korunmuş kamera ve film makarasını taşıyan çantanın yakın planı"><img class="support-media" src="assets/support/f92de8863f634e4aae64ec184966ae91.png" alt="Korunmuş kamera ve film makarasını taşıyan çantanın yakın planı"></div><h1 class="head" data-layout-allow-overlap><span class="l1">GÖVDE SİPER OLDU</span><span class="l2" style="zoom:0.667">FİLM KURTARILDI</span></h1>
 
     </section>
-    <section id="sc-cevap" class="clip scene with-stage stage-theme-desk" data-start="32.99" data-duration="7.189">
-      <div class="story-stage stage-set-desk stage-prop-file stage-shot-medium" role="img" aria-label="Kömür, çalışma masası içinde dosya ile etkileşiyor."><svg class="stage-art" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 0H900V560H0Z" fill="#e7dfcc"/><path d="M0 520H900V560H0Z" fill="#bc885e"/><g transform="translate(-90 0) scale(1.2 1)"><path d="M0 0H900V560H0Z" fill="#e7dfcc"/>
-      <path d="M40 0V335H315V0" fill="#b6ccce" stroke="#f8f4e7" stroke-width="16"/><path d="M177 0V335M40 172H315" stroke="#f8f4e7" stroke-width="12"/>
-      <path d="M0 382L900 342V560H0Z" fill="#bc885e"/><path d="M0 442L900 403M0 502L900 463" stroke="#aa764f" stroke-width="3"/>
-      <path class="stage-ground" d="M0 520H900" stroke="#8e603f" stroke-width="7"/>
-      <g stroke="#4e5558" stroke-width="5"><path d="M72 374V322H139V375" fill="#e8d5ac"/><path d="M139 333Q174 325 169 350Q164 369 140 358" fill="none"/></g>
-      <path d="M190 362H330V382H190Z" fill="#667e77"/><path d="M203 340H320V359H203Z" fill="#b26350"/><path d="M211 345H314" stroke="#eadfc5" stroke-width="7"/></g><g class="stage-camera"><ellipse class="stage-shadow" cx="650" cy="514" rx="118" ry="12" fill="#263d40" fill-opacity=".18"/><g class="stage-object"><path d="M540 232H600L624 254H786V503H540Z" fill="#b78c54" stroke="#795f45" stroke-width="6"/>
-      <g class="stage-consequence"><path d="M571 200L736 216L720 464L555 450Z" fill="#f2eddd" stroke="#aba68d" stroke-width="4"/><path d="M594 249L701 259M590 277L708 288M587 306L697 317" stroke="#9ba99f" stroke-width="8"/><path d="M608 364l21 23 47-53" fill="none" stroke="#688f79" stroke-width="10"/></g>
-      <path class="stage-flap" d="M540 296H786L763 503H520Z" fill="#d8b776" stroke="#795f45" stroke-width="6"/><path d="M570 327H650" stroke="#eee0b6" stroke-width="9"/></g></g></svg><p class="stage-caption">Tarihe kalan miras</p></div><h1 class="head" data-layout-allow-overlap><span class="l1">TARİHE KALAN</span><span class="l2" style="zoom:0.909">SON KARELER</span></h1>
+    <section id="sc-cevap" class="clip scene with-support" data-start="32.99" data-duration="7.189">
+      <div class="support support-scene" role="img" aria-label="Işıklı masada incelenen film şeridinin gerçekçi canlandırması"><img class="support-media" src="assets/support/e5f28df5150544fe8e9f6c2129cb76ef.png" alt="Işıklı masada incelenen film şeridinin gerçekçi canlandırması"></div><h1 class="head" data-layout-allow-overlap><span class="l1">TARİHE KALAN</span><span class="l2" style="zoom:0.909">SON KARELER</span></h1>
 
     </section>
-    <section id="sc-cta" class="clip scene with-stage stage-theme-desk" data-start="40.179" data-duration="9.281">
-      <div class="story-stage stage-set-desk stage-prop-file stage-shot-medium" role="img" aria-label="Kömür, çalışma masası içinde dosya ile etkileşiyor."><svg class="stage-art" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M0 0H900V560H0Z" fill="#e7dfcc"/><path d="M0 520H900V560H0Z" fill="#bc885e"/><g transform="translate(-90 0) scale(1.2 1)"><path d="M0 0H900V560H0Z" fill="#e7dfcc"/>
-      <path d="M40 0V335H315V0" fill="#b6ccce" stroke="#f8f4e7" stroke-width="16"/><path d="M177 0V335M40 172H315" stroke="#f8f4e7" stroke-width="12"/>
-      <path d="M0 382L900 342V560H0Z" fill="#bc885e"/><path d="M0 442L900 403M0 502L900 463" stroke="#aa764f" stroke-width="3"/>
-      <path class="stage-ground" d="M0 520H900" stroke="#8e603f" stroke-width="7"/>
-      <g stroke="#4e5558" stroke-width="5"><path d="M72 374V322H139V375" fill="#e8d5ac"/><path d="M139 333Q174 325 169 350Q164 369 140 358" fill="none"/></g>
-      <path d="M190 362H330V382H190Z" fill="#667e77"/><path d="M203 340H320V359H203Z" fill="#b26350"/><path d="M211 345H314" stroke="#eadfc5" stroke-width="7"/></g><g class="stage-camera"><ellipse class="stage-shadow" cx="650" cy="514" rx="118" ry="12" fill="#263d40" fill-opacity=".18"/><g class="stage-object"><path d="M540 232H600L624 254H786V503H540Z" fill="#b78c54" stroke="#795f45" stroke-width="6"/>
-      <g class="stage-consequence"><path d="M571 200L736 216L720 464L555 450Z" fill="#f2eddd" stroke="#aba68d" stroke-width="4"/><path d="M594 249L701 259M590 277L708 288M587 306L697 317" stroke="#9ba99f" stroke-width="8"/><path d="M608 364l21 23 47-53" fill="none" stroke="#688f79" stroke-width="10"/></g>
-      <path class="stage-flap" d="M540 296H786L763 503H520Z" fill="#d8b776" stroke="#795f45" stroke-width="6"/><path d="M570 327H650" stroke="#eee0b6" stroke-width="9"/></g></g></svg><p class="stage-caption">Zamana meydan okuyan cesaret</p></div><h1 class="head" data-layout-allow-overlap><span class="l1">KÖMÜR ALBÜME BAKTI</span><span class="l2" style="zoom:0.667">BÜYÜK BİR MİRAS</span></h1>
+    <section id="sc-cta" class="clip scene with-support" data-start="40.179" data-duration="9.281">
+      <div class="support support-scene" role="img" aria-label="Kamera ile korunmuş film şeridinin yakın planı"><img class="support-media" src="assets/support/e5f28df5150544fe8e9f6c2129cb76ef.png" alt="Kamera ile korunmuş film şeridinin yakın planı"></div><h1 class="head" data-layout-allow-overlap><span class="l1">KÖMÜR ALBÜME BAKTI</span><span class="l2" style="zoom:0.667">BÜYÜK BİR MİRAS</span></h1>
 
     </section>
-<div id="sub-0" class="clip sub high stage-sub" data-start="0.0" data-duration="2.27"><span>Yanardağ patlamasından sağ çıkamadı</span></div>
-<div id="sub-1" class="clip sub high stage-sub" data-start="2.27" data-duration="1.08"><span>ama çektiği son</span></div>
-<div id="sub-2" class="clip sub high stage-sub" data-start="3.35" data-duration="1.4"><span>fotoğraflar kurtuldu.</span></div>
-<div id="sub-3" class="clip sub high stage-sub" data-start="4.75" data-duration="1.712"><span>Peki bu nasıl oldu?</span></div>
-<div id="sub-4" class="clip sub high stage-sub" data-start="6.462" data-duration="1.608"><span>Fotoğrafçı Robert Landsburg,</span></div>
-<div id="sub-5" class="clip sub high stage-sub" data-start="8.07" data-duration="2.68"><span>1980 yılında Saint Helens Yanardağı</span></div>
-<div id="sub-6" class="clip sub high stage-sub" data-start="10.75" data-duration="2.608"><span>patlarken dağın tam karşısındaydı.</span></div>
-<div id="sub-7" class="clip sub high stage-sub" data-start="13.358" data-duration="0.832"><span>Devasa kül</span></div>
-<div id="sub-8" class="clip sub high stage-sub" data-start="14.19" data-duration="2.28"><span>ve kaya bulutu hızla yaklaşıyordu.</span></div>
-<div id="sub-9" class="clip sub high stage-sub" data-start="16.47" data-duration="1.92"><span>Landsburg oradan sağ çıkamayacağını</span></div>
-<div id="sub-10" class="clip sub high stage-sub" data-start="18.39" data-duration="0.973"><span>fark etti.</span></div>
+<div id="sub-0" class="clip sub high" data-start="0.0" data-duration="2.27"><span>Yanardağ patlamasından sağ çıkamadı</span></div>
+<div id="sub-1" class="clip sub high" data-start="2.27" data-duration="1.08"><span>ama çektiği son</span></div>
+<div id="sub-2" class="clip sub high" data-start="3.35" data-duration="1.4"><span>fotoğraflar kurtuldu.</span></div>
+<div id="sub-3" class="clip sub high" data-start="4.75" data-duration="1.712"><span>Peki bu nasıl oldu?</span></div>
+<div id="sub-4" class="clip sub high" data-start="6.462" data-duration="1.608"><span>Fotoğrafçı Robert Landsburg,</span></div>
+<div id="sub-5" class="clip sub high" data-start="8.07" data-duration="2.68"><span>1980 yılında Saint Helens Yanardağı</span></div>
+<div id="sub-6" class="clip sub high" data-start="10.75" data-duration="2.608"><span>patlarken dağın tam karşısındaydı.</span></div>
+<div id="sub-7" class="clip sub high" data-start="13.358" data-duration="0.832"><span>Devasa kül</span></div>
+<div id="sub-8" class="clip sub high" data-start="14.19" data-duration="2.28"><span>ve kaya bulutu hızla yaklaşıyordu.</span></div>
+<div id="sub-9" class="clip sub high" data-start="16.47" data-duration="1.92"><span>Landsburg oradan sağ çıkamayacağını</span></div>
+<div id="sub-10" class="clip sub high" data-start="18.39" data-duration="0.973"><span>fark etti.</span></div>
 <div id="sub-11" class="clip sub high" data-start="19.363" data-duration="0.907"><span>Kaçmak yerine</span></div>
 <div id="sub-12" class="clip sub high" data-start="20.27" data-duration="2.08"><span>son ana kadar deklanşöre bastı.</span></div>
 <div id="sub-13" class="clip sub high" data-start="22.35" data-duration="1.92"><span>Filmi geri sarıp çantasına koydu</span></div>
@@ -283,15 +229,15 @@
 <div id="sub-16" class="clip sub high" data-start="27.87" data-duration="1.48"><span>hayatını kaybetmişti.</span></div>
 <div id="sub-17" class="clip sub high" data-start="29.35" data-duration="1.8"><span>Fakat bedeni siper olduğu için</span></div>
 <div id="sub-18" class="clip sub high" data-start="31.15" data-duration="1.84"><span>çantadaki film kurtulmuştu.</span></div>
-<div id="sub-19" class="clip sub high stage-sub" data-start="32.99" data-duration="1.6"><span>O kareler banyo edildi</span></div>
-<div id="sub-20" class="clip sub high stage-sub" data-start="34.59" data-duration="2.347"><span>ve patlama anını dünyaya gösterdi.</span></div>
-<div id="sub-21" class="clip sub high stage-sub" data-start="36.937" data-duration="1.093"><span>Bir fotoğrafçı</span></div>
-<div id="sub-22" class="clip sub high stage-sub" data-start="38.03" data-duration="2.149"><span>son saniyesini mesleğine adadı.</span></div>
-<div id="sub-23" class="clip sub high stage-sub" data-start="40.179" data-duration="1.691"><span>Kömür fotoğraflara bakıp</span></div>
-<div id="sub-24" class="clip sub high stage-sub" data-start="41.87" data-duration="1.8"><span>sessizce patisini uzattı.</span></div>
-<div id="sub-25" class="clip sub high stage-sub" data-start="43.67" data-duration="1.64"><span>Bazen bir insan gider,</span></div>
-<div id="sub-26" class="clip sub high stage-sub" data-start="45.31" data-duration="1.6"><span>geride bıraktığı cesaret</span></div>
-<div id="sub-27" class="clip sub high stage-sub" data-start="46.91" data-duration="2.55"><span>zamana meydan okur.</span></div>
+<div id="sub-19" class="clip sub high" data-start="32.99" data-duration="1.6"><span>O kareler banyo edildi</span></div>
+<div id="sub-20" class="clip sub high" data-start="34.59" data-duration="2.347"><span>ve patlama anını dünyaya gösterdi.</span></div>
+<div id="sub-21" class="clip sub high" data-start="36.937" data-duration="1.093"><span>Bir fotoğrafçı</span></div>
+<div id="sub-22" class="clip sub high" data-start="38.03" data-duration="2.149"><span>son saniyesini mesleğine adadı.</span></div>
+<div id="sub-23" class="clip sub high" data-start="40.179" data-duration="1.691"><span>Kömür fotoğraflara bakıp</span></div>
+<div id="sub-24" class="clip sub high" data-start="41.87" data-duration="1.8"><span>sessizce patisini uzattı.</span></div>
+<div id="sub-25" class="clip sub high" data-start="43.67" data-duration="1.64"><span>Bazen bir insan gider,</span></div>
+<div id="sub-26" class="clip sub high" data-start="45.31" data-duration="1.6"><span>geride bıraktığı cesaret</span></div>
+<div id="sub-27" class="clip sub high" data-start="46.91" data-duration="2.55"><span>zamana meydan okur.</span></div>
 
 <svg id="komur" viewBox="0 0 400 640" width="400" height="430" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -367,65 +313,55 @@
     <script>
       window.__timelines = window.__timelines || {};
       const tl = gsap.timeline({ paused: true });
-      tl.from("#sc-hook .l1", {y: 12, opacity: 0, duration: 0.22}, 0.0000);
-tl.from("#sc-hook .l2", {y: 16, opacity: 0, duration: 0.26}, 0.0800);
-tl.set("#sc-hook .story-stage .stage-camera", {scale: 0.84, svgOrigin: "450 520"}, 0.0000);
-tl.set("#sc-hook .story-stage .stage-consequence, #sc-hook .story-stage .stage-pilot", {opacity: 0}, 0.0000);
-tl.set("#sc-hook .story-stage .stage-caption", {opacity: 0, y: 8}, 0.0000);
-tl.to("#sc-hook .story-stage .stage-consequence", {opacity: 1, immediateRender: false, duration: 0.2200, ease: "power2.out"}, 3.4000);
-tl.to("#sc-hook .story-stage .stage-flap", {rotation: -32, y: -40, svgOrigin: "550 325", duration: 0.3500, ease: "power2.out"}, 3.4000);
-tl.to("#sc-hook .story-stage .stage-caption", {opacity: 1, y: 0, immediateRender: false, duration: 0.2400, ease: "power2.out"}, 3.4000);
-      tl.from("#sc-patlama .l1", {y: 12, opacity: 0, duration: 0.22}, 6.4620);
-tl.from("#sc-patlama .l2", {y: 16, opacity: 0, duration: 0.26}, 6.5420);
-tl.set("#sc-patlama .story-stage .stage-camera", {scale: 1.0, svgOrigin: "450 520"}, 6.4620);
-tl.set("#sc-patlama .story-stage .stage-consequence, #sc-patlama .story-stage .stage-pilot", {opacity: 1}, 6.4620);
-tl.set("#sc-patlama .story-stage .stage-caption", {opacity: 0, y: 8}, 6.4620);
-tl.to("#sc-patlama .story-stage .stage-consequence", {opacity: 1, immediateRender: false, duration: 0.2200, ease: "power2.out"}, 10.3200);
-tl.set("#sc-patlama .story-stage .stage-flap", {rotation: -32, y: -40, svgOrigin: "550 325"}, 6.4620);
-tl.to("#sc-patlama .story-stage .stage-caption", {opacity: 1, y: 0, immediateRender: false, duration: 0.2400, ease: "power2.out"}, 10.3200);
-      tl.from("#sc-kacis .l1", {y: 12, opacity: 0, duration: 0.22}, 13.3580);
-tl.from("#sc-kacis .l2", {y: 16, opacity: 0, duration: 0.26}, 13.4380);
-tl.set("#sc-kacis .story-stage .stage-camera", {scale: 1.18, svgOrigin: "450 520"}, 13.3580);
-tl.set("#sc-kacis .story-stage .stage-consequence, #sc-kacis .story-stage .stage-pilot", {opacity: 1}, 13.3580);
-tl.set("#sc-kacis .story-stage .stage-caption", {opacity: 0, y: 8}, 13.3580);
-tl.to("#sc-kacis .story-stage .stage-consequence", {opacity: 1, immediateRender: false, duration: 0.2200, ease: "power2.out"}, 17.7600);
-tl.set("#sc-kacis .story-stage .stage-flap", {rotation: -32, y: -40, svgOrigin: "550 325"}, 13.3580);
-tl.to("#sc-kacis .story-stage .stage-flap", {rotation: -32, y: -40, svgOrigin: "550 325", duration: 0.3500, ease: "power2.out"}, 17.7600);
-tl.to("#sc-kacis .story-stage .stage-caption", {opacity: 1, y: 0, immediateRender: false, duration: 0.2400, ease: "power2.out"}, 17.7600);
+      tl.from("#sc-hook .l1", {opacity: 0, scaleX: 1.6, transformOrigin: "0% 50%", duration: 0.4, ease: "power2.out"}, 0.0);
+      tl.from("#sc-hook .l2", {opacity: 0, y: -70, duration: 0.35, ease: "power4.out"}, 0.12);
+      tl.to("#sc-hook .head", {opacity: 0, y: -40, duration: 0.25, ease: "power2.in"}, 6.21);
+      tl.fromTo("#support-layer-hook .support", {opacity: 0}, {opacity: 1, duration: 0.22, immediateRender: false}, 0.080);
+tl.to("#support-layer-hook .support", {opacity: 0, duration: 0.12}, 6.342);
+      tl.from("#sc-patlama .l1", {opacity: 0, scaleX: 1.6, transformOrigin: "0% 50%", duration: 0.4, ease: "power2.out"}, 6.462);
+      tl.from("#sc-patlama .l2", {opacity: 0, y: -70, duration: 0.35, ease: "power4.out"}, 6.582);
+      tl.to("#sc-patlama .head", {opacity: 0, y: -40, duration: 0.25, ease: "power2.in"}, 13.11);
+      tl.fromTo("#sc-patlama .support", {opacity: 0}, {opacity: 1, duration: 0.22, immediateRender: false}, 6.512);
+tl.fromTo("#sc-patlama .support .support-media", {scale: 1.015}, {scale: 1.065, duration: 6.846, ease: "none", immediateRender: false}, 6.512);
+      tl.from("#sc-kacis .l1", {opacity: 0, scaleX: 1.6, transformOrigin: "0% 50%", duration: 0.4, ease: "power2.out"}, 13.358);
+      tl.from("#sc-kacis .l2", {opacity: 0, y: -70, duration: 0.35, ease: "power4.out"}, 13.478);
+      tl.to("#sc-kacis .head", {opacity: 0, y: -40, duration: 0.25, ease: "power2.in"}, 19.11);
+      tl.fromTo("#support-layer-kacis .support", {opacity: 0}, {opacity: 1, duration: 0.22, immediateRender: false}, 13.408);
+tl.to("#support-layer-kacis .support", {opacity: 0, duration: 0.12}, 19.243);
       tl.from("#sc-siper .l1", {opacity: 0, scaleX: 1.6, transformOrigin: "0% 50%", duration: 0.4, ease: "power2.out"}, 19.363);
       tl.from("#sc-siper .l2", {opacity: 0, y: -70, duration: 0.35, ease: "power4.out"}, 19.483);
       tl.to("#sc-siper .head", {opacity: 0, y: -40, duration: 0.25, ease: "power2.in"}, 26.02);
       tl.fromTo("#sc-siper .support", {opacity: 0}, {opacity: 1, duration: 0.22, immediateRender: false}, 19.413);
-tl.fromTo("#sc-siper .support .answer", {opacity: 0}, {opacity: 1, duration: 0.25, immediateRender: false}, 25.520);
-tl.to("#sc-siper .support .support-labels span:not(:first-child)", {opacity: 1, duration: 0.2}, 25.520);
+tl.fromTo("#sc-siper .support .support-media", {scale: 1.015}, {scale: 1.065, duration: 6.857, ease: "none", immediateRender: false}, 19.413);
       tl.from("#sc-buluntu .l1", {opacity: 0, scaleX: 1.6, transformOrigin: "0% 50%", duration: 0.4, ease: "power2.out"}, 26.27);
       tl.from("#sc-buluntu .l2", {opacity: 0, y: -70, duration: 0.35, ease: "power4.out"}, 26.39);
       tl.to("#sc-buluntu .head", {opacity: 0, y: -40, duration: 0.25, ease: "power2.in"}, 32.74);
       tl.fromTo("#sc-buluntu .support", {opacity: 0}, {opacity: 1, duration: 0.22, immediateRender: false}, 26.320);
-tl.fromTo("#sc-buluntu .support .answer", {opacity: 0}, {opacity: 1, duration: 0.25, immediateRender: false}, 32.000);
-tl.to("#sc-buluntu .support .support-labels span:not(:first-child)", {opacity: 1, duration: 0.2}, 32.000);
-      tl.from("#sc-cevap .l1", {y: 12, opacity: 0, duration: 0.22}, 32.9900);
-tl.from("#sc-cevap .l2", {y: 16, opacity: 0, duration: 0.26}, 33.0700);
-tl.set("#sc-cevap .story-stage .stage-camera", {scale: 1.0, svgOrigin: "450 520"}, 32.9900);
-tl.set("#sc-cevap .story-stage .stage-consequence, #sc-cevap .story-stage .stage-pilot", {opacity: 0}, 32.9900);
-tl.set("#sc-cevap .story-stage .stage-caption", {opacity: 0, y: 8}, 32.9900);
-tl.to("#sc-cevap .story-stage .stage-consequence", {opacity: 1, immediateRender: false, duration: 0.2200, ease: "power2.out"}, 39.5200);
-tl.to("#sc-cevap .story-stage .stage-flap", {rotation: -32, y: -40, svgOrigin: "550 325", duration: 0.3500, ease: "power2.out"}, 39.5200);
-tl.to("#sc-cevap .story-stage .stage-caption", {opacity: 1, y: 0, immediateRender: false, duration: 0.2400, ease: "power2.out"}, 39.5200);
-      tl.from("#sc-cta .l1", {y: 12, opacity: 0, duration: 0.22}, 40.1790);
-tl.from("#sc-cta .l2", {y: 16, opacity: 0, duration: 0.26}, 40.2590);
-tl.set("#sc-cta .story-stage .stage-camera", {scale: 1.0, svgOrigin: "450 520"}, 40.1790);
-tl.set("#sc-cta .story-stage .stage-consequence, #sc-cta .story-stage .stage-pilot", {opacity: 1}, 40.1790);
-tl.set("#sc-cta .story-stage .stage-caption", {opacity: 0, y: 8}, 40.1790);
-tl.to("#sc-cta .story-stage .stage-consequence", {opacity: 1, immediateRender: false, duration: 0.2200, ease: "power2.out"}, 47.7600);
-tl.set("#sc-cta .story-stage .stage-flap", {rotation: -32, y: -40, svgOrigin: "550 325"}, 40.1790);
-tl.to("#sc-cta .story-stage .stage-flap", {rotation: -32, y: -40, svgOrigin: "550 325", duration: 0.3500, ease: "power2.out"}, 47.7600);
-tl.to("#sc-cta .story-stage .stage-caption", {opacity: 1, y: 0, immediateRender: false, duration: 0.2400, ease: "power2.out"}, 47.7600);
+tl.fromTo("#sc-buluntu .support .support-media", {scale: 1.015}, {scale: 1.065, duration: 6.670, ease: "none", immediateRender: false}, 26.320);
+      tl.from("#sc-cevap .l1", {opacity: 0, scaleX: 1.6, transformOrigin: "0% 50%", duration: 0.4, ease: "power2.out"}, 32.99);
+      tl.from("#sc-cevap .l2", {opacity: 0, y: -70, duration: 0.35, ease: "power4.out"}, 33.11);
+      tl.to("#sc-cevap .head", {opacity: 0, y: -40, duration: 0.25, ease: "power2.in"}, 39.93);
+      tl.fromTo("#sc-cevap .support", {opacity: 0}, {opacity: 1, duration: 0.22, immediateRender: false}, 33.040);
+tl.fromTo("#sc-cevap .support .support-media", {scale: 1.015}, {scale: 1.065, duration: 7.139, ease: "none", immediateRender: false}, 33.040);
+      tl.from("#sc-cta .l1", {opacity: 0, scaleX: 1.6, transformOrigin: "0% 50%", duration: 0.4, ease: "power2.out"}, 40.179);
+      tl.from("#sc-cta .l2", {opacity: 0, y: -70, duration: 0.35, ease: "power4.out"}, 40.299);
+      tl.fromTo("#sc-cta .support", {opacity: 0}, {opacity: 1, duration: 0.22, immediateRender: false}, 40.229);
+tl.fromTo("#sc-cta .support .support-media", {scale: 1.015}, {scale: 1.065, duration: 9.231, ease: "none", immediateRender: false}, 40.229);
       tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 0);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 1.94);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 6.86);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 9.36);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 13.45);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 17.18);
       tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 22.08);
       tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 26.05);
       tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 29.19);
       tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 32.07);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 34.73);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 39.02);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 42.47);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 46.13);
+      tl.to("#komur .lid", {scaleY: 1, duration: 0.07, yoyo: true, repeat: 1}, 48.73);
       tl.set("#mouth", {scaleY: 0.03, transformOrigin: "50% 50%"}, 0);
       tl.to("#mouth", {scaleY: 0.03, duration: 0.035, ease: "none"}, 0.0000);
       tl.to("#mouth", {scaleY: 0.136, duration: 0.035, ease: "none"}, 0.0400);
@@ -1632,102 +1568,59 @@ tl.to("#sc-cta .story-stage .stage-caption", {opacity: 1, y: 0, immediateRender:
       tl.to("#mouth", {scaleY: 0.03, duration: 0.035, ease: "none"}, 48.0800);
       tl.to("#mouth", {scaleY: 0.03, duration: 0.035, ease: "none"}, 48.1200);
       tl.to("#mouth", {scaleY: 0.03, duration: 0.04}, 48.1600);
-      tl.set("#komur", {x: 90.000, y: -920.000, scaleX: 0.4788, scaleY: 0.4788, rotation: 0, opacity: 1, transformOrigin: "50% 100%"}, 0.0000);
-tl.set("#komur", {opacity: 1, rotation: 0}, 0.0000);
-tl.set("#pupils", {x: 0, y: 0, scaleX: 1, scaleY: 1}, 0.0000);
-tl.set("#eyes", {scaleX: 1, scaleY: 1, svgOrigin: "200 215"}, 0.0000);
-tl.set("#ears", {rotation: 0, svgOrigin: "200 170"}, 0.0000);
-tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 0.0000);
-tl.set("#mouth", {scaleX: 1, transformOrigin: "50% 50%"}, 0.0000);
-tl.set("#arm-left", {rotation: 0, svgOrigin: "105 360"}, 0.0000);
-tl.set("#arm-right", {rotation: 0, svgOrigin: "295 360"}, 0.0000);
-tl.set("#leg-left", {rotation: 0, svgOrigin: "155 510"}, 0.0000);
-tl.set("#leg-right", {rotation: 0, svgOrigin: "245 510"}, 0.0000);
-tl.to("#pupils", {x: 10, y: 3, duration: 0.0512, ease: "power2.out"}, 0.0160);
-tl.to("#komur", {x: 266.400, y: -920.000, scaleX: 0.4788, scaleY: 0.4788, rotation: -2, opacity: 1, transformOrigin: "50% 100%", duration: 0.0563, ease: "power2.inOut"}, 0.0096);
-tl.to("#leg-left", {rotation: -9, svgOrigin: "155 510", duration: 0.0563, ease: "power2.out"}, 0.0096);
-tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.0224, ease: "power2.out"}, 0.0520);
-tl.to("#leg-right", {rotation: 7, svgOrigin: "245 510", duration: 0.0563, ease: "power2.out"}, 0.0096);
-tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.0224, ease: "power2.out"}, 0.0520);
-tl.to("#arm-left", {rotation: 8, svgOrigin: "105 360", duration: 0.2400, ease: "power2.out"}, 0.0800);
-tl.to("#arm-right", {rotation: -72, svgOrigin: "295 360", duration: 0.2400, ease: "power2.out"}, 0.0800);
-tl.to("#arm-right", {rotation: -18, svgOrigin: "295 360", duration: 0.2700, ease: "power2.out"}, 3.4000);
-tl.to("#komur", {x: 251.400, y: -920.000, scaleX: 0.4788, scaleY: 0.4788, rotation: -3, opacity: 1, transformOrigin: "50% 100%", duration: 0.3200, ease: "power2.out"}, 3.4000);
-tl.to("#ears", {rotation: -5, svgOrigin: "200 170", duration: 0.1900, ease: "power2.out"}, 3.4000);
-tl.to("#pupils", {x: 8, y: 0, duration: 0.1800, ease: "power2.out"}, 3.4000);
-tl.to("#eyes", {scaleX: 1.03, scaleY: 1.03, svgOrigin: "200 215", duration: 0.2000, ease: "power2.out"}, 3.4000);
-tl.to("#komur .lid", {scaleY: 0.0, transformOrigin: "50% 0%", duration: 0.1800, ease: "power2.out"}, 3.4000);
-tl.to("#mouth", {scaleX: 1.0, transformOrigin: "50% 50%", duration: 0.1800, ease: "power2.out"}, 3.4000);
-      tl.set("#komur", {x: 245.000, y: -920.000, scaleX: 0.5700, scaleY: 0.5700, rotation: 0, opacity: 1, transformOrigin: "50% 100%"}, 6.4620);
-tl.set("#komur", {opacity: 1, rotation: 0}, 6.4620);
-tl.set("#pupils", {x: 0, y: 0, scaleX: 1, scaleY: 1}, 6.4620);
-tl.set("#eyes", {scaleX: 1, scaleY: 1, svgOrigin: "200 215"}, 6.4620);
-tl.set("#ears", {rotation: 0, svgOrigin: "200 170"}, 6.4620);
-tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 6.4620);
-tl.set("#mouth", {scaleX: 1, transformOrigin: "50% 50%"}, 6.4620);
-tl.set("#arm-left", {rotation: 0, svgOrigin: "105 360"}, 6.4620);
-tl.set("#arm-right", {rotation: 0, svgOrigin: "295 360"}, 6.4620);
-tl.set("#leg-left", {rotation: 0, svgOrigin: "155 510"}, 6.4620);
-tl.set("#leg-right", {rotation: 0, svgOrigin: "245 510"}, 6.4620);
-tl.to("#pupils", {x: 10, y: 3, duration: 0.0320, ease: "power2.out"}, 6.4720);
-tl.to("#komur", {x: 260.000, y: -920.000, scaleX: 0.5700, scaleY: 0.5700, rotation: -2, opacity: 1, transformOrigin: "50% 100%", duration: 0.0352, ease: "power2.inOut"}, 6.4680);
-tl.to("#leg-left", {rotation: -9, svgOrigin: "155 510", duration: 0.0352, ease: "power2.out"}, 6.4680);
-tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.0140, ease: "power2.out"}, 6.4945);
-tl.to("#leg-right", {rotation: 7, svgOrigin: "245 510", duration: 0.0352, ease: "power2.out"}, 6.4680);
-tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.0140, ease: "power2.out"}, 6.4945);
-tl.to("#arm-left", {rotation: 12, svgOrigin: "105 360", duration: 0.2400, ease: "power2.out"}, 6.5120);
-tl.to("#arm-right", {rotation: -28, svgOrigin: "295 360", duration: 0.2400, ease: "power2.out"}, 6.5120);
-tl.to("#komur", {x: 274.000, y: -926.000, scaleX: 0.5899, scaleY: 0.5899, rotation: -7, opacity: 1, transformOrigin: "50% 100%", duration: 0.3200, ease: "power2.out"}, 6.5120);
-tl.to("#arm-right", {rotation: -18, svgOrigin: "295 360", duration: 0.2700, ease: "power2.out"}, 10.3200);
-tl.to("#komur", {x: 245.000, y: -920.000, scaleX: 0.5700, scaleY: 0.5700, rotation: 0, opacity: 1, transformOrigin: "50% 100%", duration: 0.3200, ease: "power2.out"}, 10.3200);
-tl.to("#ears", {rotation: 0, svgOrigin: "200 170", duration: 0.1900, ease: "power2.out"}, 10.3200);
-tl.to("#pupils", {x: 8, y: 0, duration: 0.1800, ease: "power2.out"}, 10.3200);
-tl.to("#eyes", {scaleX: 0.96, scaleY: 0.96, svgOrigin: "200 215", duration: 0.2000, ease: "power2.out"}, 10.3200);
-tl.to("#komur .lid", {scaleY: 0.3, transformOrigin: "50% 0%", duration: 0.1800, ease: "power2.out"}, 10.3200);
-tl.to("#mouth", {scaleX: 0.7, transformOrigin: "50% 50%", duration: 0.1800, ease: "power2.out"}, 10.3200);
-      tl.set("#komur", {x: 237.800, y: -920.000, scaleX: 0.6726, scaleY: 0.6726, rotation: 0, opacity: 1, transformOrigin: "50% 100%"}, 13.3580);
-tl.set("#komur", {opacity: 1, rotation: 0}, 13.3580);
-tl.set("#pupils", {x: 0, y: 0, scaleX: 1, scaleY: 1}, 13.3580);
-tl.set("#eyes", {scaleX: 1, scaleY: 1, svgOrigin: "200 215"}, 13.3580);
-tl.set("#ears", {rotation: 0, svgOrigin: "200 170"}, 13.3580);
-tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 13.3580);
-tl.set("#mouth", {scaleX: 1, transformOrigin: "50% 50%"}, 13.3580);
-tl.set("#arm-left", {rotation: 0, svgOrigin: "105 360"}, 13.3580);
-tl.set("#arm-right", {rotation: 0, svgOrigin: "295 360"}, 13.3580);
-tl.set("#leg-left", {rotation: 0, svgOrigin: "155 510"}, 13.3580);
-tl.set("#leg-right", {rotation: 0, svgOrigin: "245 510"}, 13.3580);
-tl.to("#pupils", {x: 10, y: 3, duration: 0.0320, ease: "power2.out"}, 13.3680);
-tl.to("#komur", {x: 252.800, y: -920.000, scaleX: 0.6726, scaleY: 0.6726, rotation: -2, opacity: 1, transformOrigin: "50% 100%", duration: 0.0352, ease: "power2.inOut"}, 13.3640);
-tl.to("#leg-left", {rotation: -9, svgOrigin: "155 510", duration: 0.0352, ease: "power2.out"}, 13.3640);
-tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.0140, ease: "power2.out"}, 13.3905);
-tl.to("#leg-right", {rotation: 7, svgOrigin: "245 510", duration: 0.0352, ease: "power2.out"}, 13.3640);
-tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.0140, ease: "power2.out"}, 13.3905);
-tl.to("#arm-left", {rotation: 7, svgOrigin: "105 360", duration: 0.2400, ease: "power2.out"}, 13.4080);
-tl.to("#arm-right", {rotation: -72, svgOrigin: "295 360", duration: 0.2400, ease: "power2.out"}, 13.4080);
-tl.to("#arm-right", {rotation: -18, svgOrigin: "295 360", duration: 0.2700, ease: "power2.out"}, 17.7600);
-tl.to("#komur", {x: 237.800, y: -920.000, scaleX: 0.6726, scaleY: 0.6726, rotation: 0, opacity: 1, transformOrigin: "50% 100%", duration: 0.3200, ease: "power2.out"}, 17.7600);
-tl.to("#ears", {rotation: 0, svgOrigin: "200 170", duration: 0.1900, ease: "power2.out"}, 17.7600);
-tl.to("#pupils", {x: 8, y: 0, duration: 0.1800, ease: "power2.out"}, 17.7600);
-tl.to("#eyes", {scaleX: 0.96, scaleY: 0.96, svgOrigin: "200 215", duration: 0.2000, ease: "power2.out"}, 17.7600);
-tl.to("#komur .lid", {scaleY: 0.3, transformOrigin: "50% 0%", duration: 0.1800, ease: "power2.out"}, 17.7600);
-tl.to("#mouth", {scaleX: 0.7, transformOrigin: "50% 50%", duration: 0.1800, ease: "power2.out"}, 17.7600);
-      tl.set("#komur", {opacity: 1, rotation: 0}, 19.3630);
-tl.set("#pupils", {x: 0, y: 0, scaleX: 1, scaleY: 1}, 19.3630);
-tl.set("#eyes", {scaleX: 1, scaleY: 1, svgOrigin: "200 215"}, 19.3630);
-tl.set("#ears", {rotation: 0, svgOrigin: "200 170"}, 19.3630);
-tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 19.3630);
-tl.set("#mouth", {scaleX: 1, transformOrigin: "50% 50%"}, 19.3630);
-tl.set("#arm-left", {rotation: 0, svgOrigin: "105 360"}, 19.3630);
-tl.set("#arm-right", {rotation: 0, svgOrigin: "295 360"}, 19.3630);
-tl.set("#leg-left", {rotation: 0, svgOrigin: "155 510"}, 19.3630);
-tl.set("#leg-right", {rotation: 0, svgOrigin: "245 510"}, 19.3630);
+      tl.to("#komur", {rotate: 1.2, transformOrigin: "50% 100%", duration: 0.35}, 0.000);
+      tl.set("#komur", {x: -30, y: -80, scaleX: 0.58, scaleY: 0.58, transformOrigin: "50% 100%"}, 0.0000);
+tl.to("#pupils", {x: 8, duration: 0.2}, 0.0000);
+tl.to("#komur", {x: 270, y: -50, scaleX: 0.82, scaleY: 0.82, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 3.8772);
+tl.to("#pupils", {x: 8, duration: 0.2}, 3.8772);
+tl.to("#arm-left", {rotation: 0, svgOrigin: "105 360", duration: 0.1800}, 0.0000);
+tl.to("#arm-right", {rotation: 0, svgOrigin: "295 360", duration: 0.1800}, 0.0000);
+tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.1800}, 0.0000);
+tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.1800}, 0.0000);
+tl.to("#arm-left", {rotation: 24, svgOrigin: "105 360", duration: 0.3500, ease: "power2.out"}, 3.8772);
+tl.to("#arm-right", {rotation: -24, svgOrigin: "295 360", duration: 0.3500, ease: "power2.out"}, 3.8772);
+tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.3500, ease: "power2.out"}, 3.8772);
+tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.3500, ease: "power2.out"}, 3.8772);
+      tl.to("#ears", {rotate: 0.75, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 0.00);
+      tl.to("#komur", {rotate: 0, transformOrigin: "50% 100%", duration: 0.35}, 6.462);
+      tl.to("#komur", {x: 600, y: -80, scaleX: -0.58, scaleY: 0.58, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 6.4620);
+tl.to("#pupils", {x: -8, duration: 0.2}, 6.4620);
+tl.to("#komur", {x: -20, y: -100, scaleX: 0.58, scaleY: 0.58, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 7.4964);
+tl.to("#pupils", {x: 8, duration: 0.2}, 7.4964);
+tl.to("#komur", {x: -20, y: -105, scaleX: 0.6, scaleY: 0.6, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 10.5996);
+tl.to("#pupils", {x: 8, duration: 0.2}, 10.5996);
+tl.to("#arm-left", {rotation: 0, svgOrigin: "105 360", duration: 0.1800}, 6.4620);
+tl.to("#arm-right", {rotation: 0, svgOrigin: "295 360", duration: 0.1800}, 6.4620);
+tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.1800}, 6.4620);
+tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.1800}, 6.4620);
+tl.to("#arm-left", {rotation: 0, svgOrigin: "105 360", duration: 0.3500, ease: "power2.out"}, 7.4964);
+tl.to("#arm-right", {rotation: -72, svgOrigin: "295 360", duration: 0.3500, ease: "power2.out"}, 7.4964);
+tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.3500, ease: "power2.out"}, 7.4964);
+tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.3500, ease: "power2.out"}, 7.4964);
+      tl.to("#ears", {rotate: -0.75, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 6.46);
+      tl.to("#komur", {rotate: 0, transformOrigin: "50% 100%", duration: 0.35}, 13.358);
+      tl.to("#komur", {x: -30, y: -80, scaleX: 0.58, scaleY: 0.58, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 13.3580);
+tl.to("#pupils", {x: 8, duration: 0.2}, 13.3580);
+tl.to("#komur", {x: -70, y: -100, scaleX: 0.52, scaleY: 0.52, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 14.2588);
+tl.to("#pupils", {x: 8, duration: 0.2}, 14.2588);
+tl.to("#komur", {x: 270, y: -50, scaleX: 0.82, scaleY: 0.82, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 16.9610);
+tl.to("#pupils", {x: 8, duration: 0.2}, 16.9610);
+tl.to("#arm-left", {rotation: 0, svgOrigin: "105 360", duration: 0.1800}, 13.3580);
+tl.to("#arm-right", {rotation: 0, svgOrigin: "295 360", duration: 0.1800}, 13.3580);
+tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.1800}, 13.3580);
+tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.1800}, 13.3580);
+tl.to("#arm-left", {rotation: 38, svgOrigin: "105 360", duration: 0.3500, ease: "power2.out"}, 14.2588);
+tl.to("#arm-right", {rotation: -38, svgOrigin: "295 360", duration: 0.3500, ease: "power2.out"}, 14.2588);
+tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.3500, ease: "power2.out"}, 14.2588);
+tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.3500, ease: "power2.out"}, 14.2588);
+      tl.to("#ears", {rotate: -0.75, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 13.36);
       tl.to("#komur", {rotate: 0, transformOrigin: "50% 100%", duration: 0.35}, 19.363);
       tl.to("#komur", {x: 600, y: -80, scaleX: -0.58, scaleY: 0.58, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 19.3630);
 tl.to("#pupils", {x: -8, duration: 0.2}, 19.3630);
-tl.to("#komur", {x: 650, y: -1080, scaleX: -0.32, scaleY: 0.32, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 20.3990);
-tl.to("#pupils", {x: -8, duration: 0.2}, 20.3990);
-tl.to("#komur", {x: 650, y: -1105, scaleX: -0.34, scaleY: 0.34, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 25.2340);
-tl.to("#pupils", {x: -8, duration: 0.2}, 25.2340);
+tl.to("#komur", {x: -20, y: -100, scaleX: 0.58, scaleY: 0.58, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 20.3990);
+tl.to("#pupils", {x: 8, duration: 0.2}, 20.3990);
+tl.to("#komur", {x: -20, y: -105, scaleX: 0.6, scaleY: 0.6, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 23.5072);
+tl.to("#pupils", {x: 8, duration: 0.2}, 23.5072);
 tl.to("#arm-left", {rotation: 0, svgOrigin: "105 360", duration: 0.1800}, 19.3630);
 tl.to("#arm-right", {rotation: 0, svgOrigin: "295 360", duration: 0.1800}, 19.3630);
 tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.1800}, 19.3630);
@@ -1736,83 +1629,51 @@ tl.to("#arm-left", {rotation: 0, svgOrigin: "105 360", duration: 0.3500, ease: "
 tl.to("#arm-right", {rotation: -72, svgOrigin: "295 360", duration: 0.3500, ease: "power2.out"}, 20.3990);
 tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.3500, ease: "power2.out"}, 20.3990);
 tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.3500, ease: "power2.out"}, 20.3990);
-      tl.to("#ears", {rotate: 0.75, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 19.36);
-      tl.set("#komur", {opacity: 1, rotation: 0}, 26.2700);
-tl.set("#pupils", {x: 0, y: 0, scaleX: 1, scaleY: 1}, 26.2700);
-tl.set("#eyes", {scaleX: 1, scaleY: 1, svgOrigin: "200 215"}, 26.2700);
-tl.set("#ears", {rotation: 0, svgOrigin: "200 170"}, 26.2700);
-tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 26.2700);
-tl.set("#mouth", {scaleX: 1, transformOrigin: "50% 50%"}, 26.2700);
-tl.set("#arm-left", {rotation: 0, svgOrigin: "105 360"}, 26.2700);
-tl.set("#arm-right", {rotation: 0, svgOrigin: "295 360"}, 26.2700);
-tl.set("#leg-left", {rotation: 0, svgOrigin: "155 510"}, 26.2700);
-tl.set("#leg-right", {rotation: 0, svgOrigin: "245 510"}, 26.2700);
+      tl.to("#ears", {rotate: -0.75, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 19.36);
       tl.to("#komur", {rotate: 0, transformOrigin: "50% 100%", duration: 0.35}, 26.270);
       tl.to("#komur", {x: -30, y: -80, scaleX: 0.58, scaleY: 0.58, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 26.2700);
 tl.to("#pupils", {x: 8, duration: 0.2}, 26.2700);
-tl.to("#komur", {x: 270, y: -50, scaleX: 0.82, scaleY: 0.82, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 31.9820);
-tl.to("#pupils", {x: 8, duration: 0.2}, 31.9820);
+tl.to("#komur", {x: 270, y: -50, scaleX: 0.82, scaleY: 0.82, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 30.3020);
+tl.to("#pupils", {x: 8, duration: 0.2}, 30.3020);
 tl.to("#arm-left", {rotation: 0, svgOrigin: "105 360", duration: 0.1800}, 26.2700);
 tl.to("#arm-right", {rotation: 0, svgOrigin: "295 360", duration: 0.1800}, 26.2700);
 tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.1800}, 26.2700);
 tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.1800}, 26.2700);
-tl.to("#arm-left", {rotation: 14, svgOrigin: "105 360", duration: 0.3500, ease: "power2.out"}, 31.9820);
-tl.to("#arm-right", {rotation: -14, svgOrigin: "295 360", duration: 0.3500, ease: "power2.out"}, 31.9820);
-tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.3500, ease: "power2.out"}, 31.9820);
-tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.3500, ease: "power2.out"}, 31.9820);
-      tl.to("#ears", {rotate: -0.75, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 26.27);
-      tl.set("#komur", {x: 90.000, y: -920.000, scaleX: 0.5700, scaleY: 0.5700, rotation: 0, opacity: 1, transformOrigin: "50% 100%"}, 32.9900);
-tl.set("#komur", {opacity: 1, rotation: 0}, 32.9900);
-tl.set("#pupils", {x: 0, y: 0, scaleX: 1, scaleY: 1}, 32.9900);
-tl.set("#eyes", {scaleX: 1, scaleY: 1, svgOrigin: "200 215"}, 32.9900);
-tl.set("#ears", {rotation: 0, svgOrigin: "200 170"}, 32.9900);
-tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 32.9900);
-tl.set("#mouth", {scaleX: 1, transformOrigin: "50% 50%"}, 32.9900);
-tl.set("#arm-left", {rotation: 0, svgOrigin: "105 360"}, 32.9900);
-tl.set("#arm-right", {rotation: 0, svgOrigin: "295 360"}, 32.9900);
-tl.set("#leg-left", {rotation: 0, svgOrigin: "155 510"}, 32.9900);
-tl.set("#leg-right", {rotation: 0, svgOrigin: "245 510"}, 32.9900);
-tl.to("#pupils", {x: 10, y: 3, duration: 0.0320, ease: "power2.out"}, 33.0000);
-tl.to("#komur", {x: 260.000, y: -920.000, scaleX: 0.5700, scaleY: 0.5700, rotation: -2, opacity: 1, transformOrigin: "50% 100%", duration: 0.0352, ease: "power2.inOut"}, 32.9960);
-tl.to("#leg-left", {rotation: -9, svgOrigin: "155 510", duration: 0.0352, ease: "power2.out"}, 32.9960);
-tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.0140, ease: "power2.out"}, 33.0225);
-tl.to("#leg-right", {rotation: 7, svgOrigin: "245 510", duration: 0.0352, ease: "power2.out"}, 32.9960);
-tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.0140, ease: "power2.out"}, 33.0225);
-tl.to("#arm-left", {rotation: -8, svgOrigin: "105 360", duration: 0.2400, ease: "power2.out"}, 33.0400);
-tl.to("#arm-right", {rotation: -72, svgOrigin: "295 360", duration: 0.2400, ease: "power2.out"}, 33.0400);
-tl.to("#arm-right", {rotation: -18, svgOrigin: "295 360", duration: 0.2700, ease: "power2.out"}, 39.5200);
-tl.to("#komur", {x: 245.000, y: -920.000, scaleX: 0.5700, scaleY: 0.5700, rotation: 0, opacity: 1, transformOrigin: "50% 100%", duration: 0.3200, ease: "power2.out"}, 39.5200);
-tl.to("#ears", {rotation: 0, svgOrigin: "200 170", duration: 0.1900, ease: "power2.out"}, 39.5200);
-tl.to("#pupils", {x: 8, y: 0, duration: 0.1800, ease: "power2.out"}, 39.5200);
-tl.to("#eyes", {scaleX: 0.96, scaleY: 0.96, svgOrigin: "200 215", duration: 0.2000, ease: "power2.out"}, 39.5200);
-tl.to("#komur .lid", {scaleY: 0.3, transformOrigin: "50% 0%", duration: 0.1800, ease: "power2.out"}, 39.5200);
-tl.to("#mouth", {scaleX: 0.7, transformOrigin: "50% 50%", duration: 0.1800, ease: "power2.out"}, 39.5200);
-      tl.set("#komur", {x: 245.000, y: -920.000, scaleX: 0.5700, scaleY: 0.5700, rotation: 0, opacity: 1, transformOrigin: "50% 100%"}, 40.1790);
-tl.set("#komur", {opacity: 1, rotation: 0}, 40.1790);
-tl.set("#pupils", {x: 0, y: 0, scaleX: 1, scaleY: 1}, 40.1790);
-tl.set("#eyes", {scaleX: 1, scaleY: 1, svgOrigin: "200 215"}, 40.1790);
-tl.set("#ears", {rotation: 0, svgOrigin: "200 170"}, 40.1790);
-tl.set("#komur .lid", {scaleY: 0, transformOrigin: "50% 0%"}, 40.1790);
-tl.set("#mouth", {scaleX: 1, transformOrigin: "50% 50%"}, 40.1790);
-tl.set("#arm-left", {rotation: 0, svgOrigin: "105 360"}, 40.1790);
-tl.set("#arm-right", {rotation: 0, svgOrigin: "295 360"}, 40.1790);
-tl.set("#leg-left", {rotation: 0, svgOrigin: "155 510"}, 40.1790);
-tl.set("#leg-right", {rotation: 0, svgOrigin: "245 510"}, 40.1790);
-tl.to("#pupils", {x: 10, y: 3, duration: 0.0320, ease: "power2.out"}, 40.1890);
-tl.to("#komur", {x: 260.000, y: -920.000, scaleX: 0.5700, scaleY: 0.5700, rotation: -2, opacity: 1, transformOrigin: "50% 100%", duration: 0.0352, ease: "power2.inOut"}, 40.1850);
-tl.to("#leg-left", {rotation: -9, svgOrigin: "155 510", duration: 0.0352, ease: "power2.out"}, 40.1850);
-tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.0140, ease: "power2.out"}, 40.2115);
-tl.to("#leg-right", {rotation: 7, svgOrigin: "245 510", duration: 0.0352, ease: "power2.out"}, 40.1850);
-tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.0140, ease: "power2.out"}, 40.2115);
-tl.to("#arm-left", {rotation: -8, svgOrigin: "105 360", duration: 0.2400, ease: "power2.out"}, 40.2290);
-tl.to("#arm-right", {rotation: -72, svgOrigin: "295 360", duration: 0.2400, ease: "power2.out"}, 40.2290);
-tl.to("#arm-right", {rotation: -18, svgOrigin: "295 360", duration: 0.2700, ease: "power2.out"}, 47.7600);
-tl.to("#komur", {x: 245.000, y: -920.000, scaleX: 0.5700, scaleY: 0.5700, rotation: 5, opacity: 1, transformOrigin: "50% 100%", duration: 0.3200, ease: "power2.out"}, 47.7600);
-tl.to("#ears", {rotation: 7, svgOrigin: "200 170", duration: 0.1900, ease: "power2.out"}, 47.7600);
-tl.to("#pupils", {x: -5, y: -3, duration: 0.1800, ease: "power2.out"}, 47.7600);
-tl.to("#eyes", {scaleX: 0.94, scaleY: 0.94, svgOrigin: "200 215", duration: 0.2000, ease: "power2.out"}, 47.7600);
-tl.to("#komur .lid", {scaleY: 0.23, transformOrigin: "50% 0%", duration: 0.1800, ease: "power2.out"}, 47.7600);
-tl.to("#mouth", {scaleX: 0.65, transformOrigin: "50% 50%", duration: 0.1800, ease: "power2.out"}, 47.7600);
+tl.to("#arm-left", {rotation: 14, svgOrigin: "105 360", duration: 0.3500, ease: "power2.out"}, 30.3020);
+tl.to("#arm-right", {rotation: -14, svgOrigin: "295 360", duration: 0.3500, ease: "power2.out"}, 30.3020);
+tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.3500, ease: "power2.out"}, 30.3020);
+tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.3500, ease: "power2.out"}, 30.3020);
+      tl.to("#ears", {rotate: 0.75, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 26.27);
+      tl.to("#komur", {rotate: 0, transformOrigin: "50% 100%", duration: 0.35}, 32.990);
+      tl.to("#komur", {x: 600, y: -80, scaleX: -0.58, scaleY: 0.58, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 32.9900);
+tl.to("#pupils", {x: -8, duration: 0.2}, 32.9900);
+tl.to("#komur", {x: -30, y: -90, scaleX: 0.6, scaleY: 0.6, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 34.0684);
+tl.to("#pupils", {x: 8, duration: 0.2}, 34.0684);
+tl.to("#arm-left", {rotation: 0, svgOrigin: "105 360", duration: 0.1800}, 32.9900);
+tl.to("#arm-right", {rotation: 0, svgOrigin: "295 360", duration: 0.1800}, 32.9900);
+tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.1800}, 32.9900);
+tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.1800}, 32.9900);
+tl.to("#arm-left", {rotation: -12, svgOrigin: "105 360", duration: 0.3500, ease: "power2.out"}, 34.0684);
+tl.to("#arm-right", {rotation: 12, svgOrigin: "295 360", duration: 0.3500, ease: "power2.out"}, 34.0684);
+tl.to("#leg-left", {rotation: -7, svgOrigin: "155 510", duration: 0.3500, ease: "power2.out"}, 34.0684);
+tl.to("#leg-right", {rotation: 7, svgOrigin: "245 510", duration: 0.3500, ease: "power2.out"}, 34.0684);
+      tl.to("#ears", {rotate: 0.0, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 32.99);
+      tl.to("#komur", {rotate: 0, transformOrigin: "50% 100%", duration: 0.35}, 40.179);
+      tl.to("#komur", {x: -30, y: -80, scaleX: 0.58, scaleY: 0.58, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 40.1790);
+tl.to("#pupils", {x: 8, duration: 0.2}, 40.1790);
+tl.to("#komur", {x: 580, y: -100, scaleX: -0.58, scaleY: 0.58, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 41.5712);
+tl.to("#pupils", {x: -8, duration: 0.2}, 41.5712);
+tl.to("#komur", {x: 580, y: -105, scaleX: -0.6, scaleY: 0.6, transformOrigin: "50% 100%", duration: 0.5500, ease: "power2.inOut"}, 45.7476);
+tl.to("#pupils", {x: -8, duration: 0.2}, 45.7476);
+tl.to("#arm-left", {rotation: 0, svgOrigin: "105 360", duration: 0.1800}, 40.1790);
+tl.to("#arm-right", {rotation: 0, svgOrigin: "295 360", duration: 0.1800}, 40.1790);
+tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.1800}, 40.1790);
+tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.1800}, 40.1790);
+tl.to("#arm-left", {rotation: 0, svgOrigin: "105 360", duration: 0.3500, ease: "power2.out"}, 41.5712);
+tl.to("#arm-right", {rotation: -72, svgOrigin: "295 360", duration: 0.3500, ease: "power2.out"}, 41.5712);
+tl.to("#leg-left", {rotation: 0, svgOrigin: "155 510", duration: 0.3500, ease: "power2.out"}, 41.5712);
+tl.to("#leg-right", {rotation: 0, svgOrigin: "245 510", duration: 0.3500, ease: "power2.out"}, 41.5712);
+      tl.to("#ears", {rotate: -0.75, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}, 40.18);
 
       window.__timelines["main"] = tl;
       tl.seek(0);

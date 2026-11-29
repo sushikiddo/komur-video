@@ -37,12 +37,12 @@
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "tense dramatic cinematic pulse",
     "id": "9576615219594e298267d568d82da5ae",
+    "mood": "tense dramatic cinematic pulse",
     "name": "Astral Generated Music: 95766152"
   },
   "post": {
-    "description": "1980 yılında Saint Helens Yanardağı patlarken fotoğrafçı Robert Landsburg kaçamayacağını anladı ve filmini gövdesiyle korudu. Kömür, bu fedakarlıkla tarihe kalan son fotoğrafların hikâyesini anlatıyor.",
+    "description": "1980 yılında Saint Helens Yanardağı patlarken fotoğrafçı Robert Landsburg kaçamayacağını anladı ve filmini gövdesiyle korudu. Kömür, bu fedakarlıkla tarihe kalan son fotoğrafların hikâyesini anlatıyor.\n\nGerçek patlama kaydı USGS / Don Swanson’a aittir (Public Domain); Robert Landsburg’un kendi fotoğrafları bu videoda kullanılmamıştır. Fotoğrafçı, çanta ve film yakın planları bu video için üretilmiş canlandırmalardır.",
     "tags": {
       "instagram": [
         "#robertlandsburg",
@@ -88,16 +88,15 @@
       ],
       "id": "hook",
       "say": "Yanardağ patlamasından sağ çıkamadı ama çektiği son fotoğraflar kurtuldu. Peki bu nasıl oldu?",
-      "stage": {
-        "action": "enter",
+      "support": {
+        "alt": "Saint Helens yanardağından yükselen gerçek kül bulutu",
         "at_word": 1,
-        "caption": "Tarihi arşiv",
-        "emotion": "curious",
-        "object_id": "tarihi-film",
-        "prop": "file",
-        "reveal_word": 8,
-        "set": "desk",
-        "shot": "wide"
+        "credit": "USGS / Don Swanson, Saint Helens, 18 Mayıs 1980; havadan çekilen gerçek patlama görüntüsü.",
+        "kind": "video",
+        "license": "Public Domain (USGS kaynak sayfasında doğrulandı).",
+        "presentation": "scene",
+        "source": "https://www.usgs.gov/media/videos/mount-st-helens-eruption-may-18-1980",
+        "src": "assets/support/275e10f09a5e4e8899ef41bf4d8be5a8.mp4"
       },
       "text": "Yanardağ patlamasından sağ çıkamadı ama çektiği son fotoğraflar kurtuldu. Peki bu nasıl oldu?",
       "tone": "merakli",
@@ -105,24 +104,22 @@
     },
     {
       "beat": "question",
-      "blocking": "yaklas",
+      "blocking": "goster",
       "head": [
         "SAİNT HELENS",
         "1980 PATLAMASI"
       ],
       "id": "patlama",
       "say": "Fotoğrafçı Robert Landsburg, 1980 yılında Saint Helens Yanardağı patlarken dağın tam karşısındaydı.",
-      "stage": {
-        "action": "inspect",
+      "support": {
+        "alt": "1980 dönemi fotoğrafçısının yanardağı izlediği gerçekçi canlandırma",
         "at_word": 1,
-        "camera_reason": "Kömür'ün arşivdeki tarihi fotoğraf dosyasını incelemesini göstermek için orta plana geçiliyor.",
-        "caption": "1980 Saint Helens",
-        "emotion": "serious",
-        "object_id": "tarihi-film",
-        "prop": "file",
-        "reveal_word": 8,
-        "set": "desk",
-        "shot": "medium"
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
+        "kind": "image",
+        "license": "Bu proje için üretilmiş görsel.",
+        "presentation": "scene",
+        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
+        "src": "assets/support/0edbf45099754ba1b3c95b1e7a5f647e.png"
       },
       "text": "Fotoğrafçı Robert Landsburg, 1980 yılında Saint Helens Yanardağı patlarken dağın tam karşısındaydı.",
       "tone": "ciddi",
@@ -137,17 +134,15 @@
       ],
       "id": "kacis",
       "say": "Devasa kül ve kaya bulutu hızla yaklaşıyordu. Landsburg oradan sağ çıkamayacağını fark etti.",
-      "stage": {
-        "action": "try",
+      "support": {
+        "alt": "Yanardağın yamaçlarından yayılan külün gerçek USGS görüntüsü",
         "at_word": 1,
-        "camera_reason": "Tehlikenin büyüklüğünü ve kaçış olmadığını vurgulamak için yakın plana geçiliyor.",
-        "caption": "Kaçış yolu kapandı",
-        "emotion": "serious",
-        "object_id": "tarihi-film",
-        "prop": "file",
-        "reveal_word": 11,
-        "set": "desk",
-        "shot": "close"
+        "credit": "USGS / Don Swanson, Saint Helens, 18 Mayıs 1980; havadan çekilen gerçek patlama görüntüsü.",
+        "kind": "video",
+        "license": "Public Domain (USGS kaynak sayfasında doğrulandı).",
+        "presentation": "scene",
+        "source": "https://www.usgs.gov/media/videos/mount-st-helens-eruption-may-18-1980",
+        "src": "assets/support/275e10f09a5e4e8899ef41bf4d8be5a8.mp4"
       },
       "text": "Devasa kül ve kaya bulutu hızla yaklaşıyordu. Landsburg oradan sağ çıkamayacağını fark etti.",
       "tone": "ciddi",
@@ -163,17 +158,14 @@
       "id": "siper",
       "say": "Kaçmak yerine son ana kadar deklanşöre bastı. Filmi geri sarıp çantasına koydu ve gövdesiyle üzerine kapandı.",
       "support": {
-        "alt": "Fotoğrafçının son anında filmi çantaya koyup gövdesiyle siper oluşunu gösteren açıklayıcı akış diyagramı.",
+        "alt": "Ellerin film makarasını ve kamerayı çantaya yerleştirdiği canlandırma",
         "at_word": 1,
-        "kind": "diagram",
-        "labels": [
-          "FOTOĞRAFI ÇEKTİ",
-          "ÇANTAYA KOYDU",
-          "GÖVDESİYLE KORUDU"
-        ],
-        "model": "flow",
-        "reveal_word": 16,
-        "title": "Açıklayıcı model"
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
+        "kind": "image",
+        "license": "Bu proje için üretilmiş görsel.",
+        "presentation": "scene",
+        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
+        "src": "assets/support/f92de8863f634e4aae64ec184966ae91.png"
       },
       "text": "Kaçmak yerine son ana kadar deklanşöre bastı. Filmi geri sarıp çantasına koydu ve gövdesiyle üzerine kapandı.",
       "tone": "ciddi",
@@ -189,16 +181,14 @@
       "id": "buluntu",
       "say": "Haftalar sonra bulunduğunda hayatını kaybetmişti. Fakat bedeni siper olduğu için çantadaki film kurtulmuştu.",
       "support": {
-        "alt": "Dışarıdaki yıkıcı kül dalgasına karşı gövdenin filmi koruma sınırını gösteren açıklayıcı sınır diyagramı.",
+        "alt": "Korunmuş kamera ve film makarasını taşıyan çantanın yakın planı",
         "at_word": 1,
-        "kind": "diagram",
-        "labels": [
-          "DIŞARIDAKİ ISI",
-          "KORUNAN FİLM"
-        ],
-        "model": "boundary",
-        "reveal_word": 13,
-        "title": "Açıklayıcı model"
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
+        "kind": "image",
+        "license": "Bu proje için üretilmiş görsel.",
+        "presentation": "scene",
+        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
+        "src": "assets/support/f92de8863f634e4aae64ec184966ae91.png"
       },
       "text": "Haftalar sonra bulunduğunda hayatını kaybetmişti. Fakat bedeni siper olduğu için çantadaki film kurtulmuştu.",
       "tone": "ciddi",
@@ -206,24 +196,22 @@
     },
     {
       "beat": "payoff",
-      "blocking": "anlat",
+      "blocking": "gec",
       "head": [
         "TARİHE KALAN",
         "SON KARELER"
       ],
       "id": "cevap",
       "say": "O kareler banyo edildi ve patlama anını dünyaya gösterdi. Bir fotoğrafçı son saniyesini mesleğine adadı.",
-      "stage": {
-        "action": "resolve",
+      "support": {
+        "alt": "Işıklı masada incelenen film şeridinin gerçekçi canlandırması",
         "at_word": 1,
-        "camera_reason": "Kurtulan fotoğrafların dünyaya ulaşmasını ve tarihi anlamını göstermek için orta plana dönülüyor.",
-        "caption": "Tarihe kalan miras",
-        "emotion": "serious",
-        "object_id": "tarihi-film",
-        "prop": "file",
-        "reveal_word": 15,
-        "set": "desk",
-        "shot": "medium"
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
+        "kind": "image",
+        "license": "Bu proje için üretilmiş görsel.",
+        "presentation": "scene",
+        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
+        "src": "assets/support/e5f28df5150544fe8e9f6c2129cb76ef.png"
       },
       "text": "O kareler banyo edildi ve patlama anını dünyaya gösterdi. Bir fotoğrafçı son saniyesini mesleğine adadı.",
       "tone": "sakin",
@@ -231,23 +219,22 @@
     },
     {
       "beat": "callback",
-      "blocking": "tepki",
+      "blocking": "goster",
       "head": [
         "KÖMÜR ALBÜME BAKTI",
         "BÜYÜK BİR MİRAS"
       ],
       "id": "cta",
       "say": "Kömür fotoğraflara bakıp sessizce patisini uzattı. Bazen bir insan gider, geride bıraktığı cesaret zamana meydan okur.",
-      "stage": {
-        "action": "resolve",
+      "support": {
+        "alt": "Kamera ile korunmuş film şeridinin yakın planı",
         "at_word": 1,
-        "caption": "Zamana meydan okuyan cesaret",
-        "emotion": "thinking",
-        "object_id": "tarihi-film",
-        "prop": "file",
-        "reveal_word": 16,
-        "set": "desk",
-        "shot": "medium"
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv fotoğrafı değildir.",
+        "kind": "image",
+        "license": "Bu proje için üretilmiş görsel.",
+        "presentation": "scene",
+        "source": "OpenAI imagegen, 29.11.2026; bu video için oluşturulmuş canlandırma.",
+        "src": "assets/support/e5f28df5150544fe8e9f6c2129cb76ef.png"
       },
       "text": "Kömür fotoğraflara bakıp sessizce patisini uzattı. Bazen bir insan gider, geride bıraktığı cesaret zamana meydan okur.",
       "tone": "sakin",
@@ -268,6 +255,6 @@
     "similarity_boost": 0.75,
     "stability": 0.5
   },
-  "world": "gazete",
-  "voice_take": "fbe54f3c795a4e30bc71175f69ad54f6"
+  "voice_take": "fbe54f3c795a4e30bc71175f69ad54f6",
+  "world": "gazete"
 }
