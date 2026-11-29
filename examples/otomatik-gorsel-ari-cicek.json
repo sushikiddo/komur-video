@@ -1,0 +1,371 @@
+{
+  "title": "Arı ve Ayçiçeği",
+  "slug": "01-ari-cicek",
+  "world": "gece",
+  "gap": 0.16,
+  "cover_at": 2,
+  "story": {
+    "series": "bir-soru",
+    "takeaway": "Arılar ultraviyole ışık desenleri sayesinde ayçiçeğinin nektar merkezine doğrudan yönelir.",
+    "promise": "Arının yüzlerce çiçek arasından ayçiçeği merkezini nasıl hemen bulduğunu açıklamak.",
+    "payoff_scene": "ari-sahne-2"
+  },
+  "hook_index": 0,
+  "hooks": [
+    {
+      "label": "Somut soru",
+      "head": [
+        "ARI VE",
+        "AYÇİÇEĞİ"
+      ],
+      "text": "Bir arı yüzlerce çiçeğin içinden ayçiçeğinin merkezini nasıl hemen bulur?"
+    },
+    {
+      "label": "Olay ve çelişki",
+      "head": [
+        "GİZLİ İŞARET",
+        "ÇİÇEKTE"
+      ],
+      "text": "Ayçiçeği arıya tek renk görünmez; yapraklarında ultraviyole bir hedef tahtası parlar."
+    },
+    {
+      "label": "Tahmin ettiren durum",
+      "head": [
+        "GÖRÜNMEYEN",
+        "IŞIK YOLU"
+      ],
+      "text": "Biz sadece sarı yapraklar görürüz, arı ise ortadaki koyu nektar haritasını izler."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "ari-sahne-1",
+      "beat": "hook",
+      "head": [
+        "ARI VE",
+        "AYÇİÇEĞİ"
+      ],
+      "visual": "none",
+      "text": "Bir arı yüzlerce çiçeğin içinden ayçiçeğinin merkezini nasıl hemen bulur?",
+      "say": "Bir arı yüzlerce çiçeğin içinden ayçiçeğinin merkezini nasıl hemen bulur?",
+      "blocking": "goster",
+      "visual_plan": {
+        "mode": "realistic",
+        "prompt": "Makro çekimde büyük sarı bir ayçiçeğinin taç yaprakları ve ortasındaki kahverengi tohum merkezine konmak üzere kanat çırpan tüylü bir bal arısı, sinematik doğal ışık ve sığ alan derinliği.",
+        "animation": {
+          "background": "#15202b",
+          "layers": [
+            {
+              "name": "aycicegi",
+              "paths": [
+                {
+                  "d": "M600 480 C590 530 570 570 540 600",
+                  "fill": "none",
+                  "stroke": "#15803d",
+                  "width": 8
+                },
+                {
+                  "d": "M570 530 C500 520 440 540 400 580 C450 600 520 580 570 530 Z",
+                  "fill": "#16a34a",
+                  "stroke": "#15803d",
+                  "width": 2
+                },
+                {
+                  "d": "M600 210 C570 140 550 90 600 50 C650 90 630 140 600 210 Z M680 230 C750 170 810 130 860 160 C840 220 780 250 680 230 Z M720 310 C800 290 870 290 910 340 C860 380 790 360 720 310 Z M710 400 C790 430 850 470 860 530 C800 530 750 480 710 400 Z M640 470 C670 540 670 600 620 620 C580 580 590 520 640 470 Z M550 480 C490 540 440 590 380 570 C390 510 450 470 550 480 Z M490 410 C410 440 340 440 300 390 C340 350 420 360 490 410 Z M490 310 C420 270 370 220 380 160 C440 180 480 230 490 310 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#d97706",
+                  "width": 2
+                },
+                {
+                  "d": "M600 240 C670 240 730 290 730 360 C730 430 670 480 600 480 C530 480 470 430 470 360 C470 290 530 240 600 240 Z",
+                  "fill": "#d97706",
+                  "stroke": "#b45309",
+                  "width": 2
+                },
+                {
+                  "d": "M600 260 C655 260 700 305 700 360 C700 415 655 460 600 460 C545 460 500 415 500 360 C500 305 545 260 600 260 Z",
+                  "fill": "#451a03",
+                  "stroke": "#78350f",
+                  "width": 3
+                },
+                {
+                  "d": "M570 330 C600 310 630 330 630 360 C630 390 600 410 570 390 C550 370 550 345 570 330 Z",
+                  "fill": "#78350f",
+                  "stroke": "#b45309",
+                  "width": 2
+                }
+              ],
+              "move": {
+                "x": -10,
+                "y": 5,
+                "rotate": 2,
+                "scale": 1.02
+              },
+              "appear": 0
+            },
+            {
+              "name": "ari-kanatlar",
+              "paths": [
+                {
+                  "d": "M280 230 C250 150 290 90 370 80 C430 70 450 110 390 190 C360 230 310 240 280 230 Z",
+                  "fill": "#e0f2fe",
+                  "stroke": "#38bdf8",
+                  "width": 2
+                },
+                {
+                  "d": "M320 190 C340 140 370 110 400 95 M340 160 C370 145 410 135 430 130",
+                  "fill": "none",
+                  "stroke": "#7dd3fc",
+                  "width": 1
+                },
+                {
+                  "d": "M290 240 C320 200 390 190 420 230 C430 260 390 290 330 280 C295 275 285 255 290 240 Z",
+                  "fill": "#bae6fd",
+                  "stroke": "#38bdf8",
+                  "width": 2
+                }
+              ],
+              "move": {
+                "x": 30,
+                "y": 15,
+                "rotate": -10,
+                "scale": 0.95
+              },
+              "appear": 0
+            },
+            {
+              "name": "ari-govde",
+              "paths": [
+                {
+                  "d": "M290 350 C300 390 320 420 340 435 M260 360 C265 405 280 440 295 460 M230 355 C215 395 210 430 195 450",
+                  "fill": "none",
+                  "stroke": "#18181b",
+                  "width": 3
+                },
+                {
+                  "d": "M235 270 C245 280 245 340 235 355 C185 385 130 360 110 320 C90 280 145 245 235 270 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#18181b",
+                  "width": 2
+                },
+                {
+                  "d": "M210 265 C220 285 220 335 210 360 L185 368 C195 340 195 285 185 262 Z M165 263 C175 285 175 335 165 363 L140 355 C150 330 150 290 140 273 Z M125 285 C135 300 135 325 125 340 L110 320 Z",
+                  "fill": "#18181b",
+                  "stroke": "none",
+                  "width": 0
+                },
+                {
+                  "d": "M270 250 C310 240 340 260 340 310 C340 360 300 380 255 365 C225 350 230 270 270 250 Z",
+                  "fill": "#b45309",
+                  "stroke": "#78350f",
+                  "width": 3
+                },
+                {
+                  "d": "M330 280 C360 270 380 290 380 320 C380 345 355 365 330 355 C315 345 315 295 330 280 Z",
+                  "fill": "#18181b",
+                  "stroke": "#27272a",
+                  "width": 2
+                },
+                {
+                  "d": "M355 285 C370 285 375 295 370 305 C365 315 355 315 350 305 C345 295 350 285 355 285 Z",
+                  "fill": "#09090b",
+                  "stroke": "#52525b",
+                  "width": 1
+                },
+                {
+                  "d": "M365 280 C385 260 405 255 415 240",
+                  "fill": "none",
+                  "stroke": "#18181b",
+                  "width": 2
+                }
+              ],
+              "move": {
+                "x": 40,
+                "y": 20,
+                "rotate": 5,
+                "scale": 1.05
+              },
+              "appear": 0
+            }
+          ]
+        }
+      },
+      "support": {
+        "presentation": "scene",
+        "alt": "Makro çekimde büyük sarı bir ayçiçeğinin taç yaprakları ve ortasındaki kahverengi tohum merkezine konmak üzere kanat çırpan tüylü bir bal arısı, sinematik doğal ışık ve sığ alan derinliği.",
+        "generation_key": "2b8413270595d3897405c59dfdbd2354119c68a176b97e62a331f7bcef67d39a",
+        "kind": "image",
+        "src": "assets/support/7eb2e4809a6e4c5c826f8074dd3936a2.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
+      }
+    },
+    {
+      "id": "ari-sahne-2",
+      "beat": "payoff",
+      "head": [
+        "NEKTARIN",
+        "GİZLİ YOLU"
+      ],
+      "visual": "none",
+      "text": "Gözleri ultraviyole ışığı görür; yaprakların koyu merkezi arıya açıkça nektar yolunu gösterir.",
+      "say": "Gözleri ultraviyole ışığı görür; yaprakların koyu merkezi arıya açıkça nektar yolunu gösterir.",
+      "blocking": "goster",
+      "visual_plan": {
+        "mode": "realistic",
+        "prompt": "Makro çekimde büyük sarı bir ayçiçeğinin taç yaprakları ve ortasındaki kahverengi tohum merkezine konmak üzere kanat çırpan tüylü bir bal arısı, sinematik doğal ışık ve sığ alan derinliği.",
+        "animation": {
+          "background": "#15202b",
+          "layers": [
+            {
+              "name": "aycicegi",
+              "paths": [
+                {
+                  "d": "M600 480 C590 530 570 570 540 600",
+                  "fill": "none",
+                  "stroke": "#15803d",
+                  "width": 8
+                },
+                {
+                  "d": "M570 530 C500 520 440 540 400 580 C450 600 520 580 570 530 Z",
+                  "fill": "#16a34a",
+                  "stroke": "#15803d",
+                  "width": 2
+                },
+                {
+                  "d": "M600 210 C570 140 550 90 600 50 C650 90 630 140 600 210 Z M680 230 C750 170 810 130 860 160 C840 220 780 250 680 230 Z M720 310 C800 290 870 290 910 340 C860 380 790 360 720 310 Z M710 400 C790 430 850 470 860 530 C800 530 750 480 710 400 Z M640 470 C670 540 670 600 620 620 C580 580 590 520 640 470 Z M550 480 C490 540 440 590 380 570 C390 510 450 470 550 480 Z M490 410 C410 440 340 440 300 390 C340 350 420 360 490 410 Z M490 310 C420 270 370 220 380 160 C440 180 480 230 490 310 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#d97706",
+                  "width": 2
+                },
+                {
+                  "d": "M600 240 C670 240 730 290 730 360 C730 430 670 480 600 480 C530 480 470 430 470 360 C470 290 530 240 600 240 Z",
+                  "fill": "#d97706",
+                  "stroke": "#b45309",
+                  "width": 2
+                },
+                {
+                  "d": "M600 260 C655 260 700 305 700 360 C700 415 655 460 600 460 C545 460 500 415 500 360 C500 305 545 260 600 260 Z",
+                  "fill": "#451a03",
+                  "stroke": "#78350f",
+                  "width": 3
+                },
+                {
+                  "d": "M570 330 C600 310 630 330 630 360 C630 390 600 410 570 390 C550 370 550 345 570 330 Z",
+                  "fill": "#78350f",
+                  "stroke": "#b45309",
+                  "width": 2
+                }
+              ],
+              "move": {
+                "x": 0,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "ari-kanatlar",
+              "paths": [
+                {
+                  "d": "M280 230 C250 150 290 90 370 80 C430 70 450 110 390 190 C360 230 310 240 280 230 Z",
+                  "fill": "#e0f2fe",
+                  "stroke": "#38bdf8",
+                  "width": 2
+                },
+                {
+                  "d": "M320 190 C340 140 370 110 400 95 M340 160 C370 145 410 135 430 130",
+                  "fill": "none",
+                  "stroke": "#7dd3fc",
+                  "width": 1
+                },
+                {
+                  "d": "M290 240 C320 200 390 190 420 230 C430 260 390 290 330 280 C295 275 285 255 290 240 Z",
+                  "fill": "#bae6fd",
+                  "stroke": "#38bdf8",
+                  "width": 2
+                }
+              ],
+              "move": {
+                "x": 60,
+                "y": 30,
+                "rotate": -15,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "ari-govde",
+              "paths": [
+                {
+                  "d": "M290 350 C300 390 320 420 340 435 M260 360 C265 405 280 440 295 460 M230 355 C215 395 210 430 195 450",
+                  "fill": "none",
+                  "stroke": "#18181b",
+                  "width": 3
+                },
+                {
+                  "d": "M235 270 C245 280 245 340 235 355 C185 385 130 360 110 320 C90 280 145 245 235 270 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#18181b",
+                  "width": 2
+                },
+                {
+                  "d": "M210 265 C220 285 220 335 210 360 L185 368 C195 340 195 285 185 262 Z M165 263 C175 285 175 335 165 363 L140 355 C150 330 150 290 140 273 Z M125 285 C135 300 135 325 125 340 L110 320 Z",
+                  "fill": "#18181b",
+                  "stroke": "none",
+                  "width": 0
+                },
+                {
+                  "d": "M270 250 C310 240 340 260 340 310 C340 360 300 380 255 365 C225 350 230 270 270 250 Z",
+                  "fill": "#b45309",
+                  "stroke": "#78350f",
+                  "width": 3
+                },
+                {
+                  "d": "M330 280 C360 270 380 290 380 320 C380 345 355 365 330 355 C315 345 315 295 330 280 Z",
+                  "fill": "#18181b",
+                  "stroke": "#27272a",
+                  "width": 2
+                },
+                {
+                  "d": "M355 285 C370 285 375 295 370 305 C365 315 355 315 350 305 C345 295 350 285 355 285 Z",
+                  "fill": "#09090b",
+                  "stroke": "#52525b",
+                  "width": 1
+                },
+                {
+                  "d": "M365 280 C385 260 405 255 415 240",
+                  "fill": "none",
+                  "stroke": "#18181b",
+                  "width": 2
+                }
+              ],
+              "move": {
+                "x": 60,
+                "y": 30,
+                "rotate": 5,
+                "scale": 1
+              },
+              "appear": 0
+            }
+          ]
+        }
+      },
+      "support": {
+        "presentation": "scene",
+        "alt": "Makro çekimde büyük sarı bir ayçiçeğinin taç yaprakları ve ortasındaki kahverengi tohum merkezine konmak üzere kanat çırpan tüylü bir bal arısı, sinematik doğal ışık ve sığ alan derinliği.",
+        "generation_key": "2b8413270595d3897405c59dfdbd2354119c68a176b97e62a331f7bcef67d39a",
+        "kind": "image",
+        "src": "assets/support/7eb2e4809a6e4c5c826f8074dd3936a2.png",
+        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
+      }
+    }
+  ],
+  "bg": false,
+  "music": false,
+  "sfx": false
+}

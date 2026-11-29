@@ -109,7 +109,13 @@ function supportFields(s) {
   const body=document.createElement('div');details.appendChild(body);
   function draw() {
     body.innerHTML='';
-    body.appendChild(selectField('Görsel türü',[['','Yok'],['diagram','Şema / grafik (isteğe bağlı)'],['image','Fotoğraf / görsel'],['video','Video / ekran kaydı'],['catalog','İkon (dekor)']],(s.support||{}).kind,value=>{
+    if(s.visual_plan){
+      body.appendChild(selectField('Otomatik görsel',[['realistic','Gerçekçi görsel · gerekirse canlandırma'],['animation','Konuya özel canlandırma'],['manual','Mevcut görseli elle düzenle']],s.visual_plan.mode,v=>{if(v==='manual'){delete s.visual_plan;if(s.support)delete s.support.generation_key;draw();}else s.visual_plan.mode=v;}));
+      body.appendChild(field('Bu sahnede ne gösterilsin?',s.visual_plan.prompt,v=>{s.visual_plan.prompt=v;},3));
+    }
+    body.appendChild(selectField('Görsel türü',[['','Yok'],['diagram','Şema / grafik (isteğe bağlı)'],['image','Fotoğraf / görsel'],['video','Video / ekran kaydı'],['catalog','İkon (dekor)'],...(s.support?.kind==='animation'?[['animation','Konuya özel canlandırma']]:[])],(s.support||{}).kind,value=>{
+      if(value==='animation')return;
+      delete s.visual_plan;
       if(!value)delete s.support;
       else s.support={kind:value,alt:(s.head||[]).join(' '),...(value==='diagram'?{model:'boundary',labels:['Görünen','Ötesi']}:{})};
       draw();
@@ -122,6 +128,8 @@ function supportFields(s) {
       const names={journey:'Yolculuk',boundary:'Sınır ve ötesi',expansion:'Genişleme',flow:'İşlem / neden-sonuç',comparison:'Karşılaştırma',cycle:'Döngü',circuit:'Elektrik devresi',orbit:'Yörünge',balance:'Denge',network:'Ağ'};
       body.appendChild(selectField('Model',(st.story_options?.models||Object.keys(names)).map(v=>[v,names[v]||v]),a.model,v=>{a.model=v;}));
       body.appendChild(field('Model etiketleri (2–4 satır)',(a.labels||[]).join('\n'),v=>a.labels=v.split('\n').map(x=>x.trim()).filter(Boolean),3));
+    } else if(a.kind==='animation') {
+      const note=document.createElement('p');note.className='sub';note.textContent='Bu sahnenin nesneleri ve hareketleri hikâyeye özel hazırlandı.';body.appendChild(note);
     } else if(a.kind==='catalog') {
       body.appendChild(field('İngilizce nesne araması',a.query,v=>a.query=v));
     } else {
@@ -132,11 +140,11 @@ function supportFields(s) {
       input.onchange=async()=>{const file=input.files[0];if(!file)return;if(file.size>50*1024*1024){notify('En fazla 50 MB seç.');return;}
         uploading=true;input.disabled=true;updateButtons();message.textContent='Dosya hazırlanıyor…';
         try{const response=await fetch('/api/assets?'+new URLSearchParams({name:file.name,source:a.source||'',license:a.license||'',credit:a.credit||''}),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});const result=await response.json();
-          if(!result.ok)throw new Error(result.message);if(s.support===a){a.src=result.src;dirty();message.textContent=file.name+' hazır.';}}
+          if(!result.ok)throw new Error(result.message);if(s.support===a){a.src=result.src;delete a.generation_key;delete s.visual_plan;dirty();message.textContent=file.name+' hazır.';}}
         catch(e){message.textContent=e.message;}finally{uploading=false;input.disabled=false;updateButtons();}};
       body.append(label,input,message);
       const stored=(st.studio?.media||[]).filter(m=>m.kind===a.kind);
-      if(stored.length)body.append(selectField('Kütüphaneden kullan',[['','Bir dosya seç'],...stored.map(m=>[m.path,m.name+' · '+(m.license||'lisans bilinmiyor')])],a.src||'',v=>{const chosen=stored.find(m=>m.path===v);if(chosen){a.src=chosen.path;a.source=chosen.source;a.license=chosen.license;a.credit=chosen.credit;draw();}}));
+      if(stored.length)body.append(selectField('Kütüphaneden kullan',[['','Bir dosya seç'],...stored.map(m=>[m.path,m.name+' · '+(m.license||'lisans bilinmiyor')])],a.src||'',v=>{const chosen=stored.find(m=>m.path===v);if(chosen){a.src=chosen.path;a.source=chosen.source;a.license=chosen.license;a.credit=chosen.credit;delete a.generation_key;delete s.visual_plan;draw();}}));
       body.appendChild(field('Kaynak',a.source,v=>a.source=v));
       body.appendChild(field('Lisans / kullanım izni',a.license,v=>a.license=v));
       body.appendChild(field('Kaynak / kullanım kredisi',a.credit,v=>a.credit=v));

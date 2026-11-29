@@ -563,7 +563,7 @@ def test_pipeline_allows_recent_worlds_in_check(pipeline_env: Path, monkeypatch:
     pipe = Pipeline(pipeline_env, sync=True)
     pipe.save_draft({"slug": "06-x", "title": "X", "world": "defter",
                      "scenes": [{"id": "s1", "head": ["A", "B"], "text": "Metin", "say": "Metin"}]})
-    assert seen == {"banned": [], "banned_styles": ["klasik"], "require_world": True}
+    assert seen == {"banned": [], "banned_styles": ["klasik"], "require_world": True, "require_visual_plan": False}
 
 
 def test_status_lists_worlds(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:

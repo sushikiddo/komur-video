@@ -63,7 +63,7 @@ def create(cfg,root):
     root=Path(root);_validate(cfg,root)
     timed,total=timed_draft(cfg)
     # Source fingerprints prevent serving an older render after a code/visual update.
-    fingerprint=''.join((Path(__file__).parent/name).read_text(encoding='utf-8') for name in ('composition_preview.py','build.py','direction.py','supporting.py','blocking.py'))
+    fingerprint=''.join((Path(__file__).parent/name).read_text(encoding='utf-8') for name in ('composition_preview.py','build.py','direction.py','supporting.py','blocking.py','scene_art.py'))
     key=hashlib.sha256((json.dumps(cfg,ensure_ascii=False,sort_keys=True)+fingerprint).encode()).hexdigest()[:32]
     folder=root/'.build/visual-previews'/key
     url=f'/draft-preview/{key}/index.html'

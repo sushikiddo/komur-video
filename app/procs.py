@@ -59,7 +59,7 @@ def run_gemini(
 
 
 def run_check(path: Path | str, banned: list[str] | None = None, require_world: bool = False,
-              banned_styles: list[str] | None = None) -> dict:
+              banned_styles: list[str] | None = None, require_visual_plan: bool = False) -> dict:
     cmd = [sys.executable, str(ROOT / "check_scenes.py"), str(path)]
     if banned:
         cmd += ["--banned", ",".join(banned)]
@@ -67,6 +67,8 @@ def run_check(path: Path | str, banned: list[str] | None = None, require_world: 
         cmd += ["--banned-styles", ",".join(banned_styles)]
     if require_world:
         cmd.append("--require-world")
+    if require_visual_plan:
+        cmd.append('--require-visual-plan')
     proc = subprocess.run(
         cmd,
         cwd=ROOT,

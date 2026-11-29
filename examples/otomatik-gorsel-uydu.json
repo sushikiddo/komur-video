@@ -1,0 +1,567 @@
+{
+  "title": "Uydu ve Dünya",
+  "slug": "03-uydu",
+  "world": "gece",
+  "gap": 0.16,
+  "cover_at": 2,
+  "story": {
+    "series": "dogru-sanilan",
+    "takeaway": "Yörüngedeki uydu uzay boşluğunda süzülmez; Dünya'ya doğru sürekli serbest düşüş halindedir.",
+    "promise": "Uydunun yörüngede motor çalıştırmadan nasıl düşmeden kaldığını anlatmak.",
+    "payoff_scene": "uydu-sahne-2"
+  },
+  "hook_index": 0,
+  "hooks": [
+    {
+      "label": "Doğru sanılan çelişki",
+      "head": [
+        "UYDU NEDEN",
+        "DÜŞMEZ"
+      ],
+      "text": "Dünya yörüngesinde dönen bir uydu havada durmaz; aslında sürekli gezegene düşer."
+    },
+    {
+      "label": "Somut soru",
+      "head": [
+        "UZAYDAKİ",
+        "SERBEST DÜŞÜŞ"
+      ],
+      "text": "Uydular yakıtı bitince neden hemen yere çakılmadan yörüngede kalmaya devam eder?"
+    },
+    {
+      "label": "Tahmin ettiren durum",
+      "head": [
+        "HIZ VE",
+        "YERÇEKİMİ"
+      ],
+      "text": "Uydunun hızı Dünya'nın eğrilik payına denk gelince düşüş sonsuz bir tura dönüşür."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "uydu-sahne-1",
+      "beat": "hook",
+      "head": [
+        "UYDU NEDEN",
+        "DÜŞMEZ"
+      ],
+      "visual": "none",
+      "text": "Dünya yörüngesinde dönen bir uydu havada durmaz; aslında sürekli gezegene düşer.",
+      "say": "Dünya yörüngesinde dönen bir uydu havada durmaz; aslında sürekli gezegene düşer.",
+      "blocking": "goster",
+      "visual_plan": {
+        "mode": "animation",
+        "prompt": "Karanlık uzay arka planında mavi kıtaları ve atmosferiyle Dünya küresi, arkada parıldayan yıldızlar ve yörünge yayında ilerleyen güneş panelli yapay uydu.",
+        "animation": {
+          "background": "#060913",
+          "layers": [
+            {
+              "name": "yildizlar",
+              "paths": [
+                {
+                  "d": "M80 70 A2 2 0 1 1 80 69 M160 120 A3 3 0 1 1 160 119 M240 50 A2 2 0 1 1 240 49 M350 90 A3 3 0 1 1 350 89 M450 40 A2 2 0 1 1 450 39 M580 70 A3 3 0 1 1 580 69 M700 40 A2 2 0 1 1 700 39 M820 110 A3 3 0 1 1 820 109 M900 60 A2 2 0 1 1 900 59 M100 240 A2 2 0 1 1 100 239 M880 230 A3 3 0 1 1 880 229 M90 430 A3 3 0 1 1 90 429 M140 520 A2 2 0 1 1 140 519 M860 490 A2 2 0 1 1 860 489 M800 380 A3 3 0 1 1 800 379",
+                  "fill": "#ffffff",
+                  "stroke": "none",
+                  "width": 0
+                },
+                {
+                  "d": "M180 80 L183 70 L186 80 L196 83 L186 86 L183 96 L180 86 L170 83 Z M760 130 L762 122 L764 130 L772 132 L764 134 L762 142 L760 134 L752 132 Z M840 320 L842 313 L844 320 L851 322 L844 324 L842 331 L840 324 L833 322 Z",
+                  "fill": "#bae6fd",
+                  "stroke": "#7dd3fc",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": -15,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "Sabit yörünge",
+              "paths": [
+                {
+                  "d": "M710 350 A240 240 0 1 1 230 350 A240 240 0 1 1 710 350",
+                  "fill": "none",
+                  "stroke": "#64748b",
+                  "width": 2
+                }
+              ]
+            },
+            {
+              "name": "dunya",
+              "paths": [
+                {
+                  "d": "M470.0 184.4 C561.44 184.4 635.6 258.56 635.6 350.0 C635.6 441.44 561.44 515.6 470.0 515.6 C378.56 515.6 304.4 441.44 304.4 350.0 C304.4 258.56 378.56 184.4 470.0 184.4 Z",
+                  "fill": "#0369a1",
+                  "stroke": "#38bdf8",
+                  "width": 4
+                },
+                {
+                  "d": "M470.0 198.8 C553.52 198.8 621.2 266.48 621.2 350.0 C621.2 433.52 553.52 501.2 470.0 501.2 C386.48 501.2 318.8 433.52 318.8 350.0 C318.8 266.48 386.48 198.8 470.0 198.8 Z",
+                  "fill": "#0284c7",
+                  "stroke": "#0369a1",
+                  "width": 2
+                },
+                {
+                  "d": "M405.2 227.6 C426.8 220.4 455.6 234.8 448.4 256.4 C441.2 278.0 462.8 292.4 484.4 285.2 C498.8 278.0 513.2 299.6 491.6 321.2 C470.0 342.8 441.2 328.4 419.6 350.0 C398.0 371.6 376.4 357.2 362.0 328.4 C347.6 299.6 376.4 285.2 369.2 256.4 C362.0 242.0 383.6 234.8 405.2 227.6 Z",
+                  "fill": "#16a34a",
+                  "stroke": "#15803d",
+                  "width": 2
+                },
+                {
+                  "d": "M527.6 249.2 C549.2 242.0 578.0 256.4 570.8 285.2 C563.6 306.8 542.0 321.2 520.4 306.8 C506.0 292.4 513.2 263.6 527.6 249.2 Z M462.8 378.8 C484.4 371.6 498.8 393.2 491.6 414.8 C477.2 429.2 455.6 414.8 462.8 378.8 Z",
+                  "fill": "#22c55e",
+                  "stroke": "#16a34a",
+                  "width": 1
+                },
+                {
+                  "d": "M376.4 249.2 C405.2 242.0 441.2 249.2 455.6 263.6 C441.2 270.8 398.0 263.6 376.4 249.2 Z M462.8 306.8 C506.0 299.6 542.0 314.0 563.6 328.4 C534.8 328.4 491.6 321.2 462.8 306.8 Z M369.2 321.2 C398.0 328.4 434.0 350.0 455.6 364.4 C426.8 357.2 390.8 342.8 369.2 321.2 Z",
+                  "fill": "#f8fafc",
+                  "stroke": "none",
+                  "width": 0
+                }
+              ],
+              "move": {
+                "rotate": 2
+              },
+              "appear": 0,
+              "origin": [
+                470,
+                350
+              ]
+            },
+            {
+              "name": "Yörüngedeki uydu",
+              "origin": [
+                470,
+                350
+              ],
+              "move": {
+                "rotate": 75
+              },
+              "paths": [
+                {
+                  "d": "M451 92 H489 V129 H451 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#fbbf24",
+                  "width": 2
+                },
+                {
+                  "d": "M375 96 H437 V125 H375 Z M503 96 H565 V125 H503 Z",
+                  "fill": "#1d4ed8",
+                  "stroke": "#60a5fa",
+                  "width": 2
+                },
+                {
+                  "d": "M390 96 V125 M406 96 V125 M422 96 V125 M518 96 V125 M534 96 V125 M550 96 V125",
+                  "fill": "none",
+                  "stroke": "#93c5fd",
+                  "width": 1
+                },
+                {
+                  "d": "M437 110 H451 M489 110 H503 M470 129 V140",
+                  "fill": "none",
+                  "stroke": "#e2e8f0",
+                  "width": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "support": {
+        "presentation": "scene",
+        "alt": "Karanlık uzay arka planında mavi kıtaları ve atmosferiyle Dünya küresi, arkada parıldayan yıldızlar ve yörünge yayında ilerleyen güneş panelli yapay uydu.",
+        "generation_key": "0b8d217b47cf2aef59de7e9fc1795cac81537687a757efaf5638d9855253712e",
+        "kind": "animation",
+        "art": {
+          "background": "#060913",
+          "layers": [
+            {
+              "name": "yildizlar",
+              "paths": [
+                {
+                  "d": "M80 70 A2 2 0 1 1 80 69 M160 120 A3 3 0 1 1 160 119 M240 50 A2 2 0 1 1 240 49 M350 90 A3 3 0 1 1 350 89 M450 40 A2 2 0 1 1 450 39 M580 70 A3 3 0 1 1 580 69 M700 40 A2 2 0 1 1 700 39 M820 110 A3 3 0 1 1 820 109 M900 60 A2 2 0 1 1 900 59 M100 240 A2 2 0 1 1 100 239 M880 230 A3 3 0 1 1 880 229 M90 430 A3 3 0 1 1 90 429 M140 520 A2 2 0 1 1 140 519 M860 490 A2 2 0 1 1 860 489 M800 380 A3 3 0 1 1 800 379",
+                  "fill": "#ffffff",
+                  "stroke": "none",
+                  "width": 0
+                },
+                {
+                  "d": "M180 80 L183 70 L186 80 L196 83 L186 86 L183 96 L180 86 L170 83 Z M760 130 L762 122 L764 130 L772 132 L764 134 L762 142 L760 134 L752 132 Z M840 320 L842 313 L844 320 L851 322 L844 324 L842 331 L840 324 L833 322 Z",
+                  "fill": "#bae6fd",
+                  "stroke": "#7dd3fc",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": -15,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "Sabit yörünge",
+              "paths": [
+                {
+                  "d": "M710 350 A240 240 0 1 1 230 350 A240 240 0 1 1 710 350",
+                  "fill": "none",
+                  "stroke": "#64748b",
+                  "width": 2
+                }
+              ]
+            },
+            {
+              "name": "dunya",
+              "paths": [
+                {
+                  "d": "M470.0 184.4 C561.44 184.4 635.6 258.56 635.6 350.0 C635.6 441.44 561.44 515.6 470.0 515.6 C378.56 515.6 304.4 441.44 304.4 350.0 C304.4 258.56 378.56 184.4 470.0 184.4 Z",
+                  "fill": "#0369a1",
+                  "stroke": "#38bdf8",
+                  "width": 4
+                },
+                {
+                  "d": "M470.0 198.8 C553.52 198.8 621.2 266.48 621.2 350.0 C621.2 433.52 553.52 501.2 470.0 501.2 C386.48 501.2 318.8 433.52 318.8 350.0 C318.8 266.48 386.48 198.8 470.0 198.8 Z",
+                  "fill": "#0284c7",
+                  "stroke": "#0369a1",
+                  "width": 2
+                },
+                {
+                  "d": "M405.2 227.6 C426.8 220.4 455.6 234.8 448.4 256.4 C441.2 278.0 462.8 292.4 484.4 285.2 C498.8 278.0 513.2 299.6 491.6 321.2 C470.0 342.8 441.2 328.4 419.6 350.0 C398.0 371.6 376.4 357.2 362.0 328.4 C347.6 299.6 376.4 285.2 369.2 256.4 C362.0 242.0 383.6 234.8 405.2 227.6 Z",
+                  "fill": "#16a34a",
+                  "stroke": "#15803d",
+                  "width": 2
+                },
+                {
+                  "d": "M527.6 249.2 C549.2 242.0 578.0 256.4 570.8 285.2 C563.6 306.8 542.0 321.2 520.4 306.8 C506.0 292.4 513.2 263.6 527.6 249.2 Z M462.8 378.8 C484.4 371.6 498.8 393.2 491.6 414.8 C477.2 429.2 455.6 414.8 462.8 378.8 Z",
+                  "fill": "#22c55e",
+                  "stroke": "#16a34a",
+                  "width": 1
+                },
+                {
+                  "d": "M376.4 249.2 C405.2 242.0 441.2 249.2 455.6 263.6 C441.2 270.8 398.0 263.6 376.4 249.2 Z M462.8 306.8 C506.0 299.6 542.0 314.0 563.6 328.4 C534.8 328.4 491.6 321.2 462.8 306.8 Z M369.2 321.2 C398.0 328.4 434.0 350.0 455.6 364.4 C426.8 357.2 390.8 342.8 369.2 321.2 Z",
+                  "fill": "#f8fafc",
+                  "stroke": "none",
+                  "width": 0
+                }
+              ],
+              "move": {
+                "rotate": 2
+              },
+              "appear": 0,
+              "origin": [
+                470,
+                350
+              ]
+            },
+            {
+              "name": "Yörüngedeki uydu",
+              "origin": [
+                470,
+                350
+              ],
+              "move": {
+                "rotate": 75
+              },
+              "paths": [
+                {
+                  "d": "M451 92 H489 V129 H451 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#fbbf24",
+                  "width": 2
+                },
+                {
+                  "d": "M375 96 H437 V125 H375 Z M503 96 H565 V125 H503 Z",
+                  "fill": "#1d4ed8",
+                  "stroke": "#60a5fa",
+                  "width": 2
+                },
+                {
+                  "d": "M390 96 V125 M406 96 V125 M422 96 V125 M518 96 V125 M534 96 V125 M550 96 V125",
+                  "fill": "none",
+                  "stroke": "#93c5fd",
+                  "width": 1
+                },
+                {
+                  "d": "M437 110 H451 M489 110 H503 M470 129 V140",
+                  "fill": "none",
+                  "stroke": "#e2e8f0",
+                  "width": 3
+                }
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      }
+    },
+    {
+      "id": "uydu-sahne-2",
+      "beat": "payoff",
+      "head": [
+        "YÖRÜNGEDE",
+        "SONSUZ DÖNGÜ"
+      ],
+      "visual": "none",
+      "text": "İleriye doğru hızı o kadar yüksektir ki zemin tam altına doğru aynı hızla eğrilir.",
+      "say": "İleriye doğru hızı o kadar yüksektir ki zemin tam altına doğru aynı hızla eğrilir.",
+      "blocking": "goster",
+      "visual_plan": {
+        "mode": "animation",
+        "prompt": "Karanlık uzay arka planında mavi kıtaları ve atmosferiyle Dünya küresi, arkada parıldayan yıldızlar ve yörünge yayında ilerleyen güneş panelli yapay uydu.",
+        "animation": {
+          "background": "#060913",
+          "layers": [
+            {
+              "name": "yildizlar",
+              "paths": [
+                {
+                  "d": "M80 70 A2 2 0 1 1 80 69 M160 120 A3 3 0 1 1 160 119 M240 50 A2 2 0 1 1 240 49 M350 90 A3 3 0 1 1 350 89 M450 40 A2 2 0 1 1 450 39 M580 70 A3 3 0 1 1 580 69 M700 40 A2 2 0 1 1 700 39 M820 110 A3 3 0 1 1 820 109 M900 60 A2 2 0 1 1 900 59 M100 240 A2 2 0 1 1 100 239 M880 230 A3 3 0 1 1 880 229 M90 430 A3 3 0 1 1 90 429 M140 520 A2 2 0 1 1 140 519 M860 490 A2 2 0 1 1 860 489 M800 380 A3 3 0 1 1 800 379",
+                  "fill": "#ffffff",
+                  "stroke": "none",
+                  "width": 0
+                },
+                {
+                  "d": "M180 80 L183 70 L186 80 L196 83 L186 86 L183 96 L180 86 L170 83 Z M760 130 L762 122 L764 130 L772 132 L764 134 L762 142 L760 134 L752 132 Z M840 320 L842 313 L844 320 L851 322 L844 324 L842 331 L840 324 L833 322 Z",
+                  "fill": "#bae6fd",
+                  "stroke": "#7dd3fc",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": -15,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "Sabit yörünge",
+              "paths": [
+                {
+                  "d": "M710 350 A240 240 0 1 1 230 350 A240 240 0 1 1 710 350",
+                  "fill": "none",
+                  "stroke": "#64748b",
+                  "width": 2
+                }
+              ]
+            },
+            {
+              "name": "dunya",
+              "paths": [
+                {
+                  "d": "M470.0 184.4 C561.44 184.4 635.6 258.56 635.6 350.0 C635.6 441.44 561.44 515.6 470.0 515.6 C378.56 515.6 304.4 441.44 304.4 350.0 C304.4 258.56 378.56 184.4 470.0 184.4 Z",
+                  "fill": "#0369a1",
+                  "stroke": "#38bdf8",
+                  "width": 4
+                },
+                {
+                  "d": "M470.0 198.8 C553.52 198.8 621.2 266.48 621.2 350.0 C621.2 433.52 553.52 501.2 470.0 501.2 C386.48 501.2 318.8 433.52 318.8 350.0 C318.8 266.48 386.48 198.8 470.0 198.8 Z",
+                  "fill": "#0284c7",
+                  "stroke": "#0369a1",
+                  "width": 2
+                },
+                {
+                  "d": "M405.2 227.6 C426.8 220.4 455.6 234.8 448.4 256.4 C441.2 278.0 462.8 292.4 484.4 285.2 C498.8 278.0 513.2 299.6 491.6 321.2 C470.0 342.8 441.2 328.4 419.6 350.0 C398.0 371.6 376.4 357.2 362.0 328.4 C347.6 299.6 376.4 285.2 369.2 256.4 C362.0 242.0 383.6 234.8 405.2 227.6 Z",
+                  "fill": "#16a34a",
+                  "stroke": "#15803d",
+                  "width": 2
+                },
+                {
+                  "d": "M527.6 249.2 C549.2 242.0 578.0 256.4 570.8 285.2 C563.6 306.8 542.0 321.2 520.4 306.8 C506.0 292.4 513.2 263.6 527.6 249.2 Z M462.8 378.8 C484.4 371.6 498.8 393.2 491.6 414.8 C477.2 429.2 455.6 414.8 462.8 378.8 Z",
+                  "fill": "#22c55e",
+                  "stroke": "#16a34a",
+                  "width": 1
+                },
+                {
+                  "d": "M376.4 249.2 C405.2 242.0 441.2 249.2 455.6 263.6 C441.2 270.8 398.0 263.6 376.4 249.2 Z M462.8 306.8 C506.0 299.6 542.0 314.0 563.6 328.4 C534.8 328.4 491.6 321.2 462.8 306.8 Z M369.2 321.2 C398.0 328.4 434.0 350.0 455.6 364.4 C426.8 357.2 390.8 342.8 369.2 321.2 Z",
+                  "fill": "#f8fafc",
+                  "stroke": "none",
+                  "width": 0
+                }
+              ],
+              "move": {
+                "rotate": 2
+              },
+              "appear": 0,
+              "origin": [
+                470,
+                350
+              ]
+            },
+            {
+              "name": "Yörüngedeki uydu",
+              "origin": [
+                470,
+                350
+              ],
+              "move": {
+                "rotate": 75
+              },
+              "paths": [
+                {
+                  "d": "M451 92 H489 V129 H451 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#fbbf24",
+                  "width": 2
+                },
+                {
+                  "d": "M375 96 H437 V125 H375 Z M503 96 H565 V125 H503 Z",
+                  "fill": "#1d4ed8",
+                  "stroke": "#60a5fa",
+                  "width": 2
+                },
+                {
+                  "d": "M390 96 V125 M406 96 V125 M422 96 V125 M518 96 V125 M534 96 V125 M550 96 V125",
+                  "fill": "none",
+                  "stroke": "#93c5fd",
+                  "width": 1
+                },
+                {
+                  "d": "M437 110 H451 M489 110 H503 M470 129 V140",
+                  "fill": "none",
+                  "stroke": "#e2e8f0",
+                  "width": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "support": {
+        "presentation": "scene",
+        "alt": "Karanlık uzay arka planında mavi kıtaları ve atmosferiyle Dünya küresi, arkada parıldayan yıldızlar ve yörünge yayında ilerleyen güneş panelli yapay uydu.",
+        "generation_key": "0b8d217b47cf2aef59de7e9fc1795cac81537687a757efaf5638d9855253712e",
+        "kind": "animation",
+        "art": {
+          "background": "#060913",
+          "layers": [
+            {
+              "name": "yildizlar",
+              "paths": [
+                {
+                  "d": "M80 70 A2 2 0 1 1 80 69 M160 120 A3 3 0 1 1 160 119 M240 50 A2 2 0 1 1 240 49 M350 90 A3 3 0 1 1 350 89 M450 40 A2 2 0 1 1 450 39 M580 70 A3 3 0 1 1 580 69 M700 40 A2 2 0 1 1 700 39 M820 110 A3 3 0 1 1 820 109 M900 60 A2 2 0 1 1 900 59 M100 240 A2 2 0 1 1 100 239 M880 230 A3 3 0 1 1 880 229 M90 430 A3 3 0 1 1 90 429 M140 520 A2 2 0 1 1 140 519 M860 490 A2 2 0 1 1 860 489 M800 380 A3 3 0 1 1 800 379",
+                  "fill": "#ffffff",
+                  "stroke": "none",
+                  "width": 0
+                },
+                {
+                  "d": "M180 80 L183 70 L186 80 L196 83 L186 86 L183 96 L180 86 L170 83 Z M760 130 L762 122 L764 130 L772 132 L764 134 L762 142 L760 134 L752 132 Z M840 320 L842 313 L844 320 L851 322 L844 324 L842 331 L840 324 L833 322 Z",
+                  "fill": "#bae6fd",
+                  "stroke": "#7dd3fc",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": -15,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "Sabit yörünge",
+              "paths": [
+                {
+                  "d": "M710 350 A240 240 0 1 1 230 350 A240 240 0 1 1 710 350",
+                  "fill": "none",
+                  "stroke": "#64748b",
+                  "width": 2
+                }
+              ]
+            },
+            {
+              "name": "dunya",
+              "paths": [
+                {
+                  "d": "M470.0 184.4 C561.44 184.4 635.6 258.56 635.6 350.0 C635.6 441.44 561.44 515.6 470.0 515.6 C378.56 515.6 304.4 441.44 304.4 350.0 C304.4 258.56 378.56 184.4 470.0 184.4 Z",
+                  "fill": "#0369a1",
+                  "stroke": "#38bdf8",
+                  "width": 4
+                },
+                {
+                  "d": "M470.0 198.8 C553.52 198.8 621.2 266.48 621.2 350.0 C621.2 433.52 553.52 501.2 470.0 501.2 C386.48 501.2 318.8 433.52 318.8 350.0 C318.8 266.48 386.48 198.8 470.0 198.8 Z",
+                  "fill": "#0284c7",
+                  "stroke": "#0369a1",
+                  "width": 2
+                },
+                {
+                  "d": "M405.2 227.6 C426.8 220.4 455.6 234.8 448.4 256.4 C441.2 278.0 462.8 292.4 484.4 285.2 C498.8 278.0 513.2 299.6 491.6 321.2 C470.0 342.8 441.2 328.4 419.6 350.0 C398.0 371.6 376.4 357.2 362.0 328.4 C347.6 299.6 376.4 285.2 369.2 256.4 C362.0 242.0 383.6 234.8 405.2 227.6 Z",
+                  "fill": "#16a34a",
+                  "stroke": "#15803d",
+                  "width": 2
+                },
+                {
+                  "d": "M527.6 249.2 C549.2 242.0 578.0 256.4 570.8 285.2 C563.6 306.8 542.0 321.2 520.4 306.8 C506.0 292.4 513.2 263.6 527.6 249.2 Z M462.8 378.8 C484.4 371.6 498.8 393.2 491.6 414.8 C477.2 429.2 455.6 414.8 462.8 378.8 Z",
+                  "fill": "#22c55e",
+                  "stroke": "#16a34a",
+                  "width": 1
+                },
+                {
+                  "d": "M376.4 249.2 C405.2 242.0 441.2 249.2 455.6 263.6 C441.2 270.8 398.0 263.6 376.4 249.2 Z M462.8 306.8 C506.0 299.6 542.0 314.0 563.6 328.4 C534.8 328.4 491.6 321.2 462.8 306.8 Z M369.2 321.2 C398.0 328.4 434.0 350.0 455.6 364.4 C426.8 357.2 390.8 342.8 369.2 321.2 Z",
+                  "fill": "#f8fafc",
+                  "stroke": "none",
+                  "width": 0
+                }
+              ],
+              "move": {
+                "rotate": 2
+              },
+              "appear": 0,
+              "origin": [
+                470,
+                350
+              ]
+            },
+            {
+              "name": "Yörüngedeki uydu",
+              "origin": [
+                470,
+                350
+              ],
+              "move": {
+                "rotate": 75
+              },
+              "paths": [
+                {
+                  "d": "M451 92 H489 V129 H451 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#fbbf24",
+                  "width": 2
+                },
+                {
+                  "d": "M375 96 H437 V125 H375 Z M503 96 H565 V125 H503 Z",
+                  "fill": "#1d4ed8",
+                  "stroke": "#60a5fa",
+                  "width": 2
+                },
+                {
+                  "d": "M390 96 V125 M406 96 V125 M422 96 V125 M518 96 V125 M534 96 V125 M550 96 V125",
+                  "fill": "none",
+                  "stroke": "#93c5fd",
+                  "width": 1
+                },
+                {
+                  "d": "M437 110 H451 M489 110 H503 M470 129 V140",
+                  "fill": "none",
+                  "stroke": "#e2e8f0",
+                  "width": 3
+                }
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      }
+    }
+  ],
+  "bg": false,
+  "music": false,
+  "sfx": false
+}

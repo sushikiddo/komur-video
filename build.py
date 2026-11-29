@@ -1174,6 +1174,8 @@ def produce(cfg):
     cfg.setdefault('delivery',{'platform':'universal','clean':True,'subtitles':True})
     errors=delivery.validate(cfg)+sfx.validate(cfg,ROOT)
     if errors:raise ValueError('\n'.join(errors))
+    import visuals
+    visual_warnings=visuals.prepare(ROOT,cfg,lambda message:print(message,flush=True))
     supporting.resolve(cfg,root=ROOT)
     out=Path(os.environ.get('KOMUR_OUT') or ROOT/'out');out.mkdir(parents=True,exist_ok=True)
     TMP.mkdir(parents=True,exist_ok=True);ASSETS.mkdir(parents=True,exist_ok=True)
@@ -1211,6 +1213,7 @@ def produce(cfg):
         job.begin('package');print('Bitmiş medya ve platform paketi denetleniyor.',flush=True)
         report=delivery.inspect(pending,total)
         report['warnings'].extend(cfg.get('_quality',[]))
+        report['warnings'].extend(visual_warnings)
         report['warnings'].extend(direction.continuity_warnings(cfg))
         for scene in cfg['scenes']:
             for text,start,span,_ in timed_chunks(scene):

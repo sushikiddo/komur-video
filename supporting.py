@@ -8,9 +8,10 @@ import re
 import bgart
 import narration
 import brand
+import scene_art
 
 ROOT = Path(__file__).resolve().parent
-KINDS = ('diagram', 'image', 'video', 'catalog')
+KINDS = ('diagram', 'image', 'video', 'catalog', 'animation')
 MODELS = ('journey', 'boundary', 'expansion', 'flow', 'comparison', 'cycle', 'circuit', 'orbit', 'balance', 'network')
 
 
@@ -27,12 +28,14 @@ def validate(cfg, root=ROOT):
     errors=[]
     scenes=cfg.get('scenes',[]) if isinstance(cfg,dict) else []
     for s in scenes if isinstance(scenes,list) else []:
+        if isinstance(s,dict) and 'visual_plan' in s:
+            errors.extend(f'HATA: [{s.get("id","?")}] {e}' for e in scene_art.validate_plan(s['visual_plan']))
         if not isinstance(s,dict) or 'support' not in s:
             continue
         a=s['support']; sid=s.get('id','?')
         def error(message): errors.append(f'HATA: [{sid}] destek görseli: {message}')
         if not isinstance(a,dict) or a.get('kind') not in KINDS:
-            error('kind diagram/image/video/catalog olmalı.'); continue
+            error('kind diagram/image/video/catalog/animation olmalı.'); continue
         if a.get('presentation','card') not in ('card','scene'):
             error('presentation card veya scene olmalı.')
         for key,maximum in (('alt',240),('title',100),('credit',500),('source',500),('license',500)):
@@ -50,6 +53,8 @@ def validate(cfg, root=ROOT):
             labels=a.get('labels',[])
             if not isinstance(labels,list) or not 2<=len(labels)<=4 or any(not isinstance(x,str) or not x.strip() or len(x)>55 for x in labels):
                 error('Model için 2–4 kısa etiket yaz (her biri en fazla 55 karakter).')
+        elif a['kind']=='animation':
+            for message in scene_art.validate(a.get('art')):error(message)
         elif a['kind']=='catalog':
             q=a.get('query')
             if not isinstance(q,str) or not re.fullmatch(r'[A-Za-z][A-Za-z -]{0,79}',q) or not 1<=len(q.split())<=4:
@@ -132,6 +137,8 @@ def markup(scene):
     end=scene['start']+scene['dur']
     if a['kind']=='diagram':
         visual=_diagram(a)
+    elif a['kind']=='animation':
+        visual=scene_art.markup(a['art'])
     elif a['kind']=='video':
         visual=f'<video id="support-video-{e(scene["id"])}" class="clip support-media" data-start="{start:.4f}" data-duration="{max(.01,end-start):.4f}" src="{e(a["src"])}" muted playsinline></video>'
     elif a['kind']=='catalog':
@@ -156,7 +163,7 @@ def attributed_post(cfg):
     post=copy.deepcopy(cfg['post']);notes=[]
     for scene in cfg.get('scenes',[]):
         a=scene.get('support',{})
-        if a.get('kind') not in ('image','video','catalog'):continue
+        if a.get('kind') not in ('image','video','catalog','animation'):continue
         parts=[a.get(k) for k in ('credit','source','license')]
         parts=[v.strip() for v in parts if isinstance(v,str) and v.strip() and v.strip()!='unknown']
         line=' · '.join(dict.fromkeys(parts))
@@ -176,6 +183,8 @@ def animation(scene):
     end=scene['start']+scene['dur']
     reveal=max(start,min(reveal,end-.15))
     lines=[f'tl.fromTo("{selector}", {{opacity: 0}}, {{opacity: 1, duration: 0.22, immediateRender: false}}, {start:.3f});']
+    if a['kind']=='animation':
+        lines.append(scene_art.animation(a['art'],selector,start,end))
     if a['kind']=='video':
         lines.append(f'tl.to("{selector}", {{opacity: 0, duration: 0.12}}, {max(start,end-.12):.3f});')
     if a['kind']=='image' and a.get('presentation')=='scene':

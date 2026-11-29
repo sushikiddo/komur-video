@@ -486,7 +486,7 @@ def validate_post(data):
     return errors, warnings
 
 
-def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=()):
+def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=(), require_visual_plan=False):
     """scenes.json dosyasını okuyup tüm kontrolleri yürütür."""
     path = Path(file_path)
     if not path.is_file():
@@ -519,6 +519,9 @@ def check_scenes_file(file_path, banned=(), require_world=False, banned_styles=(
     import storytelling
     import direction
     errors.extend(supporting.validate(data))
+    if require_visual_plan:
+        import visuals
+        errors.extend(visuals.required_plans(data))
     errors.extend(blocking.validate(data))
     errors.extend(direction.validate(data))
     import delivery,sfx
@@ -588,10 +591,11 @@ def main():
     ap.add_argument("--banned", default="", help="virgülle ayrılmış yasaklı dünyalar (son videolar)")
     ap.add_argument("--banned-styles", default="", help="virgülle ayrılmış yasaklı anlatım tarzları (son videolar)")
     ap.add_argument("--require-world", action="store_true", help="world alanı zorunlu")
+    ap.add_argument('--require-visual-plan', action='store_true', help='Yeni Gemini taslağında konuya özel görsel planı zorunlu')
     args = ap.parse_args()
     banned = [b for b in args.banned.split(",") if b]
     banned_styles = [b for b in args.banned_styles.split(",") if b]
-    exit_code = check_scenes_file(Path(args.path), banned, args.require_world, banned_styles)
+    exit_code = check_scenes_file(Path(args.path), banned, args.require_world, banned_styles, args.require_visual_plan)
     sys.exit(exit_code)
 
 

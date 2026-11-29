@@ -27,9 +27,23 @@ Yeni taslakta `hooks` listesine aynı fikre açılan 3 alternatif koy (sözleşm
 
 ## Kanıt ve açıklayıcı görsel
 
+### Otomatik sahne üretimi
+
+Yeni sahnede gerçekten konuyla ilgili yerel image/video yoksa **visual_plan zorunlu**. Dosya yolu uydurma. Sistem bu plandan gerçekçi görsel üretir; servis kullanılamazsa aynı plandaki konuya özel animasyonu kullanır. `mode: "realistic"` olağan seçimdir; hareketi anlatmak için çizim daha uygunsa `"animation"` seç. Mevcut bir gerçek kayıt seçtiysen support içine yerel src ve doğru kaynak bilgisi yaz; ayrıca plan gerekmez.
+
+`visual_plan` biçimi: `{"mode":"realistic","prompt":"Bu sahnede görünen somut olayın ayrıntılı tarifi","animation":{"background":"#dce8ec","layers":[{"name":"konuya özgü nesne","paths":[{"d":"M100 300 L220 140 L340 300 Z","fill":"#435d6b","stroke":"#243942","width":3}],"move":{"x":20,"y":0,"rotate":0,"scale":1},"appear":0}]}}`.
+
+Animasyon 940×600 çizim alanında, katman sırasıyla arkadan öne çizilir. 1–12 isimli nesne katmanı; her katmanda 1–16 SVG çizim yolu bulunur. `d` yalnız SVG koordinatlarıdır, HTML/SVG metni veya kod değildir. Renkler altı haneli hex veya `none`; width 0–20. İsteğe bağlı move: x (-940…940), y (-600…600), rotate (-360…360), scale (0.1…3); nesne başlangıç çiziminden bu konuma hareket eder. appear 0…0.8, sahnenin ne kadarında nesnenin geleceğidir. JavaScript, URL, resim bağlantısı ve keyfi SVG etiketi yazılmaz.
+
+Katmanın isteğe bağlı `origin:[x,y]` alanı dönüş/büyüme merkezidir (çizim alanı içinde). Bir uyduyu gezegene doğru düz çizgide kaydırma: gezegen merkezini origin seç ve ayrı uydu katmanını rotate ile onun çevresinde döndür. Yörünge çizgisi ayrı sabit katmanda kalır. Hareket sonunda da nesneler kadrajda, anlamlı konumda olmalı; külü gövdeden koparan veya uyduyu gezegenin içine sokan hareket kurma.
+
+**Üstteki üçgen yalnız biçim örneğidir, içerik şablonu değildir.** Konuya özel, tanınabilir en az birkaç nesne ve anlamlı eylem çiz: yanardağda dağ/kül/orman, arıda kanat/gövde/çiçek, uzayda gezegen/yörünge/uydu. Pil anlatımına kamera, tarihe dosya/kutu, arıya üçgen koyma. Soyut nokta-ok görseline düşme. Katman hareketi olayın neden-sonucunu göstersin. Art arda aynı çekimin sürdüğü sahnelerde aynı prompt'u aynen kullan; bu, aynı görseli yeniden üretmeden kullanır. Yeni bakış veya yeni olayda prompt değişir. Fotoğrafları gerçek arşiv kaydı gibi anlatma; kaynak ve canlandırma bilgisi açıklamada tutulur.
+
+Bir plan `support` alanı boşken de geçerlidir: sistem onu kendisi doldurur. Denetçi ve onarım prompt, konu, çizim ve hareketin birbirine uyduğunu denetler; sağlam planları korur. Yalnız genel bir konu adı, dekor ikonu veya eski stage tek başına yeni sahnenin görsel planı yerine geçmez.
+
 Görsel anlattığın ilişkiyi açıklasın: ne nereye giriyor, neyin dışında kalıyor, ne değişiyor, hangi adım neden geliyor? Sıradan bir ikon konu etiketi olabilir ama kanıt yerine geçmez. Önemli mekanizma için `support` planla; her sahneye dekor koyma kotası yoktur. Ses kapalıyken başlık ve görünür etiketler ana düşünceyi taşımalı; cevabı küçücük yazıya saklama. Altyazı ve ana metin mobil arayüzün açık bıraktığı bölgede okunur kalmalı.
 
-Sahne `support`: `{kind, model?, title?, labels?, src?, query?, alt, credit?, at_word?, reveal_word?}`. `kind` yalnız `diagram`, `image`, `video`, `catalog`. `diagram` için model şu ilişkilerden biri:
+Sahne `support`: `{kind, model?, title?, labels?, src?, query?, art?, alt, credit?, at_word?, reveal_word?}`. `kind`: `diagram`, `image`, `video`, `catalog`, `animation`. Yeni planlı sahnede support alanını sistem doldurur. `diagram` için model şu ilişkilerden biri:
 
 - `journey`: başlangıç → aşamalar → hedef;
 - `boundary`: sınırın içi/dışı, dahil olan/olmayan;
@@ -40,7 +54,7 @@ Sahne `support`: `{kind, model?, title?, labels?, src?, query?, alt, credit?, at
 
 `alt` her türde dolu, açıklayıcı Türkçe cümledir. `title` kısa isim, `labels` kısa görünür metinler listesidir. İllüstrasyon veya canlandırmayı gerçek ürün ekranı gibi sunma. Türünü medya metadata ve post.description içinde belirt. “Açıklayıcı model”, “Görsel örnek” gibi teknik etiketleri ekrana veya konuşmaya yazma. Diyagramın sayısal ölçülerine uydurma yüzdeler ekleme; yalnız kaynakta/metinde verilen veriyi kullan.
 
-Gerçek image/video için önce projede mevcut ve konuyla ilgili dosyayı kontrol et. `src`, `assets/` altında var olan yerel dosyanın göreli yolu olmalı. URL, mutlak yol, `..`, var olmayan dosya veya gizli dosya yazma; render ağdan dosya çekmez. Kaynağın adı/atıf koşulu biliniyorsa `credit` alanına okunabilir kaynak bilgisi koy; kaynak uydurma. Uygun gerçek dosya yoksa anlamlı somut stage canlandırması kur. Nokta/ok şeması veya aynı dosya-kutu görseli otomatik yedek çözüm değildir. Ürünün gerçek davranışını kanıtlamak için hayali terminal ekranı/sonuç tablosu üretme. Bir örnek modeli, doküman bilgisi veya gerçek kayıt olduğuna göre açıkça adlandır. Mevcut `bg` ikon alanı ayrı kalır ve tek başına açıklayıcı destek sayılmaz.
+Gerçek image/video için önce projede mevcut ve konuyla ilgili dosyayı kontrol et. `src`, `assets/` altında var olan yerel dosyanın göreli yolu olmalı. URL, mutlak yol, `..`, var olmayan dosya veya gizli dosya yazma; render ağdan dosya çekmez. Kaynağın adı/atıf koşulu biliniyorsa `credit` alanına okunabilir kaynak bilgisi koy; kaynak uydurma. Uygun gerçek dosya yoksa visual_plan ile konuya özel görsel ve animasyon hazırla. Nokta/ok şeması veya aynı dosya-kutu görseli otomatik yedek çözüm değildir. Ürünün gerçek davranışını kanıtlamak için hayali terminal ekranı/sonuç tablosu üretme. Bir örnek modeli, doküman bilgisi veya gerçek kayıt olduğuna göre açıkça adlandır. Mevcut `bg` ikon alanı ayrı kalır ve tek başına açıklayıcı destek sayılmaz.
 
 `at_word` görselin gelişini, `reveal_word` cevabın açılmasını görünen konuşma kelimesine bağlar. İkisi de sahne içinde 1 tabanlı tam sayıdır. Ses etiketleri sayılmaz; rakam veya API gibi tek görünen token bir kelimedir. Noktalama kelimeye bitişir: “Bir — soru” yazma, “Bir soru.” yaz. Açık kelime bağları tercih et; alan yoksa görsel sahne başından hemen sonra, cevap kısa bir gecikmeyle açılır. Gösterilecek cevabı önce sorma, sonra uygun kelimede aç. Metin değişince bu numaraları tekrar hesapla; değişmeyen görselin anlamını koru.
 
@@ -56,7 +70,7 @@ Her yeni sahneye anlamlı `blocking` seç: `anlat` (izleyiciye açık anlatım),
 
 Denetçi önce ana fikri, vaat/cevap bağını ve kanıtın kaynağını denetlesin. Açıklamanın somut olay görüntüsüyle anlaşıldığını ve Kömür'ün anlamlı hareket ettiğini kontrol etsin. Güçlü iddiayı doğrulanabilir hale daralt; kanıt eklemek için veri uydurma. Onarım yalnız hatalı alanları düzeltsin. Destek, beat, blocking, hooks ve story alanlarını sebepsiz silme. Metin değişiyorsa text=say eşitliğini, seçili hook metnini ve 1 tabanlı emphasis/pause_after/support bağlantılarını birlikte güncelle; değişen konuşmaya ait voice_take'i kaldır. Sağlam pronunciations ve diğer görsel/ses alanlarını koru. Eski alanlar ve mevcut görsel türleri kullanılmaya devam eder.
 
-Katalog seçeneği: support.kind=catalog, query=1–4 kelimelik somut İngilizce nesne, alt açıklaması. Mevcut katalogdan seçilen ikon ana açıklamayı tek başına kanıtlamaz; gerektiğinde somut olay canlandırması veya gerçek görüntü kullan. image/video için src mevcut yerel dosya olmalı; dosya yoksa uydurma yol yazma, konuya uyan nesnelerle canlandırma kur. Arka planlar 29 dünya; gerçek liste her üretim isteminde gelir. Kalıcı kanal rehberindeki üç ana görünümü başlangıç kabul et, başka dünyayı olay gerektiriyorsa seç. `bg` isteğe bağlıdır; eksik olması hata değildir. Aynı nesneyi stage, support ve bg ile üç kez göstermeye çalışma.
+Katalog seçeneği: support.kind=catalog, query=1–4 kelimelik somut İngilizce nesne, alt açıklaması. Mevcut katalogdan seçilen ikon ana açıklamayı tek başına kanıtlamaz; gerektiğinde somut olay canlandırması veya gerçek görüntü kullan. image/video için src mevcut yerel dosya olmalı; dosya yoksa uydurma yol yazma, visual_plan ile konuya özel canlandırma kur. Arka planlar 29 dünya; gerçek liste her üretim isteminde gelir. Kalıcı kanal rehberindeki üç ana görünümü başlangıç kabul et, başka dünyayı olay gerektiriyorsa seç. `bg` isteğe bağlıdır; eksik olması hata değildir. Aynı nesneyi stage, support ve bg ile üç kez göstermeye çalışma.
 
 ## Kısa yönetmen rehberi
 

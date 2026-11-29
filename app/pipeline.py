@@ -35,6 +35,7 @@ import production
 import delivery
 import sfx
 import channel
+import visuals
 from app import studio
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
@@ -184,7 +185,7 @@ class Pipeline:
             self._banned_styles_cache[nn] = banned
         return banned
 
-    def _check(self, path: Path) -> dict:
+    def _check(self, path: Path, *, require_visual_plan=False) -> dict:
         slug = title = None
         data = {}
         try:
@@ -194,7 +195,7 @@ class Pipeline:
             pass
         nn = self._nn_of(slug)
         res = procs.run_check(path, banned=[], banned_styles=self._banned_styles(nn),
-                              require_world=True)
+                              require_world=True, require_visual_plan=require_visual_plan)
         previous = []
         for subject, content in procs.video_commits():
             if content and not re.match(rf"\s*Video\s+{nn or -1}\s*:", subject):
@@ -519,7 +520,7 @@ class Pipeline:
 
         self._status["state"] = "checking"
         self._status["step"] = "Kural denetimi yapılıyor"
-        check_res = self._check(draft_path)
+        check_res = self._check(draft_path,require_visual_plan=True)
         self._status["errors"] = check_res.get("errors", [])
         self._status["warnings"] = check_res.get("warnings", [])
 
@@ -568,7 +569,7 @@ class Pipeline:
 
             self._status["state"] = "checking"
             self._status["step"] = "Onarım sonrası denetim yapılıyor"
-            check_res = self._check(draft_path)
+            check_res = self._check(draft_path,require_visual_plan=True)
             self._status["errors"] = check_res.get("errors", [])
             self._status["warnings"] = check_res.get("warnings", [])
 
@@ -646,9 +647,14 @@ class Pipeline:
 
         self._status["state"] = "checking"
         self._status["step"] = "Son kontroller yapılıyor"
-        final_check = self._check(draft_path)
+        final_check = self._check(draft_path,require_visual_plan=True)
         self._status["errors"] = final_check.get("errors", [])
         self._status["warnings"] = final_check.get("warnings", [])
+        if not self._status['errors']:
+            self._status["step"] = "Konuya özel görseller hazırlanıyor"
+            self._status['warnings']+=visuals.prepare(self.root,after_audit_data,self._status['log'].append)
+            draft_store.save(draft_path,after_audit_data,'Otomatik görseller ve canlandırmalar hazırlandı')
+            self._status['draft']=after_audit_data
 
         self._status["state"] = "ready"
         self._status["step"] = "Hazır"

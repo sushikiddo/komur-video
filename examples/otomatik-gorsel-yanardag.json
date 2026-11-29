@@ -1,0 +1,531 @@
+{
+  "title": "Yanardağ Patlaması",
+  "slug": "02-yanardag",
+  "world": "gece",
+  "gap": 0.16,
+  "cover_at": 2,
+  "story": {
+    "series": "deniyor",
+    "takeaway": "Yanardağ patlamasında asıl yıkıcı etki lav akıntısı değil, hızla ilerleyen akkor kül bulutudur.",
+    "promise": "Yanardağın patlama anında ilk nerenin etkilendiğini gözlemlemek.",
+    "payoff_scene": "yanardag-sahne-2"
+  },
+  "hook_index": 0,
+  "hooks": [
+    {
+      "label": "Olay ve gözlem",
+      "head": [
+        "YANARDAĞ",
+        "UYANDIĞINDA"
+      ],
+      "text": "Yanardağ patladığında en büyük tehlike sanıldığı gibi yavaş akan lav mıdır?"
+    },
+    {
+      "label": "Somut soru",
+      "head": [
+        "İLK TEHLİKE",
+        "HANGİSİ"
+      ],
+      "text": "Patlayan bir kraterden yükselen duman mı, yoksa aşağı inen akkor dalga mı daha hızlıdır?"
+    },
+    {
+      "label": "Tahmin ettiren durum",
+      "head": [
+        "LAV MI",
+        "KÜL BULUTU MU"
+      ],
+      "text": "Lav metrelerce yavaşça ilerlerken gökyüzüne fışkıran kül dakikalar içinde ormanı kaplar."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "yanardag-sahne-1",
+      "beat": "hook",
+      "head": [
+        "YANARDAĞ",
+        "UYANDIĞINDA"
+      ],
+      "visual": "none",
+      "text": "Yanardağ patladığında en büyük tehlike sanıldığı gibi yavaş akan lav mıdır?",
+      "say": "Yanardağ patladığında en büyük tehlike sanıldığı gibi yavaş akan lav mıdır?",
+      "blocking": "goster",
+      "visual_plan": {
+        "mode": "realistic",
+        "prompt": "Gece karanlığında patlayan görkemli bir yanardağ, kraterden göğe yükselen devasa kızıl kül ve duman bulutu, yamaçtaki çam ormanı silueti, gerçekçi volkanik parıltı ve atmosfer.",
+        "animation": {
+          "background": "#10141f",
+          "layers": [
+            {
+              "name": "dag",
+              "paths": [
+                {
+                  "d": "M0 600 L240 450 L400 280 C440 300 500 300 540 280 L700 450 L940 600 Z",
+                  "fill": "#262626",
+                  "stroke": "#171717",
+                  "width": 3
+                },
+                {
+                  "d": "M400 280 C440 300 500 300 540 280 C520 270 420 270 400 280 Z",
+                  "fill": "#ff4500",
+                  "stroke": "#ff8c00",
+                  "width": 2
+                },
+                {
+                  "d": "M450 295 C430 350 400 400 370 470 C360 490 340 520 330 560 L345 565 C360 525 380 495 390 475 C420 405 450 355 465 297 Z",
+                  "fill": "#f97316",
+                  "stroke": "#ea580c",
+                  "width": 1
+                },
+                {
+                  "d": "M490 295 C510 340 540 390 570 440 C585 465 610 510 630 570 L615 575 C595 515 570 470 555 445 C525 395 495 345 480 297 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#ea580c",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 0,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "orman",
+              "paths": [
+                {
+                  "d": "M0 600 L0 520 Q120 490 240 515 T480 505 T720 520 T940 510 L940 600 Z",
+                  "fill": "#0f172a",
+                  "stroke": "#020617",
+                  "width": 2
+                },
+                {
+                  "d": "M30 530 L50 470 L70 530 Z M60 540 L85 460 L110 540 Z M100 535 L120 480 L140 535 Z M150 540 L180 450 L210 540 Z M200 535 L225 475 L250 535 Z",
+                  "fill": "#064e3b",
+                  "stroke": "#022c22",
+                  "width": 1
+                },
+                {
+                  "d": "M680 540 L705 465 L730 540 Z M720 535 L750 450 L780 535 Z M770 540 L795 470 L820 540 Z M830 535 L860 460 L890 535 Z M880 540 L905 480 L930 540 Z",
+                  "fill": "#064e3b",
+                  "stroke": "#022c22",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 0,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "kul-bulutu",
+              "paths": [
+                {
+                  "d": "M430 270 C390 240 360 210 340 170 C320 130 350 80 410 70 C440 65 470 50 500 50 C550 50 590 80 610 120 C630 160 610 200 580 240 C550 260 520 270 510 270 Z",
+                  "fill": "#475569",
+                  "stroke": "#334155",
+                  "width": 2
+                },
+                {
+                  "d": "M440 250 C410 220 400 180 420 150 C440 120 480 120 500 130 C530 110 570 130 560 170 C550 200 520 230 490 250 Z",
+                  "fill": "#dc2626",
+                  "stroke": "#b91c1c",
+                  "width": 2
+                },
+                {
+                  "d": "M450 280 C440 240 450 200 465 170 C475 150 495 150 505 170 C520 200 530 240 520 280 Z",
+                  "fill": "#f97316",
+                  "stroke": "#ea580c",
+                  "width": 2
+                },
+                {
+                  "d": "M380 120 A4 4 0 1 1 380 119 M430 60 A5 5 0 1 1 430 59 M540 70 A6 6 0 1 1 540 69 M580 110 A4 4 0 1 1 580 109 M470 30 A5 5 0 1 1 470 29 M330 160 A4 4 0 1 1 330 159 M620 170 A5 5 0 1 1 620 169",
+                  "fill": "#fde047",
+                  "stroke": "#eab308",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 18,
+                "y": -10,
+                "scale": 1.03
+              },
+              "appear": 0,
+              "origin": [
+                470,
+                270
+              ]
+            }
+          ]
+        }
+      },
+      "support": {
+        "presentation": "scene",
+        "alt": "Gece karanlığında patlayan görkemli bir yanardağ, kraterden göğe yükselen devasa kızıl kül ve duman bulutu, yamaçtaki çam ormanı silueti, gerçekçi volkanik parıltı ve atmosfer.",
+        "generation_key": "61b2ee5097e9faf862d70ffb121eac3896047f7e6e88415ca891fbe7eab127da",
+        "kind": "animation",
+        "art": {
+          "background": "#10141f",
+          "layers": [
+            {
+              "name": "dag",
+              "paths": [
+                {
+                  "d": "M0 600 L240 450 L400 280 C440 300 500 300 540 280 L700 450 L940 600 Z",
+                  "fill": "#262626",
+                  "stroke": "#171717",
+                  "width": 3
+                },
+                {
+                  "d": "M400 280 C440 300 500 300 540 280 C520 270 420 270 400 280 Z",
+                  "fill": "#ff4500",
+                  "stroke": "#ff8c00",
+                  "width": 2
+                },
+                {
+                  "d": "M450 295 C430 350 400 400 370 470 C360 490 340 520 330 560 L345 565 C360 525 380 495 390 475 C420 405 450 355 465 297 Z",
+                  "fill": "#f97316",
+                  "stroke": "#ea580c",
+                  "width": 1
+                },
+                {
+                  "d": "M490 295 C510 340 540 390 570 440 C585 465 610 510 630 570 L615 575 C595 515 570 470 555 445 C525 395 495 345 480 297 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#ea580c",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 0,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "orman",
+              "paths": [
+                {
+                  "d": "M0 600 L0 520 Q120 490 240 515 T480 505 T720 520 T940 510 L940 600 Z",
+                  "fill": "#0f172a",
+                  "stroke": "#020617",
+                  "width": 2
+                },
+                {
+                  "d": "M30 530 L50 470 L70 530 Z M60 540 L85 460 L110 540 Z M100 535 L120 480 L140 535 Z M150 540 L180 450 L210 540 Z M200 535 L225 475 L250 535 Z",
+                  "fill": "#064e3b",
+                  "stroke": "#022c22",
+                  "width": 1
+                },
+                {
+                  "d": "M680 540 L705 465 L730 540 Z M720 535 L750 450 L780 535 Z M770 540 L795 470 L820 540 Z M830 535 L860 460 L890 535 Z M880 540 L905 480 L930 540 Z",
+                  "fill": "#064e3b",
+                  "stroke": "#022c22",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 0,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "kul-bulutu",
+              "paths": [
+                {
+                  "d": "M430 270 C390 240 360 210 340 170 C320 130 350 80 410 70 C440 65 470 50 500 50 C550 50 590 80 610 120 C630 160 610 200 580 240 C550 260 520 270 510 270 Z",
+                  "fill": "#475569",
+                  "stroke": "#334155",
+                  "width": 2
+                },
+                {
+                  "d": "M440 250 C410 220 400 180 420 150 C440 120 480 120 500 130 C530 110 570 130 560 170 C550 200 520 230 490 250 Z",
+                  "fill": "#dc2626",
+                  "stroke": "#b91c1c",
+                  "width": 2
+                },
+                {
+                  "d": "M450 280 C440 240 450 200 465 170 C475 150 495 150 505 170 C520 200 530 240 520 280 Z",
+                  "fill": "#f97316",
+                  "stroke": "#ea580c",
+                  "width": 2
+                },
+                {
+                  "d": "M380 120 A4 4 0 1 1 380 119 M430 60 A5 5 0 1 1 430 59 M540 70 A6 6 0 1 1 540 69 M580 110 A4 4 0 1 1 580 109 M470 30 A5 5 0 1 1 470 29 M330 160 A4 4 0 1 1 330 159 M620 170 A5 5 0 1 1 620 169",
+                  "fill": "#fde047",
+                  "stroke": "#eab308",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 18,
+                "y": -10,
+                "scale": 1.03
+              },
+              "appear": 0,
+              "origin": [
+                470,
+                270
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      }
+    },
+    {
+      "id": "yanardag-sahne-2",
+      "beat": "payoff",
+      "head": [
+        "KÜL BULUTU",
+        "YÜKSELİP BÜYÜR"
+      ],
+      "visual": "none",
+      "text": "Kül bulutu, yükselen sıcak gazlarla kraterin üzerinde büyür.",
+      "say": "Kül bulutu, yükselen sıcak gazlarla kraterin üzerinde büyür.",
+      "blocking": "goster",
+      "visual_plan": {
+        "mode": "realistic",
+        "prompt": "Gece karanlığında patlayan görkemli bir yanardağ, kraterden göğe yükselen devasa kızıl kül ve duman bulutu, yamaçtaki çam ormanı silueti, gerçekçi volkanik parıltı ve atmosfer.",
+        "animation": {
+          "background": "#10141f",
+          "layers": [
+            {
+              "name": "dag",
+              "paths": [
+                {
+                  "d": "M0 600 L240 450 L400 280 C440 300 500 300 540 280 L700 450 L940 600 Z",
+                  "fill": "#262626",
+                  "stroke": "#171717",
+                  "width": 3
+                },
+                {
+                  "d": "M400 280 C440 300 500 300 540 280 C520 270 420 270 400 280 Z",
+                  "fill": "#ff4500",
+                  "stroke": "#ff8c00",
+                  "width": 2
+                },
+                {
+                  "d": "M450 295 C430 350 400 400 370 470 C360 490 340 520 330 560 L345 565 C360 525 380 495 390 475 C420 405 450 355 465 297 Z",
+                  "fill": "#f97316",
+                  "stroke": "#ea580c",
+                  "width": 1
+                },
+                {
+                  "d": "M490 295 C510 340 540 390 570 440 C585 465 610 510 630 570 L615 575 C595 515 570 470 555 445 C525 395 495 345 480 297 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#ea580c",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 0,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "orman",
+              "paths": [
+                {
+                  "d": "M0 600 L0 520 Q120 490 240 515 T480 505 T720 520 T940 510 L940 600 Z",
+                  "fill": "#0f172a",
+                  "stroke": "#020617",
+                  "width": 2
+                },
+                {
+                  "d": "M30 530 L50 470 L70 530 Z M60 540 L85 460 L110 540 Z M100 535 L120 480 L140 535 Z M150 540 L180 450 L210 540 Z M200 535 L225 475 L250 535 Z",
+                  "fill": "#064e3b",
+                  "stroke": "#022c22",
+                  "width": 1
+                },
+                {
+                  "d": "M680 540 L705 465 L730 540 Z M720 535 L750 450 L780 535 Z M770 540 L795 470 L820 540 Z M830 535 L860 460 L890 535 Z M880 540 L905 480 L930 540 Z",
+                  "fill": "#064e3b",
+                  "stroke": "#022c22",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 0,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "kul-bulutu",
+              "paths": [
+                {
+                  "d": "M430 270 C390 240 360 210 340 170 C320 130 350 80 410 70 C440 65 470 50 500 50 C550 50 590 80 610 120 C630 160 610 200 580 240 C550 260 520 270 510 270 Z",
+                  "fill": "#475569",
+                  "stroke": "#334155",
+                  "width": 2
+                },
+                {
+                  "d": "M440 250 C410 220 400 180 420 150 C440 120 480 120 500 130 C530 110 570 130 560 170 C550 200 520 230 490 250 Z",
+                  "fill": "#dc2626",
+                  "stroke": "#b91c1c",
+                  "width": 2
+                },
+                {
+                  "d": "M450 280 C440 240 450 200 465 170 C475 150 495 150 505 170 C520 200 530 240 520 280 Z",
+                  "fill": "#f97316",
+                  "stroke": "#ea580c",
+                  "width": 2
+                },
+                {
+                  "d": "M380 120 A4 4 0 1 1 380 119 M430 60 A5 5 0 1 1 430 59 M540 70 A6 6 0 1 1 540 69 M580 110 A4 4 0 1 1 580 109 M470 30 A5 5 0 1 1 470 29 M330 160 A4 4 0 1 1 330 159 M620 170 A5 5 0 1 1 620 169",
+                  "fill": "#fde047",
+                  "stroke": "#eab308",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 18,
+                "y": -10,
+                "scale": 1.03
+              },
+              "appear": 0,
+              "origin": [
+                470,
+                270
+              ]
+            }
+          ]
+        }
+      },
+      "support": {
+        "presentation": "scene",
+        "alt": "Gece karanlığında patlayan görkemli bir yanardağ, kraterden göğe yükselen devasa kızıl kül ve duman bulutu, yamaçtaki çam ormanı silueti, gerçekçi volkanik parıltı ve atmosfer.",
+        "generation_key": "61b2ee5097e9faf862d70ffb121eac3896047f7e6e88415ca891fbe7eab127da",
+        "kind": "animation",
+        "art": {
+          "background": "#10141f",
+          "layers": [
+            {
+              "name": "dag",
+              "paths": [
+                {
+                  "d": "M0 600 L240 450 L400 280 C440 300 500 300 540 280 L700 450 L940 600 Z",
+                  "fill": "#262626",
+                  "stroke": "#171717",
+                  "width": 3
+                },
+                {
+                  "d": "M400 280 C440 300 500 300 540 280 C520 270 420 270 400 280 Z",
+                  "fill": "#ff4500",
+                  "stroke": "#ff8c00",
+                  "width": 2
+                },
+                {
+                  "d": "M450 295 C430 350 400 400 370 470 C360 490 340 520 330 560 L345 565 C360 525 380 495 390 475 C420 405 450 355 465 297 Z",
+                  "fill": "#f97316",
+                  "stroke": "#ea580c",
+                  "width": 1
+                },
+                {
+                  "d": "M490 295 C510 340 540 390 570 440 C585 465 610 510 630 570 L615 575 C595 515 570 470 555 445 C525 395 495 345 480 297 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#ea580c",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 0,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "orman",
+              "paths": [
+                {
+                  "d": "M0 600 L0 520 Q120 490 240 515 T480 505 T720 520 T940 510 L940 600 Z",
+                  "fill": "#0f172a",
+                  "stroke": "#020617",
+                  "width": 2
+                },
+                {
+                  "d": "M30 530 L50 470 L70 530 Z M60 540 L85 460 L110 540 Z M100 535 L120 480 L140 535 Z M150 540 L180 450 L210 540 Z M200 535 L225 475 L250 535 Z",
+                  "fill": "#064e3b",
+                  "stroke": "#022c22",
+                  "width": 1
+                },
+                {
+                  "d": "M680 540 L705 465 L730 540 Z M720 535 L750 450 L780 535 Z M770 540 L795 470 L820 540 Z M830 535 L860 460 L890 535 Z M880 540 L905 480 L930 540 Z",
+                  "fill": "#064e3b",
+                  "stroke": "#022c22",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 0,
+                "y": 0,
+                "rotate": 0,
+                "scale": 1
+              },
+              "appear": 0
+            },
+            {
+              "name": "kul-bulutu",
+              "paths": [
+                {
+                  "d": "M430 270 C390 240 360 210 340 170 C320 130 350 80 410 70 C440 65 470 50 500 50 C550 50 590 80 610 120 C630 160 610 200 580 240 C550 260 520 270 510 270 Z",
+                  "fill": "#475569",
+                  "stroke": "#334155",
+                  "width": 2
+                },
+                {
+                  "d": "M440 250 C410 220 400 180 420 150 C440 120 480 120 500 130 C530 110 570 130 560 170 C550 200 520 230 490 250 Z",
+                  "fill": "#dc2626",
+                  "stroke": "#b91c1c",
+                  "width": 2
+                },
+                {
+                  "d": "M450 280 C440 240 450 200 465 170 C475 150 495 150 505 170 C520 200 530 240 520 280 Z",
+                  "fill": "#f97316",
+                  "stroke": "#ea580c",
+                  "width": 2
+                },
+                {
+                  "d": "M380 120 A4 4 0 1 1 380 119 M430 60 A5 5 0 1 1 430 59 M540 70 A6 6 0 1 1 540 69 M580 110 A4 4 0 1 1 580 109 M470 30 A5 5 0 1 1 470 29 M330 160 A4 4 0 1 1 330 159 M620 170 A5 5 0 1 1 620 169",
+                  "fill": "#fde047",
+                  "stroke": "#eab308",
+                  "width": 1
+                }
+              ],
+              "move": {
+                "x": 18,
+                "y": -10,
+                "scale": 1.03
+              },
+              "appear": 0,
+              "origin": [
+                470,
+                270
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      }
+    }
+  ],
+  "bg": false,
+  "music": false,
+  "sfx": false
+}
