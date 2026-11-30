@@ -307,6 +307,12 @@ class Run:
     def finish(self):
         self.check_cancel();self.data.update(state='done',phase='package',message='Üretim ve çıktı denetimi tamamlandı.');self._save()
 
+    def tidy(self,paths):
+        """Success only: the package checkpoint names the kept files, then the work folder goes."""
+        if self.data.get('state')!='done':raise ValueError('Yalnız tamamlanan üretim temizlenir.')
+        self.data['steps']['package']={'state':'done','artifacts':[{'path':str(Path(p).resolve()),'sha256':digest(p)} for p in paths]}
+        self._save();shutil.rmtree(self.folder,ignore_errors=True)
+
     def __exit__(self,kind,error,tb):
         try:
             if kind is not None:

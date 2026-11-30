@@ -153,6 +153,22 @@ def register(root,out,cfg,files,report):
     return _public(root,out,data)
 
 
+KEEP_ROLES=('video','cover','post')
+
+
+def prune(root,out,ident):
+    """Successful delivery keeps only the video, cover and upload text; the record drops the rest first."""
+    path,data=_manifest(root,ident);removed=[]
+    for role,name in list(data['roles'].items()):
+        if role in KEEP_ROLES:continue
+        del data['roles'][role];item=data['files'].pop(name,None)
+        if item:removed.append(Path(item['path']).resolve())
+    production.atomic_json(path,data)
+    for target in removed:
+        if output_layout.contains(out,target):target.unlink(missing_ok=True)
+    return _public(root,out,data)
+
+
 def _public(root,out,data):
     result={k:copy.deepcopy(data.get(k)) for k in ('id','slug','platform','created','sha256','report','approved','listened','viewed','ok')}
     roles=data.get('roles',{})

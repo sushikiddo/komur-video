@@ -1301,7 +1301,12 @@ def produce(cfg):
         path=ROOT/'.studio/deliveries'/f'{manifest["id"]}.json'
         artifacts=[path,*[Path(item['path']) for item in json.loads(path.read_text(encoding='utf-8'))['files'].values()]]
         job.complete('package',artifacts,{'delivery_id':manifest['id']})
-        job.finish();print(f'video: {out / (cfg["slug"]+".mp4")}',flush=True)
+        job.finish()
+        # Only video, cover and upload text stay; reports, subtitles, package and work files go.
+        manifest=delivery.prune(ROOT,out,manifest['id'])
+        kept=json.loads(path.read_text(encoding='utf-8'))['files'].values()
+        job.tidy([path,*[Path(item['path']) for item in kept]])
+        print(f'video: {out / (cfg["slug"]+".mp4")}',flush=True)
         return manifest
 
 
