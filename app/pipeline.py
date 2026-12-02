@@ -154,7 +154,7 @@ class Pipeline:
     def load_config(self) -> dict:
         cfg_path = self.root / "app" / "config.json"
         defaults = {
-            "writer_model": "gemini-3.8-flash-medium",
+            "writer_model": "gemini-4-hydrogen-medium",
             "auditor_model": "gemini-4-neon-medium",
             "timeout": 600,
         }
@@ -576,7 +576,7 @@ class Pipeline:
         self._status["rendered_before"] = False
 
         cfg = self.load_config()
-        writer_model = cfg.get("writer_model", "gemini-3.8-flash-medium")
+        writer_model = cfg.get("writer_model", "gemini-4-hydrogen-medium")
         auditor_model = cfg.get("auditor_model", "gemini-4-neon-medium")
         timeout = cfg.get("timeout", 600)
 

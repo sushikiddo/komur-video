@@ -1,6 +1,6 @@
 # Doğal anlatım ve ses karşılaştırması
 
-Fikir → Gemini yazımı → Gemini denetimi → inceleme/onay → render akışı aynıdır. `app/config.json` içindeki yazar (`gemini-3.8-flash-medium`) ve denetçi (`gemini-4-neon-medium`) değiştirilmedi. Ses ElevenLabs v4/Alp ile tek parça üretilir.
+Fikir → Gemini yazımı → Gemini denetimi → inceleme/onay → render akışı aynıdır. `app/config.json` içindeki yazar (`gemini-4-hydrogen-medium`) ve denetçi (`gemini-4-neon-medium`) değiştirilmedi. Ses ElevenLabs v4/Alp ile tek parça üretilir.
 
 ## İnceleme ekranı
 

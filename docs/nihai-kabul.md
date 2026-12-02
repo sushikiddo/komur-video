@@ -14,7 +14,7 @@ Kabul edilen 14 madde uygulanmıştır: kalıcı karakter rehberi; konu nesneler
 
 ## Korunan sınırlar
 
-Gemini yazar `gemini-3.8-flash-medium`, denetçi `gemini-4-neon-medium`; Alp ve tam metin TTS/cache akışı korunur. Yeni rehber/örnekler istemlere bağlandı; ağırlık eğitimi veya fine-tuning yapıldığı iddia edilmez. Her örnekte bir tam okuma alınır, temiz sürüm aynı sesi kullanır.
+Gemini yazar `gemini-4-hydrogen-medium`, denetçi `gemini-4-neon-medium`; Alp ve tam metin TTS/cache akışı korunur. Yeni rehber/örnekler istemlere bağlandı; ağırlık eğitimi veya fine-tuning yapıldığı iddia edilmez. Her örnekte bir tam okuma alınır, temiz sürüm aynı sesi kullanır.
 
 Kullanıcı A/B sesleri henüz dinlemediğini bildirdi. Ses tercihi/dinleme onayı bekliyor; hiçbir otomatik işlem insan kabulü sayılmaz. YouTube bağlantısı OAuth istemcisi ve Google oturumu olmadan bağlantısızdır; canlı izleyici verisi uydurulmadı. Sosyal platforma yayın yapılmadı.
 

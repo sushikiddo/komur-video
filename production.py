@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import sys
 import time
 import urllib.request
 import uuid
@@ -383,7 +384,7 @@ def quota(key):
 def preflight(root,out):
     checks=[]
     for tool in ('python','node','npx','ffmpeg','ffprobe','git'):
-        found=shutil.which(tool)
+        found=sys.executable if tool=='python' else shutil.which(tool)  # Mac'te yalnız python3 olabilir; uygulama sys.executable kullanır
         checks.append({'id':tool,'label':tool,'state':'pass' if found else 'fail','message':'Hazır.' if found else 'Kurulumda bulunamadı.'})
     for name,path in [('project',Path(root)),('output',Path(out))]:
         try:

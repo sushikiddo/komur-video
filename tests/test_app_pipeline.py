@@ -57,7 +57,7 @@ def pipeline_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (prompts_dir / "repair.txt").write_text("repair: {errors}", encoding="utf-8")
 
     config = {
-        "writer_model": "gemini-3.8-flash-medium",
+        "writer_model": "gemini-4-hydrogen-medium",
         "auditor_model": "gemini-4-neon-medium",
         "timeout": 30,
     }
@@ -383,11 +383,11 @@ def test_auditor_model_fallback(pipeline_env: Path, monkeypatch: pytest.MonkeyPa
     assert res is True
 
     assert "gemini-4-neon-medium" in models_called
-    assert models_called.count("gemini-3.8-flash-medium") >= 2
+    assert models_called.count("gemini-4-hydrogen-medium") >= 2
     status = pipe.status()
     assert status["state"] == "ready"
     msg = status["message"].lower()
-    assert any(term in msg for term in ["fallback", "düştü", "düşüldü", "dusuldu", "gemini-3.8-flash-medium", "model"])
+    assert any(term in msg for term in ["fallback", "düştü", "düşüldü", "dusuldu", "gemini-4-hydrogen-medium", "model"])
 
 
 def test_render_success_copies_draft_commits_and_sets_done(

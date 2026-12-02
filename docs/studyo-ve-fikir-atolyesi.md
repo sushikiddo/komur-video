@@ -13,7 +13,7 @@ Konuşmadaki kelimeye tıklayarak görselin gelmesini, cevabın/ayrıntının a�
 
 ## Sahiplik ve değişmezler
 
-- `app/ideas.py`: kart sözleşmesi, kaynak güvenliği, favori deposu, model işi ve uygulanmamış sahne önerileri. Yalnız mevcut yazar `gemini-3.8-flash-medium` kullanılır; ana senaryo denetçisi ve Alp hattı değişmez.
+- `app/ideas.py`: kart sözleşmesi, kaynak güvenliği, favori deposu, model işi ve uygulanmamış sahne önerileri. Yalnız mevcut yazar `gemini-4-hydrogen-medium` kullanılır; ana senaryo denetçisi ve Alp hattı değişmez.
 - `app/static/workflow.js`: dört adım, fikir kartları, öneri karşılaştırması, eski öneri koruması ve kelime seçimleri. Ana `studio.js`/`release.js` girişleri korunur.
 - Her model işi UUID adlı ayrı `.build/studio-assistant/` klasöründe çalışır; gerçek `app/draft` dosyasını yazmaz. Mevcut üretim kilitleri aynı anda kaydetme/yazma/render ile çakışmayı önler.
 - `.studio/ideas.json`: beş son kart ve en fazla yüz favori; atomik yazılır. Bozuk kayıt sessizce ezilmez. Şema doğrulaması disk okumaları ile ZIP içe aktarma/geri yüklemede ortaktır.

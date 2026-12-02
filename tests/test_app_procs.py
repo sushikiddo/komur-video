@@ -42,13 +42,14 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return repo_dir
 
 
+@pytest.mark.skipif(os.name != "nt", reason="PowerShell runner yalnız Windows'ta")
 def test_run_gemini_uses_runner_and_returns_exit(tmp_path: Path, repo: Path) -> None:
     fake_ps1 = tmp_path / "fake_runner.ps1"
     fake_ps1.write_text('Write-Output "fake output"\nexit 3\n', encoding="utf-8")
 
     code, output = procs.run_gemini(
         short_prompt="test prompt",
-        model="gemini-3.8-flash-medium",
+        model="gemini-4-hydrogen-medium",
         timeout=30,
         runner=fake_ps1,
     )
@@ -227,6 +228,7 @@ def test_restore_dirty_puts_back_preexisting_modified_file(repo: Path) -> None:
     assert procs.restore_dirty(procs.backup_dirty()) == []
 
 
+@pytest.mark.skipif(os.name != "nt", reason="PowerShell runner yalnız Windows'ta")
 def test_gemini_busy_follows_runner_lock(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     assert procs.gemini_busy() is False  # kilit dosyası yok
@@ -277,3 +279,92 @@ def test_video_commits_limit_counts_distinct_videos(repo: Path) -> None:
         subprocess.run(["git", "commit", "-m", f"Video {nn:02d}: t"], cwd=repo, check=True, capture_output=True)
     got = procs.video_commits(limit=2)
     assert [s for s, _ in got][-1] == "Video 01: t"
+
+
+posix_only = pytest.mark.skipif(os.name == "nt", reason="Mac/Linux runner")
+
+
+def _fake_py_runner(path: Path, exit_code: int = 0) -> Path:
+    path.write_text(
+        "import json, sys\n"
+        "print('fake py output')\n"
+        "print(json.dumps(sys.argv[1:]))\n"
+        f"sys.exit({exit_code})\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_run_gemini_runs_py_runner_by_extension(tmp_path: Path, repo: Path) -> None:
+    runner = _fake_py_runner(tmp_path / "fake_runner.py", exit_code=3)
+    code, output = procs.run_gemini("test prompt", model="m", timeout=30, runner=runner)
+    assert code == 3
+    assert "fake py output" in output
+
+
+@posix_only
+def test_run_gemini_posix_default_uses_env_runner_with_args(
+    tmp_path: Path, repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = _fake_py_runner(tmp_path / "gemini-run.py")
+    monkeypatch.setenv("KOMUR_GEMINI_RUNNER", str(runner))
+    code, output = procs.run_gemini("merhaba dünya", model="gemini-x", timeout=45)
+    assert code == 0
+    args = json.loads(output.strip().splitlines()[-1])
+    assert args == [
+        "--dir", str(repo), "--edit", "--hide-secrets",
+        "--model", "gemini-x", "--timeout-sec", "45",
+        "--prompt", "merhaba dünya",
+    ]
+
+
+@posix_only
+def test_run_gemini_posix_falls_back_to_home_runner(
+    tmp_path: Path, repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "home"
+    runner = home / "Projects" / "claude-skills" / "gemini-delegate" / "gemini-run.py"
+    runner.parent.mkdir(parents=True)
+    _fake_py_runner(runner, exit_code=5)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("KOMUR_GEMINI_RUNNER", str(tmp_path / "yok.py"))
+    code, output = procs.run_gemini("p", model="m", timeout=30)
+    assert code == 5
+    assert "fake py output" in output
+
+
+@posix_only
+def test_run_gemini_posix_missing_runner_gives_clear_error(
+    tmp_path: Path, repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "bos-home"))
+    monkeypatch.delenv("KOMUR_GEMINI_RUNNER", raising=False)
+    code, output = procs.run_gemini("p", model="m", timeout=30)
+    assert code != 0
+    assert "gemini-run.py" in output and "bulunamadı" in output
+
+
+@posix_only
+def test_gemini_busy_follows_flock_on_posix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
+    assert procs.gemini_busy() is False  # kilit dosyası yok
+    lock = tmp_path / "gemini-delegate" / "run.lock"
+    lock.parent.mkdir(parents=True)
+    lock.write_text("", encoding="utf-8")
+    assert procs.gemini_busy() is False  # dosya var ama kimse tutmuyor
+    holder = subprocess.Popen(
+        [sys.executable, "-c",
+         "import fcntl, sys, time\n"
+         f"f = open({str(lock)!r}, 'w')\n"
+         "fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)\n"
+         "print('held', flush=True)\n"
+         "time.sleep(20)\n"],
+        stdout=subprocess.PIPE, text=True,
+    )
+    try:
+        assert holder.stdout.readline().strip() == "held"
+        assert procs.gemini_busy() is True
+    finally:
+        holder.kill()
+        holder.wait()
+    assert procs.gemini_busy() is False

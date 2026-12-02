@@ -117,7 +117,7 @@ def generate(root, prompt, *, bible: str = ''):
         try:
             result = subprocess.run(
                 [executable, '-p', request, '--dangerously-skip-permissions',
-                 '--model', 'gemini-3.8-flash-medium', '--print-timeout', '240s'],
+                 '--model', 'gemini-4-hydrogen-medium', '--print-timeout', '240s'],
                 cwd=scratch, encoding='utf-8', errors='replace',
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env, timeout=300,
                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0,

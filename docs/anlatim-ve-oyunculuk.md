@@ -20,7 +20,7 @@ Mevcut Gemini yazar → doğrulama/onarım → denetçi → görsel hazırlama �
 
 ## Korunacak davranışlar
 
-- Yazar `gemini-3.8-flash-medium`, denetçi `gemini-4-neon-medium` kalır.
+- Yazar `gemini-4-hydrogen-medium`, denetçi `gemini-4-neon-medium` kalır.
 - Alp tam metin TTS, önbellek ve kullanıcının dinlemediği ses alternatifleri korunur. Sessiz kabul örnekleri TTS çağırmaz.
 - Eski taslaklar geçerlidir; mevcut açık proje ve videolar yeniden yazılmaz.
 - Kullanıcının seçtiği yerel medya ve kaynak/atıf bilgileri korunur. Canlandırma arşiv görüntüsü diye sunulmaz.

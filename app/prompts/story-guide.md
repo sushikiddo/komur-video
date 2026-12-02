@@ -1,6 +1,6 @@
 # Kömür'ün kalıcı hikâye rehberi
 
-Bu dosya her yazım, denetim ve onarım isteğine eklenen proje rehberidir. Modelin ağırlıklarını değiştiren fine-tuning değildir. Görev, doğrulanabilir ve anlaşılır bir kısa hikâye üretmektir; tutma oranı, doğallık veya başarı puanı uydurmak değildir. Yazar `gemini-3.8-flash-medium`, denetçi `gemini-4-neon-medium` olarak kalır.
+Bu dosya her yazım, denetim ve onarım isteğine eklenen proje rehberidir. Modelin ağırlıklarını değiştiren fine-tuning değildir. Görev, doğrulanabilir ve anlaşılır bir kısa hikâye üretmektir; tutma oranı, doğallık veya başarı puanı uydurmak değildir. Yazar `gemini-4-hydrogen-medium`, denetçi `gemini-4-neon-medium` olarak kalır.
 
 ## Anlatının dokuz editörlük kararı
 

@@ -15,6 +15,25 @@ ROOT = Path(__file__).resolve().parent.parent
 DRAFT = ROOT / "app" / "draft"
 
 
+def _gemini_state_dir() -> Path:
+    """Mac/Linux runner'ının (gemini-run.py) durum klasörü: kilit ve saklanan gizli dosyalar."""
+    base = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local" / "state")
+    return Path(base) / "gemini-delegate"
+
+
+def _posix_runner() -> Path | None:
+    candidates = []
+    env_runner = os.environ.get("KOMUR_GEMINI_RUNNER")
+    if env_runner:
+        candidates.append(Path(env_runner).expanduser())
+    home = Path.home()
+    candidates += [
+        home / ".claude" / "skills" / "gemini-delegate" / "gemini-run.py",
+        home / "Projects" / "claude-skills" / "gemini-delegate" / "gemini-run.py",
+    ]
+    return next((c for c in candidates if c.is_file()), None)
+
+
 def run_gemini(
     short_prompt: str,
     model: str,
@@ -22,31 +41,51 @@ def run_gemini(
     runner: Path | None = None,
     working_root: Path | None = None,
 ) -> tuple[int, str]:
+    work_dir = working_root if working_root is not None else ROOT
     if runner is None:
-        user_profile = os.environ.get("USERPROFILE", "")
-        runner = Path(user_profile) / ".claude" / "skills" / "gemini-delegate" / "gemini-run.ps1"
+        if os.name == "nt":
+            user_profile = os.environ.get("USERPROFILE", "")
+            runner = Path(user_profile) / ".claude" / "skills" / "gemini-delegate" / "gemini-run.ps1"
+        else:
+            runner = _posix_runner()
+            if runner is None:
+                return 127, (
+                    "Gemini runner'ı (gemini-run.py) bulunamadı. KOMUR_GEMINI_RUNNER ile yolunu verin "
+                    "ya da ~/Projects/claude-skills/gemini-delegate/gemini-run.py yerinde olsun."
+                )
 
-    cmd = [
-        "powershell",
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        str(runner),
-        "-Dir",
-        str(working_root if working_root is not None else ROOT),
-        "-Edit",
-        "-HideSecrets",
-        "-Model",
-        str(model),
-        "-Prompt",
-        str(short_prompt),
-    ]
+    if Path(runner).suffix.lower() == ".py":
+        cmd = [
+            sys.executable, str(runner),
+            "--dir", str(work_dir),
+            "--edit",
+            "--hide-secrets",
+            "--model", str(model),
+            "--timeout-sec", str(timeout),
+            "--prompt", str(short_prompt),
+        ]
+    else:
+        cmd = [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(runner),
+            "-Dir",
+            str(work_dir),
+            "-Edit",
+            "-HideSecrets",
+            "-Model",
+            str(model),
+            "-Prompt",
+            str(short_prompt),
+        ]
 
     try:
         proc = subprocess.run(
             cmd,
-            cwd=working_root if working_root is not None else ROOT,
+            cwd=work_dir,
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -57,6 +96,8 @@ def run_gemini(
         return proc.returncode, combined_output
     except subprocess.TimeoutExpired:
         return 124, "zaman aşımı"
+    except FileNotFoundError as e:
+        return 127, f"Gemini runner'ı çalıştırılamadı: {e}"
 
 
 def run_check(path: Path | str, banned: list[str] | None = None, require_world: bool = False,
@@ -250,6 +291,23 @@ def restore_dirty(backup: dict[str, bytes]) -> list[str]:
 def gemini_busy() -> bool:
     """Gemini runner'ı şu an çalışıyor mu? Runner run.lock'u paylaşımsız açık tutar
     ve çalışırken gizli dosyaları klasör dışına saklar."""
+    if os.name != "nt":
+        import fcntl
+
+        lock = _gemini_state_dir() / "run.lock"
+        if not lock.exists():
+            return False
+        try:
+            with open(lock, "a") as fh:
+                try:
+                    fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    return True
+                fcntl.flock(fh, fcntl.LOCK_UN)
+                return False
+        except OSError:
+            return False
+
     local_app_data = os.environ.get("LOCALAPPDATA")
     if not local_app_data:
         return False

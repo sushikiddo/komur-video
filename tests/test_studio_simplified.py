@@ -36,7 +36,7 @@ def forbid_voice(monkeypatch):
 def runner(monkeypatch,result):
     calls=[]
     def generate(short_prompt,model,timeout,working_root=None,**kwargs):
-        assert model=='gemini-3.8-flash-medium'
+        assert model=='gemini-4-hydrogen-medium'
         assert working_root is not None and Path(working_root).parts[-2]=='studio-assistant'
         assert (Path(working_root)/'task.md').is_file()
         calls.append(Path(working_root))

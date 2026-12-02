@@ -1,6 +1,6 @@
 # Kömür stüdyosu: metin ve ses kontrolü
 
-Kanal kimliği `brand.py`, kalıcı hikâye/yönetmen rehberi ve iyi/kötü örnekler `app/prompts/` altında tutulur. Bunlar yazma, denetleme ve onarım isteklerine eklenen bağlamdır; model eğitimi değildir. Yazar `gemini-3.8-flash-medium`, denetçi `gemini-4-neon-medium`; ses Alp olarak kalır.
+Kanal kimliği `brand.py`, kalıcı hikâye/yönetmen rehberi ve iyi/kötü örnekler `app/prompts/` altında tutulur. Bunlar yazma, denetleme ve onarım isteklerine eklenen bağlamdır; model eğitimi değildir. Yazar `gemini-4-hydrogen-medium`, denetçi `gemini-4-neon-medium`; ses Alp olarak kalır.
 
 `editorial.review(cfg)` yerel ve ücret harcamayan hazırlık bilgisi verir. `checks` yalnız `pass` veya `warn`, `notes` sahneye bağlı açıklamalar, `word_count` görünen konuşma kelimeleri, `estimated_seconds` ise 150 kelime/dakika varsayımıyla tahmini süredir. Açılış, vaat/cevap bağlantısı, noktalama arası uzun parçalar, tekrar eden kalıplar, görsel destek ve kaynak gerektiren iddia sinyalleri incelenir. Bunlar doğruluk, ses doğallığı, mizah veya viral başarı ölçümü değildir; geçmesi yayın onayı anlamına gelmez. Şema hatalarını mevcut doğrulayıcılar denetler; eski taslaklar isteğe bağlı metadata eksik diye engellenmez.
 

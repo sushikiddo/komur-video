@@ -6,7 +6,7 @@ Son güncelleme: 29 Kasım 2026. Bu dosya doğrulanmış kararları ve devamlıl
 
 - Tek yetkili depo: `sushikiddo/komur-video`, özel depo, `main`. İlerleme burada tutulur; force push kullanılmaz.
 - Geliştirme: `C:\Users\PC\Documents\Codex\2026-11-27\git\work\komur-video`. Çalışan kurulum: `C:\Users\PC\Projects\komur-video`. Site: `http://127.0.0.1:8765/`.
-- Fikri ve senaryoyu Gemini üretir. Yazar `gemini-3.8-flash-medium`, denetçi `gemini-4-neon-medium`; kullanıcı istemedikçe model kimlikleri değiştirilmez.
+- Fikri ve senaryoyu Gemini üretir. Yazar `gemini-4-hydrogen-medium`, denetçi `gemini-4-neon-medium`; kullanıcı istemedikçe model kimlikleri değiştirilmez.
 - Anlatım doğal Türkçe, karar/engel/sonuç ve dürüst merak üzerine kurulur. Kömür'ün ölçülü, meraklı bir bakış açısı vardır. Açılışın vaadi kapanışta karşılanır; zorunlu yorum/takip çağrısı yoktur.
 - Gerçek kişilere uydurma konuşma, iç düşünce, niyet, zaman veya sağlamlık derecesi atfedilmez. "Film kurtuldu"dan "zarar görmedi" sonucu çıkarılmaz.
 - Anlatılan olay güçlü ve ilgili görüntüyle desteklenir. Konuya özel gerçekçi canlandırma veya animasyon gerekir; aynı dekor ikonları, noktalar ve kutular her hikâyenin yedeği olmaz.

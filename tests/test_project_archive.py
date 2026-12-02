@@ -261,7 +261,7 @@ def test_portable_source_includes_runtime_tools_prompts_and_only_safe_config(tmp
     }
     for name, content in runtime.items():
         put(root, name, content)
-    safe_config = {'writer_model':'gemini-3.8-flash-medium',
+    safe_config = {'writer_model':'gemini-4-hydrogen-medium',
                    'auditor_model':'gemini-4-neon-medium', 'timeout':600}
     put(root, 'app/config.json', json.dumps({**safe_config, 'api_key':'testdummy',
                                           'client_secret':'dummy-token'}))

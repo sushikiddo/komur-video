@@ -169,7 +169,7 @@ def test_gemini_write_flow_prepares_visuals_before_draft_is_ready(pipeline_env,m
     assert pipe.start_write('Yanardağ ve yükselen kül')
     result=pipe.status()
     assert result['state']=='ready' and not result['errors']
-    assert calls==['gemini-3.8-flash-medium','gemini-4-neon-medium']
+    assert calls==['gemini-4-hydrogen-medium','gemini-4-neon-medium']
     assert all(s['support']['kind']=='animation' for s in result['draft']['scenes'])
     assert all(s['support']['kind']=='animation' for s in json.loads(draft.read_text(encoding='utf-8'))['scenes'])
 
@@ -189,4 +189,4 @@ def test_visual_plan_requirement_uses_existing_repair_step(pipeline_env,monkeypa
     monkeypatch.setattr(procs,'run_gemini',gemini);monkeypatch.setattr(procs,'run_check',check)
     pipe=Pipeline(pipeline_env,sync=True);pipe.start_write('Yanardağ')
     assert pipe.status()['state']=='ready' and not pipe.status()['errors']
-    assert calls==['gemini-3.8-flash-medium','gemini-3.8-flash-medium','gemini-4-neon-medium']
+    assert calls==['gemini-4-hydrogen-medium','gemini-4-hydrogen-medium','gemini-4-neon-medium']

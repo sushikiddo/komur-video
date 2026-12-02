@@ -43,7 +43,7 @@ STYLES={
 }
 ACTIONS=('naturalize','hook','visual')
 LIMIT=100
-MODEL='gemini-3.8-flash-medium'
+MODEL='gemini-4-hydrogen-medium'
 
 
 def _text(value,limit,name):

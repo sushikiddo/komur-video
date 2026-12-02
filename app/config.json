@@ -1,5 +1,5 @@
 {
-  "writer_model": "gemini-3.8-flash-medium",
+  "writer_model": "gemini-4-hydrogen-medium",
   "auditor_model": "gemini-4-neon-medium",
   "timeout": 600
 }

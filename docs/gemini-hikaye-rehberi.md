@@ -5,7 +5,7 @@ Gemini'nin her senaryo işinde aynı kuralları kullanması için proje içinde 
 - `app/prompts/story-guide.md`: tek ana fikir, karşılanan vaat, üç açılış alternatifi, dört seri, kanıt, açıklayıcı görsel ve Kömür'ün anlamlı hareketi.
 - `app/prompts/story-examples.json`: somut kötü/iyi örnekler ve düzeltmenin gerekçesi.
 
-`storytelling.training_context()` bu iki dosyayı her çağrıda UTF-8 olarak okur ve içeriklerini tek metinde birleştirir. Dosyalar değişince sonraki yazımda yeni kurallar kullanılır. Yazar, denetçi ve onarım şablonlarındaki `{storyguide}` alanına bu metin konur. Bu yöntem kalıcı proje talimatı ve örneklerle yönlendirmedir; model ağırlıklarını değiştiren fine-tuning değildir. Yazar `gemini-3.8-flash-medium`, denetçi `gemini-4-neon-medium` olarak kalır.
+`storytelling.training_context()` bu iki dosyayı her çağrıda UTF-8 olarak okur ve içeriklerini tek metinde birleştirir. Dosyalar değişince sonraki yazımda yeni kurallar kullanılır. Yazar, denetçi ve onarım şablonlarındaki `{storyguide}` alanına bu metin konur. Bu yöntem kalıcı proje talimatı ve örneklerle yönlendirmedir; model ağırlıklarını değiştiren fine-tuning değildir. Yazar `gemini-4-hydrogen-medium`, denetçi `gemini-4-neon-medium` olarak kalır.
 
 ## Yeni taslağın hikâye alanları
 
