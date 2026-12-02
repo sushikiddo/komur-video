@@ -11,286 +11,130 @@
   "hooks": [
     {
       "head": [
-        "80 MİLYON AĞAÇ YIKILDI",
-        "ORTADA KRATER YOK"
+        "SAATE BAKTIĞIN İLK AN",
+        "NEDEN DONMUŞ GİBİ?"
       ],
-      "label": "Kratersiz devasa patlama çelişkisi",
-      "text": "1908'de Sibirya'da 80 milyon ağaç bir anda yerle bir oldu ama ortada tek bir krater bile yoktu. Peki bu devasa yıkıma ne sebep oldu?"
+      "label": "İlk saniye donması çelişkisi",
+      "text": "Analog saate hızla baktığında ilk saniye sanki donar. Zaman gerçekten yavaşladı mı?"
     },
     {
       "head": [
-        "KRATERİ OLMAYAN",
-        "DEV PATLAMA"
+        "İLK TİK TAK NEDEN",
+        "DAHA UZUN GELİR?"
       ],
-      "label": "Görünmeyen çukur sorusu",
-      "text": "Sibirya ormanını yerle bir eden patlamanın merkezine giden araştırmacılar neden tek bir krater bile bulamadı?"
+      "label": "İlk tik tak sorusu",
+      "text": "Saate baktığın ilk tik tak neden diğerlerinden uzun gelir? Sorun saatte mi, sende mi?"
     },
     {
       "head": [
-        "GÖKTE PARÇALANAN",
-        "METEOR ETKİSİ"
+        "SAAT AYNI AKIYOR",
+        "BEYNİN NEYİ GİZLİYOR?"
       ],
-      "label": "Havadaki patlama tahmini",
-      "text": "Yere hiç çarpmayan bir göktaşı, yaklaşık 80 milyon ağacı nasıl devirebilir?"
+      "label": "Beynin gizlediği boşluk tahmini",
+      "text": "Duvar saati aynı hızla akıyor ama ilk saniye uzamış gibi gelir. Beynin burada neyi gizliyor?"
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "mysterious dramatic tension atmospheric pulse",
-    "id": "c86d4768b26c40588052c2d3e8e573bd",
-    "name": "Astral Generated Music: c86d4768"
+    "mood": "mysterious curious ambient underscore"
   },
   "post": {
-    "description": "30 Haziran 1908 sabahı Sibirya'da yaklaşık 80 milyon ağacı deviren Tunguska olayında neden bir krater oluşmadı? Kömür, göktaşının yere çarpmadan havada parçalanıp şok dalgası oluşturmasını inceliyor.\n\nBu videodaki sahne görselleri ve canlandırmalar anlatım için üretilmiştir; gerçek arşiv kaydı değildir.",
+    "description": "Analog bir saate hızla göz attığınızda saniye ibresinin ilk adımda donmuş gibi görünmesine Kronostazi denir. Kömür, göz sıçraması sırasındaki bulanıklığı gizleyen beynin ilk net kareyi zaman çizelgesinin başına geriye dönük nasıl yapıştırdığını anlatıyor.\n\nBu videodaki sahne görselleri ve canlandırmalar anlatım için üretilmiştir; gerçek deney kaydı değildir.",
     "tags": {
       "instagram": [
-        "#tunguska",
+        "#kronostazi",
         "#bilim",
-        "#gizem",
-        "#meteor",
-        "#uzay",
-        "#tarih",
-        "#astronomi",
+        "#psikoloji",
+        "#beyin",
+        "#algi",
+        "#zaman",
+        "#yanilsama",
         "#komur",
-        "#sibirya"
+        "#chronostasis",
+        "#neuroscience"
       ],
       "tiktok": [
-        "#tunguska",
+        "#kronostazi",
         "#bilim",
-        "#uzay",
-        "#meteor",
-        "#gizem",
+        "#psikoloji",
+        "#beyin",
+        "#zaman",
         "#komur"
       ],
       "youtube": [
-        "#Tunguska",
+        "#Kronostazi",
         "#Bilim",
-        "#Uzay",
+        "#Psikoloji",
         "#Shorts"
       ]
     },
-    "title": "80 Milyon Ağaç Devrildi Ama Krater Nerede? Tunguska Olayı"
+    "title": "Saate Baktığınız İlk Saniye Neden Daha Uzun Sürer? (Kronostazi)"
   },
   "pronunciations": {
-    "Kulik": "Kulik",
-    "Leonid": "Leonid",
-    "Podkamennaya": "Potkamennaya",
-    "Sibirya": "Sibirya",
-    "Tunguska": "Tunguska"
+    "Kronostazi": "Kronostazi"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
+      "emphasis": [
+        8,
+        11
+      ],
+      "fx": [
+        "itis"
+      ],
       "head": [
-        "80 MİLYON AĞAÇ YIKILDI",
-        "ORTADA KRATER YOK"
+        "SAATE BAKTIĞIN İLK AN",
+        "NEDEN DONMUŞ GİBİ?"
       ],
       "id": "hook",
+      "komur": "orta",
       "layout": "kart",
-      "say": "1908'de Sibirya'da 80 milyon ağaç bir anda yerle bir oldu ama ortada tek bir krater bile yoktu. Peki bu devasa yıkıma ne sebep oldu?",
+      "pause_after": [
+        8
+      ],
+      "say": "Analog saate hızla baktığında ilk saniye sanki donar. Zaman gerçekten yavaşladı mı?",
       "support": {
         "presentation": "scene",
-        "alt": "Devasa bir patlamayla merkezden dışa doğru yere devrilmiş Sibirya tayga ormanı ağaçları, ufukta duman ve gökyüzünde parlak şafak ışığı, sinematik 3:2 kadraj.",
-        "generation_key": "2642e7fa15b0e4c709f4cc988dc6ec6eb9d67a7641f70b48cf11348cec2cdcf3",
+        "alt": "Minimalist round analog wall clock with a thin red second hand on a clean pale laboratory wall, crisp daylight lighting, shallow depth of field, landscape 3:2 framing.",
+        "generation_key": "f4bcd2b50ded68c69f80c10c19e5dc86b9c3182ac8196f4b2bf51bd2e0ea2e10",
+        "focus": {
+          "scale": 1.15,
+          "x": 50,
+          "y": 48
+        },
+        "at_word": 1,
+        "reveal_word": 8,
         "kind": "image",
-        "src": "assets/support/e6026fd50daf4b9181cc86c6946ebe65.png",
-        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "src": "assets/support/5c0c9a6e764d4073848f73136f628ac7.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "1908'de Sibirya'da 80 milyon ağaç bir anda yerle bir oldu ama ortada tek bir krater bile yoktu. Peki bu devasa yıkıma ne sebep oldu?",
+      "text": "Analog saate hızla baktığında ilk saniye sanki donar. Zaman gerçekten yavaşladı mı?",
       "tone": "merakli",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#1e293b",
+          "background": "#e8eff5",
           "layers": [
             {
               "appear": 0,
-              "name": "orman_zemini",
+              "name": "saat_govdesi",
               "paths": [
                 {
-                  "d": "M0 500 L940 500 L940 600 L0 600 Z",
-                  "fill": "#0f172a",
-                  "stroke": "none",
-                  "width": 0
-                }
-              ]
-            },
-            {
-              "appear": 0.1,
-              "move": {
-                "rotate": 75,
-                "scale": 1,
-                "x": 40,
-                "y": 80
-              },
-              "name": "devrilen_agaclar",
-              "origin": [
-                470,
-                500
-              ],
-              "paths": [
-                {
-                  "d": "M250 500 L250 320 L270 320 L270 500 Z M450 500 L450 300 L470 300 L470 500 Z M650 500 L650 330 L670 330 L670 500 Z",
-                  "fill": "#334155",
-                  "stroke": "#475569",
-                  "width": 2
-                }
-              ]
-            },
-            {
-              "appear": 0.2,
-              "move": {
-                "rotate": 0,
-                "scale": 1.2,
-                "x": 0,
-                "y": 0
-              },
-              "name": "patlama_isigi",
-              "origin": [
-                470,
-                200
-              ],
-              "paths": [
-                {
-                  "d": "M470 120 L490 180 L550 180 L500 220 L520 280 L470 240 L420 280 L440 220 L390 180 L450 180 Z",
-                  "fill": "#f59e0b",
-                  "stroke": "#fbbf24",
-                  "width": 3
-                }
-              ]
-            }
-          ]
-        },
-        "mode": "realistic",
-        "prompt": "Devasa bir patlamayla merkezden dışa doğru yere devrilmiş Sibirya tayga ormanı ağaçları, ufukta duman ve gökyüzünde parlak şafak ışığı, sinematik 3:2 kadraj."
-      }
-    },
-    {
-      "beat": "question",
-      "blocking": "goster",
-      "head": [
-        "SİBİRYA 1908",
-        "DEV PATLAMA"
-      ],
-      "id": "olay",
-      "layout": "kart",
-      "say": "30 Haziran sabahı Podkamennaya Tunguska nehri yakınlarında, yüzlerce kilometreden duyulan şiddetli bir gürültü koptu.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Sibirya'da Podkamennaya Tunguska nehri ve etrafındaki tayga ormanı üzerinde havada yayılan devasa şok dalgası, sabah erken saat atmosferi.",
-        "generation_key": "69b1b867a7d2da7a71e8ac1c74514c4f76393a860d17a5e80cef3f2f2e913c3c",
-        "at_word": 1,
-        "reveal_word": 13,
-        "kind": "image",
-        "src": "assets/support/665871d947e944cfb65dbe959ae8e1e8.png",
-        "source": "Codex image generation; bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "30 Haziran sabahı Podkamennaya Tunguska nehri yakınlarında, yüzlerce kilometreden duyulan şiddetli bir gürültü koptu.",
-      "tone": "ciddi",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f172a",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "nehir_ve_tepeler",
-              "paths": [
-                {
-                  "d": "M0 450 Q300 420 470 480 T940 450 L940 600 L0 600 Z",
-                  "fill": "#1e293b",
-                  "stroke": "none",
-                  "width": 0
+                  "d": "M320 300 A150 150 0 1 0 620 300 A150 150 0 1 0 320 300 Z",
+                  "fill": "#ffffff",
+                  "stroke": "#1e293b",
+                  "width": 10
                 },
                 {
-                  "d": "M100 600 Q350 510 500 550 T900 600 Z",
-                  "fill": "#38bdf8",
-                  "stroke": "none",
-                  "width": 0
-                }
-              ]
-            },
-            {
-              "appear": 0.2,
-              "at_word": 8,
-              "move": {
-                "rotate": 0,
-                "scale": 1.5,
-                "x": 0,
-                "y": -20
-              },
-              "name": "ses_ve_basinc_dalgasi",
-              "origin": [
-                470,
-                250
-              ],
-              "paths": [
-                {
-                  "d": "M370 250 A100 100 0 1 0 570 250 A100 100 0 1 0 370 250 Z",
+                  "d": "M470 170 L470 190 M470 410 L470 430 M340 300 L360 300 M580 300 L600 300",
                   "fill": "none",
-                  "stroke": "#e2e8f0",
-                  "width": 4
-                },
-                {
-                  "d": "M310 250 A160 160 0 1 0 630 250 A160 160 0 1 0 310 250 Z",
-                  "fill": "none",
-                  "stroke": "#94a3b8",
-                  "width": 2
-                }
-              ]
-            }
-          ]
-        },
-        "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Sibirya'da Podkamennaya Tunguska nehri ve etrafındaki tayga ormanı üzerinde havada yayılan devasa şok dalgası, sabah erken saat atmosferi.",
-        "reveal_word": 13
-      }
-    },
-    {
-      "beat": "tension",
-      "blocking": "yaklas",
-      "head": [
-        "EKİPLER GİTTİ",
-        "ÇUKUR BULAMADI"
-      ],
-      "id": "arastirma",
-      "layout": "kart",
-      "say": "1927'de bölgeye ulaşan ilk araştırma ekibinin lideri Leonid Kulik, dev bir krater bulmayı bekliyordu.",
-      "support": {
-        "presentation": "scene",
-        "alt": "1920'lerde Sibirya taygasında araştırma yapan kaşif figürü, simetrik devrilmiş ağaç gövdeleri arasında kratersiz orman zeminini inceliyor.",
-        "generation_key": "82c7884424c0f7ba4d309df3fc77528e35c8af5ddee390a9be386976d05b395c",
-        "at_word": 1,
-        "reveal_word": 12,
-        "kind": "image",
-        "src": "assets/support/0b38e33051ef4fc3b07ff4d059da28ce.png",
-        "source": "Codex image generation; bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "1927'de bölgeye ulaşan ilk araştırma ekibinin lideri Leonid Kulik, dev bir krater bulmayı bekliyordu.",
-      "tone": "merakli",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#1e293b",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "gozlemci_silueti",
-              "paths": [
-                {
-                  "d": "M200 520 L230 420 L250 420 L270 520 Z M230 400 A20 20 0 1 0 250 400 A20 20 0 1 0 230 400 Z",
-                  "fill": "#475569",
                   "stroke": "#64748b",
-                  "width": 2
+                  "width": 6
                 }
               ]
             },
@@ -298,106 +142,130 @@
               "appear": 0.1,
               "at_word": 6,
               "move": {
-                "rotate": 0,
+                "rotate": 6,
                 "scale": 1,
-                "x": 30,
-                "y": 0
-              },
-              "name": "duz_zemin_agaclar",
-              "origin": [
-                470,
-                480
-              ],
-              "paths": [
-                {
-                  "d": "M350 520 L600 520 L850 520",
-                  "fill": "none",
-                  "stroke": "#cbd5e1",
-                  "width": 3
-                },
-                {
-                  "d": "M400 520 L480 490 M550 520 L640 500 M700 520 L780 495",
-                  "fill": "none",
-                  "stroke": "#94a3b8",
-                  "width": 4
-                }
-              ]
-            }
-          ]
-        },
-        "at_word": 1,
-        "mode": "realistic",
-        "prompt": "1920'lerde Sibirya taygasında araştırma yapan kaşif figürü, simetrik devrilmiş ağaç gövdeleri arasında kratersiz orman zeminini inceliyor.",
-        "reveal_word": 12
-      }
-    },
-    {
-      "beat": "proof",
-      "blocking": "goster",
-      "head": [
-        "AĞAÇLAR YATMIŞ",
-        "KRATER YOK"
-      ],
-      "id": "kanit",
-      "layout": "kart",
-      "say": "Ağaçlar merkezden dışa, kelebek kanadı gibi yatmıştı. Ama merkezde çarpma krateri yoktu. Bunca ağaç nasıl devrildi?",
-      "support": {
-        "presentation": "scene",
-        "alt": "Kuş bakışı hava perspektifinden devrilmiş ağaçların radyal kelebek deseni, merkezinde krater olmayan yanmış orman zemini.",
-        "generation_key": "63a7a950189cf344a292b9d0423e2083d398703093c5fef0a605a398062f515c",
-        "at_word": 1,
-        "reveal_word": 11,
-        "kind": "image",
-        "src": "assets/support/d053b8a4bcd242f39558c06fb056c45f.png",
-        "source": "Codex image generation; bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Ağaçlar merkezden dışa, kelebek kanadı gibi yatmıştı. Ama merkezde çarpma krateri yoktu. Bunca ağaç nasıl devrildi?",
-      "tone": "ciddi",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f172a",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "merkez_noktasi",
-              "paths": [
-                {
-                  "d": "M460 300 A10 10 0 1 0 480 300 A10 10 0 1 0 460 300 Z",
-                  "fill": "#ef4444",
-                  "stroke": "#f87171",
-                  "width": 2
-                }
-              ]
-            },
-            {
-              "appear": 0.2,
-              "at_word": 4,
-              "move": {
-                "rotate": 0,
-                "scale": 1.1,
                 "x": 0,
                 "y": 0
               },
-              "name": "isınsal_devrilen_desen",
+              "name": "saniye_ibresi",
               "origin": [
                 470,
                 300
               ],
               "paths": [
                 {
-                  "d": "M440 280 L250 170 M440 320 L240 420 M500 280 L690 170 M500 320 L700 420",
+                  "d": "M470 320 L470 185",
                   "fill": "none",
-                  "stroke": "#cbd5e1",
-                  "width": 3
+                  "stroke": "#dc2626",
+                  "width": 6
                 },
                 {
-                  "d": "M430 300 L180 300 M510 300 L760 300",
-                  "fill": "none",
-                  "stroke": "#94a3b8",
-                  "width": 3
+                  "d": "M460 300 A10 10 0 1 0 480 300 A10 10 0 1 0 460 300 Z",
+                  "fill": "#dc2626",
+                  "stroke": "none",
+                  "width": 0
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "focus": {
+          "scale": 1.15,
+          "x": 50,
+          "y": 48
+        },
+        "mode": "realistic",
+        "prompt": "Minimalist round analog wall clock with a thin red second hand on a clean pale laboratory wall, crisp daylight lighting, shallow depth of field, landscape 3:2 framing.",
+        "reveal_word": 8
+      }
+    },
+    {
+      "a": {
+        "label": "MİT",
+        "text": "Saniye ibresi ilk adımda bir anlığına duraklıyor."
+      },
+      "b": {
+        "label": "GERÇEK",
+        "text": "Saat aynı hızla akıyor; algıyı beynin düzenliyor."
+      },
+      "beat": "question",
+      "blocking": "goster",
+      "emphasis": [
+        5,
+        10
+      ],
+      "fx": [
+        "kayma"
+      ],
+      "head": [
+        "SAAT AYNI HIZDA",
+        "SORUN GÖZ HAREKETİNDE"
+      ],
+      "id": "mit-kontrol",
+      "komur": "sag",
+      "layout": "ust",
+      "pause_after": [
+        7
+      ],
+      "say": "Hayır, saat hiç aksamadan aynı hızda ilerler. Asıl mesele gözün saate sıçradığı o kısacık anda başlar.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Macro close-up of a human eye shifting gaze toward an analog wall clock reflected softly in the iris, clean laboratory daylight, cool slate and white tones, 3:2 landscape.",
+        "generation_key": "53cd369974bbde6213d43ef303744665fef4c58fff5c9d2b3161ff5aa1ae90f9",
+        "at_word": 1,
+        "reveal_word": 12,
+        "kind": "image",
+        "src": "assets/support/7c1b5c8d3969499195bdba7f97e772d1.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "Hayır, saat hiç aksamadan aynı hızda ilerler. Asıl mesele gözün saate sıçradığı o kısacık anda başlar.",
+      "tone": "sakin",
+      "visual": "vs",
+      "visual_plan": {
+        "animation": {
+          "background": "#e8eff5",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "goz_dis",
+              "paths": [
+                {
+                  "d": "M230 300 Q470 140 710 300 Q470 460 230 300 Z",
+                  "fill": "#ffffff",
+                  "stroke": "#1e293b",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "appear": 0.1,
+              "at_word": 10,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 55,
+                "y": -10
+              },
+              "name": "goz_bebegi",
+              "origin": [
+                470,
+                300
+              ],
+              "paths": [
+                {
+                  "d": "M415 300 A55 55 0 1 0 525 300 A55 55 0 1 0 415 300 Z",
+                  "fill": "#3b82f6",
+                  "stroke": "#1e3a8a",
+                  "width": 5
+                },
+                {
+                  "d": "M448 300 A22 22 0 1 0 492 300 A22 22 0 1 0 448 300 Z",
+                  "fill": "#0f172a",
+                  "stroke": "none",
+                  "width": 0
                 }
               ]
             }
@@ -405,244 +273,483 @@
         },
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Kuş bakışı hava perspektifinden devrilmiş ağaçların radyal kelebek deseni, merkezinde krater olmayan yanmış orman zemini.",
-        "reveal_word": 11
+        "prompt": "Macro close-up of a human eye shifting gaze toward an analog wall clock reflected softly in the iris, clean laboratory daylight, cool slate and white tones, 3:2 landscape.",
+        "reveal_word": 12
       }
     },
     {
-      "beat": "reveal",
+      "beat": "tension",
       "blocking": "yaklas",
-      "head": [
-        "YERE ÇARPMADI",
-        "HAVADA PATLADI"
+      "emphasis": [
+        9,
+        20
       ],
-      "id": "mekanizma",
+      "fx": [
+        "itis"
+      ],
+      "head": [
+        "GÖZ SIÇRARKEN",
+        "BEYİN BULANIKLIĞI GİZLER"
+      ],
+      "id": "bulaniklik-engeli",
+      "komur": "sol",
       "layout": "kart",
-      "say": "Çünkü göktaşı yere hiç çarpmadı. Atmosferin basıncına dayanamayıp yerden yaklaşık 8 kilometre yukarıda patladı.",
+      "pause_after": [
+        9
+      ],
+      "say": "Gözün başka bir noktadan saate dönerken görüntü aslında bulanıklaşır. Beyin bu bulanıklığı gizlemek için hareket sırasındaki görüntüyü geçici olarak bastırır.",
       "support": {
         "presentation": "scene",
-        "alt": "Göktaşının atmosfer sürtünmesiyle yerin 8 kilometre yukarısında parlak alev topu halinde havada parçalanışı, aşağı doğru yayılan şok konisi.",
-        "generation_key": "089a9e42567be9488aa8cdca2402b1aa8859f17ca4784169d36069c2378ad7ba",
+        "alt": "Motion-blurred horizontal streak of a room transitioning into a sharp focus analog clock on the right side, representing visual suppression during rapid eye movement, clean studio lighting, 3:2 landscape.",
+        "generation_key": "49a4250b0fad09984af8bf3255723c156f80c5f861cdb2248de1b4d901296244",
         "at_word": 1,
-        "reveal_word": 11,
+        "reveal_word": 20,
         "kind": "image",
-        "src": "assets/support/07e1152ca16b45ea94eb192dd411ac9d.png",
-        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "src": "assets/support/148570e545704cab86912d38df63fa58.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Çünkü göktaşı yere hiç çarpmadı. Atmosferin basıncına dayanamayıp yerden yaklaşık 8 kilometre yukarıda patladı.",
-      "tone": "ciddi",
+      "text": "Gözün başka bir noktadan saate dönerken görüntü aslında bulanıklaşır. Beyin bu bulanıklığı gizlemek için hareket sırasındaki görüntüyü geçici olarak bastırır.",
+      "tone": "gizemli",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#020617",
+          "background": "#dde7f0",
           "layers": [
             {
               "appear": 0,
-              "name": "yeryuzu_seviyesi",
+              "name": "bulanik_kareler",
               "paths": [
                 {
-                  "d": "M0 550 L940 550 L940 600 L0 600 Z",
+                  "d": "M150 220 L310 220 L310 380 L150 380 Z",
+                  "fill": "#94a3b8",
+                  "stroke": "#475569",
+                  "width": 4
+                },
+                {
+                  "d": "M360 220 L520 220 L520 380 L360 380 Z",
+                  "fill": "#cbd5e1",
+                  "stroke": "#64748b",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.2,
+              "at_word": 17,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 0,
+                "y": 40
+              },
+              "name": "bastirma_perdesi",
+              "paths": [
+                {
+                  "d": "M140 160 L540 160 L540 200 L140 200 Z",
                   "fill": "#0f172a",
-                  "stroke": "#1e293b",
-                  "width": 1
+                  "stroke": "#ef4444",
+                  "width": 4
                 }
               ]
             },
             {
               "appear": 0.1,
-              "at_word": 2,
-              "move": {
-                "rotate": 0,
-                "scale": 1,
-                "x": 80,
-                "y": 60
-              },
-              "name": "yaklasan_meteor",
-              "origin": [
-                300,
-                150
-              ],
+              "name": "hedef_saat",
               "paths": [
                 {
-                  "d": "M220 100 L320 180 M240 90 L340 170",
+                  "d": "M640 300 A85 85 0 1 0 810 300 A85 85 0 1 0 640 300 Z",
+                  "fill": "#ffffff",
+                  "stroke": "#1e293b",
+                  "width": 6
+                },
+                {
+                  "d": "M725 300 L725 235",
                   "fill": "none",
-                  "stroke": "#f97316",
+                  "stroke": "#dc2626",
+                  "width": 5
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "realistic",
+        "prompt": "Motion-blurred horizontal streak of a room transitioning into a sharp focus analog clock on the right side, representing visual suppression during rapid eye movement, clean studio lighting, 3:2 landscape.",
+        "reveal_word": 20
+      }
+    },
+    {
+      "beat": "proof",
+      "blocking": "goster",
+      "emphasis": [
+        6,
+        20
+      ],
+      "fx": [
+        "vurgu"
+      ],
+      "head": [
+        "ALGI BOŞLUĞU",
+        "GERİYE DOĞRU DOLAR"
+      ],
+      "id": "bosluk-doldurma",
+      "komur": "sol",
+      "layout": "kart",
+      "pause_after": [
+        7
+      ],
+      "say": "Ama ortada milisaniyelik bir algı boşluğu kalır. Göz saate odaklandığı anda beyin bu boşluğu doldurmak için ilk net kareyi geriye dönük yapıştırır.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Clean horizontal timeline diagram on a light laboratory grid showing a grey perceptual gap on the left and a bright blue crisp clock frame sliding backward to fill the start of the timeline, 3:2 landscape.",
+        "generation_key": "957f81bfeba2f730b66027b24d89d34949ae299250173e7d885e919463a5cf85",
+        "at_word": 1,
+        "reveal_word": 20,
+        "kind": "animation",
+        "art": {
+          "background": "#f1f5f9",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "zaman_cizelgesi",
+              "paths": [
+                {
+                  "d": "M90 360 L850 360",
+                  "fill": "none",
+                  "stroke": "#1e293b",
+                  "width": 6
+                },
+                {
+                  "d": "M120 340 L120 380 M420 340 L420 380 M780 340 L780 380",
+                  "fill": "none",
+                  "stroke": "#1e293b",
+                  "width": 5
+                }
+              ]
+            },
+            {
+              "appear": 0.1,
+              "at_word": 6,
+              "name": "algi_boslugu",
+              "paths": [
+                {
+                  "d": "M140 230 L400 230 L400 320 L140 320 Z",
+                  "fill": "#e2e8f0",
+                  "stroke": "#94a3b8",
                   "width": 4
                 }
               ]
             },
             {
               "appear": 0.3,
-              "at_word": 13,
+              "at_word": 20,
               "move": {
                 "rotate": 0,
-                "scale": 1.4,
-                "x": 0,
+                "scale": 1,
+                "x": -280,
                 "y": 0
               },
-              "name": "havada_infilak",
+              "name": "ilk_net_kare",
               "origin": [
-                470,
-                220
+                560,
+                275
               ],
               "paths": [
                 {
-                  "d": "M470 160 L500 210 L560 220 L510 260 L530 320 L470 280 L410 320 L430 260 L380 220 L440 210 Z",
-                  "fill": "#e11d48",
-                  "stroke": "#facc15",
-                  "width": 3
+                  "d": "M430 225 L690 225 L690 325 L430 325 Z",
+                  "fill": "#2563eb",
+                  "stroke": "#1e3a8a",
+                  "width": 5
                 }
               ]
             }
           ]
         },
-        "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Göktaşının atmosfer sürtünmesiyle yerin 8 kilometre yukarısında parlak alev topu halinde havada parçalanışı, aşağı doğru yayılan şok konisi.",
-        "reveal_word": 11
-      }
-    },
-    {
-      "beat": "payoff",
-      "blocking": "gec",
-      "head": [
-        "ŞOK DALGASI",
-        "ORMANI DEVİRDİ"
-      ],
-      "id": "cevap",
-      "layout": "kart",
-      "say": "Yere ulaşan şey dev bir kaya parçası değil, havadaki patlamanın oluşturduğu güçlü şok dalgasıydı.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Havadan yere doğru inen dikey basınç cephesi ve orman ağaçlarını deviren güçlü hava şoku, sinematik canlandırma.",
-        "generation_key": "fbacfca0a258460f9a5e9f87e8d175031c1c55b49589f26ae515996be715984a",
-        "at_word": 1,
-        "reveal_word": 13,
-        "kind": "image",
-        "src": "assets/support/9d1d147365ec45d4a516b34965626962.png",
-        "source": "Codex image generation; bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
       },
-      "text": "Yere ulaşan şey dev bir kaya parçası değil, havadaki patlamanın oluşturduğu güçlü şok dalgasıydı.",
-      "tone": "sakin",
+      "text": "Ama ortada milisaniyelik bir algı boşluğu kalır. Göz saate odaklandığı anda beyin bu boşluğu doldurmak için ilk net kareyi geriye dönük yapıştırır.",
+      "tone": "ciddi",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#0f172a",
+          "background": "#f1f5f9",
           "layers": [
             {
               "appear": 0,
-              "name": "asagi_inen_konik_dalga",
+              "name": "zaman_cizelgesi",
               "paths": [
                 {
-                  "d": "M470 150 L200 520 L740 520 Z",
-                  "fill": "#38bdf8",
-                  "stroke": "#7dd3fc",
-                  "width": 2
+                  "d": "M90 360 L850 360",
+                  "fill": "none",
+                  "stroke": "#1e293b",
+                  "width": 6
+                },
+                {
+                  "d": "M120 340 L120 380 M420 340 L420 380 M780 340 L780 380",
+                  "fill": "none",
+                  "stroke": "#1e293b",
+                  "width": 5
                 }
               ]
             },
             {
-              "appear": 0.2,
-              "at_word": 13,
+              "appear": 0.1,
+              "at_word": 6,
+              "name": "algi_boslugu",
+              "paths": [
+                {
+                  "d": "M140 230 L400 230 L400 320 L140 320 Z",
+                  "fill": "#e2e8f0",
+                  "stroke": "#94a3b8",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.3,
+              "at_word": 20,
               "move": {
                 "rotate": 0,
                 "scale": 1,
-                "x": 0,
-                "y": 10
+                "x": -280,
+                "y": 0
               },
-              "name": "yerdeki_etki",
+              "name": "ilk_net_kare",
               "origin": [
-                470,
-                520
+                560,
+                275
               ],
               "paths": [
                 {
-                  "d": "M150 520 Q470 480 790 520",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 4
+                  "d": "M430 225 L690 225 L690 325 L430 325 Z",
+                  "fill": "#2563eb",
+                  "stroke": "#1e3a8a",
+                  "width": 5
                 }
               ]
             }
           ]
         },
         "at_word": 1,
+        "mode": "animation",
+        "prompt": "Clean horizontal timeline diagram on a light laboratory grid showing a grey perceptual gap on the left and a bright blue crisp clock frame sliding backward to fill the start of the timeline, 3:2 landscape.",
+        "reveal_word": 20
+      }
+    },
+    {
+      "beat": "reveal",
+      "blocking": "tepki",
+      "emphasis": [
+        13,
+        21
+      ],
+      "fx": [
+        "sarsinti"
+      ],
+      "head": [
+        "KRONOSTAZİ",
+        "DURMUŞ SAAT YANILSAMASI"
+      ],
+      "id": "kronostazi",
+      "komur": "sol",
+      "layout": "yan",
+      "pause_after": [
+        12
+      ],
+      "say": "Yani göz hareketindeki o boşlukta bile saatin net karesini görmüş gibi olursun. Kronostazi denen bu yanılsama, ilk tik takı olduğundan uzun gösterir.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Crisp analog clock face with a glowing red second hand held steady over a clean digital laboratory millisecond counter, cool daylight laboratory aesthetic, 3:2 landscape.",
+        "generation_key": "5269ba2893facb974b0bc500eb230ee2029a56adf7689e2336a9d45ba4ad2eed",
+        "focus": {
+          "scale": 1.2,
+          "x": 50,
+          "y": 50
+        },
+        "at_word": 1,
+        "reveal_word": 13,
+        "kind": "animation",
+        "art": {
+          "background": "#e8eff5",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "uzayan_blok",
+              "paths": [
+                {
+                  "d": "M150 220 L790 220 L790 380 L150 380 Z",
+                  "fill": "#dbeafe",
+                  "stroke": "#2563eb",
+                  "width": 6
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 13,
+              "move": {
+                "rotate": 0,
+                "scale": 1.08,
+                "x": 0,
+                "y": 0
+              },
+              "name": "saat_kadrani",
+              "origin": [
+                470,
+                300
+              ],
+              "paths": [
+                {
+                  "d": "M370 300 A100 100 0 1 0 570 300 A100 100 0 1 0 370 300 Z",
+                  "fill": "#ffffff",
+                  "stroke": "#1e293b",
+                  "width": 8
+                },
+                {
+                  "d": "M470 300 L470 215",
+                  "fill": "none",
+                  "stroke": "#dc2626",
+                  "width": 6
+                }
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      },
+      "text": "Yani göz hareketindeki o boşlukta bile saatin net karesini görmüş gibi olursun. Kronostazi denen bu yanılsama, ilk tik takı olduğundan uzun gösterir.",
+      "tone": "saskin",
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#e8eff5",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "uzayan_blok",
+              "paths": [
+                {
+                  "d": "M150 220 L790 220 L790 380 L150 380 Z",
+                  "fill": "#dbeafe",
+                  "stroke": "#2563eb",
+                  "width": 6
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 13,
+              "move": {
+                "rotate": 0,
+                "scale": 1.08,
+                "x": 0,
+                "y": 0
+              },
+              "name": "saat_kadrani",
+              "origin": [
+                470,
+                300
+              ],
+              "paths": [
+                {
+                  "d": "M370 300 A100 100 0 1 0 570 300 A100 100 0 1 0 370 300 Z",
+                  "fill": "#ffffff",
+                  "stroke": "#1e293b",
+                  "width": 8
+                },
+                {
+                  "d": "M470 300 L470 215",
+                  "fill": "none",
+                  "stroke": "#dc2626",
+                  "width": 6
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "focus": {
+          "scale": 1.2,
+          "x": 50,
+          "y": 50
+        },
         "mode": "realistic",
-        "prompt": "Havadan yere doğru inen dikey basınç cephesi ve orman ağaçlarını deviren güçlü hava şoku, sinematik canlandırma.",
+        "prompt": "Crisp analog clock face with a glowing red second hand held steady over a clean digital laboratory millisecond counter, cool daylight laboratory aesthetic, 3:2 landscape.",
         "reveal_word": 13
       }
     },
     {
       "beat": "callback",
-      "blocking": "tepki",
+      "blocking": "anlat",
+      "emphasis": [
+        1,
+        10
+      ],
+      "fx": [],
       "head": [
-        "KRATER YOKTU",
-        "PATLAMA HAVADAYDI"
+        "SAAT DURMADI",
+        "BEYNİN MONTAJ YAPTI"
       ],
       "id": "cta",
-      "layout": "kart",
-      "say": "Kömür haritada krater aramayı bıraktı. Bazen en büyük izi bırakan şey, yere hiç dokunmamış olabilir.",
+      "komur": "buyuk",
+      "layout": "yakin",
+      "pause_after": [
+        11
+      ],
+      "say": "Saat hiç durmadı; beynin bulanıklığı silip ilk net kareyi başa ekledi. Bir dahaki sefere ilk saniyeyi saymayı dener misin?",
       "support": {
         "presentation": "scene",
-        "alt": "Eski bir Sibirya haritası üzerinde büyüteç ve notlar, odada sakin ışık, araştırmanın sonucunu temsil eden sahne.",
-        "generation_key": "2ece923f9a1be79752b91c684b416501d70124560f85295d3992ff8806dd1b21",
+        "alt": "Warm sunlit laboratory wall with a classic analog clock ticking smoothly in the background, calm atmosphere, 3:2 landscape.",
+        "generation_key": "55d653e20e66069957460b916d63cde0f901c6d5e51104d75207f77db7ce90cc",
         "at_word": 1,
-        "reveal_word": 9,
+        "reveal_word": 10,
         "kind": "image",
-        "src": "assets/support/718252f6c9564558bf851daad814fcca.png",
-        "source": "Codex image generation; bu proje için üretilmiştir.",
+        "src": "assets/support/1be4141456e941dd81e4ce8c8dcc8f3a.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Kömür haritada krater aramayı bıraktı. Bazen en büyük izi bırakan şey, yere hiç dokunmamış olabilir.",
+      "text": "Saat hiç durmadı; beynin bulanıklığı silip ilk net kareyi başa ekledi. Bir dahaki sefere ilk saniyeyi saymayı dener misin?",
       "tone": "sakin",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#1e293b",
+          "background": "#e8eff5",
           "layers": [
             {
               "appear": 0,
-              "name": "arastirma_masasi_harita",
+              "name": "temiz_saat",
               "paths": [
                 {
-                  "d": "M220 380 L720 380 L680 540 L180 540 Z",
-                  "fill": "#e2e8f0",
-                  "stroke": "#94a3b8",
-                  "width": 3
-                },
-                {
-                  "d": "M300 440 A40 40 0 1 0 380 440 A40 40 0 1 0 300 440 Z",
-                  "fill": "none",
-                  "stroke": "#ef4444",
-                  "width": 2
+                  "d": "M350 300 A120 120 0 1 0 590 300 A120 120 0 1 0 350 300 Z",
+                  "fill": "#ffffff",
+                  "stroke": "#1e293b",
+                  "width": 8
                 }
               ]
             },
             {
-              "appear": 0.2,
-              "at_word": 3,
+              "appear": 0.1,
+              "at_word": 10,
               "move": {
-                "rotate": 0,
-                "scale": 1.1,
+                "rotate": 18,
+                "scale": 1,
                 "x": 0,
                 "y": 0
               },
-              "name": "buyutec_ve_isaret",
+              "name": "akan_ibre",
               "origin": [
-                500,
-                450
+                470,
+                300
               ],
               "paths": [
                 {
-                  "d": "M460 420 A30 30 0 1 0 520 420 A30 30 0 1 0 460 420 Z M510 445 L550 490",
-                  "fill": "#f8fafc",
-                  "stroke": "#0284c7",
-                  "width": 3
+                  "d": "M470 315 L470 205",
+                  "fill": "none",
+                  "stroke": "#dc2626",
+                  "width": 6
                 }
               ]
             }
@@ -650,25 +757,29 @@
         },
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Eski bir Sibirya haritası üzerinde büyüteç ve notlar, odada sakin ışık, araştırmanın sonucunu temsil eden sahne.",
-        "reveal_word": 9
+        "prompt": "Warm sunlit laboratory wall with a classic analog clock ticking smoothly in the background, calm atmosphere, 3:2 landscape.",
+        "reveal_word": 10
       }
     }
   ],
-  "slug": "20-tunguska-patlamasi",
-  "story": {
-    "payoff_scene": "cevap",
-    "promise": "1908 Tunguska patlamasının yaklaşık 80 milyon ağacı devirmesine rağmen ardında neden krater bırakmadığını açıklamak.",
-    "series": "bir-soru",
-    "takeaway": "Tunguska'da göktaşı yere çarpmamış, atmosfer basıncı nedeniyle yaklaşık 8 kilometre yukarıda patlayarak ormanı şok dalgasıyla devirmiştir."
+  "slug": "21-saate-baktiginiz-ilk-saniye",
+  "sound_design": {
+    "enabled": true
   },
-  "style": "klasik",
-  "title": "Tunguska Olayı: Krateri Olmayan Devasa Patlama",
+  "story": {
+    "payoff_scene": "kronostazi",
+    "promise": "Saate baktığımızda ilk saniyenin neden donmuş gibi uzun geldiğini ve beynin bu algı boşluğunu nasıl doldurduğunu açıklar.",
+    "series": "perde-arkasi",
+    "takeaway": "Saat durmaz; beynin göz sıçramasındaki bulanıklığı gizleyip ilk net kareyi zaman çizelgesinin başına geriye dönük ekler."
+  },
+  "style": "mit-gercek",
+  "title": "Saate Baktığınız İlk Saniye Neden Daha Uzun Sürer?",
+  "visual_bible": "Clean modern neuroscience laboratory aesthetic, soft natural daylight, cool slate blue and crisp white palette with sharp red accents on clock hands, 3:2 landscape framing.",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.5
   },
-  "world": "defter",
-  "voice_take": "b25dfaeea1454b3a924836f4497a47c9"
+  "world": "laboratuvar",
+  "voice_take": "22a8d8e3fe054a33a1a7bace54261c90"
 }
