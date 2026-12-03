@@ -11,27 +11,27 @@
   "hooks": [
     {
       "head": [
-        "SAATE BAKTIĞIN İLK AN",
-        "NEDEN DONMUŞ GİBİ?"
+        "SES AYNI KALIYOR",
+        "DUYDUĞUN NEDEN DEĞİŞİR?"
       ],
-      "label": "İlk saniye donması çelişkisi",
-      "text": "Analog saate hızla baktığında ilk saniye sanki donar. Zaman gerçekten yavaşladı mı?"
+      "label": "Göz açıkken değişen ses paradoksu",
+      "text": "Hoparlörden hep aynı hece geliyor, ama gözünü açınca bambaşka bir ses duyuyorsun. Kulakların mı yanılıyor?"
     },
     {
       "head": [
-        "İLK TİK TAK NEDEN",
-        "DAHA UZUN GELİR?"
+        "GÖZÜNÜ KAPATINCA",
+        "KELİME NEDEN DEĞİŞTİ?"
       ],
-      "label": "İlk tik tak sorusu",
-      "text": "Saate baktığın ilk tik tak neden diğerlerinden uzun gelir? Sorun saatte mi, sende mi?"
+      "label": "Göz kapatınca geri dönen kelime",
+      "text": "Ekrana bakarken 'da' duyduğun bir ses, gözünü kapattığın an nasıl 'ba'ya dönüşebilir?"
     },
     {
       "head": [
-        "SAAT AYNI AKIYOR",
-        "BEYNİN NEYİ GİZLİYOR?"
+        "SES HİÇ DEĞİŞMEDİ",
+        "KULAK MI YANILDI?"
       ],
-      "label": "Beynin gizlediği boşluk tahmini",
-      "text": "Duvar saati aynı hızla akıyor ama ilk saniye uzamış gibi gelir. Beynin burada neyi gizliyor?"
+      "label": "Dudak ve kulak çelişkisi",
+      "text": "Duyduğun tek heceli ses hiç değişmiyor ama gördüğün dudak hareketi kelimeyi değiştiriyor. Bu nasıl oluyor?"
     }
   ],
   "max_pause": 0.65,
@@ -40,230 +40,134 @@
     "mood": "mysterious curious ambient underscore"
   },
   "post": {
-    "description": "Analog bir saate hızla göz attığınızda saniye ibresinin ilk adımda donmuş gibi görünmesine Kronostazi denir. Kömür, göz sıçraması sırasındaki bulanıklığı gizleyen beynin ilk net kareyi zaman çizelgesinin başına geriye dönük nasıl yapıştırdığını anlatıyor.\n\nBu videodaki sahne görselleri ve canlandırmalar anlatım için üretilmiştir; gerçek deney kaydı değildir.",
+    "description": "1976'da Harry McGurk ve John MacDonald'ın keşfettiği McGurk etkisinde, hoparlörden sürekli aynı 'ba' sesi çalınırken ekrandaki kişinin dudakları 'ga' hareketi yapar. Gözler açıkken beyin görsel dudak bilgisini işitsel verinin önüne geçirip sesi 'da' olarak duyurur; gözler kapandığında ise gerçek 'ba' sesi işitilir.\n\nBu videodaki sahne görselleri ve canlandırmalar anlatım için üretilmiştir; gerçek deney kaydı değildir.",
     "tags": {
       "instagram": [
-        "#kronostazi",
+        "#mcgurketkisi",
         "#bilim",
         "#psikoloji",
         "#beyin",
         "#algi",
-        "#zaman",
+        "#isitselalgi",
         "#yanilsama",
         "#komur",
-        "#chronostasis",
+        "#mcgurkeffect",
         "#neuroscience"
       ],
       "tiktok": [
-        "#kronostazi",
+        "#mcgurketkisi",
         "#bilim",
         "#psikoloji",
         "#beyin",
-        "#zaman",
         "#komur"
       ],
       "youtube": [
-        "#Kronostazi",
+        "#McGurkEtkisi",
         "#Bilim",
         "#Psikoloji",
         "#Shorts"
       ]
     },
-    "title": "Saate Baktığınız İlk Saniye Neden Daha Uzun Sürer? (Kronostazi)"
+    "title": "Gözünüzü Kapatınca Duyduğunuz Kelime Neden Değişir? (McGurk Etkisi)"
   },
   "pronunciations": {
-    "Kronostazi": "Kronostazi"
+    "MacDonald": "Mekdanıld",
+    "McGurk": "Mekgörk"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
-      "emphasis": [
-        8,
-        11
-      ],
       "fx": [
         "itis"
       ],
       "head": [
-        "SAATE BAKTIĞIN İLK AN",
-        "NEDEN DONMUŞ GİBİ?"
+        "SES AYNI KALIYOR",
+        "DUYDUĞUN NEDEN DEĞİŞİR?"
       ],
       "id": "hook",
       "komur": "orta",
       "layout": "kart",
-      "pause_after": [
-        8
-      ],
-      "say": "Analog saate hızla baktığında ilk saniye sanki donar. Zaman gerçekten yavaşladı mı?",
+      "say": "Hoparlörden hep aynı hece geliyor, ama gözünü açınca bambaşka bir ses duyuyorsun. Kulakların mı yanılıyor?",
       "support": {
         "presentation": "scene",
-        "alt": "Minimalist round analog wall clock with a thin red second hand on a clean pale laboratory wall, crisp daylight lighting, shallow depth of field, landscape 3:2 framing.",
-        "generation_key": "f4bcd2b50ded68c69f80c10c19e5dc86b9c3182ac8196f4b2bf51bd2e0ea2e10",
+        "alt": "Dark atmospheric neuroscience studio with a sleek studio speaker on the left and a glowing monitor screen on the right showing a human face, subtle cyan sound waves in the air, warm amber rim light, 3:2 landscape framing.",
+        "generation_key": "7e52024375c60a5eb1f153101348226db98e3d911a37d1d4dcfe95db7f924844",
         "focus": {
           "scale": 1.15,
-          "x": 50,
-          "y": 48
+          "x": 65,
+          "y": 50
         },
-        "at_word": 1,
-        "reveal_word": 8,
         "kind": "image",
-        "src": "assets/support/5c0c9a6e764d4073848f73136f628ac7.jpg",
+        "src": "assets/support/d251b61fdc7742c7b41bd51257bbed05.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Analog saate hızla baktığında ilk saniye sanki donar. Zaman gerçekten yavaşladı mı?",
+      "text": "Hoparlörden hep aynı hece geliyor, ama gözünü açınca bambaşka bir ses duyuyorsun. Kulakların mı yanılıyor?",
       "tone": "merakli",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#e8eff5",
+          "background": "#0f172a",
           "layers": [
             {
               "appear": 0,
-              "name": "saat_govdesi",
+              "name": "hoparlor",
               "paths": [
                 {
-                  "d": "M320 300 A150 150 0 1 0 620 300 A150 150 0 1 0 320 300 Z",
-                  "fill": "#ffffff",
-                  "stroke": "#1e293b",
-                  "width": 10
-                },
-                {
-                  "d": "M470 170 L470 190 M470 410 L470 430 M340 300 L360 300 M580 300 L600 300",
-                  "fill": "none",
-                  "stroke": "#64748b",
+                  "d": "M140 220 L230 220 L310 150 L310 450 L230 380 L140 380 Z",
+                  "fill": "#334155",
+                  "stroke": "#94a3b8",
                   "width": 6
                 }
               ]
             },
             {
               "appear": 0.1,
-              "at_word": 6,
               "move": {
-                "rotate": 6,
-                "scale": 1,
-                "x": 0,
+                "rotate": 0,
+                "scale": 1.1,
+                "x": 120,
                 "y": 0
               },
-              "name": "saniye_ibresi",
+              "name": "ses_dalgasi",
               "origin": [
-                470,
+                420,
                 300
               ],
               "paths": [
                 {
-                  "d": "M470 320 L470 185",
+                  "d": "M360 220 Q420 300 360 380 M420 180 Q500 300 420 420",
                   "fill": "none",
-                  "stroke": "#dc2626",
-                  "width": 6
-                },
-                {
-                  "d": "M460 300 A10 10 0 1 0 480 300 A10 10 0 1 0 460 300 Z",
-                  "fill": "#dc2626",
-                  "stroke": "none",
-                  "width": 0
-                }
-              ]
-            }
-          ]
-        },
-        "at_word": 1,
-        "focus": {
-          "scale": 1.15,
-          "x": 50,
-          "y": 48
-        },
-        "mode": "realistic",
-        "prompt": "Minimalist round analog wall clock with a thin red second hand on a clean pale laboratory wall, crisp daylight lighting, shallow depth of field, landscape 3:2 framing.",
-        "reveal_word": 8
-      }
-    },
-    {
-      "a": {
-        "label": "MİT",
-        "text": "Saniye ibresi ilk adımda bir anlığına duraklıyor."
-      },
-      "b": {
-        "label": "GERÇEK",
-        "text": "Saat aynı hızla akıyor; algıyı beynin düzenliyor."
-      },
-      "beat": "question",
-      "blocking": "goster",
-      "emphasis": [
-        5,
-        10
-      ],
-      "fx": [
-        "kayma"
-      ],
-      "head": [
-        "SAAT AYNI HIZDA",
-        "SORUN GÖZ HAREKETİNDE"
-      ],
-      "id": "mit-kontrol",
-      "komur": "sag",
-      "layout": "ust",
-      "pause_after": [
-        7
-      ],
-      "say": "Hayır, saat hiç aksamadan aynı hızda ilerler. Asıl mesele gözün saate sıçradığı o kısacık anda başlar.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Macro close-up of a human eye shifting gaze toward an analog wall clock reflected softly in the iris, clean laboratory daylight, cool slate and white tones, 3:2 landscape.",
-        "generation_key": "53cd369974bbde6213d43ef303744665fef4c58fff5c9d2b3161ff5aa1ae90f9",
-        "at_word": 1,
-        "reveal_word": 12,
-        "kind": "image",
-        "src": "assets/support/7c1b5c8d3969499195bdba7f97e772d1.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Hayır, saat hiç aksamadan aynı hızda ilerler. Asıl mesele gözün saate sıçradığı o kısacık anda başlar.",
-      "tone": "sakin",
-      "visual": "vs",
-      "visual_plan": {
-        "animation": {
-          "background": "#e8eff5",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "goz_dis",
-              "paths": [
-                {
-                  "d": "M230 300 Q470 140 710 300 Q470 460 230 300 Z",
-                  "fill": "#ffffff",
-                  "stroke": "#1e293b",
+                  "stroke": "#38bdf8",
                   "width": 8
                 }
               ]
             },
             {
-              "appear": 0.1,
-              "at_word": 10,
+              "appear": 0.2,
               "move": {
                 "rotate": 0,
-                "scale": 1,
-                "x": 55,
-                "y": -10
+                "scale": 1.15,
+                "x": 0,
+                "y": 0
               },
-              "name": "goz_bebegi",
+              "name": "goz_odagi",
               "origin": [
-                470,
+                700,
                 300
               ],
               "paths": [
                 {
-                  "d": "M415 300 A55 55 0 1 0 525 300 A55 55 0 1 0 415 300 Z",
-                  "fill": "#3b82f6",
-                  "stroke": "#1e3a8a",
-                  "width": 5
+                  "d": "M580 300 Q700 210 820 300 Q700 390 580 300 Z",
+                  "fill": "#1e293b",
+                  "stroke": "#f59e0b",
+                  "width": 7
                 },
                 {
-                  "d": "M448 300 A22 22 0 1 0 492 300 A22 22 0 1 0 448 300 Z",
-                  "fill": "#0f172a",
+                  "d": "M675 300 A25 25 0 1 0 725 300 A25 25 0 1 0 675 300 Z",
+                  "fill": "#f59e0b",
                   "stroke": "none",
                   "width": 0
                 }
@@ -271,9 +175,109 @@
             }
           ]
         },
+        "focus": {
+          "scale": 1.15,
+          "x": 65,
+          "y": 50
+        },
+        "mode": "realistic",
+        "prompt": "Dark atmospheric neuroscience studio with a sleek studio speaker on the left and a glowing monitor screen on the right showing a human face, subtle cyan sound waves in the air, warm amber rim light, 3:2 landscape framing."
+      }
+    },
+    {
+      "a": {
+        "label": "GÖZ AÇIK",
+        "text": "Ekranda 'ga' dudağı varken beyin 'da' duyar."
+      },
+      "b": {
+        "label": "GÖZ KAPALI",
+        "text": "Görüntü gidince gerçek 'ba' sesi duyulur."
+      },
+      "beat": "question",
+      "blocking": "goster",
+      "emphasis": [
+        4,
+        13
+      ],
+      "fx": [
+        "kayma"
+      ],
+      "head": [
+        "AYNI KAYIT",
+        "İKİ FARKLI ALGI"
+      ],
+      "id": "goz-acik-kapali",
+      "komur": "sag",
+      "layout": "ust",
+      "pause_after": [
+        5
+      ],
+      "say": "Hayır, kulağın sesi doğru yakalıyor. 1976'da McGurk ve MacDonald aynı kaydı iki farklı şekilde dinletti.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Split-screen vintage 1976 psychology lab setup with reel-to-reel audio tape and a CRT monitor showing an anonymous speaker's lips, moody dark navy backdrop with warm amber desk lamp, 3:2 landscape framing.",
+        "generation_key": "856e1e17ee5f9489155b8530e67333dd940a81424f8124ce59842b0e06ecff5c",
+        "at_word": 1,
+        "reveal_word": 12,
+        "kind": "image",
+        "src": "assets/support/8a6ae58843e14032a1db8f6376f4a8ce.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "Hayır, kulağın sesi doğru yakalıyor. 1976'da McGurk ve MacDonald aynı kaydı iki farklı şekilde dinletti.",
+      "tone": "gizemli",
+      "visual": "vs",
+      "visual_plan": {
+        "animation": {
+          "background": "#0f172a",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "ekran_cercevesi",
+              "paths": [
+                {
+                  "d": "M120 120 L430 120 L430 480 L120 480 Z M510 120 L820 120 L820 480 L510 480 Z",
+                  "fill": "#1e293b",
+                  "stroke": "#475569",
+                  "width": 6
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 12,
+              "move": {
+                "rotate": 0,
+                "scale": 1.05,
+                "x": 0,
+                "y": 0
+              },
+              "name": "iki_algi",
+              "origin": [
+                470,
+                300
+              ],
+              "paths": [
+                {
+                  "d": "M180 300 Q275 230 370 300 Q275 370 180 300 Z",
+                  "fill": "none",
+                  "stroke": "#f59e0b",
+                  "width": 7
+                },
+                {
+                  "d": "M570 300 Q665 340 760 300",
+                  "fill": "none",
+                  "stroke": "#38bdf8",
+                  "width": 7
+                }
+              ]
+            }
+          ]
+        },
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Macro close-up of a human eye shifting gaze toward an analog wall clock reflected softly in the iris, clean laboratory daylight, cool slate and white tones, 3:2 landscape.",
+        "prompt": "Split-screen vintage 1976 psychology lab setup with reel-to-reel audio tape and a CRT monitor showing an anonymous speaker's lips, moody dark navy backdrop with warm amber desk lamp, 3:2 landscape framing.",
         "reveal_word": 12
       }
     },
@@ -281,57 +285,278 @@
       "beat": "tension",
       "blocking": "yaklas",
       "emphasis": [
-        9,
-        20
+        3,
+        17
+      ],
+      "fx": [
+        "vurgu"
+      ],
+      "head": [
+        "KULAK 'BA' DUYAR",
+        "GÖZ 'GA' GÖRÜR"
+      ],
+      "id": "dudak-celiskisi",
+      "komur": "sol",
+      "layout": "kart",
+      "pause_after": [
+        10
+      ],
+      "say": "Hoparlör durmadan 'ba' derken ekrandaki yüz dudaklarıyla 'ga' hareketi yapıyor. Ekrana baktığında beynin ikisini de değil, 'da' sesini duyuyor.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Close-up of a screen displaying an anonymous speaker's mouth forming a clear 'ga' articulation while crisp cyan sound waves pulse from a nearby studio speaker, dark navy lab lighting, 3:2 landscape framing.",
+        "generation_key": "5a2eb8d42e6083fa966952ba7c9c5e49763babaa84190f3873153c5d6fccf854",
+        "focus": {
+          "scale": 1.2,
+          "x": 50,
+          "y": 55
+        },
+        "at_word": 1,
+        "reveal_word": 17,
+        "kind": "image",
+        "src": "assets/support/8c8775f7bab745ba9f9385c349ff33cd.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "Hoparlör durmadan 'ba' derken ekrandaki yüz dudaklarıyla 'ga' hareketi yapıyor. Ekrana baktığında beynin ikisini de değil, 'da' sesini duyuyor.",
+      "tone": "merakli",
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#0f172a",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "dudak_hareketi",
+              "paths": [
+                {
+                  "d": "M330 280 Q470 210 610 280 Q470 360 330 280 Z",
+                  "fill": "#be123c",
+                  "stroke": "#fda4af",
+                  "width": 5
+                }
+              ]
+            },
+            {
+              "appear": 0.1,
+              "at_word": 3,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 140,
+                "y": 0
+              },
+              "name": "ba_dalgasi",
+              "origin": [
+                200,
+                420
+              ],
+              "paths": [
+                {
+                  "d": "M120 420 Q170 370 220 420 Q270 470 320 420",
+                  "fill": "none",
+                  "stroke": "#38bdf8",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "appear": 0.25,
+              "at_word": 17,
+              "move": {
+                "rotate": 0,
+                "scale": 1.15,
+                "x": 0,
+                "y": -20
+              },
+              "name": "da_sinyali",
+              "origin": [
+                720,
+                220
+              ],
+              "paths": [
+                {
+                  "d": "M650 220 A70 70 0 1 0 790 220 A70 70 0 1 0 650 220 Z",
+                  "fill": "#f59e0b",
+                  "stroke": "#fef3c7",
+                  "width": 6
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "focus": {
+          "scale": 1.2,
+          "x": 50,
+          "y": 55
+        },
+        "mode": "realistic",
+        "prompt": "Close-up of a screen displaying an anonymous speaker's mouth forming a clear 'ga' articulation while crisp cyan sound waves pulse from a nearby studio speaker, dark navy lab lighting, 3:2 landscape framing.",
+        "reveal_word": 17
+      }
+    },
+    {
+      "beat": "proof",
+      "blocking": "tepki",
+      "emphasis": [
+        3,
+        10
+      ],
+      "fx": [
+        "sarsinti"
+      ],
+      "head": [
+        "GÖZ KAPANINCA",
+        "GERÇEK SES DÖNER"
+      ],
+      "id": "goz-kapaninca",
+      "komur": "sol",
+      "layout": "yan",
+      "pause_after": [
+        12
+      ],
+      "say": "Ama gözünü kapattığın an o 'da' sesi kaybolup gerçek 'ba' geri geliyor. Çünkü dudak görüntüsü kesilince ortada çelişki kalmıyor.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Anonymous listener with eyes gently closed in a dark quiet studio, wearing studio headphones as a pure glowing cyan acoustic wave flows cleanly to the ear, calm warm rim light, 3:2 landscape framing.",
+        "generation_key": "d10d50314ff3573725fa06b286103aa71f8a1ab934e7cfe33ac9ea15a2d48730",
+        "at_word": 1,
+        "reveal_word": 10,
+        "kind": "image",
+        "src": "assets/support/5cb1cab8fa0944638e763de800430161.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "Ama gözünü kapattığın an o 'da' sesi kaybolup gerçek 'ba' geri geliyor. Çünkü dudak görüntüsü kesilince ortada çelişki kalmıyor.",
+      "tone": "saskin",
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#0f172a",
+          "layers": [
+            {
+              "appear": 0,
+              "at_word": 3,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 0,
+                "y": 15
+              },
+              "name": "kapali_goz",
+              "origin": [
+                470,
+                220
+              ],
+              "paths": [
+                {
+                  "d": "M320 220 Q470 290 620 220",
+                  "fill": "none",
+                  "stroke": "#f59e0b",
+                  "width": 10
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 10,
+              "move": {
+                "rotate": 0,
+                "scale": 1.1,
+                "x": 80,
+                "y": 0
+              },
+              "name": "saf_ba_dalgasi",
+              "origin": [
+                470,
+                400
+              ],
+              "paths": [
+                {
+                  "d": "M220 400 Q300 330 380 400 Q460 470 540 400 Q620 330 700 400",
+                  "fill": "none",
+                  "stroke": "#38bdf8",
+                  "width": 9
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "realistic",
+        "prompt": "Anonymous listener with eyes gently closed in a dark quiet studio, wearing studio headphones as a pure glowing cyan acoustic wave flows cleanly to the ear, calm warm rim light, 3:2 landscape framing.",
+        "reveal_word": 10
+      }
+    },
+    {
+      "beat": "reveal",
+      "blocking": "goster",
+      "emphasis": [
+        1,
+        21
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "GÖZ SIÇRARKEN",
-        "BEYİN BULANIKLIĞI GİZLER"
+        "MCGURK ETKİSİ",
+        "BEYİN SESİ YAZAR"
       ],
-      "id": "bulaniklik-engeli",
-      "komur": "sol",
+      "id": "beyin-montaji",
+      "komur": "kose",
       "layout": "kart",
       "pause_after": [
-        9
+        13
       ],
-      "say": "Gözün başka bir noktadan saate dönerken görüntü aslında bulanıklaşır. Beyin bu bulanıklığı gizlemek için hareket sırasındaki görüntüyü geçici olarak bastırır.",
+      "say": "McGurk etkisi denen bu durumda beyin, gördüğü dudak hareketini işittiği sesin önüne geçirir. Uyuşmayan iki veriyi birleştirip duyduğun sesi anında yeniden yazar.",
       "support": {
         "presentation": "scene",
-        "alt": "Motion-blurred horizontal streak of a room transitioning into a sharp focus analog clock on the right side, representing visual suppression during rapid eye movement, clean studio lighting, 3:2 landscape.",
-        "generation_key": "49a4250b0fad09984af8bf3255723c156f80c5f861cdb2248de1b4d901296244",
+        "alt": "Stylized realistic glass brain model in a dark neuroscience lab with an amber visual light stream and a cyan sound wave converging inside, crisp studio lighting, 3:2 landscape framing.",
+        "generation_key": "12bc6e8813b37f96c539f3245300a991cd2b12bd4e5759a51baf9d95b0b69c44",
+        "focus": {
+          "scale": 1.15,
+          "x": 55,
+          "y": 50
+        },
         "at_word": 1,
-        "reveal_word": 20,
+        "reveal_word": 17,
         "kind": "image",
-        "src": "assets/support/148570e545704cab86912d38df63fa58.jpg",
+        "src": "assets/support/a4050b2665914a4297abb7bd0f971bb1.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Gözün başka bir noktadan saate dönerken görüntü aslında bulanıklaşır. Beyin bu bulanıklığı gizlemek için hareket sırasındaki görüntüyü geçici olarak bastırır.",
-      "tone": "gizemli",
+      "text": "McGurk etkisi denen bu durumda beyin, gördüğü dudak hareketini işittiği sesin önüne geçirir. Uyuşmayan iki veriyi birleştirip duyduğun sesi anında yeniden yazar.",
+      "tone": "ciddi",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#dde7f0",
+          "background": "#0f172a",
           "layers": [
             {
               "appear": 0,
-              "name": "bulanik_kareler",
+              "name": "gorsel_hat",
               "paths": [
                 {
-                  "d": "M150 220 L310 220 L310 380 L150 380 Z",
-                  "fill": "#94a3b8",
-                  "stroke": "#475569",
-                  "width": 4
-                },
+                  "d": "M120 180 L420 280",
+                  "fill": "none",
+                  "stroke": "#f59e0b",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "appear": 0.1,
+              "name": "isitsel_hat",
+              "paths": [
                 {
-                  "d": "M360 220 L520 220 L520 380 L360 380 Z",
-                  "fill": "#cbd5e1",
-                  "stroke": "#64748b",
-                  "width": 4
+                  "d": "M120 420 L420 320",
+                  "fill": "none",
+                  "stroke": "#38bdf8",
+                  "width": 8
                 }
               ]
             },
@@ -340,330 +565,27 @@
               "at_word": 17,
               "move": {
                 "rotate": 0,
-                "scale": 1,
-                "x": 0,
-                "y": 40
-              },
-              "name": "bastirma_perdesi",
-              "paths": [
-                {
-                  "d": "M140 160 L540 160 L540 200 L140 200 Z",
-                  "fill": "#0f172a",
-                  "stroke": "#ef4444",
-                  "width": 4
-                }
-              ]
-            },
-            {
-              "appear": 0.1,
-              "name": "hedef_saat",
-              "paths": [
-                {
-                  "d": "M640 300 A85 85 0 1 0 810 300 A85 85 0 1 0 640 300 Z",
-                  "fill": "#ffffff",
-                  "stroke": "#1e293b",
-                  "width": 6
-                },
-                {
-                  "d": "M725 300 L725 235",
-                  "fill": "none",
-                  "stroke": "#dc2626",
-                  "width": 5
-                }
-              ]
-            }
-          ]
-        },
-        "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Motion-blurred horizontal streak of a room transitioning into a sharp focus analog clock on the right side, representing visual suppression during rapid eye movement, clean studio lighting, 3:2 landscape.",
-        "reveal_word": 20
-      }
-    },
-    {
-      "beat": "proof",
-      "blocking": "goster",
-      "emphasis": [
-        6,
-        20
-      ],
-      "fx": [
-        "vurgu"
-      ],
-      "head": [
-        "ALGI BOŞLUĞU",
-        "GERİYE DOĞRU DOLAR"
-      ],
-      "id": "bosluk-doldurma",
-      "komur": "sol",
-      "layout": "kart",
-      "pause_after": [
-        7
-      ],
-      "say": "Ama ortada milisaniyelik bir algı boşluğu kalır. Göz saate odaklandığı anda beyin bu boşluğu doldurmak için ilk net kareyi geriye dönük yapıştırır.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Clean horizontal timeline diagram on a light laboratory grid showing a grey perceptual gap on the left and a bright blue crisp clock frame sliding backward to fill the start of the timeline, 3:2 landscape.",
-        "generation_key": "957f81bfeba2f730b66027b24d89d34949ae299250173e7d885e919463a5cf85",
-        "at_word": 1,
-        "reveal_word": 20,
-        "kind": "animation",
-        "art": {
-          "background": "#f1f5f9",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "zaman_cizelgesi",
-              "paths": [
-                {
-                  "d": "M90 360 L850 360",
-                  "fill": "none",
-                  "stroke": "#1e293b",
-                  "width": 6
-                },
-                {
-                  "d": "M120 340 L120 380 M420 340 L420 380 M780 340 L780 380",
-                  "fill": "none",
-                  "stroke": "#1e293b",
-                  "width": 5
-                }
-              ]
-            },
-            {
-              "appear": 0.1,
-              "at_word": 6,
-              "name": "algi_boslugu",
-              "paths": [
-                {
-                  "d": "M140 230 L400 230 L400 320 L140 320 Z",
-                  "fill": "#e2e8f0",
-                  "stroke": "#94a3b8",
-                  "width": 4
-                }
-              ]
-            },
-            {
-              "appear": 0.3,
-              "at_word": 20,
-              "move": {
-                "rotate": 0,
-                "scale": 1,
-                "x": -280,
+                "scale": 1.18,
+                "x": 40,
                 "y": 0
               },
-              "name": "ilk_net_kare",
+              "name": "birlesen_algi",
               "origin": [
                 560,
-                275
-              ],
-              "paths": [
-                {
-                  "d": "M430 225 L690 225 L690 325 L430 325 Z",
-                  "fill": "#2563eb",
-                  "stroke": "#1e3a8a",
-                  "width": 5
-                }
-              ]
-            }
-          ]
-        },
-        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
-      },
-      "text": "Ama ortada milisaniyelik bir algı boşluğu kalır. Göz saate odaklandığı anda beyin bu boşluğu doldurmak için ilk net kareyi geriye dönük yapıştırır.",
-      "tone": "ciddi",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#f1f5f9",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "zaman_cizelgesi",
-              "paths": [
-                {
-                  "d": "M90 360 L850 360",
-                  "fill": "none",
-                  "stroke": "#1e293b",
-                  "width": 6
-                },
-                {
-                  "d": "M120 340 L120 380 M420 340 L420 380 M780 340 L780 380",
-                  "fill": "none",
-                  "stroke": "#1e293b",
-                  "width": 5
-                }
-              ]
-            },
-            {
-              "appear": 0.1,
-              "at_word": 6,
-              "name": "algi_boslugu",
-              "paths": [
-                {
-                  "d": "M140 230 L400 230 L400 320 L140 320 Z",
-                  "fill": "#e2e8f0",
-                  "stroke": "#94a3b8",
-                  "width": 4
-                }
-              ]
-            },
-            {
-              "appear": 0.3,
-              "at_word": 20,
-              "move": {
-                "rotate": 0,
-                "scale": 1,
-                "x": -280,
-                "y": 0
-              },
-              "name": "ilk_net_kare",
-              "origin": [
-                560,
-                275
-              ],
-              "paths": [
-                {
-                  "d": "M430 225 L690 225 L690 325 L430 325 Z",
-                  "fill": "#2563eb",
-                  "stroke": "#1e3a8a",
-                  "width": 5
-                }
-              ]
-            }
-          ]
-        },
-        "at_word": 1,
-        "mode": "animation",
-        "prompt": "Clean horizontal timeline diagram on a light laboratory grid showing a grey perceptual gap on the left and a bright blue crisp clock frame sliding backward to fill the start of the timeline, 3:2 landscape.",
-        "reveal_word": 20
-      }
-    },
-    {
-      "beat": "reveal",
-      "blocking": "tepki",
-      "emphasis": [
-        13,
-        21
-      ],
-      "fx": [
-        "sarsinti"
-      ],
-      "head": [
-        "KRONOSTAZİ",
-        "DURMUŞ SAAT YANILSAMASI"
-      ],
-      "id": "kronostazi",
-      "komur": "sol",
-      "layout": "yan",
-      "pause_after": [
-        12
-      ],
-      "say": "Yani göz hareketindeki o boşlukta bile saatin net karesini görmüş gibi olursun. Kronostazi denen bu yanılsama, ilk tik takı olduğundan uzun gösterir.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Crisp analog clock face with a glowing red second hand held steady over a clean digital laboratory millisecond counter, cool daylight laboratory aesthetic, 3:2 landscape.",
-        "generation_key": "5269ba2893facb974b0bc500eb230ee2029a56adf7689e2336a9d45ba4ad2eed",
-        "focus": {
-          "scale": 1.2,
-          "x": 50,
-          "y": 50
-        },
-        "at_word": 1,
-        "reveal_word": 13,
-        "kind": "animation",
-        "art": {
-          "background": "#e8eff5",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "uzayan_blok",
-              "paths": [
-                {
-                  "d": "M150 220 L790 220 L790 380 L150 380 Z",
-                  "fill": "#dbeafe",
-                  "stroke": "#2563eb",
-                  "width": 6
-                }
-              ]
-            },
-            {
-              "appear": 0.15,
-              "at_word": 13,
-              "move": {
-                "rotate": 0,
-                "scale": 1.08,
-                "x": 0,
-                "y": 0
-              },
-              "name": "saat_kadrani",
-              "origin": [
-                470,
                 300
               ],
               "paths": [
                 {
-                  "d": "M370 300 A100 100 0 1 0 570 300 A100 100 0 1 0 370 300 Z",
-                  "fill": "#ffffff",
-                  "stroke": "#1e293b",
+                  "d": "M430 300 A110 110 0 1 0 650 300 A110 110 0 1 0 430 300 Z",
+                  "fill": "#1e293b",
+                  "stroke": "#22d3ee",
                   "width": 8
                 },
                 {
-                  "d": "M470 300 L470 215",
+                  "d": "M650 300 L820 300",
                   "fill": "none",
-                  "stroke": "#dc2626",
-                  "width": 6
-                }
-              ]
-            }
-          ]
-        },
-        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
-      },
-      "text": "Yani göz hareketindeki o boşlukta bile saatin net karesini görmüş gibi olursun. Kronostazi denen bu yanılsama, ilk tik takı olduğundan uzun gösterir.",
-      "tone": "saskin",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#e8eff5",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "uzayan_blok",
-              "paths": [
-                {
-                  "d": "M150 220 L790 220 L790 380 L150 380 Z",
-                  "fill": "#dbeafe",
-                  "stroke": "#2563eb",
-                  "width": 6
-                }
-              ]
-            },
-            {
-              "appear": 0.15,
-              "at_word": 13,
-              "move": {
-                "rotate": 0,
-                "scale": 1.08,
-                "x": 0,
-                "y": 0
-              },
-              "name": "saat_kadrani",
-              "origin": [
-                470,
-                300
-              ],
-              "paths": [
-                {
-                  "d": "M370 300 A100 100 0 1 0 570 300 A100 100 0 1 0 370 300 Z",
-                  "fill": "#ffffff",
-                  "stroke": "#1e293b",
-                  "width": 8
-                },
-                {
-                  "d": "M470 300 L470 215",
-                  "fill": "none",
-                  "stroke": "#dc2626",
-                  "width": 6
+                  "stroke": "#fbbf24",
+                  "width": 10
                 }
               ]
             }
@@ -671,84 +593,84 @@
         },
         "at_word": 1,
         "focus": {
-          "scale": 1.2,
-          "x": 50,
+          "scale": 1.15,
+          "x": 55,
           "y": 50
         },
         "mode": "realistic",
-        "prompt": "Crisp analog clock face with a glowing red second hand held steady over a clean digital laboratory millisecond counter, cool daylight laboratory aesthetic, 3:2 landscape.",
-        "reveal_word": 13
+        "prompt": "Stylized realistic glass brain model in a dark neuroscience lab with an amber visual light stream and a cyan sound wave converging inside, crisp studio lighting, 3:2 landscape framing.",
+        "reveal_word": 17
       }
     },
     {
       "beat": "callback",
       "blocking": "anlat",
       "emphasis": [
-        1,
-        10
+        9,
+        12
       ],
       "fx": [],
       "head": [
-        "SAAT DURMADI",
-        "BEYNİN MONTAJ YAPTI"
+        "KULAK TEK BAŞINA",
+        "KARAR VERMİYOR"
       ],
       "id": "cta",
       "komur": "buyuk",
       "layout": "yakin",
       "pause_after": [
-        11
+        16
       ],
-      "say": "Saat hiç durmadı; beynin bulanıklığı silip ilk net kareyi başa ekledi. Bir dahaki sefere ilk saniyeyi saymayı dener misin?",
+      "say": "Ses aynı kalsa da ne duyacağına tek başına kulağın karar vermiyor; gözlerin de o sese katılıyor. Sence bu etkiyi bilmek yanılsamayı bozar mı?",
       "support": {
         "presentation": "scene",
-        "alt": "Warm sunlit laboratory wall with a classic analog clock ticking smoothly in the background, calm atmosphere, 3:2 landscape.",
-        "generation_key": "55d653e20e66069957460b916d63cde0f901c6d5e51104d75207f77db7ce90cc",
+        "alt": "Warmly lit dark studio desk with a pair of studio headphones resting beside a muted monitor screen, calm atmosphere, soft amber and cyan highlights, 3:2 landscape framing.",
+        "generation_key": "7817664ed359f3ba0ef69fec15d7e7315bbf93167293ce55996f65add1063b2d",
         "at_word": 1,
-        "reveal_word": 10,
+        "reveal_word": 12,
         "kind": "image",
-        "src": "assets/support/1be4141456e941dd81e4ce8c8dcc8f3a.jpg",
+        "src": "assets/support/77e0ab175efe4da39d82df754a67ac40.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Saat hiç durmadı; beynin bulanıklığı silip ilk net kareyi başa ekledi. Bir dahaki sefere ilk saniyeyi saymayı dener misin?",
+      "text": "Ses aynı kalsa da ne duyacağına tek başına kulağın karar vermiyor; gözlerin de o sese katılıyor. Sence bu etkiyi bilmek yanılsamayı bozar mı?",
       "tone": "sakin",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#e8eff5",
+          "background": "#0f172a",
           "layers": [
             {
               "appear": 0,
-              "name": "temiz_saat",
+              "name": "sakin_dalga",
               "paths": [
                 {
-                  "d": "M350 300 A120 120 0 1 0 590 300 A120 120 0 1 0 350 300 Z",
-                  "fill": "#ffffff",
-                  "stroke": "#1e293b",
-                  "width": 8
+                  "d": "M150 300 Q310 240 470 300 Q630 360 790 300",
+                  "fill": "none",
+                  "stroke": "#38bdf8",
+                  "width": 7
                 }
               ]
             },
             {
-              "appear": 0.1,
-              "at_word": 10,
+              "appear": 0.15,
+              "at_word": 12,
               "move": {
-                "rotate": 18,
-                "scale": 1,
+                "rotate": 0,
+                "scale": 1.08,
                 "x": 0,
                 "y": 0
               },
-              "name": "akan_ibre",
+              "name": "denge_halkasi",
               "origin": [
                 470,
                 300
               ],
               "paths": [
                 {
-                  "d": "M470 315 L470 205",
+                  "d": "M370 300 A100 100 0 1 0 570 300 A100 100 0 1 0 370 300 Z",
                   "fill": "none",
-                  "stroke": "#dc2626",
+                  "stroke": "#f59e0b",
                   "width": 6
                 }
               ]
@@ -757,29 +679,29 @@
         },
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Warm sunlit laboratory wall with a classic analog clock ticking smoothly in the background, calm atmosphere, 3:2 landscape.",
-        "reveal_word": 10
+        "prompt": "Warmly lit dark studio desk with a pair of studio headphones resting beside a muted monitor screen, calm atmosphere, soft amber and cyan highlights, 3:2 landscape framing.",
+        "reveal_word": 12
       }
     }
   ],
-  "slug": "21-saate-baktiginiz-ilk-saniye",
+  "slug": "22-gozunuzu-kapatinca-duydugunuz-kelime",
   "sound_design": {
     "enabled": true
   },
   "story": {
-    "payoff_scene": "kronostazi",
-    "promise": "Saate baktığımızda ilk saniyenin neden donmuş gibi uzun geldiğini ve beynin bu algı boşluğunu nasıl doldurduğunu açıklar.",
-    "series": "perde-arkasi",
-    "takeaway": "Saat durmaz; beynin göz sıçramasındaki bulanıklığı gizleyip ilk net kareyi zaman çizelgesinin başına geriye dönük ekler."
+    "payoff_scene": "beyin-montaji",
+    "promise": "Aynı 'ba' sesinin gözün açıkken neden 'da' gibi duyulduğunu, gözünü kapatınca neden eski haline döndüğünü açıklar.",
+    "series": "bir-soru",
+    "takeaway": "Beyin, gördüğü dudak hareketini duyduğu sesle birleştirerek işittiğin heceyi gerçek zamanlı olarak yeniden kurar."
   },
-  "style": "mit-gercek",
-  "title": "Saate Baktığınız İlk Saniye Neden Daha Uzun Sürer?",
-  "visual_bible": "Clean modern neuroscience laboratory aesthetic, soft natural daylight, cool slate blue and crisp white palette with sharp red accents on clock hands, 3:2 landscape framing.",
+  "style": "once-sonra",
+  "title": "Gözünüzü Kapatınca Duyduğunuz Kelime Neden Değişir?",
+  "visual_bible": "Clean atmospheric neuroscience studio, dark navy night backdrop with warm amber and crisp cyan acoustic wave highlights, soft studio rim lighting, 3:2 landscape framing.",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.5
   },
-  "world": "laboratuvar",
-  "voice_take": "22a8d8e3fe054a33a1a7bace54261c90"
+  "world": "gece",
+  "voice_take": "01e8bb44fc8b4937886ecd0b73e8e974"
 }
