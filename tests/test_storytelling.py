@@ -198,3 +198,34 @@ def test_training_context_loads_project_guide_and_machine_readable_examples():
     assert len(context) > 3000
     for sid, series in story.SERIES.items():
         assert sid in context and series["name"] and series["guide"]
+
+
+def test_hook_mechanism_validation_and_duplicate_warning():
+    story = module()
+    assert len(story.MECHANISMS) == 10
+
+    # Mechanism'siz eski taslak geçerli kalır.
+    legacy = draft()
+    assert story.validate(legacy) == ([], [])
+
+    # Üç farklı geçerli mekanizma hatasız ve uyarısız geçer.
+    distinct = draft()
+    for hook, mech in zip(distinct["hooks"], ("ters-hukum", "merak-boslugu", "bedel")):
+        hook["mechanism"] = mech
+    assert story.validate(distinct) == ([], [])
+
+    # Bilinmeyen veya geçersiz mekanizma hata verir.
+    for bad in ("uydurma", "", None, 123):
+        invalid = draft()
+        invalid["hooks"][1]["mechanism"] = bad
+        errors, _ = story.validate(invalid)
+        assert any("hooks[1].mechanism" in err for err in errors)
+
+    # Aynı mekanizma iki hook'ta kullanılırsa hata değil uyarı üretir.
+    dup = draft()
+    dup["hooks"][0]["mechanism"] = "ters-hukum"
+    dup["hooks"][1]["mechanism"] = "ters-hukum"
+    dup["hooks"][2]["mechanism"] = "bedel"
+    errors, warnings = story.validate(dup)
+    assert errors == []
+    assert any("Ters hüküm" in w and "aynı mekanizmayı" in w for w in warnings)

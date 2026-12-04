@@ -1,6 +1,19 @@
 
 const $ = (id) => document.getElementById(id);
 const BUSY = ["writing", "checking", "auditing", "rendering"];
+const HOOK_MECHANISMS = [
+  ['zihin-okuma', 'Zihin okuma'],
+  ['ortak-dusman', 'Ortak düşman'],
+  ['odunc-kanit', 'Ödünç kanıt'],
+  ['isimli-vaat', 'İsimli vaat'],
+  ['ters-hukum', 'Ters hüküm'],
+  ['merak-boslugu', 'Merak boşluğu'],
+  ['etiketleme', 'Etiketleme'],
+  ['hikaye-girisi', 'Hikâye girişi'],
+  ['cerceve', 'Çerçeve'],
+  ['bedel', 'Bedel'],
+];
+const HOOK_MECHANISM_NAMES = Object.fromEntries(HOOK_MECHANISMS);
 let st = null;          // son durum
 let draft = null;       // ekranda düzenlenen taslak
 let draftKey = "";      // ekrandaki taslağın sunucudaki hâli (JSON)
@@ -100,14 +113,83 @@ function renderStory() {
     box.appendChild(field('Açılışta verilen vaat / soru',draft.story.promise,v=>draft.story.promise=v));
     box.appendChild(selectField('Vaadin karşılandığı sahne',draft.scenes.map(s=>[s.id,s.id]),draft.story.payoff_scene,v=>draft.story.payoff_scene=v));
   }
-  (draft.hooks||[]).forEach((hook,index)=>{
-    const card=document.createElement('div');card.className='scene';
-    const name=document.createElement('strong');name.textContent=hook.label;card.appendChild(name);
-    card.appendChild(field('Açılış metni',hook.text,v=>hook.text=v,2));
-    const button=document.createElement('button');button.type='button';button.className='ghost hook-choice';
-    button.textContent=draft.hook_index===index?'Seçili açılışı uygula':'Bu açılışı kullan';
-    button.onclick=async()=>{ if(edited&&!(await save()))return; const res=await api('/api/hook',{index}); if(!res.ok){notify(res.message||(res.errors||[]).join('\n'));return;} edited=false;draftKey='';reviewKey='';await poll();};
-    card.appendChild(button);box.appendChild(card);
+  const hooks = draft.hooks || [];
+  const gate = $('hookGate'), grid = $('hookGrid');
+  if (gate) gate.classList.toggle('hidden', !hooks.length);
+  if (!grid) return;
+  grid.innerHTML = '';
+  grid.classList.toggle('hidden', !hooks.length);
+  hooks.forEach((hook, index) => {
+    const isSelected = draft.hook_index === index;
+    const card = document.createElement('article');
+    card.className = 'hook-card' + (isSelected ? ' selected' : '');
+    if (isSelected) card.setAttribute('aria-current', 'true');
+
+    const top = document.createElement('div');
+    top.className = 'hook-card-top';
+    const name = document.createElement('strong');
+    name.textContent = hook.label || `Açılış ${index + 1}`;
+    top.appendChild(name);
+    if (isSelected) {
+      const selBadge = document.createElement('span');
+      selBadge.className = 'hook-badge is-selected';
+      selBadge.textContent = 'SEÇİLİ';
+      top.appendChild(selBadge);
+    }
+    card.appendChild(top);
+
+    const badges = document.createElement('div');
+    badges.className = 'hook-badges';
+    const mechBadge = document.createElement('span');
+    const syncMechBadge = () => {
+      const label = HOOK_MECHANISM_NAMES[hook.mechanism];
+      mechBadge.className = 'hook-badge mech' + (label ? '' : ' empty');
+      mechBadge.textContent = label || 'Belirtilmedi';
+    };
+    syncMechBadge();
+    badges.appendChild(mechBadge);
+    card.appendChild(badges);
+
+    const headLines = Array.isArray(hook.head) ? hook.head.slice(0, 2) : [];
+    if (headLines.some(line => String(line || '').trim())) {
+      const preview = document.createElement('div');
+      preview.className = 'hook-head-preview';
+      preview.setAttribute('aria-label', 'Başlık önizlemesi');
+      headLines.forEach(line => {
+        const span = document.createElement('span');
+        span.textContent = line || '';
+        preview.appendChild(span);
+      });
+      card.appendChild(preview);
+    }
+
+    card.appendChild(selectField(
+      'Kanca mekanizması',
+      [['', 'Belirtilmedi'], ...HOOK_MECHANISMS],
+      hook.mechanism || '',
+      v => {
+        if (v) hook.mechanism = v;
+        else delete hook.mechanism;
+        syncMechBadge();
+      }
+    ));
+    card.appendChild(field('Açılış metni', hook.text, v => hook.text = v, 2));
+
+    const actions = document.createElement('div');
+    actions.className = 'hook-card-actions';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ghost hook-choice';
+    button.textContent = isSelected ? 'Seçili açılışı uygula' : 'Bu açılışı kullan';
+    button.onclick = async () => {
+      if (edited && !(await save())) return;
+      const res = await api('/api/hook', {index});
+      if (!res.ok) { notify(res.message || (res.errors || []).join('\n')); return; }
+      edited = false; draftKey = ''; reviewKey = ''; await poll();
+    };
+    actions.appendChild(button);
+    card.appendChild(actions);
+    grid.appendChild(card);
   });
 }
 

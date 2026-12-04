@@ -9,10 +9,12 @@ from collections import Counter
 import re
 
 import narration
+import storytelling
 import tones
 
 _FILLERS = ('işte', 'aslında', 'tam da bu noktada', 'ama asıl ilginç olan',
             'peki ya', 'vay be', 'hadi gelin', 'sonuç olarak')
+_HOOK_GREETING = re.compile(r'^(?:selam|merhaba|herkese|bu\s+videoda|bugün\s+size|arkadaşlar)\b')
 _CLAIMS = re.compile(
     r'\bben\s+(?:dün\s+)?(?:denedim|yaptım|kullandım|uğraştım|gördüm)\b'
     r'|\b(?:saatlerce uğraştım|biz denedik|test ettim)\b'
@@ -103,6 +105,36 @@ def review(cfg) -> dict:
             claims.append(i)
             note(sid(i), 'truthfulness', 'Kişisel deneyim, ölçüm veya başarı iddiası sinyali var. Kaydı/kaynağı elle doğrula; yoksa iddiayı kaynakta doğrulanabilen bilgiyle sınırla. Bu kontrol doğruluğa karar vermez.')
     check('truthfulness', 'Kaynak gerektiren konuşma kalıpları', bool(claims))
+
+    first_text = narration.lower(tones.strip_tags(texts[0])).lstrip(' \t\n\r"\'“”‘’') if texts else ''
+    first_word_warn = bool(_HOOK_GREETING.match(first_text))
+    check('hook_first_word', 'Açılış ilk kelimede konuya giriyor', first_word_warn)
+    if first_word_warn:
+        note(sid(0), 'hook_first_word',
+             'İlk sahne selamlaşma veya giriş kalıbıyla başlıyor. Selamlaşma yerine ilk kelimede doğrudan konunun kendisiyle açmayı dene.')
+
+    raw_hooks = cfg.get('hooks')
+    hook_texts = [h.get('text') for h in raw_hooks if isinstance(h, dict) and isinstance(h.get('text'), str)] if isinstance(raw_hooks, list) else []
+    ai_candidates = ([texts[0]] if texts else []) + hook_texts
+    ai_signs_warn = any(
+        '—' in tones.strip_tags(t) or 'arasındaki fark bu' in narration.lower(tones.strip_tags(t))
+        for t in ai_candidates
+    )
+    check('hook_ai_signs', "Açılışta 'AI yazmış' işareti yok", ai_signs_warn)
+    if ai_signs_warn:
+        note(sid(0) if scenes else None, 'hook_ai_signs',
+             "Açılışta veya alternatiflerde uzun tire (—) ya da 'arasındaki fark bu' kalıbı var. Daha doğal konuşma Türkçesiyle yaz.")
+
+    if isinstance(raw_hooks, list) and raw_hooks:
+        mechs = [h.get('mechanism') if isinstance(h, dict) else None for h in raw_hooks]
+        valid_mechs = all(isinstance(m, str) and m in storytelling.MECHANISMS for m in mechs)
+        unique_mechs = len(set(mechs)) == len(mechs)
+        mech_warn = not (valid_mechs and unique_mechs)
+        check('hook_mechanisms', 'Açılış alternatifleri farklı mekanizmalara dayanıyor', mech_warn)
+        if mech_warn:
+            note(None, 'hook_mechanisms',
+                 'Açılış alternatiflerinin her birinde geçerli ve birbirinden farklı bir kanca mekanizması kullanmayı gözden geçir.')
+
     note(None, 'estimate', 'Süre tahmini 150 kelime/dakika varsayar; dinlenmiş veya ölçülmüş ses değildir. Hazırlık kontrolleri doğallık, mizah ya da izlenme başarısı puanlamaz.')
     word_count = sum(counts)
     return {'checks': checks, 'notes': notes, 'word_count': word_count,

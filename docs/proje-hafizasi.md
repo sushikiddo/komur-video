@@ -52,3 +52,7 @@ Son güncelleme: 29 Kasım 2026. Bu dosya doğrulanmış kararları ve devamlıl
 ## Hafıza bağlantısı
 
 Kullanıcının 29 Kasım 2026 tarihli güncel talimatı tek kasayı `C:/Users/PC/Documents/Beyin` olarak belirler. Skill bu kasadaki `.agents/skills/beyin/SKILL.md`, güvenli CLI `py -3 C:/Users/PC/Documents/Beyin/beyin.py` dosyasıdır. Dış proje kodu ve bağımlılıkları kasaya taşınmaz; yalnız kaynak bağlantılı karar/sonuç notları ve receipt yazılır. Bu repo notu teknik devamlılık içindir, ikinci bir Beyin kasası değildir. Eski claude-mem hizmeti kapalıydı; genel eklenti tercihi değiştirilmedi.
+
+## Kancalar (2026-12-05)
+
+Hook kütüphanesi (avenoxai/hook-kutuphanesi, CC BY 4.0) uyarlandı: 10 mekanizma, kısa video kuralları ve kanca kapısı `app/prompts/story-guide.md` içinde; `hooks[].mechanism` doğrulaması `storytelling.py`, danışma kontrolleri `editorial.py`, kart arayüzü `app/static/studio.js`. Ölçüm olmadan hiçbir mekanizma "kazanan" sayılmaz.

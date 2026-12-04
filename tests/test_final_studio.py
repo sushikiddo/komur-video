@@ -29,3 +29,20 @@ def test_mutations_respect_job_lock_but_cancel_does_not_deadlock(pipeline_env):
         assert pipe.studio_action('profile',{'voice_notes':'x'})['message']=='meşgul'
         assert not pipe.studio_action('cancel',{})['ok']
     finally:pipe.lock.release()
+
+
+def test_hook_library_ui_assets_define_mechanisms_and_grid():
+    from pathlib import Path
+    import storytelling
+
+    root = Path(__file__).resolve().parent.parent
+    studio_js = (root / 'app' / 'static' / 'studio.js').read_text(encoding='utf-8')
+    index_html = (root / 'app' / 'static' / 'index.html').read_text(encoding='utf-8')
+    studio_css = (root / 'app' / 'static' / 'studio.css').read_text(encoding='utf-8')
+
+    assert 'HOOK_MECHANISMS' in studio_js
+    for key, label in storytelling.MECHANISMS.items():
+        assert f"'{key}'" in studio_js and f"'{label}'" in studio_js
+    assert 'hook-grid' in index_html and 'hook-grid' in studio_css
+    assert 'hook-gate' in index_html and 'hook-gate' in studio_css
+    assert 'hook-card' in studio_js and 'hook-card' in studio_css

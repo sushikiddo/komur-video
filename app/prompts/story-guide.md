@@ -32,7 +32,42 @@ Yeni taslakta kökte `story` nesnesi gerekli: `series`, `takeaway` (1–240 kara
 
 Sahneler ayrı örnek slaytları değil, aynı küçük olayın devamıdır: aynı nesne, denenen hamle ve onun sonucu sonraki sahneye taşınır. İlk konuşma tercihen 4–12 kelimelik somut olay/soru olsun; 16 kelimeyi aşarsa kısaltmayı düşün, bu bir doğrulama kotası değildir. Konuşulan Türkçe kullan: “Dosya burada. Ama cevap onu görmüyor.” gibi kısa vuruşun ardından nedenini taşıyan biraz uzun bir cümle gelebilir. Her cümleyi aynı boyda kesme. Anlam değişiminde nokta, sorudan sonra düşünme payı ve cevabın önünde kısa bekleme kullan. `pause_after` mevcut doğal duraklamayı korur, yeni sessizlik üretmez; üç nokta veya etiket ses garantisi değildir. Duygusal dönüş merak → küçük engel → kavrayış → rahatlama gibi olaydan doğar; her duyguyu ayrı etiketlemek gerekmez.
 
-Yeni taslakta `hooks` listesine aynı fikre açılan 3 alternatif koy (sözleşme 2–3 kabul eder): olay/çelişki, somut soru, sonucu tahmin ettiren bir durum. Etiketleri farklı, anlamları dürüst olsun. Her alternatif `{label, text, head:[satır1,satır2]}` yapısında; label en çok 60, text en çok 1000, her head satırı en çok 50 karakter. Başlıklar kısa ve BÜYÜK HARF olsun. Kökte `hook_index: 0` seç; ilk sahnenin `text`, `say`, `head` alanlarını seçili alternatifle eşitle. Alternatifleri konuşmanın içine peş peşe ekleme. Ses yalnız seçili metinden üretilir; yeni alternatif seçilince eski seçili ses geçersizleşir.
+Yeni taslakta `hooks` listesine aynı fikre açılan 3 alternatif koy (sözleşme 2–3 kabul eder): olay/çelişki, somut soru, sonucu tahmin ettiren bir durum. Etiketleri farklı, anlamları dürüst olsun. Her alternatif `{label, mechanism, text, head:[satır1,satır2]}` yapısında (`mechanism` aşağıdaki kancalar bölümünden; eski taslakta yoksa hata değildir); label en çok 60, text en çok 1000, her head satırı en çok 50 karakter. Başlıklar kısa ve BÜYÜK HARF olsun. Kökte `hook_index: 0` seç; ilk sahnenin `text`, `say`, `head` alanlarını seçili alternatifle eşitle. Alternatifleri konuşmanın içine peş peşe ekleme. Ses yalnız seçili metinden üretilir; yeni alternatif seçilince eski seçili ses geçersizleşir.
+
+## Kancalar: mekanizma önce, cümle sonra
+
+Kaynak: avenoxai/hook-kutuphanesi (CC BY 4.0), Kömür'e uyarlandı. Kalıp eskir, mekanizma eskimez: önce mekanizmayı seç, cümleyi sonra kur. Üç alternatif üç ayrı mekanizma kullansın; bir alternatif en çok iki mekanizmayı üst üste koyabilir (ör. ödünç kanıt + merak boşluğu), `mechanism` alanına baskın olanı yaz.
+
+| kimlik | Mekanizma | Kömür için örnek açılış |
+|---|---|---|
+| `zihin-okuma` | İzleyicinin davranışını ona geri söyler. | "Saate bakıyorsun, ilk saniye uzuyor gibi geliyor." |
+| `ortak-dusman` | İzleyiciyle aynı tarafa geçer; karşıda yanlış bir tavsiye ya da alışkanlık vardır. | "Herkesin 'normal' dediği bu ayar, aslında hatanın kaynağı." |
+| `odunc-kanit` | Güveni kaynaktan alır: belgelenmiş rakam, araştırma, kurum. Rakam kaynaksız yazılmaz. | "1.300 kişiyle yapılan deney, gözünün seni kandırdığını gösterdi." |
+| `isimli-vaat` | Soruna isim koyar, çözüm mekanizması vaat eder. | "Buna kronostaz deniyor. Beynin bir saniyeyi geri yazıyor." |
+| `ters-hukum` | Herkesin bildiği kuralın tersini, kanıtla söyler. | "Daha uzun prompt daha iyi sonuç vermiyor." |
+| `merak-boslugu` | Bir şeyin var olduğunu söyler, ne olduğunu hemen söylemez; cevap videoda gelir. | "Bu lambanın içinde, yanmasını engelleyen bir parça var." |
+| `etiketleme` | İzleyiciye bir kimlik verir; aşağılayıcı olmaz. | "Komutu kopyalayıp yapıştırıyorsan bu video senin için." |
+| `hikaye-girisi` | Tek cümlelik belgelenmiş sahne. Kişisel deneyim uydurulmaz; olay kaynaktan gelir. | "1928'de bir petri kabı yıkanmadan bırakıldı." |
+| `cerceve` | Konuyu seviyeye, merdivene ya da isimli yönteme çevirir. | "Bu hatanın üç basamağı var. Çoğu kişi ilkinde takılıyor." |
+| `bedel` | Yanlış yapmanın ya da beklemenin maliyetini gösterir; içerik o bedeli gerçekten göstermeli. | "Bu ayar açıksa her yedekte aynı dosyayı iki kez saklıyorsun." |
+
+Kısa video kuralları:
+
+- **İlk kelime konunun kendisi.** "Selam", "Merhaba", "Bu videoda", "Bugün size" ile açma. Video konuşmanın ortasında başlıyormuş gibi olsun; ilk cümle ilk yarım saniyede başlar.
+- **Sıra: kanıt → vaat → plan.** Önce "niye dinleyeyim" (görüntüde ve sözde), sonra "ne alacağım". Kanıtı sona saklama.
+- **Bedel ve risk** zaferden çok durdurur; şartı, sonraki sahnelerin o bedeli gerçekten göstermesi.
+- Öğreten videoda bir isteği engelleyen sorunu, merak videosunda cevapsız bir soruyu tetikle.
+- Kalıp çevirme: "feels illegal" gibi İngilizce kalıpları birebir aktarma, mantığını al, Kömür'ün ağzıyla söyle.
+
+Atmadan önce her alternatifi şu kapıdan geçir (denetçi de geçirir):
+
+1. **Vaat testi:** "Devamını izlersem ne alacağım?" Cevap yoksa hook değil, cümledir. Vaat `story.promise` ile aynı soruya çıkar.
+2. **Dört soru:** kime, ne alacak, niye ben (güvenilirlik), ne kadar kolay (algılanan emek). Sayı büyüdükçe emek algısı artar; "43 madde" yerine tek somut şey.
+3. **İsim testi:** Kömür'ün yerine başka bir kanalın adı konunca cümle hâlâ tutuyorsa fazla genel; somut nesne, kendi terim, belgelenmiş ayrıntı ekle.
+4. **"AI yazmış" işaretleri yok:** uzun tire (—), "X ile Y arasındaki fark bu" kalıbı, sırf ses güzel olsun diye kurulmuş karşıtlık, "konfor alanı / yüzde 99 / büyüme" yığını, motivasyon posteri tonu.
+5. **Üç çerçeve:** aynı gerçeği kazanç ("yarı sürede biter"), kayıp ("her gün bir saat kaybediyorsun") ve ders ("şunu öğrendim" yalnız gerçek kayıt varsa) olarak dene; yabancı birinin duracağını seç.
+
+Tıklama yemi sınırı: güçlü hook yem değildir; içeriğin tutmadığı söz yemdir. `hook_index` ölçüm yoksa "kazanan" diye işaretlenmez, yalnız yazarın seçimidir.
 
 ## Tanınabilir seri kimliği
 

@@ -88,3 +88,51 @@ def test_unresolved_visual_plan_is_not_yet_visible_evidence():
                         'visual_plan': {'mode': 'realistic', 'prompt': 'Kraterden yükselen kül.'}}]}
     checks = {c['id']: c['state'] for c in editorial.review(draft)['checks']}
     assert checks['visible_action'] == 'warn'
+
+
+def test_review_flags_greeting_opening_and_ai_signs_in_hooks():
+    import editorial
+    greeting = {'scenes': [{'id': 'ilk', 'text': '[excited] Merhaba arkadaşlar bugün buna bakalım.'}]}
+    res = editorial.review(greeting)
+    checks = {c['id']: c['state'] for c in res['checks']}
+    assert checks['hook_first_word'] == 'warn'
+    assert checks['hook_ai_signs'] == 'pass'
+    assert any(n['scene'] == 'ilk' and n['kind'] == 'hook_first_word' for n in res['notes'])
+
+    em_dash = {
+        'scenes': [{'id': 'ilk', 'text': 'Dosya açık ama cevap yanlış.'}],
+        'hooks': [
+            {'label': 'A', 'mechanism': 'ters-hukum', 'text': 'Dosya açık — cevap yanlış.', 'head': ['A', 'B']},
+            {'label': 'B', 'mechanism': 'bedel', 'text': 'Her gün zaman kaybediyorsun.', 'head': ['C', 'D']},
+        ],
+    }
+    res_dash = editorial.review(em_dash)
+    checks_dash = {c['id']: c['state'] for c in res_dash['checks']}
+    assert checks_dash['hook_first_word'] == 'pass'
+    assert checks_dash['hook_ai_signs'] == 'warn'
+
+    phrase = {'scenes': [{'id': 'ilk', 'text': 'Hız ile kalite ARASINDAKİ FARK BU.'}]}
+    checks_phrase = {c['id']: c['state'] for c in editorial.review(phrase)['checks']}
+    assert checks_phrase['hook_ai_signs'] == 'warn'
+
+
+def test_review_checks_hook_mechanisms_when_hooks_present():
+    import editorial
+    no_hooks = {'scenes': [{'id': 'ilk', 'text': 'Dosya açık ama cevap yanlış.'}]}
+    assert 'hook_mechanisms' not in {c['id'] for c in editorial.review(no_hooks)['checks']}
+
+    base_hooks = [
+        {'label': 'A', 'mechanism': 'ters-hukum', 'text': 'Dosya açık.', 'head': ['A', 'B']},
+        {'label': 'B', 'mechanism': 'merak-boslugu', 'text': 'Bir parça gizli.', 'head': ['C', 'D']},
+        {'label': 'C', 'mechanism': 'bedel', 'text': 'Her yedekte iki kopya.', 'head': ['E', 'F']},
+    ]
+    good = {'scenes': [{'id': 'ilk', 'text': 'Dosya açık.'}], 'hooks': base_hooks}
+    assert {c['id']: c['state'] for c in editorial.review(good)['checks']}['hook_mechanisms'] == 'pass'
+
+    missing = {'scenes': [{'id': 'ilk', 'text': 'Dosya açık.'}],
+               'hooks': [base_hooks[0], {k: v for k, v in base_hooks[1].items() if k != 'mechanism'}, base_hooks[2]]}
+    assert {c['id']: c['state'] for c in editorial.review(missing)['checks']}['hook_mechanisms'] == 'warn'
+
+    repeated = {'scenes': [{'id': 'ilk', 'text': 'Dosya açık.'}],
+                'hooks': [base_hooks[0], {**base_hooks[1], 'mechanism': 'ters-hukum'}, base_hooks[2]]}
+    assert {c['id']: c['state'] for c in editorial.review(repeated)['checks']}['hook_mechanisms'] == 'warn'

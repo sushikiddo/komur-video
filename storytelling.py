@@ -40,6 +40,18 @@ SERIES = {
     },
 }
 BEATS = ("hook", "question", "tension", "proof", "reveal", "payoff", "callback")
+MECHANISMS = {
+    "zihin-okuma": "Zihin okuma",
+    "ortak-dusman": "Ortak düşman",
+    "odunc-kanit": "Ödünç kanıt",
+    "isimli-vaat": "İsimli vaat",
+    "ters-hukum": "Ters hüküm",
+    "merak-boslugu": "Merak boşluğu",
+    "etiketleme": "Etiketleme",
+    "hikaye-girisi": "Hikâye girişi",
+    "cerceve": "Çerçeve",
+    "bedel": "Bedel",
+}
 _PROMPTS = Path(__file__).resolve().parent / "app" / "prompts"
 
 
@@ -99,12 +111,19 @@ def validate(cfg):
         if not isinstance(hooks, list) or not 2 <= len(hooks) <= 3:
             error("hooks 2–3 açılış alternatifi içeren bir liste olmalı.")
         if isinstance(hooks, list):
+            seen_mechanisms = []
             for i, hook in enumerate(hooks):
                 if not isinstance(hook, dict):
                     error(f"hooks[{i}] label, text ve head içeren bir nesne olmalı.")
                     continue
                 if not _text(hook.get("label"), 60):
                     error(f"hooks[{i}].label 1–60 karakterlik dolu bir metin olmalı.")
+                if "mechanism" in hook:
+                    mechanism = hook.get("mechanism")
+                    if not isinstance(mechanism, str) or mechanism not in MECHANISMS:
+                        error(f"hooks[{i}].mechanism şu değerlerden biri olmalı: {', '.join(MECHANISMS)}.")
+                    else:
+                        seen_mechanisms.append(mechanism)
                 text = hook.get("text")
                 if not _text(text, 1000):
                     error(f"hooks[{i}].text 1–1000 karakterlik dolu bir konuşma olmalı.")
@@ -115,6 +134,11 @@ def validate(cfg):
                 head = hook.get("head")
                 if not isinstance(head, list) or len(head) != 2 or not all(_text(line, 50) for line in head):
                     error(f"hooks[{i}].head 1–50 karakterlik iki dolu metin satırı olmalı.")
+            warned_mechanisms = set()
+            for mechanism in seen_mechanisms:
+                if seen_mechanisms.count(mechanism) >= 2 and mechanism not in warned_mechanisms:
+                    warned_mechanisms.add(mechanism)
+                    warn(f"Açılış alternatifleri aynı mekanizmayı kullanıyor: {MECHANISMS[mechanism]}; farklı mekanizmalar dene.")
         index = cfg.get("hook_index", 0)
         if type(index) is not int or not isinstance(hooks, list) or not 0 <= index < len(hooks):
             error("hook_index hooks listesindeki 0 tabanlı tam sayı olmalı.")

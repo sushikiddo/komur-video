@@ -21,7 +21,7 @@ Kökte arka plan müziği için "music" alanı da yaz: {"mood": "<kısa İngiliz
 "bg" isteğe bağlı arka plan ikonudur. Nesne zaten stage veya support ile görünüyorsa ekleme; boş sahneyi doldurmak için ikon isteme. Yalnız anlamı destekliyorsa somut, 1-3 kelimelik ASCII İngilizce nesne sorgusu kullan ("rocket", "padlock"). Soyut kavram veya dekor kotası yoktur; bg açıklama/kanıt yerine geçmez.
 Ayrıca yeni görsel türü "vs" var: önce/sonra ya da mit/gerçek bölünmüş ekran; alanları "a" ve "b", her biri {"label": kısa etiket (örn. MİT, GERÇEK, ÖNCE, SONRA), "text": tek kısa cümle}; b sonradan gelir.
 
-Aşağıdaki kalıcı hikâye rehberini ve iyi/kötü örnekleri bu senaryoya uygula. Yeni taslakta story, üç hooks alternatifi, hook_index, her sahnede beat ve anlamlı blocking yaz. Önemli mekanizmayı support ile göster; yalnız mevcut yerel görsel/video veya konuya özel canlandırma kullan. Kapanıştaki cta sahne id'si korunabilir; beat payoff/callback olur, yorum çağrısı zorunlu değildir. Eski visual/layout/tone/ses sözleşmeleri geçerlidir.
+Aşağıdaki kalıcı hikâye rehberini ve iyi/kötü örnekleri bu senaryoya uygula. Yeni taslakta story, üç hooks alternatifi (her biri rehberdeki kancalar tablosundan farklı bir mechanism kimliğiyle; ilk kelime selamlaşma değil konunun kendisi), hook_index, her sahnede beat ve anlamlı blocking yaz. Önemli mekanizmayı support ile göster; yalnız mevcut yerel görsel/video veya konuya özel canlandırma kullan. Kapanıştaki cta sahne id'si korunabilir; beat payoff/callback olur, yorum çağrısı zorunlu değildir. Eski visual/layout/tone/ses sözleşmeleri geçerlidir.
 {storyguide}
 
 {brandguide}
