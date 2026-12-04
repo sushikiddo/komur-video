@@ -11,64 +11,67 @@
   "hooks": [
     {
       "head": [
-        "SES AYNI KALIYOR",
-        "DUYDUĞUN NEDEN DEĞİŞİR?"
+        "O FIRÇA AYAKKABI",
+        "PARLATMAK İÇİN DEĞİL"
       ],
-      "label": "Göz açıkken değişen ses paradoksu",
-      "text": "Hoparlörden hep aynı hece geliyor, ama gözünü açınca bambaşka bir ses duyuyorsun. Kulakların mı yanılıyor?"
+      "label": "Ayakkabını fırçaya sürtenlere ayna",
+      "mechanism": "zihin-okuma",
+      "text": "Yürüyen merdivende ayakkabını o fırçaya sürtüyorsan, aslında tehlikeli kenara yaklaşıyorsun."
     },
     {
       "head": [
-        "GÖZÜNÜ KAPATINCA",
-        "KELİME NEDEN DEĞİŞTİ?"
+        "TEMİZLİK FIRÇASI",
+        "SANILAN GİZLİ ENGEL"
       ],
-      "label": "Göz kapatınca geri dönen kelime",
-      "text": "Ekrana bakarken 'da' duyduğun bir ses, gözünü kapattığın an nasıl 'ba'ya dönüşebilir?"
+      "label": "Temizlik sanılan güvenlik kalkanı",
+      "mechanism": "ters-hukum",
+      "text": "Yürüyen merdivendeki o sert kıllar ayakkabını temizlemek için değil, ayağını kenardan uzak tutmak için orada duruyor."
     },
     {
       "head": [
-        "SES HİÇ DEĞİŞMEDİ",
-        "KULAK MI YANILDI?"
+        "KENARDAKİ FIRÇA",
+        "ASLINDA NEYİ KORUR?"
       ],
-      "label": "Dudak ve kulak çelişkisi",
-      "text": "Duyduğun tek heceli ses hiç değişmiyor ama gördüğün dudak hareketi kelimeyi değiştiriyor. Bu nasıl oluyor?"
+      "label": "Basamakla duvar arasındaki boşluk",
+      "mechanism": "merak-boslugu",
+      "text": "Yürüyen merdiven kenarındaki o sert fırça, basamakla panel arasındaki dar boşlukta neyi engelliyor?"
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "mysterious curious ambient underscore"
+    "mood": "curious mechanical underscore"
   },
   "post": {
-    "description": "1976'da Harry McGurk ve John MacDonald'ın keşfettiği McGurk etkisinde, hoparlörden sürekli aynı 'ba' sesi çalınırken ekrandaki kişinin dudakları 'ga' hareketi yapar. Gözler açıkken beyin görsel dudak bilgisini işitsel verinin önüne geçirip sesi 'da' olarak duyurur; gözler kapandığında ise gerçek 'ba' sesi işitilir.\n\nBu videodaki sahne görselleri ve canlandırmalar anlatım için üretilmiştir; gerçek deney kaydı değildir.",
+    "description": "Yürüyen merdivenlerin iki yanındaki sert naylon fırçalar ayakkabı parlatmak için değil, güvenlik için tasarlanmıştır. Hareketli basamak ile sabit yan panel arasındaki birkaç milimetrelik boşluğa ayağın, bağcıkların veya uzun kıyafetlerin yaklaşmasını önlemek için dokunsal bir uyarı sınırı oluştururlar.\n\nBu videodaki sahne görselleri ve kesit animasyonları anlatım için üretilmiştir; gerçek mühendislik testi kaydı değildir.",
     "tags": {
       "instagram": [
-        "#mcgurketkisi",
+        "#yuruyenmerdiven",
+        "#muhendislik",
+        "#tasarim",
+        "#guvenlik",
+        "#nasilcalisir",
+        "#gunlukhayat",
         "#bilim",
-        "#psikoloji",
-        "#beyin",
-        "#algi",
-        "#isitselalgi",
-        "#yanilsama",
         "#komur",
-        "#mcgurkeffect",
-        "#neuroscience"
+        "#escalator",
+        "#engineering"
       ],
       "tiktok": [
-        "#mcgurketkisi",
-        "#bilim",
-        "#psikoloji",
-        "#beyin",
+        "#yuruyenmerdiven",
+        "#muhendislik",
+        "#tasarim",
+        "#guvenlik",
         "#komur"
       ],
       "youtube": [
-        "#McGurkEtkisi",
-        "#Bilim",
-        "#Psikoloji",
+        "#YürüyenMerdiven",
+        "#Mühendislik",
+        "#Tasarım",
         "#Shorts"
       ]
     },
-    "title": "Gözünüzü Kapatınca Duyduğunuz Kelime Neden Değişir? (McGurk Etkisi)"
+    "title": "Yürüyen Merdiven Kenarındaki Fırçalar Neden Var?"
   },
   "pronunciations": {
     "MacDonald": "Mekdanıld",
@@ -78,46 +81,248 @@
     {
       "beat": "hook",
       "blocking": "sor",
+      "emphasis": [
+        5,
+        8
+      ],
       "fx": [
         "itis"
       ],
       "head": [
-        "SES AYNI KALIYOR",
-        "DUYDUĞUN NEDEN DEĞİŞİR?"
+        "O FIRÇA AYAKKABI",
+        "PARLATMAK İÇİN DEĞİL"
       ],
       "id": "hook",
       "komur": "orta",
       "layout": "kart",
-      "say": "Hoparlörden hep aynı hece geliyor, ama gözünü açınca bambaşka bir ses duyuyorsun. Kulakların mı yanılıyor?",
+      "pause_after": [
+        6
+      ],
+      "say": "Yürüyen merdivende ayakkabını o fırçaya sürtüyorsan, aslında tehlikeli kenara yaklaşıyorsun.",
       "support": {
         "presentation": "scene",
-        "alt": "Dark atmospheric neuroscience studio with a sleek studio speaker on the left and a glowing monitor screen on the right showing a human face, subtle cyan sound waves in the air, warm amber rim light, 3:2 landscape framing.",
-        "generation_key": "7e52024375c60a5eb1f153101348226db98e3d911a37d1d4dcfe95db7f924844",
+        "alt": "Close-up of a metallic escalator step edge and the stiff black nylon safety brush mounted along the brushed steel skirt panel, with a casual sneaker edge brushing lightly against the bristles in a clean modern mall, cool architectural light",
+        "generation_key": "c6987043ace94e736f2f3c4f7654065c0713c207c1ffe24c27db12b861f6100b",
         "focus": {
-          "scale": 1.15,
-          "x": 65,
-          "y": 50
+          "scale": 1.18,
+          "x": 38,
+          "y": 62
         },
+        "at_word": 1,
+        "reveal_word": 8,
         "kind": "image",
-        "src": "assets/support/d251b61fdc7742c7b41bd51257bbed05.jpg",
+        "src": "assets/support/1c84e1e89eee42f09345cc9e9951f480.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Hoparlörden hep aynı hece geliyor, ama gözünü açınca bambaşka bir ses duyuyorsun. Kulakların mı yanılıyor?",
+      "text": "Yürüyen merdivende ayakkabını o fırçaya sürtüyorsan, aslında tehlikeli kenara yaklaşıyorsun.",
       "tone": "merakli",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#0f172a",
+          "background": "#0f2438",
           "layers": [
             {
               "appear": 0,
-              "name": "hoparlor",
+              "name": "merdiven_basamagi",
               "paths": [
                 {
-                  "d": "M140 220 L230 220 L310 150 L310 450 L230 380 L140 380 Z",
+                  "d": "M120 380 L760 380 L820 460 L120 460 Z",
                   "fill": "#334155",
+                  "stroke": "#94a3b8",
+                  "width": 5
+                }
+              ]
+            },
+            {
+              "appear": 0.05,
+              "name": "yan_panel_ve_firca",
+              "paths": [
+                {
+                  "d": "M100 180 L220 180 L220 460 L100 460 Z",
+                  "fill": "#1e293b",
+                  "stroke": "#64748b",
+                  "width": 5
+                },
+                {
+                  "d": "M220 310 L300 310 M220 330 L300 330 M220 350 L300 350",
+                  "fill": "none",
+                  "stroke": "#f59e0b",
+                  "width": 8
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 3,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": -80,
+                "y": 0
+              },
+              "name": "spor_ayakkabi",
+              "origin": [
+                460,
+                340
+              ],
+              "paths": [
+                {
+                  "d": "M360 320 L540 320 L570 380 L340 380 Z",
+                  "fill": "#e2e8f0",
+                  "stroke": "#38bdf8",
+                  "width": 6
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "focus": {
+          "scale": 1.18,
+          "x": 38,
+          "y": 62
+        },
+        "mode": "realistic",
+        "prompt": "Close-up of a metallic escalator step edge and the stiff black nylon safety brush mounted along the brushed steel skirt panel, with a casual sneaker edge brushing lightly against the bristles in a clean modern mall, cool architectural lighting with subtle amber highlight, 3:2 landscape framing.",
+        "reveal_word": 8
+      }
+    },
+    {
+      "a": {
+        "label": "MİT",
+        "text": "Ayakkabıları temizlemek için konulan ücretsiz fırça."
+      },
+      "b": {
+        "label": "GERÇEK",
+        "text": "Ayağı tehlikeli boşluktan uzak tutan güvenlik sınırı."
+      },
+      "beat": "question",
+      "blocking": "goster",
+      "emphasis": [
+        9,
+        19
+      ],
+      "fx": [
+        "kayma"
+      ],
+      "head": [
+        "PARLATICI DEĞİL",
+        "BİLİNÇLİ TASARIM"
+      ],
+      "id": "yanlis-varsayim",
+      "komur": "sag",
+      "layout": "ust",
+      "pause_after": [
+        10
+      ],
+      "say": "Çoğu kişi bu sert naylon kılları ücretsiz ayakkabı parlatıcı sanır. Oysa yürüyen merdivene kimse ayakkabı temizlesin diye fırça takmaz.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Clean architectural view of a modern escalator side skirt with long stiff black nylon bristles running neatly along the metallic edge, bright neutral daylight inside a minimalist transit hall, crisp steel textures, 3:2 landscape framing.",
+        "generation_key": "42029ffc7f1e4dd288f60952e583abd0433d5b7be4bb9c06a136b471436257a1",
+        "at_word": 1,
+        "reveal_word": 11,
+        "kind": "image",
+        "src": "assets/support/d4c123d8ddc142db91b81869a940529f.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "Çoğu kişi bu sert naylon kılları ücretsiz ayakkabı parlatıcı sanır. Oysa yürüyen merdivene kimse ayakkabı temizlesin diye fırça takmaz.",
+      "tone": "alayci",
+      "visual": "vs",
+      "visual_plan": {
+        "animation": {
+          "background": "#0f2438",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "bolunmus_zemin",
+              "paths": [
+                {
+                  "d": "M120 120 L430 120 L430 480 L120 480 Z M510 120 L820 120 L820 480 L510 480 Z",
+                  "fill": "#1e293b",
+                  "stroke": "#475569",
+                  "width": 5
+                }
+              ]
+            },
+            {
+              "appear": 0.2,
+              "at_word": 11,
+              "move": {
+                "rotate": 0,
+                "scale": 1.06,
+                "x": 0,
+                "y": 0
+              },
+              "name": "guvenlik_cizgisi",
+              "origin": [
+                665,
+                300
+              ],
+              "paths": [
+                {
+                  "d": "M560 300 L770 300 M560 260 L560 340",
+                  "fill": "none",
+                  "stroke": "#38bdf8",
+                  "width": 8
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "realistic",
+        "prompt": "Clean architectural view of a modern escalator side skirt with long stiff black nylon bristles running neatly along the metallic edge, bright neutral daylight inside a minimalist transit hall, crisp steel textures, 3:2 landscape framing.",
+        "reveal_word": 11
+      }
+    },
+    {
+      "beat": "tension",
+      "blocking": "yaklas",
+      "emphasis": [
+        11,
+        19
+      ],
+      "fx": [
+        "vurgu"
+      ],
+      "head": [
+        "BASAMAK İLE PANEL",
+        "ARASINDAKİ BOŞLUK"
+      ],
+      "id": "gizli-bosluk",
+      "komur": "sol",
+      "layout": "kart",
+      "pause_after": [
+        12
+      ],
+      "say": "Çünkü hareketli basamakla sabit yan panel arasında birkaç milimetrelik bir boşluk var. Basamaklar sürekli kayarken o dar aralık sıkışma tehlikesi yaratır.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Technical cross-section diagram style view of the narrow millimeter gap between a moving metal escalator step and the stationary side skirt panel, blueprint steel blue tones with an amber warning highlight in the gap, 3:2 landscape framing.",
+        "generation_key": "fef7b22f03c818589adce0e031c22df207c95e37ef165200286cf04a10d976d1",
+        "focus": {
+          "scale": 1.25,
+          "x": 45,
+          "y": 55
+        },
+        "at_word": 1,
+        "reveal_word": 11,
+        "kind": "animation",
+        "art": {
+          "background": "#0f2438",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "sabit_yan_panel",
+              "paths": [
+                {
+                  "d": "M100 120 L340 120 L340 480 L100 480 Z",
+                  "fill": "#1e293b",
                   "stroke": "#94a3b8",
                   "width": 6
                 }
@@ -125,122 +330,193 @@
             },
             {
               "appear": 0.1,
+              "at_word": 2,
               "move": {
                 "rotate": 0,
-                "scale": 1.1,
-                "x": 120,
-                "y": 0
+                "scale": 1,
+                "x": 0,
+                "y": -30
               },
-              "name": "ses_dalgasi",
+              "name": "hareketli_basamak",
               "origin": [
-                420,
-                300
+                600,
+                340
               ],
               "paths": [
                 {
-                  "d": "M360 220 Q420 300 360 380 M420 180 Q500 300 420 420",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 8
+                  "d": "M375 240 L840 240 L840 460 L375 460 Z",
+                  "fill": "#334155",
+                  "stroke": "#cbd5e1",
+                  "width": 6
                 }
               ]
             },
             {
-              "appear": 0.2,
+              "appear": 0.25,
+              "at_word": 11,
               "move": {
                 "rotate": 0,
-                "scale": 1.15,
+                "scale": 1.1,
                 "x": 0,
                 "y": 0
               },
-              "name": "goz_odagi",
+              "name": "milimetrelik_bosluk",
               "origin": [
-                700,
-                300
+                358,
+                350
               ],
               "paths": [
                 {
-                  "d": "M580 300 Q700 210 820 300 Q700 390 580 300 Z",
-                  "fill": "#1e293b",
+                  "d": "M358 140 L358 470",
+                  "fill": "none",
                   "stroke": "#f59e0b",
-                  "width": 7
-                },
-                {
-                  "d": "M675 300 A25 25 0 1 0 725 300 A25 25 0 1 0 675 300 Z",
-                  "fill": "#f59e0b",
-                  "stroke": "none",
-                  "width": 0
+                  "width": 8
                 }
               ]
             }
           ]
         },
-        "focus": {
-          "scale": 1.15,
-          "x": 65,
-          "y": 50
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      },
+      "text": "Çünkü hareketli basamakla sabit yan panel arasında birkaç milimetrelik bir boşluk var. Basamaklar sürekli kayarken o dar aralık sıkışma tehlikesi yaratır.",
+      "tone": "ciddi",
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#0f2438",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "sabit_yan_panel",
+              "paths": [
+                {
+                  "d": "M100 120 L340 120 L340 480 L100 480 Z",
+                  "fill": "#1e293b",
+                  "stroke": "#94a3b8",
+                  "width": 6
+                }
+              ]
+            },
+            {
+              "appear": 0.1,
+              "at_word": 2,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 0,
+                "y": -30
+              },
+              "name": "hareketli_basamak",
+              "origin": [
+                600,
+                340
+              ],
+              "paths": [
+                {
+                  "d": "M375 240 L840 240 L840 460 L375 460 Z",
+                  "fill": "#334155",
+                  "stroke": "#cbd5e1",
+                  "width": 6
+                }
+              ]
+            },
+            {
+              "appear": 0.25,
+              "at_word": 11,
+              "move": {
+                "rotate": 0,
+                "scale": 1.1,
+                "x": 0,
+                "y": 0
+              },
+              "name": "milimetrelik_bosluk",
+              "origin": [
+                358,
+                350
+              ],
+              "paths": [
+                {
+                  "d": "M358 140 L358 470",
+                  "fill": "none",
+                  "stroke": "#f59e0b",
+                  "width": 8
+                }
+              ]
+            }
+          ]
         },
-        "mode": "realistic",
-        "prompt": "Dark atmospheric neuroscience studio with a sleek studio speaker on the left and a glowing monitor screen on the right showing a human face, subtle cyan sound waves in the air, warm amber rim light, 3:2 landscape framing."
+        "at_word": 1,
+        "focus": {
+          "scale": 1.25,
+          "x": 45,
+          "y": 55
+        },
+        "mode": "animation",
+        "prompt": "Technical cross-section diagram style view of the narrow millimeter gap between a moving metal escalator step and the stationary side skirt panel, blueprint steel blue tones with an amber warning highlight in the gap, 3:2 landscape framing.",
+        "reveal_word": 11
       }
     },
     {
-      "a": {
-        "label": "GÖZ AÇIK",
-        "text": "Ekranda 'ga' dudağı varken beyin 'da' duyar."
-      },
-      "b": {
-        "label": "GÖZ KAPALI",
-        "text": "Görüntü gidince gerçek 'ba' sesi duyulur."
-      },
-      "beat": "question",
-      "blocking": "goster",
+      "beat": "proof",
+      "blocking": "tepki",
       "emphasis": [
-        4,
-        13
+        12,
+        16
       ],
       "fx": [
-        "kayma"
+        "sarsinti"
       ],
       "head": [
-        "AYNI KAYIT",
-        "İKİ FARKLI ALGI"
+        "SERT KILLARIN",
+        "DOKUNSAL UYARISI"
       ],
-      "id": "goz-acik-kapali",
-      "komur": "sag",
-      "layout": "ust",
+      "id": "dokunsal-uyari",
+      "komur": "sol",
+      "layout": "yan",
       "pause_after": [
-        5
+        5,
+        13
       ],
-      "say": "Hayır, kulağın sesi doğru yakalıyor. 1976'da McGurk ve MacDonald aynı kaydı iki farklı şekilde dinletti.",
+      "say": "Fırça tam bu sınırda durur. Sert kıllar ayakkabına ya da paçana değdiği an, farkında olmadan refleksle ayağını içeri çekersin.",
       "support": {
         "presentation": "scene",
-        "alt": "Split-screen vintage 1976 psychology lab setup with reel-to-reel audio tape and a CRT monitor showing an anonymous speaker's lips, moody dark navy backdrop with warm amber desk lamp, 3:2 landscape framing.",
-        "generation_key": "856e1e17ee5f9489155b8530e67333dd940a81424f8124ce59842b0e06ecff5c",
+        "alt": "Macro shot of a sneaker edge and trouser hem touching the stiff escalator side bristles and pulling slightly inward toward the center of the step, crisp metallic step grooves, cool steel-blue ambient light with warm amber edge rim, 3:2 land",
+        "generation_key": "198ace095db655316e9a9a0a6d30f250fc6787c19cdb79fc33f047fb74404eac",
+        "focus": {
+          "scale": 1.15,
+          "x": 40,
+          "y": 58
+        },
         "at_word": 1,
-        "reveal_word": 12,
+        "reveal_word": 16,
         "kind": "image",
-        "src": "assets/support/8a6ae58843e14032a1db8f6376f4a8ce.jpg",
+        "src": "assets/support/cd4209c9988845eeb54295bc995909ef.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Hayır, kulağın sesi doğru yakalıyor. 1976'da McGurk ve MacDonald aynı kaydı iki farklı şekilde dinletti.",
-      "tone": "gizemli",
-      "visual": "vs",
+      "text": "Fırça tam bu sınırda durur. Sert kıllar ayakkabına ya da paçana değdiği an, farkında olmadan refleksle ayağını içeri çekersin.",
+      "tone": "merakli",
+      "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#0f172a",
+          "background": "#0f2438",
           "layers": [
             {
               "appear": 0,
-              "name": "ekran_cercevesi",
+              "name": "sinir_fircasi",
               "paths": [
                 {
-                  "d": "M120 120 L430 120 L430 480 L120 480 Z M510 120 L820 120 L820 480 L510 480 Z",
+                  "d": "M140 160 L250 160 L250 460 L140 460 Z",
                   "fill": "#1e293b",
-                  "stroke": "#475569",
-                  "width": 6
+                  "stroke": "#64748b",
+                  "width": 5
+                },
+                {
+                  "d": "M250 280 L340 280 M250 305 L340 305 M250 330 L340 330",
+                  "fill": "none",
+                  "stroke": "#f59e0b",
+                  "width": 9
                 }
               ]
             },
@@ -249,137 +525,20 @@
               "at_word": 12,
               "move": {
                 "rotate": 0,
-                "scale": 1.05,
-                "x": 0,
-                "y": 0
-              },
-              "name": "iki_algi",
-              "origin": [
-                470,
-                300
-              ],
-              "paths": [
-                {
-                  "d": "M180 300 Q275 230 370 300 Q275 370 180 300 Z",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 7
-                },
-                {
-                  "d": "M570 300 Q665 340 760 300",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 7
-                }
-              ]
-            }
-          ]
-        },
-        "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Split-screen vintage 1976 psychology lab setup with reel-to-reel audio tape and a CRT monitor showing an anonymous speaker's lips, moody dark navy backdrop with warm amber desk lamp, 3:2 landscape framing.",
-        "reveal_word": 12
-      }
-    },
-    {
-      "beat": "tension",
-      "blocking": "yaklas",
-      "emphasis": [
-        3,
-        17
-      ],
-      "fx": [
-        "vurgu"
-      ],
-      "head": [
-        "KULAK 'BA' DUYAR",
-        "GÖZ 'GA' GÖRÜR"
-      ],
-      "id": "dudak-celiskisi",
-      "komur": "sol",
-      "layout": "kart",
-      "pause_after": [
-        10
-      ],
-      "say": "Hoparlör durmadan 'ba' derken ekrandaki yüz dudaklarıyla 'ga' hareketi yapıyor. Ekrana baktığında beynin ikisini de değil, 'da' sesini duyuyor.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Close-up of a screen displaying an anonymous speaker's mouth forming a clear 'ga' articulation while crisp cyan sound waves pulse from a nearby studio speaker, dark navy lab lighting, 3:2 landscape framing.",
-        "generation_key": "5a2eb8d42e6083fa966952ba7c9c5e49763babaa84190f3873153c5d6fccf854",
-        "focus": {
-          "scale": 1.2,
-          "x": 50,
-          "y": 55
-        },
-        "at_word": 1,
-        "reveal_word": 17,
-        "kind": "image",
-        "src": "assets/support/8c8775f7bab745ba9f9385c349ff33cd.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Hoparlör durmadan 'ba' derken ekrandaki yüz dudaklarıyla 'ga' hareketi yapıyor. Ekrana baktığında beynin ikisini de değil, 'da' sesini duyuyor.",
-      "tone": "merakli",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f172a",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "dudak_hareketi",
-              "paths": [
-                {
-                  "d": "M330 280 Q470 210 610 280 Q470 360 330 280 Z",
-                  "fill": "#be123c",
-                  "stroke": "#fda4af",
-                  "width": 5
-                }
-              ]
-            },
-            {
-              "appear": 0.1,
-              "at_word": 3,
-              "move": {
-                "rotate": 0,
                 "scale": 1,
-                "x": 140,
+                "x": 110,
                 "y": 0
               },
-              "name": "ba_dalgasi",
+              "name": "refleks_ayakkabi",
               "origin": [
-                200,
-                420
+                450,
+                320
               ],
               "paths": [
                 {
-                  "d": "M120 420 Q170 370 220 420 Q270 470 320 420",
-                  "fill": "none",
+                  "d": "M345 270 L530 270 L560 340 L345 340 Z",
+                  "fill": "#e2e8f0",
                   "stroke": "#38bdf8",
-                  "width": 8
-                }
-              ]
-            },
-            {
-              "appear": 0.25,
-              "at_word": 17,
-              "move": {
-                "rotate": 0,
-                "scale": 1.15,
-                "x": 0,
-                "y": -20
-              },
-              "name": "da_sinyali",
-              "origin": [
-                720,
-                220
-              ],
-              "paths": [
-                {
-                  "d": "M650 220 A70 70 0 1 0 790 220 A70 70 0 1 0 650 220 Z",
-                  "fill": "#f59e0b",
-                  "stroke": "#fef3c7",
                   "width": 6
                 }
               ]
@@ -388,97 +547,97 @@
         },
         "at_word": 1,
         "focus": {
-          "scale": 1.2,
-          "x": 50,
-          "y": 55
+          "scale": 1.15,
+          "x": 40,
+          "y": 58
         },
         "mode": "realistic",
-        "prompt": "Close-up of a screen displaying an anonymous speaker's mouth forming a clear 'ga' articulation while crisp cyan sound waves pulse from a nearby studio speaker, dark navy lab lighting, 3:2 landscape framing.",
-        "reveal_word": 17
+        "prompt": "Macro shot of a sneaker edge and trouser hem touching the stiff escalator side bristles and pulling slightly inward toward the center of the step, crisp metallic step grooves, cool steel-blue ambient light with warm amber edge rim, 3:2 landscape framing.",
+        "reveal_word": 16
       }
     },
     {
-      "beat": "proof",
-      "blocking": "tepki",
+      "beat": "reveal",
+      "blocking": "goster",
       "emphasis": [
-        3,
-        10
+        5,
+        15
       ],
       "fx": [
-        "sarsinti"
+        "itis"
       ],
       "head": [
-        "GÖZ KAPANINCA",
-        "GERÇEK SES DÖNER"
+        "BAĞCIK VE KIYAFET",
+        "SIKIŞMASINI ÖNLER"
       ],
-      "id": "goz-kapaninca",
-      "komur": "sol",
-      "layout": "yan",
+      "id": "bagcik-korumasi",
+      "komur": "kose",
+      "layout": "kart",
       "pause_after": [
-        12
+        3
       ],
-      "say": "Ama gözünü kapattığın an o 'da' sesi kaybolup gerçek 'ba' geri geliyor. Çünkü dudak görüntüsü kesilince ortada çelişki kalmıyor.",
+      "say": "Üstelik bu kıllar, sarkan bağcıkları ve uzun etek uçlarını o dar boşluktan fiziksel olarak uzak tutar.",
       "support": {
         "presentation": "scene",
-        "alt": "Anonymous listener with eyes gently closed in a dark quiet studio, wearing studio headphones as a pure glowing cyan acoustic wave flows cleanly to the ear, calm warm rim light, 3:2 landscape framing.",
-        "generation_key": "d10d50314ff3573725fa06b286103aa71f8a1ab934e7cfe33ac9ea15a2d48730",
+        "alt": "Close-up of loose sneaker shoelaces being gently deflected away from the escalator side gap by the dense row of stiff nylon safety bristles, keeping the laces safely on the grooved step surface, crisp architectural lighting, 3:2 landscape f",
+        "generation_key": "74d265a42d6ce3296a579a4bebe98064284b432476aac248ccf8e58bf406f119",
+        "focus": {
+          "scale": 1.2,
+          "x": 45,
+          "y": 55
+        },
         "at_word": 1,
-        "reveal_word": 10,
+        "reveal_word": 15,
         "kind": "image",
-        "src": "assets/support/5cb1cab8fa0944638e763de800430161.jpg",
+        "src": "assets/support/fb1441f0f5a1414ca19fc0914eaabc87.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Ama gözünü kapattığın an o 'da' sesi kaybolup gerçek 'ba' geri geliyor. Çünkü dudak görüntüsü kesilince ortada çelişki kalmıyor.",
-      "tone": "saskin",
+      "text": "Üstelik bu kıllar, sarkan bağcıkları ve uzun etek uçlarını o dar boşluktan fiziksel olarak uzak tutar.",
+      "tone": "sakin",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#0f172a",
+          "background": "#0f2438",
           "layers": [
             {
               "appear": 0,
-              "at_word": 3,
-              "move": {
-                "rotate": 0,
-                "scale": 1,
-                "x": 0,
-                "y": 15
-              },
-              "name": "kapali_goz",
-              "origin": [
-                470,
-                220
-              ],
+              "name": "firca_bariyeri",
               "paths": [
                 {
-                  "d": "M320 220 Q470 290 620 220",
+                  "d": "M180 150 L260 150 L260 470 L180 470 Z",
+                  "fill": "#1e293b",
+                  "stroke": "#94a3b8",
+                  "width": 5
+                },
+                {
+                  "d": "M260 240 L360 240 M260 270 L360 270 M260 300 L360 300 M260 330 L360 330",
                   "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 10
+                  "stroke": "#38bdf8",
+                  "width": 8
                 }
               ]
             },
             {
               "appear": 0.15,
-              "at_word": 10,
+              "at_word": 5,
               "move": {
-                "rotate": 0,
-                "scale": 1.1,
-                "x": 80,
-                "y": 0
+                "rotate": -12,
+                "scale": 1,
+                "x": 90,
+                "y": -20
               },
-              "name": "saf_ba_dalgasi",
+              "name": "sarkan_bagcik",
               "origin": [
-                470,
-                400
+                440,
+                280
               ],
               "paths": [
                 {
-                  "d": "M220 400 Q300 330 380 400 Q460 470 540 400 Q620 330 700 400",
+                  "d": "M370 250 Q440 200 500 290 Q460 350 380 320",
                   "fill": "none",
-                  "stroke": "#38bdf8",
+                  "stroke": "#fbbf24",
                   "width": 9
                 }
               ]
@@ -486,192 +645,86 @@
           ]
         },
         "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Anonymous listener with eyes gently closed in a dark quiet studio, wearing studio headphones as a pure glowing cyan acoustic wave flows cleanly to the ear, calm warm rim light, 3:2 landscape framing.",
-        "reveal_word": 10
-      }
-    },
-    {
-      "beat": "reveal",
-      "blocking": "goster",
-      "emphasis": [
-        1,
-        21
-      ],
-      "fx": [
-        "itis"
-      ],
-      "head": [
-        "MCGURK ETKİSİ",
-        "BEYİN SESİ YAZAR"
-      ],
-      "id": "beyin-montaji",
-      "komur": "kose",
-      "layout": "kart",
-      "pause_after": [
-        13
-      ],
-      "say": "McGurk etkisi denen bu durumda beyin, gördüğü dudak hareketini işittiği sesin önüne geçirir. Uyuşmayan iki veriyi birleştirip duyduğun sesi anında yeniden yazar.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Stylized realistic glass brain model in a dark neuroscience lab with an amber visual light stream and a cyan sound wave converging inside, crisp studio lighting, 3:2 landscape framing.",
-        "generation_key": "12bc6e8813b37f96c539f3245300a991cd2b12bd4e5759a51baf9d95b0b69c44",
         "focus": {
-          "scale": 1.15,
-          "x": 55,
-          "y": 50
-        },
-        "at_word": 1,
-        "reveal_word": 17,
-        "kind": "image",
-        "src": "assets/support/a4050b2665914a4297abb7bd0f971bb1.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "McGurk etkisi denen bu durumda beyin, gördüğü dudak hareketini işittiği sesin önüne geçirir. Uyuşmayan iki veriyi birleştirip duyduğun sesi anında yeniden yazar.",
-      "tone": "ciddi",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f172a",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "gorsel_hat",
-              "paths": [
-                {
-                  "d": "M120 180 L420 280",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 8
-                }
-              ]
-            },
-            {
-              "appear": 0.1,
-              "name": "isitsel_hat",
-              "paths": [
-                {
-                  "d": "M120 420 L420 320",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 8
-                }
-              ]
-            },
-            {
-              "appear": 0.2,
-              "at_word": 17,
-              "move": {
-                "rotate": 0,
-                "scale": 1.18,
-                "x": 40,
-                "y": 0
-              },
-              "name": "birlesen_algi",
-              "origin": [
-                560,
-                300
-              ],
-              "paths": [
-                {
-                  "d": "M430 300 A110 110 0 1 0 650 300 A110 110 0 1 0 430 300 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#22d3ee",
-                  "width": 8
-                },
-                {
-                  "d": "M650 300 L820 300",
-                  "fill": "none",
-                  "stroke": "#fbbf24",
-                  "width": 10
-                }
-              ]
-            }
-          ]
-        },
-        "at_word": 1,
-        "focus": {
-          "scale": 1.15,
-          "x": 55,
-          "y": 50
+          "scale": 1.2,
+          "x": 45,
+          "y": 55
         },
         "mode": "realistic",
-        "prompt": "Stylized realistic glass brain model in a dark neuroscience lab with an amber visual light stream and a cyan sound wave converging inside, crisp studio lighting, 3:2 landscape framing.",
-        "reveal_word": 17
+        "prompt": "Close-up of loose sneaker shoelaces being gently deflected away from the escalator side gap by the dense row of stiff nylon safety bristles, keeping the laces safely on the grooved step surface, crisp architectural lighting, 3:2 landscape framing.",
+        "reveal_word": 15
       }
     },
     {
       "beat": "callback",
       "blocking": "anlat",
       "emphasis": [
-        9,
-        12
+        4,
+        13
       ],
       "fx": [],
       "head": [
-        "KULAK TEK BAŞINA",
-        "KARAR VERMİYOR"
+        "PARLATICI DEĞİL",
+        "GÜVENLİK SINIRI"
       ],
       "id": "cta",
       "komur": "buyuk",
       "layout": "yakin",
       "pause_after": [
-        16
+        15
       ],
-      "say": "Ses aynı kalsa da ne duyacağına tek başına kulağın karar vermiyor; gözlerin de o sese katılıyor. Sence bu etkiyi bilmek yanılsamayı bozar mı?",
+      "say": "Yani sen ayakkabını parlattığını sanırken, o sert kıllar aslında seni tehlikeli kenardan uzak tutmaya çalışır. Bunu bildikten sonra yine de ayağını o fırçaya sürter misin?",
       "support": {
         "presentation": "scene",
-        "alt": "Warmly lit dark studio desk with a pair of studio headphones resting beside a muted monitor screen, calm atmosphere, soft amber and cyan highlights, 3:2 landscape framing.",
-        "generation_key": "7817664ed359f3ba0ef69fec15d7e7315bbf93167293ce55996f65add1063b2d",
+        "alt": "Wide clean perspective looking down a modern steel escalator with commuters standing safely in the center of the steps, clear side safety brushes visible along both skirt panels, calm architectural lighting, 3:2 landscape framing.",
+        "generation_key": "170a6c8eb9e6363c42d973c2c4bc16cfae7fd16698ab19380fc2b886f4b369f6",
         "at_word": 1,
-        "reveal_word": 12,
+        "reveal_word": 15,
         "kind": "image",
-        "src": "assets/support/77e0ab175efe4da39d82df754a67ac40.jpg",
+        "src": "assets/support/7c7f059822264962b68818b6a865b018.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Ses aynı kalsa da ne duyacağına tek başına kulağın karar vermiyor; gözlerin de o sese katılıyor. Sence bu etkiyi bilmek yanılsamayı bozar mı?",
-      "tone": "sakin",
+      "text": "Yani sen ayakkabını parlattığını sanırken, o sert kıllar aslında seni tehlikeli kenardan uzak tutmaya çalışır. Bunu bildikten sonra yine de ayağını o fırçaya sürter misin?",
+      "tone": "gulerek",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#0f172a",
+          "background": "#0f2438",
           "layers": [
             {
               "appear": 0,
-              "name": "sakin_dalga",
+              "name": "merdiven_perspektifi",
               "paths": [
                 {
-                  "d": "M150 300 Q310 240 470 300 Q630 360 790 300",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 7
+                  "d": "M140 440 L340 160 L600 160 L800 440 Z",
+                  "fill": "#1e293b",
+                  "stroke": "#64748b",
+                  "width": 5
                 }
               ]
             },
             {
               "appear": 0.15,
-              "at_word": 12,
+              "at_word": 13,
               "move": {
                 "rotate": 0,
-                "scale": 1.08,
+                "scale": 1.05,
                 "x": 0,
                 "y": 0
               },
-              "name": "denge_halkasi",
+              "name": "guvenli_orta_alan",
               "origin": [
                 470,
-                300
+                320
               ],
               "paths": [
                 {
-                  "d": "M370 300 A100 100 0 1 0 570 300 A100 100 0 1 0 370 300 Z",
+                  "d": "M360 320 L580 320 M470 250 L470 390",
                   "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 6
+                  "stroke": "#38bdf8",
+                  "width": 8
                 }
               ]
             }
@@ -679,29 +732,29 @@
         },
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Warmly lit dark studio desk with a pair of studio headphones resting beside a muted monitor screen, calm atmosphere, soft amber and cyan highlights, 3:2 landscape framing.",
-        "reveal_word": 12
+        "prompt": "Wide clean perspective looking down a modern steel escalator with commuters standing safely in the center of the steps, clear side safety brushes visible along both skirt panels, calm architectural lighting, 3:2 landscape framing.",
+        "reveal_word": 15
       }
     }
   ],
-  "slug": "22-gozunuzu-kapatinca-duydugunuz-kelime",
+  "slug": "23-yuruyen-merdiven-fircalari",
   "sound_design": {
     "enabled": true
   },
   "story": {
-    "payoff_scene": "beyin-montaji",
-    "promise": "Aynı 'ba' sesinin gözün açıkken neden 'da' gibi duyulduğunu, gözünü kapatınca neden eski haline döndüğünü açıklar.",
-    "series": "bir-soru",
-    "takeaway": "Beyin, gördüğü dudak hareketini duyduğu sesle birleştirerek işittiğin heceyi gerçek zamanlı olarak yeniden kurar."
+    "payoff_scene": "bagcik-korumasi",
+    "promise": "Yürüyen merdiven kenarındaki fırçaların ayakkabı temizlemek için değil, basamakla yan panel arasındaki boşluktan uzak tutmak için tasarlandığını açıklar.",
+    "series": "dogru-sanilan",
+    "takeaway": "Yürüyen merdiven kenarındaki sert fırçalar, ayağı ve bağcıkları basamakla yan panel arasındaki dar boşluktan uzak tutan dokunsal bir güvenlik sınırıdır."
   },
-  "style": "once-sonra",
-  "title": "Gözünüzü Kapatınca Duyduğunuz Kelime Neden Değişir?",
-  "visual_bible": "Clean atmospheric neuroscience studio, dark navy night backdrop with warm amber and crisp cyan acoustic wave highlights, soft studio rim lighting, 3:2 landscape framing.",
+  "style": "soru-cevap",
+  "title": "Yürüyen Merdiven Kenarındaki Fırçalar Neden Var?",
+  "visual_bible": "Clean architectural engineering aesthetic, deep steel-blue and slate-gray metallic escalator surfaces with crisp amber safety highlights and natural mall daylight, 3:2 landscape framing.",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.5
   },
-  "world": "gece",
-  "voice_take": "01e8bb44fc8b4937886ecd0b73e8e974"
+  "world": "teknik",
+  "voice_take": "a88c9e4817f64eb385c268d30845f93e"
 }
