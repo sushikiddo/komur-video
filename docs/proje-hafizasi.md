@@ -56,3 +56,7 @@ Kullanıcının 29 Kasım 2026 tarihli güncel talimatı tek kasayı `C:/Users/P
 ## Kancalar (2026-12-05)
 
 Hook kütüphanesi (avenoxai/hook-kutuphanesi, CC BY 4.0) uyarlandı: 10 mekanizma, kısa video kuralları ve kanca kapısı `app/prompts/story-guide.md` içinde; `hooks[].mechanism` doğrulaması `storytelling.py`, danışma kontrolleri `editorial.py`, kart arayüzü `app/static/studio.js`. Ölçüm olmadan hiçbir mekanizma "kazanan" sayılmaz.
+
+## Claude Code skill ve konsol uyarıları (2026-12-05)
+
+Elle üretim sırası ve çıktı kontrol listesi `.claude/skills/komur-video/SKILL.md` içinde. `build.py --render` kalite uyarılarını artık `UYARI:` satırı olarak yazar (rapor dosyası başarıdan sonra silindiği için). 1043 test geçti, 7 atlandı.

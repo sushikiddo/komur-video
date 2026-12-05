@@ -1306,6 +1306,8 @@ def produce(cfg):
         manifest=delivery.prune(ROOT,out,manifest['id'])
         kept=json.loads(path.read_text(encoding='utf-8'))['files'].values()
         job.tidy([path,*[Path(item['path']) for item in kept]])
+        # The report file is pruned above, so the console is the only place these survive.
+        for warning in report['warnings']:print(f'UYARI: {warning}',flush=True)
         print(f'video: {out / (cfg["slug"]+".mp4")}',flush=True)
         return manifest
 
