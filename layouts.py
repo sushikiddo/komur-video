@@ -99,6 +99,15 @@ def auto_shots(scene: dict) -> list[dict]:
     return shots
 
 
+def second_cut(scene: dict) -> float | None:
+    """İkinci resme geçiş (sahne içi sn): sahnenin ortasına en yakın kadraj kesmesi; kadraj yoksa ortası."""
+    if not (scene.get('support') or {}).get('second_src'):
+        return None
+    middle = scene.get('speech', scene.get('dur', 0)) / 2
+    cuts = [shot['at'] for shot in shots_of(scene)[1:]]
+    return round(min(cuts, key=lambda t: abs(t - middle)) if cuts else middle, 4)
+
+
 def shots_of(scene: dict) -> list[dict]:
     support = scene.get('support') or {}
     if 'shots' in support:

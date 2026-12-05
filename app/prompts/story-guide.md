@@ -20,6 +20,10 @@ Denetçi son geçişte şu sırayı izler: doğrulanabilir olay/karar → neden-
 
 Doğruluk geçişi yalnız seçili konuşmada yapılmaz: üç hooks alternatifi, başlıklar, açıklama ve görsel alt metinleri de aynı veri sınırına tabidir. Kaynak “film kurtuldu/geliştirildi” diyorsa “hiç zarar görmedi”, “sapasağlam” veya “geriye sadece bu kaldı” sonucunu çıkarma; korunmuş kayıt kısmen hasarlı olabilir. Olgunun kendisini koru, doğrulanmamış niteliği çıkar. Audit gerekçesinde de hesaplanmamış kelime sayısı, dinlenmemiş ses veya ölçülmemiş kalite sonucu uydurma.
 
+## Vurucu cümleler
+
+Konuşma cümleleri ortalama en çok 10 kelime olsun; hiçbir cümle 16 kelimeyi aşmasın. Her sahnede en az bir kısa (en çok 5 kelimelik) cümle bulunsun. Uzun açıklamayı anlamı koruyan iki kısa cümleye böl; ses etiketlerini kelime sayısına katma.
+
 ## Tek fikir, gerçek bir olay, karşılanan vaat
 
 Yazmadan önce izleyicinin hatırlayacağı TEK düşünceyi `story.takeaway` alanına bir cümleyle yaz. `story.promise` açılışın izleyiciye neyi açıklama sözü verdiğini söylesin; izlenme sözü vermesin. Genel bir teknoloji övgüsü yerine bir dosya, bir komut, bir yanlış varsayım veya bir karar anı seç. Somut bir çelişkiyle aç: “Dosya açık ama cevap yanlış.” Açılış izleyiciye hemen konu ve cevap bekleme nedeni versin. Bilgiyi sırf merak uzasın diye saklama.

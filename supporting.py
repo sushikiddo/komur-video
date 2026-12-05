@@ -155,6 +155,8 @@ def markup(scene):
     else:
         src=scene.get('_support_src',a.get('src',''))
         visual=f'<img class="support-media" src="{e(src)}" alt="{e(a["alt"])}">'
+        if cinema and a.get('second_src'):
+            visual+=f'<img class="support-media support-second" src="{e(a["second_src"])}" alt="">'
     labels=a.get('labels',[])
     labels_html=''.join(f'<span>{e(x)}</span>' for x in labels)
     if cinema or a.get('presentation')=='scene':
@@ -199,6 +201,9 @@ def animation(scene):
     if a['kind']=='video':
         lines.append(f'tl.to("{selector}", {{opacity: 0, duration: 0.12}}, {max(start,end-.12):.3f});')
     shots=layouts.shots_of(scene)
+    if cinema and (cut:=layouts.second_cut(scene)) is not None:
+        lines.append(f'tl.set("{selector} .support-second", {{opacity: 0}}, {start:.4f});')
+        lines.append(f'tl.set("{selector} .support-second", {{opacity: 1}}, {scene["start"]+cut:.4f});')
     if shots:
         for i,shot in enumerate(shots):
             at=scene['start']+shot['at']
@@ -267,5 +272,6 @@ CSS='''
       #root.story-film .scene.lay-sinema .head span { color:#fff; }
       #root.story-film .sub.cinema-sub, #root.story-film .sub.cinema-sub.high { top:760px; left:60px; right:60px; color:#fff; }
       #root.story-film .sub.cinema-sub span { background:none !important; border:0 !important; box-shadow:none !important; color:#fff !important; font-size:112px; line-height:1.05; padding:0; text-align:center; text-transform:uppercase; text-shadow:0 4px 14px #000, 0 0 3px #000; }
+      #root.story-film .support-cinema .support-second { position:absolute; inset:0; }
       #root.story-film:has(.support-cinema) #komur { z-index:8; bottom:24px; }
 '''

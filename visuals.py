@@ -238,12 +238,8 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
         to_generate: dict[str, tuple[str, str]] = {}  # key -> (first_scene_id, prompt)
         manifests: dict[str, Path] = {}
 
-        for scene in plans:
-            plan = scene['visual_plan']
-            old = scene.get('support', {})
-            if old.get('kind') in ('image', 'video') and not old.get('generation_key'):
-                continue
-            key = key_for(plan['prompt'], bible)
+        def _queue(sid, prompt, old):
+            key = key_for(prompt, bible)
             manifest = folder / (key + '.json')
             manifests[key] = manifest
             saved = {}
@@ -254,10 +250,8 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                     pass
                 if not isinstance(saved, dict):
                     saved = {}
-            if plan['mode'] != 'realistic':
-                continue
             src = resolved_by_key.get(key) or _cached_src(root, saved)
-            if not src and old.get('generation_key') in (key, key_for(plan['prompt'])) and old.get('kind') == 'image':
+            if not src and old.get('generation_key') in (key, key_for(prompt)) and old.get('kind') == 'image':
                 try:
                     import supporting
                     path = supporting.media_path(old.get('src'), root)
@@ -267,13 +261,17 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                     pass
             if src:
                 resolved_by_key[key] = src
-                continue
+                return
             failed = saved.get('failed_at', 0)
             retry = force_retry or not scene_art.number(failed, 1, time.time()) or time.time() - failed >= 6 * 3600
             if retry and key not in to_generate:
-                to_generate[key] = (scene['id'], plan['prompt'])
+                to_generate[key] = (sid, prompt)
 
-        if to_generate:
+        quota_hit = [False]  # kota dolduysa isteğe bağlı ikinci resim hiç denenmez
+
+        def _generate_pending():
+            if not to_generate:
+                return
             import_lock = threading.Lock()
             workers = min(MAX_WORKERS, len(to_generate))
 
@@ -298,6 +296,7 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                     except (ValueError, OSError) as exc:
                         production.atomic_json(manifests[key], {'failed_at': time.time()})
                         log(f'{sid}: {_failure_note(exc)}')
+                        quota_hit[0] |= isinstance(exc, ImageQuotaError)
             else:
                 with ThreadPoolExecutor(max_workers=workers) as pool:
                     futures = {pool.submit(_run_one, item): item for item in to_generate.items()}
@@ -310,6 +309,28 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                             with import_lock:
                                 production.atomic_json(manifests[key], {'failed_at': time.time()})
                             log(f'{sid}: {_failure_note(exc)}')
+                            quota_hit[0] |= isinstance(exc, ImageQuotaError)
+            to_generate.clear()
+
+        for scene in plans:
+            plan = scene['visual_plan']
+            old = scene.get('support', {})
+            if old.get('kind') in ('image', 'video') and not old.get('generation_key'):
+                continue
+            if plan['mode'] == 'realistic':
+                _queue(scene['id'], plan['prompt'], old)
+        _generate_pending()
+
+        # A second shot is optional and only useful after the main image resolved.
+        for scene in plans if not quota_hit[0] else ():
+            plan = scene['visual_plan']
+            old = scene.get('support', {})
+            if old.get('kind') in ('image', 'video') and not old.get('generation_key'):
+                continue
+            if (scene.get('layout') == 'sinema' and plan['mode'] == 'realistic'
+                    and plan.get('second_prompt') and key_for(plan['prompt'], bible) in resolved_by_key):
+                _queue(scene['id'], plan['second_prompt'], {})
+        _generate_pending()
 
         warnings = []
         for scene in plans:
@@ -323,6 +344,10 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
             if src:
                 base.update(kind='image', src=src, source=SOURCE_LABEL,
                             credit=CREDIT, license='Bu proje için üretilmiş görsel.')
+                if scene.get('layout') == 'sinema' and plan.get('second_prompt'):
+                    second_src = resolved_by_key.get(key_for(plan['second_prompt'], bible))
+                    if second_src:
+                        base['second_src'] = second_src
                 log(f'{scene["id"]}: görsel hazır (Gemini).')
             else:
                 base.update(kind='animation', art=copy.deepcopy(plan['animation']), credit=ANIMATION_CREDIT)

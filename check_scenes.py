@@ -13,6 +13,7 @@ import sys
 import unicodedata
 
 from tones import strip_tags
+import narration
 
 
 def setup_encoding():
@@ -209,6 +210,10 @@ def validate_scenes(scenes):
         text_val = scene.get("text")
         if isinstance(text_val, str):
             text_val = strip_tags(text_val)  # satır içi ses etiketleri denetime girmez
+            for sentence in re.split(r"(?<!\d)[.!?…]+|[.!?…]+(?!\d)", text_val):
+                count = len(narration.words(sentence))
+                if count > 16:
+                    warnings.append(f"UYARI: {id_label} cümle çok uzun ({count} kelime); en çok 16 kelime kullan.")
             for m in re.finditer(r"(?<![\d.,])(\d+)\.\s+\w", text_val):
                 warnings.append(
                     f"UYARI: {id_label} 'text' içinde sıra sayısı rakamla yazılmış: '{m.group(1)}.'; "
@@ -377,11 +382,19 @@ def validate_cinema(scenes):
     """Sinema ve kadraj denetimi; build ve dosya kontrolünün ortak kapısı."""
     import scene_art
     errors = []
+    second_scenes = []
     for idx, s in enumerate(scenes if isinstance(scenes, list) else []):
         if not isinstance(s, dict):
             continue
         label = f'[{s.get("id", idx + 1)}]'
         support = s.get('support')
+        plan = s.get('visual_plan')
+        if isinstance(plan, dict) and 'second_prompt' in plan:
+            second_scenes.append(label)
+            if s.get('layout') != 'sinema':
+                errors.append(f'HATA: {label} second_prompt yalnız sinema düzeninde kullanılır.')
+        if isinstance(support, dict) and 'second_src' in support and s.get('layout') != 'sinema':
+            errors.append(f'HATA: {label} second_src yalnız sinema düzeninde kullanılır.')
         if isinstance(support, dict) and 'shots' in support:
             if s.get('layout') != 'sinema' and support.get('presentation') != 'scene':
                 errors.append(f'HATA: {label} shots presentation scene gerektirir.')
@@ -405,6 +418,8 @@ def validate_cinema(scenes):
                         errors.append(f'HATA: {label} shots at ilk kadrajda 0, sonra artan sahne içi saniye olmalı.')
                     else:
                         previous = at
+    if len(second_scenes) > 1:
+        errors.append(f'HATA: ikinci resim videoda en çok 1 sahnede olabilir (görsel kotası): {", ".join(second_scenes)}.')
     return errors
 
 
