@@ -35,6 +35,17 @@ def _media_file(out_dir: Path, raw_name: str) -> Path | None:
     return path
 
 
+class QuietServer(ThreadingHTTPServer):
+    """Tarayıcının kestiği bağlantı (yenileme, sekme kapama) hata dökümü basmasın."""
+    DROPPED = (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)
+
+    def handle_error(self, request, client_address) -> None:
+        import sys
+        if isinstance(sys.exc_info()[1], self.DROPPED):
+            return
+        super().handle_error(request, client_address)
+
+
 def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args) -> None:  # konsolu sessiz tut
@@ -333,7 +344,7 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                         return  # tarayıcı ileri sarınca bağlantıyı keser
                     remaining -= len(chunk)
 
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    return QuietServer(("127.0.0.1", port), Handler)
 
 
 def main() -> None:

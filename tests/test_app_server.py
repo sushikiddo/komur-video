@@ -199,3 +199,19 @@ def test_studio_actions_preserve_conflict_and_origin_contract(served):
         headers={'Content-Type':'application/json','Origin':'https://evil.example'})
     with pytest.raises(urllib.error.HTTPError) as error:urllib.request.urlopen(request)
     assert error.value.code==403
+
+
+def test_dropped_browser_connection_is_not_reported(capsys):
+    from app.server import QuietServer
+    srv = QuietServer.__new__(QuietServer)
+    for exc in (ConnectionAbortedError(), ConnectionResetError(), BrokenPipeError()):
+        try:
+            raise exc
+        except OSError:
+            srv.handle_error(None, ('127.0.0.1', 1))
+    assert capsys.readouterr().err == ''
+    try:
+        raise ValueError('gerçek hata')
+    except ValueError:
+        srv.handle_error(None, ('127.0.0.1', 1))
+    assert 'gerçek hata' in capsys.readouterr().err
