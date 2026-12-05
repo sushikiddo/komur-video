@@ -59,4 +59,4 @@ Hook kütüphanesi (avenoxai/hook-kutuphanesi, CC BY 4.0) uyarlandı: 10 mekaniz
 
 ## Claude Code skill ve konsol uyarıları (2026-12-05)
 
-Elle üretim sırası ve çıktı kontrol listesi `.claude/skills/komur-video/SKILL.md` içinde. `build.py --render` kalite uyarılarını artık `UYARI:` satırı olarak yazar (rapor dosyası başarıdan sonra silindiği için). 1043 test geçti, 7 atlandı.
+Üretim siteden yapılır; Claude Code skill'i 2026-12-05'te silindi. `build.py --render` kalite uyarılarını artık `UYARI:` satırı olarak yazar (rapor dosyası başarıdan sonra silindiği için). 1043 test geçti, 7 atlandı.
