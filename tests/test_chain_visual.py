@@ -60,3 +60,12 @@ def test_number_validation():
     for bad in (None, {'value': -1, 'label': 'a'}, {'value': '5', 'label': 'a'}, {'value': 5, 'label': ''},
                 {'value': 5, 'label': 'a', 'unit': 'x' * 13}):
         assert check_scenes._number_errors('s', bad), bad
+
+
+def test_image_quota_message_names_reset_time():
+    import visuals
+    out = 'ResourceExhausted (HTTP 429): image generation quota exceeded — Your quota will reset after 2h30m51s.'
+    assert visuals._quota_message(out) == 'Gemini görsel kotası doldu (yaklaşık 2h30m51s sonra sıfırlanır)'
+    assert visuals._quota_message('{"path": "x.png"}') is None
+    assert 'kotası doldu' in visuals._failure_note(visuals.ImageQuotaError('Gemini görsel kotası doldu'))
+    assert visuals._failure_note(ValueError('x')).startswith('Gemini görsel servisi kullanılamadı')

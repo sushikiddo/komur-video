@@ -69,6 +69,11 @@ def required_plans(cfg):
             and (not isinstance(s.get('support'), dict) or s['support'].get('kind') not in ('image', 'video'))]
 
 
+def _failure_note(exc: Exception) -> str:
+    reason = f'{exc}; ' if isinstance(exc, ImageQuotaError) else 'Gemini görsel servisi kullanılamadı; '
+    return reason + 'konuya özel canlandırma seçildi.'
+
+
 def _extract_path(stdout: str) -> str | None:
     for line in reversed(stdout.splitlines()):
         text = line.strip()
@@ -84,6 +89,17 @@ def _extract_path(stdout: str) -> str | None:
             except ValueError:
                 pass
     return None
+
+
+class ImageQuotaError(ValueError):
+    """Gemini görsel kotası doldu (HTTP 429); sıfırlanana kadar yeniden denemek boşuna."""
+
+
+def _quota_message(stdout: str) -> str | None:
+    if 'ResourceExhausted' not in stdout and 'quota exceeded' not in stdout.lower():
+        return None
+    reset = re.search(r'reset after ([0-9hms ]+)', stdout)
+    return 'Gemini görsel kotası doldu' + (f' (yaklaşık {reset.group(1).strip()} sonra sıfırlanır)' if reset else '')
 
 
 def generate(root, prompt, *, bible: str = ''):
@@ -127,6 +143,8 @@ def generate(root, prompt, *, bible: str = ''):
         if result.returncode:
             raise ValueError('Gemini görsel servisi bir görüntü döndürmedi.')
         raw_path = _extract_path(result.stdout or '')
+        if not raw_path and (quota := _quota_message(result.stdout or '')):
+            raise ImageQuotaError(quota)
         if not raw_path:
             raise ValueError('Gemini görsel servisi geçerli bir dosya yolu döndürmedi.')
         target = Path(raw_path)
@@ -277,9 +295,9 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                     try:
                         _, _, src = _run_one(item)
                         resolved_by_key[key] = src
-                    except (ValueError, OSError):
+                    except (ValueError, OSError) as exc:
                         production.atomic_json(manifests[key], {'failed_at': time.time()})
-                        log(f'{sid}: Gemini görsel servisi kullanılamadı; konuya özel canlandırma seçildi.')
+                        log(f'{sid}: {_failure_note(exc)}')
             else:
                 with ThreadPoolExecutor(max_workers=workers) as pool:
                     futures = {pool.submit(_run_one, item): item for item in to_generate.items()}
@@ -288,10 +306,10 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                         try:
                             _, _, src = fut.result()
                             resolved_by_key[key] = src
-                        except (ValueError, OSError):
+                        except (ValueError, OSError) as exc:
                             with import_lock:
                                 production.atomic_json(manifests[key], {'failed_at': time.time()})
-                            log(f'{sid}: Gemini görsel servisi kullanılamadı; konuya özel canlandırma seçildi.')
+                            log(f'{sid}: {_failure_note(exc)}')
 
         warnings = []
         for scene in plans:
