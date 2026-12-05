@@ -392,15 +392,16 @@ def chunks(text, max_words=5):
 def timed_chunks(scene):
     hi = layouts.layout_of(scene) == "yakin"  # kart yok, Kömür büyük: altyazı yukarıda
     end = round(scene["start"] + scene["dur"], 3)
+    max_words = 2 if layouts.layout_of(scene) == "sinema" else 5  # sinemada kelime kelime büyük altyazı
     if "wt" in scene:  # gerçek kelime zamanları
-        groups = captions.group(scene["wt"])
+        groups = captions.group(scene["wt"], max_words)
         res = []
         for gi, g in enumerate(groups):
             st = max(scene["start"], g[0][1] - 0.05) if gi else scene["start"]
             nxt = groups[gi + 1][0][1] - 0.05 if gi + 1 < len(groups) else end
             res.append((" ".join(w for w, _, _ in g), round(st, 3), round(nxt - st, 3), hi))
         return res
-    parts = chunks(scene["text"])
+    parts = chunks(scene["text"], max_words)
     weights = [len(p) + 4 for p in parts]
     total_w, t, res = sum(weights), scene["start"], []
     for p, w in zip(parts, weights):
@@ -985,6 +986,8 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
                 else:
                     content.append(escaped)
             markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}{" cinema-sub" if layouts.layout_of(scene)=="sinema" else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
+            if layouts.layout_of(scene) == "sinema":
+                emphasis_js.append(f'tl.from("#sub-{sub_index} span", {{scale: 0.82, opacity: 0, duration: 0.14, ease: "back.out(2)"}}, {st:.3f});')
             sub_index += 1
     sub_html = "\n".join(markup) if include_captions else ''
     if not include_captions:emphasis_js=[]
