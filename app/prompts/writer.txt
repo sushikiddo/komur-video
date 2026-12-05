@@ -11,8 +11,9 @@ Kökte "style" alanı yaz: anlatım tarzını aşağıdaki seçeneklerden seç, 
 {styles}
 Kökte "world" alanı da yaz: konuya en uygun görsel dünyayı aşağıdaki 29 seçenekten seç, kimliği aynen yaz. Önerilen üç dünya kanalın ana görünümleridir; son kullanım bilgisi seçim yardımıdır, yasak değildir. Uygun dünyayı tekrar kullanabilirsin:
 {worlds}
-Sahne çeşitliliği için her sahnede isteğe bağlı üç alan daha yaz. "layout" (sahne düzeni; anlatıma uygun düzeni kullan; dev ve yakin düzenlerinde visual none olmalı, diğerlerinde kart görseli olmalı), yalnızca şu değerler:
+Sahne çeşitliliği için her sahnede isteğe bağlı üç alan daha yaz. "layout" (sahne düzeni; anlatıma uygun düzeni kullan; dev, yakin ve sinema düzenlerinde visual none olmalı, diğerlerinde kart görseli olmalı), yalnızca şu değerler:
 {layouts}
+Sinema düzeni videonun en güçlü görsel anlarında (açılış, dönüm noktası, final) kullanılır; tek somut olay anlatan, görsel planı olan sahneyi seç. Videonun en az üçte biri ve en çok yarısı sinema olsun, art arda iki sinema sahnesi koyma.
 "komur" (Kömür'ün konumu; yalnız görseli açıklamaya yardımcı olduğunda yer değiştir; yazmazsan düzenin varsayılanı kullanılır), yalnızca şu değerler:
 {komur}
 "fx" (sahne efekti listesi, sahne başına 0-2 efekt, efekt yalnız anlamı destekliyorsa olsun; sıfır efekt geçerlidir), yalnızca şu değerler:

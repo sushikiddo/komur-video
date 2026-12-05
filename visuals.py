@@ -20,7 +20,7 @@ import production
 import scene_art
 
 STYLE = ('Create one photorealistic cinematic reconstruction for a Turkish educational short. '
-         'Landscape 3:2 composition, clear main subject and natural light. No text, captions, logos, '
+         'Vertical 9:16 portrait composition (1024x1536), main subject in the central third with free space above and below, natural light. No text, captions, logos, '
          'watermarks or diagrams. Never fabricate an archival photograph, evidence or a product screenshot. '
          'Historical people should be anonymous figures; do not claim this is a real photograph. Scene: ')
 CREDIT = 'Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.'
