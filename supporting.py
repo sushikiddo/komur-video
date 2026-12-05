@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import json
 from pathlib import Path
 import re
 
@@ -9,6 +10,7 @@ import bgart
 import narration
 import brand
 import scene_art
+import layouts
 
 ROOT = Path(__file__).resolve().parent
 KINDS = ('diagram', 'image', 'video', 'catalog', 'animation')
@@ -25,8 +27,9 @@ def media_path(src, root=ROOT):
 
 
 def validate(cfg, root=ROOT):
-    errors=[]
+    import check_scenes
     scenes=cfg.get('scenes',[]) if isinstance(cfg,dict) else []
+    errors=check_scenes.validate_cinema(scenes)
     for s in scenes if isinstance(scenes,list) else []:
         n=len(narration.words(s.get('text',''))) if isinstance(s,dict) else 0
         if isinstance(s,dict) and 'visual_plan' in s:
@@ -137,7 +140,8 @@ def markup(scene):
     a=scene.get('support')
     if not a:return ''
     e=lambda value:html.escape(str(value),quote=True)
-    start=word_time(scene,a.get('at_word'),.05)
+    cinema=layouts.layout_of(scene)=='sinema'
+    start=scene['start'] if cinema else word_time(scene,a.get('at_word'),.05)
     end=scene['start']+scene['dur']
     if a['kind']=='diagram':
         visual=_diagram(a)
@@ -153,8 +157,9 @@ def markup(scene):
         visual=f'<img class="support-media" src="{e(src)}" alt="{e(a["alt"])}">'
     labels=a.get('labels',[])
     labels_html=''.join(f'<span>{e(x)}</span>' for x in labels)
-    if a.get('presentation')=='scene':
-        return f'<div class="support support-scene" role="img" aria-label="{e(a["alt"])}"><div class="support-frame">{visual}</div></div>'
+    if cinema or a.get('presentation')=='scene':
+        cls=' support-cinema' if cinema else ''
+        return f'<div class="support support-scene{cls}" role="img" aria-label="{e(a["alt"])}"><div class="support-frame">{visual}</div></div>'
     title=brand.visible_caption(a.get('title'))
     title_html=f'<div class="support-title">{e(title)}</div>' if title else ''
     return (f'<div class="support" role="img" aria-label="{e(a["alt"])}">'
@@ -182,16 +187,37 @@ def animation(scene):
     selector=f'#sc-{scene["id"]} .support'
     if a['kind']=='video':
         selector=f'#support-layer-{scene["id"]} .support'
-    start=word_time(scene,a.get('at_word'),.05)
+    cinema=layouts.layout_of(scene)=='sinema'
+    start=scene['start'] if cinema else word_time(scene,a.get('at_word'),.05)
     reveal=word_time(scene,a.get('reveal_word'),min(scene['speech']*.55,2.0))
     end=scene['start']+scene['dur']
     reveal=max(start,min(reveal,end-.15))
-    lines=[f'tl.fromTo("{selector}", {{opacity: 0}}, {{opacity: 1, duration: 0.22, immediateRender: false}}, {start:.3f});']
+    lines=([f'tl.set("{selector}", {{opacity: 1}}, {start:.3f});'] if cinema else
+           [f'tl.fromTo("{selector}", {{opacity: 0}}, {{opacity: 1, duration: 0.22, immediateRender: false}}, {start:.3f});'])
     if a['kind']=='animation':
         lines.append(scene_art.animation(a['art'],selector,start,end,scene.get('wt',())))
     if a['kind']=='video':
         lines.append(f'tl.to("{selector}", {{opacity: 0, duration: 0.12}}, {max(start,end-.12):.3f});')
-    if 'focus' in a and a.get('presentation')=='scene':
+    shots=layouts.shots_of(scene)
+    if shots:
+        for i,shot in enumerate(shots):
+            at=scene['start']+shot['at']
+            until=scene['start']+shots[i+1]['at'] if i+1<len(shots) else end
+            # Kesmede kadrajı sıfırla; sonraki hareket ters yöne aksın.
+            scale=shot['scale']
+            target_scale=min(1.35,scale+.04) if i%2==0 else max(1,scale-.04)
+            if target_scale==scale:target_scale=max(1,scale-.04)
+            drift=min(1,(min(scale,target_scale)-1)*min(shot['x'],100-shot['x']))
+            direction=1 if i%2==0 else -1
+            initial={'scale':scale,'transformOrigin':f'{shot["x"]}% {shot["y"]}%',
+                     'xPercent':-direction*drift,'yPercent':0}
+            final={'scale':round(target_scale,4),'xPercent':direction*drift,
+                   'duration':round(until-at,4),'ease':'none','immediateRender':False}
+            frame=f'{selector} .support-frame'
+            lines.append(f'tl.set("{selector} .support-media", {{objectPosition: "{shot["x"]}% {shot["y"]}%"}}, {at:.4f});')
+            lines.append(f'tl.set("{frame}", {json.dumps(initial)}, {at:.4f});')
+            lines.append(f'tl.fromTo("{frame}", {json.dumps(initial)}, {json.dumps(final)}, {at:.4f});')
+    elif 'shots' not in a and not cinema and 'focus' in a and a.get('presentation')=='scene':
         focus=a['focus']
         origin=f'{focus["x"]}% {focus["y"]}%'
         duration=min(.65,max(.01,end-reveal-.08))
@@ -233,4 +259,11 @@ CSS='''
       .catalog-illustration { background: var(--accent); border-radius: 0; -webkit-mask: var(--catalog-image) center/contain no-repeat; mask: var(--catalog-image) center/contain no-repeat; }
       #root.story-film .sub, #root.story-film .sub.high { top: 1060px; left: 120px; right: 300px; }
       #root.story-film .sub span { font-size: 44px; line-height: 1.18; padding: 10px 18px; }
+      #root.story-film .support.support-cinema { inset:0; height:auto; border-radius:0; }
+      .support-cinema::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(to bottom,rgba(0,0,0,.72),transparent 30%,transparent 55%,rgba(0,0,0,.8)); }
+      #root.story-film .scene.lay-sinema .head { top:220px; left:108px; right:108px; z-index:2; color:#fff; text-shadow:0 2px 6px #000; }
+      #root.story-film .scene.lay-sinema .head .l2 { font-size:52px !important; }
+      #root.story-film .scene.lay-sinema .head span { color:#fff; }
+      #root.story-film .sub.cinema-sub, #root.story-film .sub.cinema-sub.high { top:1280px; left:108px; right:108px; color:#fff; }
+      #root.story-film:has(.support-cinema) #komur { z-index:8; }
 '''

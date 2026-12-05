@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import zlib
 
-LAYOUTS = ("kart", "yan", "dev", "yakin", "ust")
+LAYOUTS = ("kart", "yan", "dev", "yakin", "ust", "sinema")
 KOMUR = ("orta", "sol", "sag", "kose", "buyuk", "gizli")
 FX = ("itis", "kayma", "parcacik", "sarsinti", "vurgu")
 MAX_FX = 2
@@ -19,6 +19,7 @@ LAYOUT_DESC = {
     "dev": "kart yok, başlık satırları ekranı dolduran dev yazı (visual none olmalı)",
     "yakin": "kart yok, Kömür büyük ve ortada, başlık üstte (visual none olmalı)",
     "ust": "kart üstte, başlık kartın altında",
+    "sinema": "tam ekran görsel, yavaş hareket ve sert kadraj kesmeleri",
 }
 KOMUR_DESC = {
     "orta": "altta ortada", "sol": "sol altta küçük", "sag": "sağ altta küçük",
@@ -30,7 +31,7 @@ FX_DESC = {
     "vurgu": "başlığın ikinci satırının altına vurgu şeridi süpürülür",
 }
 
-DEFAULT_KOMUR ={"kart": "orta", "yan": "sol", "dev": "kose", "yakin": "buyuk", "ust": "sag"}
+DEFAULT_KOMUR ={"kart": "orta", "yan": "sol", "dev": "kose", "yakin": "buyuk", "ust": "sag", "sinema": "kose"}
 
 # Kömür tek bir global öğe (genişlik 480 px, sol kenardan x ile konumlanır, altta durur).
 # konum: (merkez x, ölçek, yön). Sağda duran merkeze bakar (scaleX eksi).
@@ -54,8 +55,8 @@ def layout_of(scene: dict) -> str:
     lay = scene.get("layout")
     if lay not in LAYOUTS:
         lay = "kart"
-    if lay == "dev":
-        return "dev"
+    if lay in ("dev", "sinema"):
+        return lay
     if lay == "yakin" or scene.get("visual", "none") == "none":
         return "yakin"
     return lay
@@ -63,6 +64,38 @@ def layout_of(scene: dict) -> str:
 
 def has_card(scene: dict) -> bool:
     return layout_of(scene) in ("kart", "yan", "ust")
+
+
+def auto_shots(scene: dict) -> list[dict]:
+    """Aynı görselde en fazla beş kadraj; varsa kesmeyi kelime başına yasla."""
+    duration = scene.get('speech', scene.get('dur', 0))
+    count = max(1, min(5, round(duration / 2.5)))
+    if duration / count > 3 and count < 5:
+        count += 1
+    if duration / count < 2 and count > 1:
+        count -= 1
+    step = min(2.5, duration / count)
+    shots = []
+    for i in range(count):
+        at = i * step
+        if i:
+            low = shots[-1]['at'] + 2
+            high = min(shots[-1]['at'] + 3, duration - 2 * (count - i))
+            at = max(low, min(at, high))
+            candidates = [w[1] - scene.get('start', 0) for w in scene.get('wt', ())
+                          if low <= w[1] - scene.get('start', 0) <= high]
+            if candidates:
+                at = min(candidates, key=lambda t: abs(t - at))
+        shots.append({'at': round(at, 4), 'x': (25, 50, 75)[i % 3], 'y': 50,
+                      'scale': round(1.15 + .2 * i / max(1, count - 1), 4)})
+    return shots
+
+
+def shots_of(scene: dict) -> list[dict]:
+    support = scene.get('support') or {}
+    if 'shots' in support:
+        return support['shots']
+    return auto_shots(scene) if layout_of(scene) == 'sinema' else []
 
 
 def fx_of(scene: dict) -> list[str]:

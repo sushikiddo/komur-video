@@ -698,7 +698,7 @@ def scene_html(s, world):
     flow = f' style="margin:0 {hr_}px 0 {hl_}px"' if lay in ("dev", "ust") else ""
     head = f'<h1 class="head"{flow} data-layout-allow-overlap>{h1}{h2}</h1>'
     visual = visual_html(s) if layouts.has_card(s) else ""
-    cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust") else ""
+    cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust", "sinema") else ""
     if s.get('support'):
         cls += ' with-support'
     if s.get('stage'):
@@ -984,7 +984,7 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
                     emphasis_js.append(f'tl.to("#{ident}", {{color: "var(--accent)", duration: 0.08}}, {at:.3f});')
                 else:
                     content.append(escaped)
-            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
+            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}{" cinema-sub" if layouts.layout_of(scene)=="sinema" else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
             sub_index += 1
     sub_html = "\n".join(markup) if include_captions else ''
     if not include_captions:emphasis_js=[]

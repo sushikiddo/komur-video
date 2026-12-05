@@ -352,11 +352,48 @@ def _vs_errors(label, side, val):
     return errors
 
 
+def validate_cinema(scenes):
+    """Sinema ve kadraj denetimi; build ve dosya kontrolünün ortak kapısı."""
+    import scene_art
+    errors = []
+    for idx, s in enumerate(scenes if isinstance(scenes, list) else []):
+        if not isinstance(s, dict):
+            continue
+        label = f'[{s.get("id", idx + 1)}]'
+        support = s.get('support')
+        if s.get('layout') == 'sinema' and (not isinstance(support, dict) or
+                support.get('kind') not in ('image', 'video')):
+            errors.append(f'HATA: {label} sinema düzeni destek görseli gerektirir.')
+        if isinstance(support, dict) and 'shots' in support:
+            if s.get('layout') != 'sinema' and support.get('presentation') != 'scene':
+                errors.append(f'HATA: {label} shots presentation scene gerektirir.')
+            shots = support['shots']
+            if not isinstance(shots, list) or len(shots) > 5:
+                errors.append(f'HATA: {label} shots en fazla 5 kadraj içeren liste olmalı.')
+            else:
+                previous = -1
+                duration = s.get('dur', s.get('speech'))
+                for i, shot in enumerate(shots):
+                    if not isinstance(shot, dict) or set(shot) != {'at', 'x', 'y', 'scale'}:
+                        errors.append(f'HATA: {label} shots kadrajı at/x/y/scale içermeli.')
+                        continue
+                    focus = {k: v for k, v in shot.items() if k != 'at'}
+                    if scene_art.validate_focus(focus):
+                        errors.append(f'HATA: {label} shots odağı x/y 0–100, scale 1–1.35 olmalı.')
+                    at = shot['at']
+                    if (not scene_art.number(at, 0, float('inf')) or at <= previous or
+                            (i == 0 and at != 0) or
+                            (scene_art.number(duration, 0, float('inf')) and at >= duration)):
+                        errors.append(f'HATA: {label} shots at ilk kadrajda 0, sonra artan sahne içi saniye olmalı.')
+                    else:
+                        previous = at
+    return errors
+
+
 def validate_variety(scenes):
     """Anlatım çeşitliliği: layout/komur/fx/vs değerleri (hata) ve tekdüzelik (uyarı)."""
     from layouts import FX, KOMUR, LAYOUTS, MAX_FX, layout_of
-
-    errors, warnings = [], []
+    errors, warnings = validate_cinema(scenes), []
     valid = [s for s in scenes if isinstance(s, dict)]
     for idx, s in enumerate(scenes):
         if not isinstance(s, dict):
