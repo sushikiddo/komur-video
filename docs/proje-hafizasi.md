@@ -64,3 +64,9 @@ Hook kütüphanesi (avenoxai/hook-kutuphanesi, CC BY 4.0) uyarlandı: 10 mekaniz
 ## Kanca performansı (2026-12-05)
 
 Render edilen bölüm, kullanılan açılışın `mechanism` değerini `.studio/episodes.json` içine yazar (son 100 bölüm). Ölçüm ekranındaki "Hangi kanca tutuyor?" tablosu bunu slug ile ölçümlere bağlar: platform başına, video başına en çok izlenmeli tek kayıt (`engagement.by_mechanism`). 1045 test geçti, 7 atlandı.
+
+## Fikir bul düzeltmesi ve sade arayüz (2026-12-05)
+
+- "Fikir bul" ve Gemini senaryo yazımı, `~/.claude/skills/gemini-delegate` kaldırılınca durmuştu (runner bulunamıyordu). Runner artık projede: `tools/gemini-run.ps1` / `tools/gemini-run.py` (`KOMUR_GEMINI_RUNNER` ezer).
+- Arayüz sadeleştirildi, özellik silinmedi: kanal/yedek/karakter/bölüm hafızası/taslak sürümleri/kuyruk, YouTube Analytics ve ölçüm/kanca tablosu üst çubuktaki "Ayarlar ve araçlar" çekmecesinde (`#toolsDrawer`). Fikir kartında yalnız "Bu fikri kullan" + kaydet görünür, gerisi "Daha fazla" altında. Sahne kartında ikincil ayarlar "Gelişmiş sahne ayarları"nda (açık kalması sahne id'sine göre hatırlanır). Ses ve Hazır video ekranlarında ikincil alanlar "Gelişmiş" bölümlerinde.
+- "Fikir bul" artık yalnız son 10 git videosuna bakmaz: tüm "Video NN:" commit'leri, `.studio/episodes.json` (siteden üretilenler), açık taslak, kaydedilenler ve daha önce gösterilen fikirler (`ideas.json` içinde isteğe bağlı `seen`, en çok 300) hem Gemini'ye verilir hem süzülür. Türkçe ekler yüzünden benzerlik 4 harflik köklerle ölçülür (3 ortak kök ya da Jaccard ≥ 0.5 = aynı konu). 1049 test geçti, 5 atlandı.

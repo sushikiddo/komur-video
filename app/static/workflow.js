@@ -52,7 +52,23 @@
       const part=node('div');part.append(node('strong',label),node('p',text));details.append(part);
     }
     article.append(details);
-    const sources=node('details',undefined,'idea-sources');sources.append(node('summary','Kaynak önerileri · doğrulanmadı'));
+    const actions=node('div',undefined,'row idea-actions');
+    const choose=button('Bu fikri kullan',()=>{
+      $('idea').value=[card.title,card.summary,'Açılış önerisi: '+card.hook,'Görsel yaklaşım: '+card.visual,'Doğrulanmamış kaynak önerileri:\n'+(card.sources||[]).map(source=>source.title+' — '+source.url+(source.published?' (önerilen tarih: '+source.published+')':'')).join('\n'),'Bu fikir için kaynakları doğrula; doğrulanmamış iddiaları olmuş gibi yazma.'].join('\n\n');
+      mode('manual');setArea('idea');$('idea').focus();updateWorkflowButtons();
+      notify('Fikir yazı alanına taşındı. Hikâyeyi yaz düğmesiyle devam edebilirsin; açık taslağın korunuyor.',false);
+    },'go');choose.dataset.workspaceAction='';actions.append(choose);
+    const favorite=button(saved?'Kaydedilenlerden çıkar':'Sonra kullanmak için kaydet',async()=>{
+      try{const res=await api('/api/ideas/favorite',{id:card.id,saved:!saved});if(!res.ok)throw new Error(res.message||'Fikir kaydedilemedi.');ideaKey='';await poll();}
+      catch(e){notify(e.message);}
+    });favorite.dataset.workspaceAction='';favorite.setAttribute('aria-pressed',String(saved));actions.append(favorite);
+    const more=node('details',undefined,'idea-more');more.append(node('summary','Daha fazla'));
+    const moreActions=node('div',undefined,'row idea-more-actions');
+    for(const [label,requestMode] of [['Benzer fikirler','similar'],['Başka açıdan bak','angle']]){
+      const b=button(label,()=>ideaRequest({mode:requestMode,seed_id:card.id}));b.dataset.workspaceAction='';moreActions.append(b);
+    }
+    more.append(moreActions);
+    const sources=node('div',undefined,'idea-sources');sources.append(node('strong','Kaynak önerileri · doğrulanmadı'));
     sources.append(node('p','Bu bağlantılar Gemini’nin araştırma önerileridir. İddiaları senaryoya almadan önce kaynağından kontrol et.','sub'));
     for(const source of card.sources||[]){
       try{const url=new URL(source.url);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)continue;
@@ -66,20 +82,8 @@
       }catch(_){}
     }
     if(!card.sources?.length)sources.append(node('p','Henüz kaynak bağlantısı yok. Bu fikir araştırma gerektirir.','sub'));
-    article.append(sources);
-    const actions=node('div',undefined,'row idea-actions');
-    const choose=button('Bu fikri kullan',()=>{
-      $('idea').value=[card.title,card.summary,'Açılış önerisi: '+card.hook,'Görsel yaklaşım: '+card.visual,'Doğrulanmamış kaynak önerileri:\n'+(card.sources||[]).map(source=>source.title+' — '+source.url+(source.published?' (önerilen tarih: '+source.published+')':'')).join('\n'),'Bu fikir için kaynakları doğrula; doğrulanmamış iddiaları olmuş gibi yazma.'].join('\n\n');
-      mode('manual');setArea('idea');$('idea').focus();updateWorkflowButtons();
-      notify('Fikir yazı alanına taşındı. Hikâyeyi yaz düğmesiyle devam edebilirsin; açık taslağın korunuyor.',false);
-    },'go');choose.dataset.workspaceAction='';actions.append(choose);
-    for(const [label,requestMode] of [['Benzer fikirler','similar'],['Başka açıdan bak','angle']]){
-      const b=button(label,()=>ideaRequest({mode:requestMode,seed_id:card.id}));b.dataset.workspaceAction='';actions.append(b);
-    }
-    const favorite=button(saved?'Kaydedilenlerden çıkar':'Sonra kullanmak için kaydet',async()=>{
-      try{const res=await api('/api/ideas/favorite',{id:card.id,saved:!saved});if(!res.ok)throw new Error(res.message||'Fikir kaydedilemedi.');ideaKey='';await poll();}
-      catch(e){notify(e.message);}
-    });favorite.dataset.workspaceAction='';favorite.setAttribute('aria-pressed',String(saved));actions.append(favorite);article.append(actions);
+    more.append(sources);
+    article.append(actions,more);
     return article;
   }
 
@@ -272,5 +276,15 @@
     if(draft.scenes.some(s=>s.tone!==tone))delete draft.voice_take;
     draft.scenes.forEach(s=>s.tone=tone);dirty();renderScenes();$('presetHint').textContent='Ses yönü değiştirildi. Yeni ses üretilmedi; sonraki dinlemede yeni okuma gerekebilir.';
   });
+  const toolsBtn=$('btnTools'),toolsDrawer=$('toolsDrawer'),toolsClose=$('btnToolsClose');
+  if(toolsBtn&&toolsDrawer){
+    toolsBtn.onclick=()=>{if(!toolsDrawer.open)toolsDrawer.showModal();};
+    toolsClose&&(toolsClose.onclick=()=>toolsDrawer.close());
+    toolsDrawer.addEventListener('click',e=>{
+      const r=toolsDrawer.getBoundingClientRect();
+      if(e.target===toolsDrawer&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))toolsDrawer.close();
+    });
+    toolsDrawer.addEventListener('close',()=>toolsBtn.focus());
+  }
   if(draft)renderScenes();mode('manual');renderWorkspace();
 })();

@@ -198,3 +198,44 @@ def test_helper_runner_uses_isolated_directory_without_mutating_global_root(tmp_
     command,options=seen[0]
     assert options['cwd']==working and command[command.index('-Dir')+1]==str(working)
     assert command[command.index('-Model')+1]==ideas.MODEL and procs.ROOT==original
+
+
+def _capture(payload,seen_prompts):
+    def fake(*a,working_root=None,**k):
+        seen_prompts.append((working_root/'task.md').read_text(encoding='utf-8'))
+        (working_root/'result.json').write_text(json.dumps(payload),encoding='utf-8');return 0,''
+    return fake
+
+
+def test_site_rendered_episodes_and_open_draft_are_never_suggested_again(pipeline_env,monkeypatch):
+    """Fikir bul hatası: siteden üretilen (git'e girmeyen) videolar ve açık taslak tekrar önerildi."""
+    pipe=Pipeline(pipeline_env,sync=True)
+    (pipeline_env/'.studio').mkdir(exist_ok=True)
+    (pipeline_env/'.studio/episodes.json').write_text(json.dumps([{'slug':'21-kedi','title':'Gökten Paraşütle Kedi Atılan Ada'}]),encoding='utf-8')
+    pipe._status['draft']={'title':'Karanlık odadaki ışık','scenes':[]}
+    payload=five();payload['cards'][0]['title']="Borneo'da Paraşütle Atılan Kediler"
+    prompts=[];monkeypatch.setattr(procs,'run_gemini',_capture(payload,prompts))
+    assert pipe.start_ideas({})['ok']
+    titles=[c['title'] for c in pipe.ideas_status()['cards']]
+    assert "Borneo'da Paraşütle Atılan Kediler" not in titles and 'Karanlık odadaki ışık' not in titles
+    assert len(titles)==3
+    assert 'Gökten Paraşütle Kedi Atılan Ada' in prompts[0] and 'Karanlık odadaki ışık' in prompts[0]
+
+
+def test_previously_shown_ideas_are_remembered_and_not_repeated(pipeline_env,monkeypatch):
+    pipe=Pipeline(pipeline_env,sync=True)
+    prompts=[];monkeypatch.setattr(procs,'run_gemini',_capture(five(),prompts))
+    assert pipe.start_ideas({})['ok'] and len(pipe.ideas_status()['cards'])==5
+    stored=ideas._read(pipeline_env)
+    assert 'Arının polen yükü' in stored['seen']
+    second=five();second['cards'][0]['title']='Yepyeni bir konu: buzdağının altı'
+    monkeypatch.setattr(procs,'run_gemini',_capture(second,prompts))
+    assert pipe.start_ideas({})['ok']
+    assert [c['title'] for c in pipe.ideas_status()['cards']]==['Yepyeni bir konu: buzdağının altı']
+    assert 'Manyetik alanın yönü' in prompts[1]
+
+
+def test_store_without_seen_history_is_still_valid():
+    old={'version':1,'cards':[],'favorites':[]}
+    assert ideas.validate_store(old)==old and ideas.validate_store({**old,'seen':['X']})['seen']==['X']
+    with pytest.raises(ValueError):ideas.validate_store({**old,'seen':[1]})

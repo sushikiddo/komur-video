@@ -26,6 +26,7 @@ let metricKey = "";
 let currentArea = 'story', selectedScene = 0, baseRevision = null, pending = 0, visualBusy = false, statusEpoch = 0;
 let takeKey = '', historyKey = '', polling = false, recoveryChecked = false, storedDraft = null;
 let visualPlaying = false, visualTick = 0, visualLastTick = 0;
+const openSceneAdvanced = new Set();
 const LOCAL_KEY = 'komur-studio-draft-v1:' + location.host;
 try { storedDraft = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null'); } catch (_) {}
 function notify(message, error = true) {
@@ -313,8 +314,10 @@ function renderScenes() {
       ['Çoğalt',()=>{const copy=structuredClone(s);copy.id=uniqueSceneId(s.id+'-kopya');draft.scenes.splice(i+1,0,copy);selectedScene=i+1;sceneStructureChanged();},false]]) {
       const button=document.createElement('button');button.className='ghost';button.textContent=label;button.disabled=disabled;button.onclick=action;tools.append(button);
     }
-    const advanced=document.createElement('details');advanced.className='scene-advanced section';
-    advanced.appendChild(Object.assign(document.createElement('summary'),{textContent:'Diğer sahne ayarları'}));
+    const advanced=document.createElement('details');advanced.className='section scene-advanced';
+    if(openSceneAdvanced.has(s.id))advanced.open=true;
+    advanced.addEventListener('toggle',()=>{if(advanced.open)openSceneAdvanced.add(s.id);else openSceneAdvanced.delete(s.id);});
+    advanced.appendChild(Object.assign(document.createElement('summary'),{textContent:'Gelişmiş sahne ayarları'}));
     advanced.append(tools);
     advanced.appendChild(selectField('Sahne düzeni', [['none','Yalın anlatım'],['ask','Soru balonu'],['made','Dosya / sonuç'],['list','Liste'],['vs','Karşılaştırma']],s.visual||'none',v=>{s.visual=v;renderScenes();}));
 
@@ -344,7 +347,7 @@ function renderScenes() {
     window.appendSceneAssistant?.(card,s,i);
     card.appendChild(toneSelect(s));
     const stageNames={anlat:'Doğal anlat',goster:'Görsele bak ve göster',sor:'İzleyiciye sor',tepki:'Kısa tepki ver',yaklas:'Önemli ayrıntıya yaklaş',gec:'Sonraki adıma yer aç'};
-    card.appendChild(selectField('Kömür hareketi',[['','Önceki yerleşim'],...Object.entries(stageNames)],s.blocking,v=>{if(v)s.blocking=v;else delete s.blocking;}));
+    advanced.appendChild(selectField('Kömür hareketi',[['','Önceki yerleşim'],...Object.entries(stageNames)],s.blocking,v=>{if(v)s.blocking=v;else delete s.blocking;}));
     if(draft.story)advanced.appendChild(selectField('Hikâyedeki görevi',(st.story_options?.beats||[]).map(v=>[v,({hook:'Açılış',question:'Tahmin / soru',tension:'Merak / gerilim',proof:'Kanıt / model',reveal:'Açıklama',payoff:'Sonuç',callback:'Açılışa dönüş'})[v]]),s.beat,v=>s.beat=v));
     const fine = document.createElement('details');
     const fineSummary = document.createElement('summary');fineSummary.textContent='İnce ayar · vurgu ve duraklama';fine.append(fineSummary);
@@ -362,9 +365,9 @@ function renderScenes() {
       }));
     }
     fine.appendChild(bgField(s));
-    window.appendWordTiming?.(card,s);
+    window.appendWordTiming?.(advanced,s);
+    advanced.appendChild(supportFields(s));
     advanced.appendChild(stageFields(s));
-    card.appendChild(supportFields(s));
     advanced.appendChild(fine);
     card.appendChild(advanced);
     box.appendChild(card);
@@ -615,6 +618,7 @@ function showStatus() {
   } else if (BUSY.includes(st.state)) {
     $("result").classList.add("hidden");
   }
+  if ($("publishEmpty")) $("publishEmpty").classList.toggle("hidden", !$("result").classList.contains("hidden"));
   showPreview();
   renderMeasurements();
   window.renderRelease?.();
@@ -804,19 +808,22 @@ renderTakes=function(){
 const originalRenderPost=renderPost;
 renderPost=function(){
   originalRenderPost();
+  const target=$('publishAdvancedPost')||$('post');
+  if(target===$('publishAdvancedPost'))target.innerHTML='';
   const modeWrap=document.createElement('div');modeWrap.className='field';
   const ml=document.createElement('label');ml.textContent='Kapak türü';
   const sel=document.createElement('select');
+  sel.id='select-'+(++fieldId);ml.htmlFor=sel.id;
   for(const [val,lbl] of [['poster','Özel poster kapak (altyazısız)'],['frame','Video karesi (saniye)']]){
     const o=document.createElement('option');o.value=val;o.textContent=lbl;sel.append(o);
   }
   sel.value=draft.cover_mode||'frame';
   sel.onchange=()=>{draft.cover_mode=sel.value;dirty();};
-  modeWrap.append(ml,sel);$('post').append(modeWrap);
+  modeWrap.append(ml,sel);target.append(modeWrap);
   const f=field('Kapak karesi (saniye)',draft.cover_at??2.6,v=>{draft.cover_at=Number(v);});
-  const input=f.querySelector('input');input.type='number';input.min='0';input.step='0.1';$('post').append(f);
+  const input=f.querySelector('input');input.type='number';input.min='0';input.step='0.1';target.append(f);
   const vb=field('Ortak görsel dil (visual_bible · isteğe bağlı)',draft.visual_bible||'',v=>{draft.visual_bible=v;});
-  $('post').append(vb);
+  target.append(vb);
   const retryBtn=document.createElement('button');retryBtn.type='button';retryBtn.className='ghost';
   retryBtn.textContent='Gemini görsellerini tekrar üret';
   retryBtn.onclick=async()=>{
@@ -824,7 +831,7 @@ renderPost=function(){
     try{const res=await api('/api/visuals/retry',{});notify(res.message||'Tamamlandı.',!res.ok);await poll();}
     catch(e){notify(e.message);}finally{retryBtn.disabled=false;}
   };
-  $('post').append(retryBtn);
+  target.append(retryBtn);
 };
 function downloadDraft(){
   const url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json;charset=utf-8'}));

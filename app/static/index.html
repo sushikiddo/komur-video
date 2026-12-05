@@ -25,6 +25,7 @@
 </div>
 <span id="saveState" role="status">Bağlanıyor…</span>
 <div class="top-actions">
+<button id="btnTools" class="ghost" type="button" aria-haspopup="dialog" aria-controls="toolsDrawer">Ayarlar ve araçlar</button>
 <button id="btnSave" class="ghost" disabled>Kaydet <kbd>Ctrl S</kbd>
 </button>
 <button id="btnRender" class="go" disabled>Videoyu hazırla</button>
@@ -140,6 +141,8 @@
 <label for="idea">Video fikri</label>
 <textarea id="idea" rows="6" placeholder="Örn. Uçak pencerelerinin dibindeki minik delik neden var? Veya bir tarih/bilim gizemi yaz.">
 </textarea>
+<details class="section">
+<summary>Kaynaktan metin ekle (isteğe bağlı)</summary>
 <div class="source-fetch-row">
 <label for="sourceUrl">Doğrulanmış kaynak ekle <span class="optional">İsteğe bağlı · Wikipedia veya HTTPS makale</span></label>
 <div class="row">
@@ -148,6 +151,7 @@
 </div>
 <p id="sourceFetchStatus" class="sub" role="status" aria-live="polite"></p>
 </div>
+</details>
 <div class="row">
 <button id="btnWrite" class="go">Bu fikirden hikâye yaz</button>
 <button id="btnRewrite" class="ghost" disabled>Aynı fikirle tekrar yaz</button>
@@ -156,7 +160,7 @@
 </div>
 <div id="ideaDiscovery" class="hidden" role="tabpanel" aria-labelledby="btnIdeaDiscovery">
 <div class="idea-brief"><h2>Bugün neyi merak ediyoruz?</h2>
-<p class="sub">Gemini sana popüler klişelerden uzak, şaşırtıcı 5 ayrı başlangıç önersin. Birini seçip geliştirebilir veya sonra kullanmak için saklayabilirsin.</p>
+<p class="sub">Gemini senin için şaşırtıcı 5 yeni fikir önersin.</p>
 <label for="ideaTopic">Aklında bir yön var mı? <span class="optional">İsteğe bağlı</span></label>
 <input id="ideaTopic" maxlength="500" placeholder="Örn. her gün gördüğümüz ama arkasındaki mantığı bilmediğimiz detaylar">
 <div class="two"><div><label for="ideaCategory">Konu</label><select id="ideaCategory"><option value="all">Karışık (genel Reels)</option><option value="mystery">Az bilinen gerçek gizemler</option><option value="science">Bilim ve şaşırtıcı mekanizmalar</option><option value="history">Tarihten gözden kaçan hikâyeler</option><option value="psychology">Psikoloji ve insan algısı</option><option value="engineering">Mühendislik ve tasarım detayları</option><option value="nature">Doğa ve uzay</option><option value="daily">Günlük hayatın gizli kuralları</option><option value="ai">Yapay zekâ ve teknoloji</option></select></div>
@@ -166,35 +170,6 @@
 <div id="ideaResults" class="idea-grid" aria-label="Önerilen video fikirleri"></div>
 <details class="section favorites-panel"><summary>Sonra kullanmak için sakladıklarım</summary><div id="ideaFavorites" class="idea-grid"></div></details>
 </div>
-<details class="section queue-panel"><summary>Taslak kuyruğu (çoklu proje)</summary>
-<p class="sub">Birden fazla video taslağını saklayıp aralarında güvenle geçiş yapabilirsin. Geçiş öncesi açık taslak geçmişe yedeklenir.</p>
-<div class="row"><button id="btnQueueSave" type="button" class="ghost">Açık taslağı kuyruğa kaydet</button></div>
-<div id="queueList" class="idea-grid"></div>
-</details>
-<details class="advanced-panel section"><summary>Kanal ayarları, geçmiş ve yedekler</summary><div class="advanced-content">
-<details class="section"><summary>Başlangıç denetimi ve taşınabilir yedek</summary>
-<p class="sub">Denetim gerekli araçları ve kaynakları kontrol eder. Yedek; taslakları, rehberi, kayıtları ve ilgili medyayı taşır. API anahtarları ve Google oturumu dahil edilmez.</p>
-<button id="btnPreflight" class="ghost release-action">Başlangıç denetimini çalıştır</button><div id="preflightReport" class="release-list"></div>
-<div class="row"><button id="btnBackup" class="ghost">Taşınabilir yedek hazırla</button><a id="backupDownload" class="button ghost hidden" download>Yedeği indir</a></div>
-<label for="backupFile">Taşınabilir yedekten geri yükle (.zip)</label><input type="file" id="backupFile" accept=".zip,application/zip"><button id="btnRestoreBackup" class="ghost release-action">Yedeği doğrula ve geri yükle</button><p id="backupMessage" class="sub" role="status"></p>
-</details>
-<details class="section" id="profilePanel">
-<summary>Kömür'ün karakter rehberi</summary>
-<p class="sub">Kanal boyunca kullanılan kalıcı rehber. Yeni hikâyeler bu kimliği ve önceki bölüm hafızasını kullanır.</p>
-<label for="profileName">Karakter adı</label><input id="profileName" maxlength="80">
-<label for="profileIdentity">Kimlik ve anlatım ilkeleri</label><textarea id="profileIdentity" rows="4" maxlength="4000"></textarea>
-<label for="profilePersonality">Kişilik ve davranışlar</label><textarea id="profilePersonality" rows="3" maxlength="2000"></textarea>
-<button id="btnProfile" class="ghost release-action">Karakter rehberini kaydet</button>
-<p id="profileMessage" class="sub" role="status"></p>
-</details>
-<details class="section"><summary>Bölüm hafızası ve devamlılık</summary>
-<p class="sub">Yalnızca tamamlanan bölümlerden kaydedilen nesne, olay ve karakter bağlamı.</p><div id="episodeList" class="release-list"></div></details>
-<details class="section">
-<summary>Kaydedilen taslak sürümleri</summary>
-<div id="historyList" class="stack">
-</div>
-</details>
-</div></details>
 </section>
 <div id="noDraft" class="empty hidden">
 <span class="eyebrow">YENİ BİR HİKÂYE</span>
@@ -255,12 +230,6 @@
 </div>
 <div class="step-tabs" aria-label="Görünüm ve ses seçenekleri"><button class="ghost" data-go="look">Görünüm</button><button class="ghost" data-go="voice" aria-current="page">Ses ve okuma</button></div>
 <p class="intro">İlk okuma ve yeni okuma üretimi ses kredisi kullanır. Saklanan kaydı tekrar dinlemek ücretsizdir.</p>
-<section class="release-card" aria-labelledby="costTitle"><h2 id="costTitle">Ses isteği ve kullanım</h2><div id="costSummary" class="release-stats"></div>
-<p id="quotaSummary" class="sub">Sağlayıcı kotası henüz sorgulanmadı.</p><button id="btnQuota" class="ghost release-action">Gerçek kotayı sorgula</button></section>
-<details class="section"><summary>Kalıcı ses rehberi ve dinleme notları</summary>
-<label for="profileVoice">Alp için ses ve okuma notları</label><textarea id="profileVoice" rows="3" maxlength="2000"></textarea>
-<button id="btnVoiceProfile" class="ghost release-action">Ses rehberini kaydet</button>
-<p class="sub">Bir okumayı dinlediğin ve beğendiğin işareti yalnız senin seçiminle kaydedilir. Favori kayıt gelecek metinlere otomatik atanmaz.</p><div id="takeReview"></div></details>
 <label for="voiceTake">Videoda kullanılacak okuma</label>
 <select id="voiceTake">
 </select>
@@ -300,9 +269,18 @@
 </ul>
 </div>
 <details class="section">
+<summary>Gelişmiş ses ayarları</summary>
+<section class="release-card" aria-labelledby="costTitle"><h2 id="costTitle">Ses isteği ve kullanım</h2><div id="costSummary" class="release-stats"></div>
+<p id="quotaSummary" class="sub">Sağlayıcı kotası henüz sorgulanmadı.</p><button id="btnQuota" class="ghost release-action">Gerçek kotayı sorgula</button></section>
+<details class="section"><summary>Kalıcı ses rehberi ve dinleme notları</summary>
+<label for="profileVoice">Alp için ses ve okuma notları</label><textarea id="profileVoice" rows="3" maxlength="2000"></textarea>
+<button id="btnVoiceProfile" class="ghost release-action">Ses rehberini kaydet</button>
+<p class="sub">Bir okumayı dinlediğin ve beğendiğin işareti yalnız senin seçiminle kaydedilir. Favori kayıt gelecek metinlere otomatik atanmaz.</p><div id="takeReview"></div></details>
+<details class="section">
 <summary>Okuma ayarları ve telaffuz sözlüğü</summary>
 <div id="voiceFields">
 </div>
+</details>
 </details>
 </section>
 <section id="area-look" class="work-area hidden">
@@ -349,13 +327,7 @@
 </div>
 <span class="badge">Shorts / Reels / TikTok</span>
 </div>
-<div class="release-card"><h2>Çıktı biçimi</h2><div class="two"><div><label for="platformProfile">Güvenli alan profili</label><select id="platformProfile"><option value="universal">Tüm platformlar</option><option value="shorts">YouTube Shorts</option><option value="reels">Instagram Reels</option><option value="tiktok">TikTok</option></select></div><div><label class="check-label" for="cleanExport"><input type="checkbox" id="cleanExport"> Temiz video kopyası da üret</label><p class="sub">Altyazılı MP4, SRT/VTT ve paket çıktıları aynı ses kaydını kullanır.</p></div></div></div>
-<div id="post">
-</div>
-<div class="row">
-<button id="btnCopyPost" class="ghost">Yayın metnini kopyala</button>
-<button id="btnDownloadPost" class="ghost">Metni indir</button>
-</div>
+<p id="publishEmpty" class="sub publish-empty">Henüz üretilmiş video yok. Üstteki veya alttaki <strong>Videoyu hazırla</strong> düğmesiyle videoyu üretebilirsin.</p>
 <section id="result" class="section hidden">
 <h2>Üretilen video</h2>
 <video id="video" controls preload="metadata">
@@ -366,7 +338,58 @@
 <button id="btnFolder" class="ghost">Klasörü aç</button>
 </div>
 </section>
-<section class="section" id="outputPanel"><h2>Çıktı kontrolü ve indirmeler</h2><div id="outputReport" class="release-list"></div></section>
+<div id="post">
+</div>
+<div class="row">
+<button id="btnCopyPost" class="ghost">Yayın metnini kopyala</button>
+<button id="btnDownloadPost" class="ghost">Metni indir</button>
+</div>
+<details class="section">
+<summary>Gelişmiş çıktı ayarları</summary>
+<div class="release-card"><h2>Çıktı biçimi</h2><div class="two"><div><label for="platformProfile">Güvenli alan profili</label><select id="platformProfile"><option value="universal">Tüm platformlar</option><option value="shorts">YouTube Shorts</option><option value="reels">Instagram Reels</option><option value="tiktok">TikTok</option></select></div><div><label class="check-label" for="cleanExport"><input type="checkbox" id="cleanExport"> Temiz video kopyası da üret</label><p class="sub">Altyazılı MP4, SRT/VTT ve paket çıktıları aynı ses kaydını kullanır.</p></div></div></div>
+<div id="publishAdvancedPost"></div>
+</details>
+<details class="section" id="outputPanel">
+<summary>Önceki videolar ve çıktı kontrolü</summary>
+<div id="outputReport" class="release-list"></div>
+</details>
+</section>
+</div>
+</main>
+</div>
+<dialog id="toolsDrawer" class="tools-drawer" aria-labelledby="toolsTitle">
+<div class="tools-drawer-head">
+<h2 id="toolsTitle">Ayarlar ve araçlar</h2>
+<button id="btnToolsClose" class="ghost" type="button" aria-label="Kapat">Kapat</button>
+</div>
+<div class="tools-drawer-body">
+<details class="section queue-panel"><summary>Taslak kuyruğu (çoklu proje)</summary>
+<p class="sub">Birden fazla video taslağını saklayıp aralarında güvenle geçiş yapabilirsin. Geçiş öncesi açık taslak geçmişe yedeklenir.</p>
+<div class="row"><button id="btnQueueSave" type="button" class="ghost">Açık taslağı kuyruğa kaydet</button></div>
+<div id="queueList" class="idea-grid"></div>
+</details>
+<details class="section"><summary>Başlangıç denetimi ve taşınabilir yedek</summary>
+<p class="sub">Denetim gerekli araçları ve kaynakları kontrol eder. Yedek; taslakları, rehberi, kayıtları ve ilgili medyayı taşır. API anahtarları ve Google oturumu dahil edilmez.</p>
+<button id="btnPreflight" class="ghost release-action">Başlangıç denetimini çalıştır</button><div id="preflightReport" class="release-list"></div>
+<div class="row"><button id="btnBackup" class="ghost">Taşınabilir yedek hazırla</button><a id="backupDownload" class="button ghost hidden" download>Yedeği indir</a></div>
+<label for="backupFile">Taşınabilir yedekten geri yükle (.zip)</label><input type="file" id="backupFile" accept=".zip,application/zip"><button id="btnRestoreBackup" class="ghost release-action">Yedeği doğrula ve geri yükle</button><p id="backupMessage" class="sub" role="status"></p>
+</details>
+<details class="section" id="profilePanel">
+<summary>Kömür'ün karakter rehberi</summary>
+<p class="sub">Kanal boyunca kullanılan kalıcı rehber. Yeni hikâyeler bu kimliği ve önceki bölüm hafızasını kullanır.</p>
+<label for="profileName">Karakter adı</label><input id="profileName" maxlength="80">
+<label for="profileIdentity">Kimlik ve anlatım ilkeleri</label><textarea id="profileIdentity" rows="4" maxlength="4000"></textarea>
+<label for="profilePersonality">Kişilik ve davranışlar</label><textarea id="profilePersonality" rows="3" maxlength="2000"></textarea>
+<button id="btnProfile" class="ghost release-action">Karakter rehberini kaydet</button>
+<p id="profileMessage" class="sub" role="status"></p>
+</details>
+<details class="section"><summary>Bölüm hafızası ve devamlılık</summary>
+<p class="sub">Yalnızca tamamlanan bölümlerden kaydedilen nesne, olay ve karakter bağlamı.</p><div id="episodeList" class="release-list"></div></details>
+<details class="section">
+<summary>Kaydedilen taslak sürümleri</summary>
+<div id="historyList" class="stack">
+</div>
+</details>
 <details class="section" id="youtubePanel"><summary>YouTube bağlantısı ve CSV ölçümleri</summary>
 <p id="youtubeStatus" class="sub">Bağlantı bilgisi bekleniyor.</p>
 <p class="sub">Salt okunur erişim. Google oturumunu kendin tamamlarsın; bu panel video yayınlamaz.</p>
@@ -379,7 +402,6 @@
 <label for="analyticsCSV">YouTube Analytics CSV dosyası</label><input type="file" id="analyticsCSV" accept=".csv,text/csv"><button id="btnAnalyticsImport" class="ghost release-action">CSV ölçümlerini içe al</button>
 <p id="youtubeMessage" class="sub" role="status"></p>
 </details>
-
 <details class="section">
 <summary>İzlenme ve açılış karşılaştırması</summary>
 <p class="sub">Aynı platform, içerik ve ölçüm aralığındaki alternatifleri karşılaştır. Bilmediğin alanı boş bırak.</p>
@@ -398,10 +420,8 @@
 <div id="hookSummary" class="table-scroll">
 </div>
 </details>
-</section>
 </div>
-</main>
-</div>
+</dialog>
 <footer class="workflow-footer" aria-label="Sonraki adım">
 <button id="workflowBack" class="ghost" type="button">Geri</button>
 <p id="workflowHint" class="sub" role="status">Fikrini seçerek başla.</p>

@@ -21,17 +21,13 @@ def _gemini_state_dir() -> Path:
     return Path(base) / "gemini-delegate"
 
 
-def _posix_runner() -> Path | None:
-    candidates = []
+def _default_runner() -> Path:
+    """Runner projeyle birlikte gelir (tools/); KOMUR_GEMINI_RUNNER ile başka yol verilebilir."""
     env_runner = os.environ.get("KOMUR_GEMINI_RUNNER")
     if env_runner:
-        candidates.append(Path(env_runner).expanduser())
-    home = Path.home()
-    candidates += [
-        home / ".claude" / "skills" / "gemini-delegate" / "gemini-run.py",
-        home / "Projects" / "claude-skills" / "gemini-delegate" / "gemini-run.py",
-    ]
-    return next((c for c in candidates if c.is_file()), None)
+        return Path(env_runner).expanduser()
+    name = "gemini-run.ps1" if os.name == "nt" else "gemini-run.py"
+    return Path(__file__).resolve().parent.parent / "tools" / name
 
 
 def run_gemini(
@@ -43,16 +39,9 @@ def run_gemini(
 ) -> tuple[int, str]:
     work_dir = working_root if working_root is not None else ROOT
     if runner is None:
-        if os.name == "nt":
-            user_profile = os.environ.get("USERPROFILE", "")
-            runner = Path(user_profile) / ".claude" / "skills" / "gemini-delegate" / "gemini-run.ps1"
-        else:
-            runner = _posix_runner()
-            if runner is None:
-                return 127, (
-                    "Gemini runner'ı (gemini-run.py) bulunamadı. KOMUR_GEMINI_RUNNER ile yolunu verin "
-                    "ya da ~/Projects/claude-skills/gemini-delegate/gemini-run.py yerinde olsun."
-                )
+        runner = _default_runner()
+        if not runner.is_file():
+            return 127, f"Gemini runner'ı bulunamadı: {runner}"
 
     if Path(runner).suffix.lower() == ".py":
         cmd = [
