@@ -11,366 +11,238 @@
   "hooks": [
     {
       "head": [
-        "O FIRÇA AYAKKABI",
-        "PARLATMAK İÇİN DEĞİL"
+        "ÇELİK MİĞFER GELDİ",
+        "YARALANMALAR FIRLADI"
       ],
-      "label": "Ayakkabını fırçaya sürtenlere ayna",
-      "mechanism": "zihin-okuma",
-      "text": "Yürüyen merdivende ayakkabını o fırçaya sürtüyorsan, aslında tehlikeli kenara yaklaşıyorsun."
+      "label": "Miğfer dağıtıldı, yaralanmalar arttı",
+      "mechanism": "hikaye-girisi",
+      "text": "1915'te askerlere çelik miğfer dağıtıldı. Ama hastanelerde baş yaralanmaları hızla arttı."
     },
     {
       "head": [
-        "TEMİZLİK FIRÇASI",
-        "SANILAN GİZLİ ENGEL"
+        "KORUMA İÇİN MİĞFER",
+        "AMA HASTANE DOLDU"
       ],
-      "label": "Temizlik sanılan güvenlik kalkanı",
-      "mechanism": "ters-hukum",
-      "text": "Yürüyen merdivendeki o sert kıllar ayakkabını temizlemek için değil, ayağını kenardan uzak tutmak için orada duruyor."
-    },
-    {
-      "head": [
-        "KENARDAKİ FIRÇA",
-        "ASLINDA NEYİ KORUR?"
-      ],
-      "label": "Basamakla duvar arasındaki boşluk",
+      "label": "Kumaş şapkadan daha mı tehlikeliydi?",
       "mechanism": "merak-boslugu",
-      "text": "Yürüyen merdiven kenarındaki o sert fırça, basamakla panel arasındaki dar boşlukta neyi engelliyor?"
+      "text": "Kumaş şapka yerine çelik miğfer takılan askerlerde baş yaralanması kayıtları neden bir anda yükseldi?"
+    },
+    {
+      "head": [
+        "YALNIZCA KURTULANA",
+        "BAKAN VERİ HATASI"
+      ],
+      "label": "Hayatta kalma yanılgısının klasik örneği",
+      "mechanism": "isimli-vaat",
+      "text": "Hayatta kalma yanılgısı yüzünden, hayat kurtaran çelik miğfer ilk bakışta zararlı sanıldı."
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "curious mechanical underscore"
+    "mood": "tense historical documentary underscore"
   },
   "post": {
-    "description": "Yürüyen merdivenlerin iki yanındaki sert naylon fırçalar ayakkabı parlatmak için değil, güvenlik için tasarlanmıştır. Hareketli basamak ile sabit yan panel arasındaki birkaç milimetrelik boşluğa ayağın, bağcıkların veya uzun kıyafetlerin yaklaşmasını önlemek için dokunsal bir uyarı sınırı oluştururlar.\n\nBu videodaki sahne görselleri ve kesit animasyonları anlatım için üretilmiştir; gerçek mühendislik testi kaydı değildir.",
+    "description": "1915'te Birinci Dünya Savaşı sırasında İngiliz ordusu askerlere kumaş şapka yerine Brodie çelik miğferi dağıttığında sahra hastanelerindeki baş yaralanması kayıtları hızla yükseldi. İlk bakışta miğferin zararlı olduğu sanılsa da gerçek tam tersiydi: miğfer şarapnel isabeti alan askerlerin hayatını kurtardığı için artık olay yerinde ölmek yerine hastaneye yaralı olarak ulaşabiliyorlardı.\n\nBu videodaki sahne görselleri ve kesit animasyonları anlatım için üretilmiştir; gerçek arşiv kaydı değildir.",
     "tags": {
       "instagram": [
-        "#yuruyenmerdiven",
-        "#muhendislik",
-        "#tasarim",
-        "#guvenlik",
-        "#nasilcalisir",
-        "#gunlukhayat",
+        "#hayattakalmayanilgisi",
+        "#survivorshipbias",
+        "#tarih",
         "#bilim",
+        "#psikoloji",
+        "#istatistik",
+        "#birincidunyasavasi",
+        "#brodiemigferi",
         "#komur",
-        "#escalator",
-        "#engineering"
+        "#reels"
       ],
       "tiktok": [
-        "#yuruyenmerdiven",
-        "#muhendislik",
-        "#tasarim",
-        "#guvenlik",
+        "#hayattakalmayanilgisi",
+        "#tarih",
+        "#bilim",
+        "#istatistik",
         "#komur"
       ],
       "youtube": [
-        "#YürüyenMerdiven",
-        "#Mühendislik",
-        "#Tasarım",
+        "#HayattaKalmaYanılgısı",
+        "#Tarih",
+        "#İstatistik",
         "#Shorts"
       ]
     },
-    "title": "Yürüyen Merdiven Kenarındaki Fırçalar Neden Var?"
+    "title": "Çelik Miğfer Dağıtılınca Baş Yaralanmaları Neden Arttı?"
   },
   "pronunciations": {
-    "MacDonald": "Mekdanıld",
-    "McGurk": "Mekgörk"
+    "Brodie": "Brodi"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
       "emphasis": [
-        5,
-        8
+        4,
+        9
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "O FIRÇA AYAKKABI",
-        "PARLATMAK İÇİN DEĞİL"
+        "ÇELİK MİĞFER GELDİ",
+        "YARALANMALAR FIRLADI"
       ],
       "id": "hook",
-      "komur": "orta",
-      "layout": "kart",
+      "komur": "kose",
+      "layout": "sinema",
       "pause_after": [
-        6
+        5
       ],
-      "say": "Yürüyen merdivende ayakkabını o fırçaya sürtüyorsan, aslında tehlikeli kenara yaklaşıyorsun.",
+      "say": "1915'te askerlere çelik miğfer dağıtıldı. Ama hastanelerde baş yaralanmaları hızla arttı.",
       "support": {
         "presentation": "scene",
-        "alt": "Close-up of a metallic escalator step edge and the stiff black nylon safety brush mounted along the brushed steel skirt panel, with a casual sneaker edge brushing lightly against the bristles in a clean modern mall, cool architectural light",
-        "generation_key": "c6987043ace94e736f2f3c4f7654065c0713c207c1ffe24c27db12b861f6100b",
+        "alt": "Vertical 9:16 moody museum-like historical reconstruction of a 1915 World War I Brodie steel helmet resting beside a cloth service cap on a weathered wooden field table, warm tungsten lamp light, subtle dust motes, no text.",
+        "generation_key": "b795946837022acdf88a2ca46a567b49671e2ab733f9f76c5de6c9e095cd2a31",
         "focus": {
-          "scale": 1.18,
-          "x": 38,
-          "y": 62
+          "scale": 1.15,
+          "x": 50,
+          "y": 52
         },
         "at_word": 1,
-        "reveal_word": 8,
+        "reveal_word": 7,
         "kind": "image",
-        "src": "assets/support/1c84e1e89eee42f09345cc9e9951f480.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
+        "src": "assets/support/ff9939fff97247fbb753126d35557663.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:World_War_I_veteran_Joseph_Ambrose,_86,_at_the_dedication_day_parade_for_the_Vietnam_Veterans_Memorial_in_1982.jpg",
+        "credit": "Department of Defense. Defense Audiovisual Agency; Scene Camera Operator: Mickey Sanborn",
+        "license": "Public domain"
       },
-      "text": "Yürüyen merdivende ayakkabını o fırçaya sürtüyorsan, aslında tehlikeli kenara yaklaşıyorsun.",
+      "text": "1915'te askerlere çelik miğfer dağıtıldı. Ama hastanelerde baş yaralanmaları hızla arttı.",
       "tone": "merakli",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#0f2438",
+          "background": "#1f2421",
           "layers": [
             {
               "appear": 0,
-              "name": "merdiven_basamagi",
+              "name": "ahsap_masa",
               "paths": [
                 {
-                  "d": "M120 380 L760 380 L820 460 L120 460 Z",
-                  "fill": "#334155",
-                  "stroke": "#94a3b8",
-                  "width": 5
-                }
-              ]
-            },
-            {
-              "appear": 0.05,
-              "name": "yan_panel_ve_firca",
-              "paths": [
-                {
-                  "d": "M100 180 L220 180 L220 460 L100 460 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#64748b",
-                  "width": 5
-                },
-                {
-                  "d": "M220 310 L300 310 M220 330 L300 330 M220 350 L300 350",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 8
-                }
-              ]
-            },
-            {
-              "appear": 0.15,
-              "at_word": 3,
-              "move": {
-                "rotate": 0,
-                "scale": 1,
-                "x": -80,
-                "y": 0
-              },
-              "name": "spor_ayakkabi",
-              "origin": [
-                460,
-                340
-              ],
-              "paths": [
-                {
-                  "d": "M360 320 L540 320 L570 380 L340 380 Z",
-                  "fill": "#e2e8f0",
-                  "stroke": "#38bdf8",
-                  "width": 6
-                }
-              ]
-            }
-          ]
-        },
-        "at_word": 1,
-        "focus": {
-          "scale": 1.18,
-          "x": 38,
-          "y": 62
-        },
-        "mode": "realistic",
-        "prompt": "Close-up of a metallic escalator step edge and the stiff black nylon safety brush mounted along the brushed steel skirt panel, with a casual sneaker edge brushing lightly against the bristles in a clean modern mall, cool architectural lighting with subtle amber highlight, 3:2 landscape framing.",
-        "reveal_word": 8
-      }
-    },
-    {
-      "a": {
-        "label": "MİT",
-        "text": "Ayakkabıları temizlemek için konulan ücretsiz fırça."
-      },
-      "b": {
-        "label": "GERÇEK",
-        "text": "Ayağı tehlikeli boşluktan uzak tutan güvenlik sınırı."
-      },
-      "beat": "question",
-      "blocking": "goster",
-      "emphasis": [
-        9,
-        19
-      ],
-      "fx": [
-        "kayma"
-      ],
-      "head": [
-        "PARLATICI DEĞİL",
-        "BİLİNÇLİ TASARIM"
-      ],
-      "id": "yanlis-varsayim",
-      "komur": "sag",
-      "layout": "ust",
-      "pause_after": [
-        10
-      ],
-      "say": "Çoğu kişi bu sert naylon kılları ücretsiz ayakkabı parlatıcı sanır. Oysa yürüyen merdivene kimse ayakkabı temizlesin diye fırça takmaz.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Clean architectural view of a modern escalator side skirt with long stiff black nylon bristles running neatly along the metallic edge, bright neutral daylight inside a minimalist transit hall, crisp steel textures, 3:2 landscape framing.",
-        "generation_key": "42029ffc7f1e4dd288f60952e583abd0433d5b7be4bb9c06a136b471436257a1",
-        "at_word": 1,
-        "reveal_word": 11,
-        "kind": "image",
-        "src": "assets/support/d4c123d8ddc142db91b81869a940529f.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Çoğu kişi bu sert naylon kılları ücretsiz ayakkabı parlatıcı sanır. Oysa yürüyen merdivene kimse ayakkabı temizlesin diye fırça takmaz.",
-      "tone": "alayci",
-      "visual": "vs",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f2438",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "bolunmus_zemin",
-              "paths": [
-                {
-                  "d": "M120 120 L430 120 L430 480 L120 480 Z M510 120 L820 120 L820 480 L510 480 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#475569",
-                  "width": 5
-                }
-              ]
-            },
-            {
-              "appear": 0.2,
-              "at_word": 11,
-              "move": {
-                "rotate": 0,
-                "scale": 1.06,
-                "x": 0,
-                "y": 0
-              },
-              "name": "guvenlik_cizgisi",
-              "origin": [
-                665,
-                300
-              ],
-              "paths": [
-                {
-                  "d": "M560 300 L770 300 M560 260 L560 340",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 8
-                }
-              ]
-            }
-          ]
-        },
-        "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Clean architectural view of a modern escalator side skirt with long stiff black nylon bristles running neatly along the metallic edge, bright neutral daylight inside a minimalist transit hall, crisp steel textures, 3:2 landscape framing.",
-        "reveal_word": 11
-      }
-    },
-    {
-      "beat": "tension",
-      "blocking": "yaklas",
-      "emphasis": [
-        11,
-        19
-      ],
-      "fx": [
-        "vurgu"
-      ],
-      "head": [
-        "BASAMAK İLE PANEL",
-        "ARASINDAKİ BOŞLUK"
-      ],
-      "id": "gizli-bosluk",
-      "komur": "sol",
-      "layout": "kart",
-      "pause_after": [
-        12
-      ],
-      "say": "Çünkü hareketli basamakla sabit yan panel arasında birkaç milimetrelik bir boşluk var. Basamaklar sürekli kayarken o dar aralık sıkışma tehlikesi yaratır.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Technical cross-section diagram style view of the narrow millimeter gap between a moving metal escalator step and the stationary side skirt panel, blueprint steel blue tones with an amber warning highlight in the gap, 3:2 landscape framing.",
-        "generation_key": "fef7b22f03c818589adce0e031c22df207c95e37ef165200286cf04a10d976d1",
-        "focus": {
-          "scale": 1.25,
-          "x": 45,
-          "y": 55
-        },
-        "at_word": 1,
-        "reveal_word": 11,
-        "kind": "animation",
-        "art": {
-          "background": "#0f2438",
-          "layers": [
-            {
-              "appear": 0,
-              "name": "sabit_yan_panel",
-              "paths": [
-                {
-                  "d": "M100 120 L340 120 L340 480 L100 480 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#94a3b8",
-                  "width": 6
+                  "d": "M80 420 L860 420 L860 520 L80 520 Z",
+                  "fill": "#3d2f24",
+                  "stroke": "#6b5340",
+                  "width": 4
                 }
               ]
             },
             {
               "appear": 0.1,
-              "at_word": 2,
+              "at_word": 4,
               "move": {
                 "rotate": 0,
-                "scale": 1,
+                "scale": 1.06,
                 "x": 0,
-                "y": -30
+                "y": -8
               },
-              "name": "hareketli_basamak",
+              "name": "celik_migfer",
               "origin": [
-                600,
+                470,
                 340
               ],
               "paths": [
                 {
-                  "d": "M375 240 L840 240 L840 460 L375 460 Z",
-                  "fill": "#334155",
-                  "stroke": "#cbd5e1",
-                  "width": 6
+                  "d": "M280 350 Q470 190 660 350 L720 375 L220 375 Z",
+                  "fill": "#5a6258",
+                  "stroke": "#a3ab9f",
+                  "width": 5
+                }
+              ]
+            }
+          ]
+        },
+        "archive": "Brodie helmet World War I",
+        "at_word": 1,
+        "focus": {
+          "scale": 1.15,
+          "x": 50,
+          "y": 52
+        },
+        "mode": "realistic",
+        "prompt": "Vertical 9:16 moody museum-like historical reconstruction of a 1915 World War I Brodie steel helmet resting beside a cloth service cap on a weathered wooden field table, warm tungsten lamp light, subtle dust motes, no text.",
+        "reveal_word": 7
+      }
+    },
+    {
+      "a": {
+        "label": "İLK SANILAN",
+        "text": "Çelik miğfer baş yaralanmalarını artırıyor."
+      },
+      "b": {
+        "label": "SORU",
+        "text": "Kumaş şapka daha mı güvenliydi?"
+      },
+      "beat": "question",
+      "blocking": "goster",
+      "emphasis": [
+        8,
+        13
+      ],
+      "fx": [
+        "kayma"
+      ],
+      "head": [
+        "MİĞFER ZARARLI MIYDI",
+        "YOKSA BAŞKA BİR ŞEY Mİ?"
+      ],
+      "id": "yanlis-yorum",
+      "komur": "sag",
+      "layout": "ust",
+      "pause_after": [
+        4,
+        10
+      ],
+      "say": "İlk bakışta tablo tuhaftı. Kumaş şapka yerine Brodie miğferi verilmişti. Miğfer gerçekten zararlı mıydı?",
+      "support": {
+        "presentation": "scene",
+        "alt": "Minimalist historical museum display comparing a soft cloth service cap on the left with a steel Brodie helmet and a rising casualty tally bar on the right.",
+        "generation_key": "35efb78a370cadcd1d46a9a5af90f55dd860336a8809fc7b4250b03585fb0f40",
+        "at_word": 1,
+        "reveal_word": 13,
+        "kind": "animation",
+        "art": {
+          "background": "#1f2421",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "karsilastirma_paneli",
+              "paths": [
+                {
+                  "d": "M120 140 L430 140 L430 460 L120 460 Z M510 140 L820 140 L820 460 L510 460 Z",
+                  "fill": "#2b302c",
+                  "stroke": "#6c736b",
+                  "width": 4
                 }
               ]
             },
             {
-              "appear": 0.25,
-              "at_word": 11,
+              "appear": 0.2,
+              "at_word": 13,
               "move": {
                 "rotate": 0,
-                "scale": 1.1,
+                "scale": 1,
                 "x": 0,
-                "y": 0
+                "y": -60
               },
-              "name": "milimetrelik_bosluk",
+              "name": "yarali_cubugu",
               "origin": [
-                358,
-                350
+                665,
+                380
               ],
               "paths": [
                 {
-                  "d": "M358 140 L358 470",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 8
+                  "d": "M610 290 L720 290 L720 430 L610 430 Z",
+                  "fill": "#d97706",
+                  "stroke": "#fbbf24",
+                  "width": 4
                 }
               ]
             }
@@ -378,181 +250,179 @@
         },
         "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
       },
-      "text": "Çünkü hareketli basamakla sabit yan panel arasında birkaç milimetrelik bir boşluk var. Basamaklar sürekli kayarken o dar aralık sıkışma tehlikesi yaratır.",
-      "tone": "ciddi",
-      "visual": "none",
+      "text": "İlk bakışta tablo tuhaftı. Kumaş şapka yerine Brodie miğferi verilmişti. Miğfer gerçekten zararlı mıydı?",
+      "tone": "saskin",
+      "visual": "vs",
       "visual_plan": {
         "animation": {
-          "background": "#0f2438",
+          "background": "#1f2421",
           "layers": [
             {
               "appear": 0,
-              "name": "sabit_yan_panel",
+              "name": "karsilastirma_paneli",
               "paths": [
                 {
-                  "d": "M100 120 L340 120 L340 480 L100 480 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#94a3b8",
-                  "width": 6
+                  "d": "M120 140 L430 140 L430 460 L120 460 Z M510 140 L820 140 L820 460 L510 460 Z",
+                  "fill": "#2b302c",
+                  "stroke": "#6c736b",
+                  "width": 4
                 }
               ]
             },
             {
-              "appear": 0.1,
-              "at_word": 2,
+              "appear": 0.2,
+              "at_word": 13,
               "move": {
                 "rotate": 0,
                 "scale": 1,
                 "x": 0,
-                "y": -30
+                "y": -60
               },
-              "name": "hareketli_basamak",
+              "name": "yarali_cubugu",
               "origin": [
-                600,
-                340
+                665,
+                380
               ],
               "paths": [
                 {
-                  "d": "M375 240 L840 240 L840 460 L375 460 Z",
-                  "fill": "#334155",
-                  "stroke": "#cbd5e1",
-                  "width": 6
-                }
-              ]
-            },
-            {
-              "appear": 0.25,
-              "at_word": 11,
-              "move": {
-                "rotate": 0,
-                "scale": 1.1,
-                "x": 0,
-                "y": 0
-              },
-              "name": "milimetrelik_bosluk",
-              "origin": [
-                358,
-                350
-              ],
-              "paths": [
-                {
-                  "d": "M358 140 L358 470",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 8
+                  "d": "M610 290 L720 290 L720 430 L610 430 Z",
+                  "fill": "#d97706",
+                  "stroke": "#fbbf24",
+                  "width": 4
                 }
               ]
             }
           ]
         },
         "at_word": 1,
-        "focus": {
-          "scale": 1.25,
-          "x": 45,
-          "y": 55
-        },
         "mode": "animation",
-        "prompt": "Technical cross-section diagram style view of the narrow millimeter gap between a moving metal escalator step and the stationary side skirt panel, blueprint steel blue tones with an amber warning highlight in the gap, 3:2 landscape framing.",
-        "reveal_word": 11
+        "prompt": "Minimalist historical museum display comparing a soft cloth service cap on the left with a steel Brodie helmet and a rising casualty tally bar on the right.",
+        "reveal_word": 13
       }
     },
     {
-      "beat": "proof",
-      "blocking": "tepki",
+      "beat": "tension",
+      "blocking": "yaklas",
       "emphasis": [
-        12,
+        3,
         16
       ],
       "fx": [
-        "sarsinti"
+        "vurgu"
       ],
       "head": [
-        "SERT KILLARIN",
-        "DOKUNSAL UYARISI"
+        "MİĞFERDEN ÖNCE",
+        "HASTANEYE KİM GİDİYORDU?"
       ],
-      "id": "dokunsal-uyari",
+      "id": "migferden-once",
       "komur": "sol",
-      "layout": "yan",
+      "layout": "kart",
       "pause_after": [
-        5,
+        4,
         13
       ],
-      "say": "Fırça tam bu sınırda durur. Sert kıllar ayakkabına ya da paçana değdiği an, farkında olmadan refleksle ayağını içeri çekersin.",
+      "say": "Cevap, kayda girmeyenlerde saklıydı. Miğferden önce şarapnel isabeti alan askerler olay yerinde ölüyordu. Hastaneye değil, 'ölü' listesine yazılıyorlardı.",
+      "steps": [
+        "Şarapnel başa gelir",
+        "Kumaş şapka korumaz",
+        "Kayıt 'ölü' yazılır"
+      ],
       "support": {
         "presentation": "scene",
-        "alt": "Macro shot of a sneaker edge and trouser hem touching the stiff escalator side bristles and pulling slightly inward toward the center of the step, crisp metallic step grooves, cool steel-blue ambient light with warm amber edge rim, 3:2 land",
-        "generation_key": "198ace095db655316e9a9a0a6d30f250fc6787c19cdb79fc33f047fb74404eac",
-        "focus": {
-          "scale": 1.15,
-          "x": 40,
-          "y": 58
-        },
+        "alt": "Schematic museum illustration showing a soft cloth cap failing to stop shrapnel, leading directly to a closed field ledger.",
+        "generation_key": "c6a7ff91417df589eb16e244719e9eb1dbf8b7dcc257e36c4b676b643aed0618",
         "at_word": 1,
         "reveal_word": 16,
-        "kind": "image",
-        "src": "assets/support/cd4209c9988845eeb54295bc995909ef.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Fırça tam bu sınırda durur. Sert kıllar ayakkabına ya da paçana değdiği an, farkında olmadan refleksle ayağını içeri çekersin.",
-      "tone": "merakli",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f2438",
+        "kind": "animation",
+        "art": {
+          "background": "#1f2421",
           "layers": [
             {
               "appear": 0,
-              "name": "sinir_fircasi",
+              "name": "kumas_sapka",
               "paths": [
                 {
-                  "d": "M140 160 L250 160 L250 460 L140 460 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#64748b",
-                  "width": 5
-                },
-                {
-                  "d": "M250 280 L340 280 M250 305 L340 305 M250 330 L340 330",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 9
+                  "d": "M320 340 Q470 250 620 340 L600 390 L340 390 Z",
+                  "fill": "#6b6352",
+                  "stroke": "#a89f8c",
+                  "width": 4
                 }
               ]
             },
             {
               "appear": 0.15,
-              "at_word": 12,
+              "at_word": 7,
               "move": {
                 "rotate": 0,
                 "scale": 1,
-                "x": 110,
-                "y": 0
+                "x": 160,
+                "y": 90
               },
-              "name": "refleks_ayakkabi",
+              "name": "sarapnel_izi",
               "origin": [
-                450,
-                320
+                300,
+                200
               ],
               "paths": [
                 {
-                  "d": "M345 270 L530 270 L560 340 L345 340 Z",
-                  "fill": "#e2e8f0",
-                  "stroke": "#38bdf8",
-                  "width": 6
+                  "d": "M220 180 L300 220",
+                  "fill": "none",
+                  "stroke": "#ef4444",
+                  "width": 7
+                }
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      },
+      "text": "Cevap, kayda girmeyenlerde saklıydı. Miğferden önce şarapnel isabeti alan askerler olay yerinde ölüyordu. Hastaneye değil, 'ölü' listesine yazılıyorlardı.",
+      "tone": "ciddi",
+      "visual": "chain",
+      "visual_plan": {
+        "animation": {
+          "background": "#1f2421",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "kumas_sapka",
+              "paths": [
+                {
+                  "d": "M320 340 Q470 250 620 340 L600 390 L340 390 Z",
+                  "fill": "#6b6352",
+                  "stroke": "#a89f8c",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 7,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 160,
+                "y": 90
+              },
+              "name": "sarapnel_izi",
+              "origin": [
+                300,
+                200
+              ],
+              "paths": [
+                {
+                  "d": "M220 180 L300 220",
+                  "fill": "none",
+                  "stroke": "#ef4444",
+                  "width": 7
                 }
               ]
             }
           ]
         },
         "at_word": 1,
-        "focus": {
-          "scale": 1.15,
-          "x": 40,
-          "y": 58
-        },
-        "mode": "realistic",
-        "prompt": "Macro shot of a sneaker edge and trouser hem touching the stiff escalator side bristles and pulling slightly inward toward the center of the step, crisp metallic step grooves, cool steel-blue ambient light with warm amber edge rim, 3:2 landscape framing.",
+        "mode": "animation",
+        "prompt": "Schematic museum illustration showing a soft cloth cap failing to stop shrapnel, leading directly to a closed field ledger.",
         "reveal_word": 16
       }
     },
@@ -560,85 +430,81 @@
       "beat": "reveal",
       "blocking": "goster",
       "emphasis": [
-        5,
-        15
+        10,
+        18
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "BAĞCIK VE KIYAFET",
-        "SIKIŞMASINI ÖNLER"
+        "MİĞFER HAYAT KURTARDI",
+        "KAYIT YARALIYA DÖNDÜ"
       ],
-      "id": "bagcik-korumasi",
+      "id": "gercek-neden",
       "komur": "kose",
-      "layout": "kart",
+      "layout": "sinema",
       "pause_after": [
-        3
+        5,
+        10
       ],
-      "say": "Üstelik bu kıllar, sarkan bağcıkları ve uzun etek uçlarını o dar boşluktan fiziksel olarak uzak tutar.",
+      "say": "Çelik miğfer tam tersini yaptı. Şarapneli durdurup askerlerin hayatını kurtardı. Hayatta kaldıkları için de artık sahra hastanesine yaralı olarak ulaşıyorlardı.",
       "support": {
         "presentation": "scene",
-        "alt": "Close-up of loose sneaker shoelaces being gently deflected away from the escalator side gap by the dense row of stiff nylon safety bristles, keeping the laces safely on the grooved step surface, crisp architectural lighting, 3:2 landscape f",
-        "generation_key": "74d265a42d6ce3296a579a4bebe98064284b432476aac248ccf8e58bf406f119",
+        "alt": "Vertical 9:16 realistic historical reconstruction of a dented World War I Brodie steel helmet resting on a wooden bench inside a dimly lit canvas field hospital tent, warm lantern light, no text.",
+        "generation_key": "fc7bd9d786fe3c43907ae13c5fad9533c4798a2e48e49ae3511f537d2a2b94ef",
         "focus": {
-          "scale": 1.2,
-          "x": 45,
-          "y": 55
+          "scale": 1.18,
+          "x": 52,
+          "y": 50
         },
         "at_word": 1,
-        "reveal_word": 15,
+        "reveal_word": 10,
         "kind": "image",
-        "src": "assets/support/fb1441f0f5a1414ca19fc0914eaabc87.jpg",
+        "src": "assets/support/90a5f988a6ff4cf3ab2fd3a660de17f6.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
+        "license": "Bu proje için üretilmiş görsel.",
+        "second_src": "assets/support/a50e84faa3db46fa9497a3f2e9b5bd6e.jpg"
       },
-      "text": "Üstelik bu kıllar, sarkan bağcıkları ve uzun etek uçlarını o dar boşluktan fiziksel olarak uzak tutar.",
+      "text": "Çelik miğfer tam tersini yaptı. Şarapneli durdurup askerlerin hayatını kurtardı. Hayatta kaldıkları için de artık sahra hastanesine yaralı olarak ulaşıyorlardı.",
       "tone": "sakin",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#0f2438",
+          "background": "#1f2421",
           "layers": [
             {
               "appear": 0,
-              "name": "firca_bariyeri",
+              "name": "celik_kubbe",
               "paths": [
                 {
-                  "d": "M180 150 L260 150 L260 470 L180 470 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#94a3b8",
-                  "width": 5
-                },
-                {
-                  "d": "M260 240 L360 240 M260 270 L360 270 M260 300 L360 300 M260 330 L360 330",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 8
+                  "d": "M270 360 Q470 190 670 360 L720 385 L220 385 Z",
+                  "fill": "#5a6258",
+                  "stroke": "#cbd5c8",
+                  "width": 6
                 }
               ]
             },
             {
               "appear": 0.15,
-              "at_word": 5,
+              "at_word": 6,
               "move": {
-                "rotate": -12,
+                "rotate": -35,
                 "scale": 1,
-                "x": 90,
-                "y": -20
+                "x": 140,
+                "y": -90
               },
-              "name": "sarkan_bagcik",
+              "name": "seken_sarapnel",
               "origin": [
-                440,
-                280
+                410,
+                250
               ],
               "paths": [
                 {
-                  "d": "M370 250 Q440 200 500 290 Q460 350 380 320",
+                  "d": "M350 210 L420 260",
                   "fill": "none",
                   "stroke": "#fbbf24",
-                  "width": 9
+                  "width": 7
                 }
               ]
             }
@@ -646,115 +512,275 @@
         },
         "at_word": 1,
         "focus": {
-          "scale": 1.2,
-          "x": 45,
-          "y": 55
+          "scale": 1.18,
+          "x": 52,
+          "y": 50
         },
         "mode": "realistic",
-        "prompt": "Close-up of loose sneaker shoelaces being gently deflected away from the escalator side gap by the dense row of stiff nylon safety bristles, keeping the laces safely on the grooved step surface, crisp architectural lighting, 3:2 landscape framing.",
-        "reveal_word": 15
+        "prompt": "Vertical 9:16 realistic historical reconstruction of a dented World War I Brodie steel helmet resting on a wooden bench inside a dimly lit canvas field hospital tent, warm lantern light, no text.",
+        "reveal_word": 10,
+        "second_prompt": "Vertical 9:16 close-up realistic reconstruction of an open 1915 field hospital ledger book on a wooden desk beside a dented Brodie steel helmet, warm tungsten lamp light, anonymous background, no readable text."
+      }
+    },
+    {
+      "beat": "proof",
+      "blocking": "anlat",
+      "emphasis": [
+        7,
+        18
+      ],
+      "fx": [
+        "sarsinti"
+      ],
+      "head": [
+        "HAYATTA KALMA YANILGISI",
+        "EKSİK VERİ TUZAĞI"
+      ],
+      "id": "hayatta-kalma-yanilgisi",
+      "komur": "sol",
+      "layout": "yan",
+      "pause_after": [
+        3,
+        7
+      ],
+      "say": "Yani yaralanmalar artmadı. Sadece hayatta kalanlar çoğaldı. Yalnızca hastane verisine bakıp miğferi suçlamak, tam bir hayatta kalma yanılgısı.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Clean diagram contrasting unseen field fatality records on the left against visible hospital injury records on the right, highlighting survivorship bias.",
+        "generation_key": "ec464fc270e3767bd0c5ba1d00281a733fa9e6a2134b46ec68d50c7e3ce034a4",
+        "at_word": 1,
+        "reveal_word": 16,
+        "kind": "animation",
+        "art": {
+          "background": "#1f2421",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "gorunmeyen_veri",
+              "paths": [
+                {
+                  "d": "M140 180 L420 180 L420 440 L140 440 Z",
+                  "fill": "#272b28",
+                  "stroke": "#525852",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 9,
+              "move": {
+                "rotate": 0,
+                "scale": 1.08,
+                "x": 0,
+                "y": 0
+              },
+              "name": "gorunen_hastane_verisi",
+              "origin": [
+                660,
+                310
+              ],
+              "paths": [
+                {
+                  "d": "M520 180 L800 180 L800 440 L520 440 Z",
+                  "fill": "#37423a",
+                  "stroke": "#fbbf24",
+                  "width": 6
+                }
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      },
+      "text": "Yani yaralanmalar artmadı. Sadece hayatta kalanlar çoğaldı. Yalnızca hastane verisine bakıp miğferi suçlamak, tam bir hayatta kalma yanılgısı.",
+      "tone": "merakli",
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#1f2421",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "gorunmeyen_veri",
+              "paths": [
+                {
+                  "d": "M140 180 L420 180 L420 440 L140 440 Z",
+                  "fill": "#272b28",
+                  "stroke": "#525852",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 9,
+              "move": {
+                "rotate": 0,
+                "scale": 1.08,
+                "x": 0,
+                "y": 0
+              },
+              "name": "gorunen_hastane_verisi",
+              "origin": [
+                660,
+                310
+              ],
+              "paths": [
+                {
+                  "d": "M520 180 L800 180 L800 440 L520 440 Z",
+                  "fill": "#37423a",
+                  "stroke": "#fbbf24",
+                  "width": 6
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "animation",
+        "prompt": "Clean diagram contrasting unseen field fatality records on the left against visible hospital injury records on the right, highlighting survivorship bias.",
+        "reveal_word": 16
       }
     },
     {
       "beat": "callback",
       "blocking": "anlat",
       "emphasis": [
-        4,
-        13
+        10,
+        19
       ],
       "fx": [],
       "head": [
-        "PARLATICI DEĞİL",
-        "GÜVENLİK SINIRI"
+        "ARTAN SAYI DEĞİL",
+        "KURTULAN HAYATLARDI"
       ],
       "id": "cta",
       "komur": "buyuk",
       "layout": "yakin",
       "pause_after": [
-        15
+        5,
+        11
       ],
-      "say": "Yani sen ayakkabını parlattığını sanırken, o sert kıllar aslında seni tehlikeli kenardan uzak tutmaya çalışır. Bunu bildikten sonra yine de ayağını o fırçaya sürter misin?",
+      "say": "Artan sayı, kötü haber değildi. Miğfer askerleri yaralamadı; onları hayatta tuttu. Bir dahaki sefere bir istatistik gördüğünde, listede kimin hiç yer almadığını da sor.",
       "support": {
         "presentation": "scene",
-        "alt": "Wide clean perspective looking down a modern steel escalator with commuters standing safely in the center of the steps, clear side safety brushes visible along both skirt panels, calm architectural lighting, 3:2 landscape framing.",
-        "generation_key": "170a6c8eb9e6363c42d973c2c4bc16cfae7fd16698ab19380fc2b886f4b369f6",
+        "alt": "Museum pedestal illuminated by a warm spotlight holding a Brodie steel helmet beside an open ledger.",
+        "generation_key": "332d05a6bf2bdd26b82cf9863e6badbb1345286a70a4b41e6f12fb04838132c4",
         "at_word": 1,
-        "reveal_word": 15,
-        "kind": "image",
-        "src": "assets/support/7c7f059822264962b68818b6a865b018.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Yani sen ayakkabını parlattığını sanırken, o sert kıllar aslında seni tehlikeli kenardan uzak tutmaya çalışır. Bunu bildikten sonra yine de ayağını o fırçaya sürter misin?",
-      "tone": "gulerek",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f2438",
+        "reveal_word": 10,
+        "kind": "animation",
+        "art": {
+          "background": "#1f2421",
           "layers": [
             {
               "appear": 0,
-              "name": "merdiven_perspektifi",
+              "name": "sergi_kaidesi",
               "paths": [
                 {
-                  "d": "M140 440 L340 160 L600 160 L800 440 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#64748b",
-                  "width": 5
+                  "d": "M280 390 L660 390 L680 480 L260 480 Z",
+                  "fill": "#333935",
+                  "stroke": "#8a9187",
+                  "width": 4
                 }
               ]
             },
             {
               "appear": 0.15,
-              "at_word": 13,
+              "at_word": 6,
               "move": {
                 "rotate": 0,
                 "scale": 1.05,
                 "x": 0,
                 "y": 0
               },
-              "name": "guvenli_orta_alan",
+              "name": "isikli_migfer",
               "origin": [
                 470,
-                320
+                340
               ],
               "paths": [
                 {
-                  "d": "M360 320 L580 320 M470 250 L470 390",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 8
+                  "d": "M320 355 Q470 220 620 355 L660 375 L280 375 Z",
+                  "fill": "#5a6258",
+                  "stroke": "#fbbf24",
+                  "width": 5
+                }
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      },
+      "text": "Artan sayı, kötü haber değildi. Miğfer askerleri yaralamadı; onları hayatta tuttu. Bir dahaki sefere bir istatistik gördüğünde, listede kimin hiç yer almadığını da sor.",
+      "tone": "sakin",
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#1f2421",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "sergi_kaidesi",
+              "paths": [
+                {
+                  "d": "M280 390 L660 390 L680 480 L260 480 Z",
+                  "fill": "#333935",
+                  "stroke": "#8a9187",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 6,
+              "move": {
+                "rotate": 0,
+                "scale": 1.05,
+                "x": 0,
+                "y": 0
+              },
+              "name": "isikli_migfer",
+              "origin": [
+                470,
+                340
+              ],
+              "paths": [
+                {
+                  "d": "M320 355 Q470 220 620 355 L660 375 L280 375 Z",
+                  "fill": "#5a6258",
+                  "stroke": "#fbbf24",
+                  "width": 5
                 }
               ]
             }
           ]
         },
         "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Wide clean perspective looking down a modern steel escalator with commuters standing safely in the center of the steps, clear side safety brushes visible along both skirt panels, calm architectural lighting, 3:2 landscape framing.",
-        "reveal_word": 15
+        "mode": "animation",
+        "prompt": "Museum pedestal illuminated by a warm spotlight holding a Brodie steel helmet beside an open ledger.",
+        "reveal_word": 10
       }
     }
   ],
-  "slug": "23-yuruyen-merdiven-fircalari",
+  "slug": "24-celik-migfer-ve-hayatta-kalma-yanilgisi",
   "sound_design": {
     "enabled": true
   },
   "story": {
-    "payoff_scene": "bagcik-korumasi",
-    "promise": "Yürüyen merdiven kenarındaki fırçaların ayakkabı temizlemek için değil, basamakla yan panel arasındaki boşluktan uzak tutmak için tasarlandığını açıklar.",
-    "series": "dogru-sanilan",
-    "takeaway": "Yürüyen merdiven kenarındaki sert fırçalar, ayağı ve bağcıkları basamakla yan panel arasındaki dar boşluktan uzak tutan dokunsal bir güvenlik sınırıdır."
+    "payoff_scene": "gercek-neden",
+    "promise": "1915'te çelik miğfer dağıtıldıktan sonra sahra hastanelerinde baş yaralanması kayıtlarının neden hızla yükseldiğini açıklar.",
+    "series": "tek-karar",
+    "takeaway": "Çelik miğfer baş yaralanmalarını artırmadı; şarapnel isabeti alan askerleri hayatta tuttuğu için ölüm kayıtları hastane yaralı kayıtlarına dönüştü."
   },
-  "style": "soru-cevap",
-  "title": "Yürüyen Merdiven Kenarındaki Fırçalar Neden Var?",
-  "visual_bible": "Clean architectural engineering aesthetic, deep steel-blue and slate-gray metallic escalator surfaces with crisp amber safety highlights and natural mall daylight, 3:2 landscape framing.",
+  "style": "hikaye",
+  "title": "Çelik Miğfer Dağıtılınca Baş Yaralanmaları Neden Arttı?",
+  "visual_bible": "Moody World War I historical museum and field archive aesthetic, muted slate-olive and warm tungsten light with subtle dust motes, crisp 35mm documentary framing.",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.5
   },
-  "world": "teknik",
-  "voice_take": "a88c9e4817f64eb385c268d30845f93e"
+  "world": "muze",
+  "voice_take": "1e671ffc6c354ab095783056185f39e7"
 }
