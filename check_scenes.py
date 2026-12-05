@@ -359,6 +359,20 @@ def _chain_errors(label, steps):
             for x in steps if not isinstance(x, str) or not x.strip() or len(x) > 28]
 
 
+def _number_errors(label, n):
+    if not isinstance(n, dict):
+        return [f"HATA: {label} 'number' görselinde 'number' alanı {{\"value\", \"unit\", \"label\"}} nesnesi olmalı."]
+    errors = []
+    value = n.get("value")
+    if type(value) not in (int, float) or not 0 <= value <= 999999999:
+        errors.append(f"HATA: {label} 'number' görselinde 'value' 0 ile 999999999 arasında bir sayı olmalı.")
+    for key, limit in (("label", 30), ("unit", 12)):
+        text = n.get(key, "" if key == "unit" else None)
+        if not isinstance(text, str) or (key == "label" and not text.strip()) or len(text) > limit:
+            errors.append(f"HATA: {label} 'number' görselinde '{key}' en çok {limit} karakter olmalı{' ve boş olmamalı' if key == 'label' else ''}.")
+    return errors
+
+
 def validate_cinema(scenes):
     """Sinema ve kadraj denetimi; build ve dosya kontrolünün ortak kapısı."""
     import scene_art
@@ -424,6 +438,8 @@ def validate_variety(scenes):
         if s.get("visual") == "vs":
             errors.extend(_vs_errors(label, "a", s.get("a")))
             errors.extend(_vs_errors(label, "b", s.get("b")))
+        if s.get("visual") == "number":
+            errors.extend(_number_errors(label, s.get("number")))
         if s.get("visual") == "chain":
             errors.extend(_chain_errors(label, s.get("steps")))
 

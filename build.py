@@ -495,6 +495,13 @@ def visual_html(s):
         steps = f'<div class="chain-arrow">↓</div>'.join(f'<div class="chain-step">{html.escape(x)}</div>' for x in s["steps"])
         return f"""
       <div class="card chain">{steps}</div>"""
+    if s["visual"] == "number":  # tek büyük rakam (scenes.json: "number" = {"value", "unit", "label"})
+        n = s["number"]
+        return f"""
+      <div class="card number">
+        <div class="num-label">{html.escape(n["label"])}</div>
+        <div class="num-row"><b class="num-value">{number_text(n["value"], 0)}</b><span class="num-unit">{html.escape(n.get("unit", ""))}</span></div>
+      </div>"""
     return VISUALS[s["visual"]]
 
 KOMUR_SVG = """
@@ -758,6 +765,16 @@ def fx_js(s, sid, t, shake_at):
     return js
 
 
+def number_text(value, shown):
+    """Rakam metni: değerin ondalık basamağı korunur, 10.000 ve üstü Türkçe binlik noktası alır."""
+    decimals = len(str(value).split(".")[1]) if isinstance(value, float) else 0
+    text = f"{shown:.{decimals}f}"
+    whole, _, frac = text.partition(".")
+    if len(whole) > 4:
+        whole = f"{int(whole):,}".replace(",", ".")
+    return whole + ("," + frac if frac else "")
+
+
 def item_times(s, n, t, sp):
     """Sırayla gelen maddelerin zamanları; "cues" varsa her madde seste o kelime söylendiği an gelir."""
     times = [t + 0.6 + (sp - 1.2) * i / n for i in range(n)]
@@ -827,6 +844,17 @@ def scene_js(s, world, last=False):
     if v == "ask":
         js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + min(sp * 0.3, 1.2):.2f});',
                f'tl.from("{sid} .note", {{opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}}, {t + sp * 0.62:.2f});']
+    if v == "number":  # rakam 0'dan değere sayarak yükselir, bitince küçük bir vurgu yapar
+        n = s["number"]
+        end = t + 0.5 + min(sp * 0.55, 2.4)
+        decimals = len(str(n["value"]).split(".")[1]) if isinstance(n["value"], float) else 0
+        js += [f'(function(){{ var o = {{v: 0}}, el = document.querySelector("{sid} .num-value"); '
+               f'tl.to(o, {{v: {n["value"]}, duration: {end - t - 0.5:.2f}, ease: "power2.out", '
+               f'onUpdate: function(){{ var x = o.v.toFixed({decimals}).split("."); '
+               rf'if (x[0].length > 4) x[0] = x[0].replace(/\B(?=(\d{{3}})+(?!\d))/g, "."); el.textContent = x.join(","); }}}}, {t + 0.5:.2f}); }})();',
+               f'tl.from("{sid} .num-label", {{y: 30, opacity: 0, duration: 0.35}}, {t + 0.3:.2f});',
+               f'tl.fromTo("{sid} .num-value", {{scale: 1}}, {{scale: 1.12, duration: 0.18, yoyo: true, repeat: 1, '
+               f'transformOrigin: "left center", immediateRender: false}}, {end:.2f});']
     if v == "chain":  # adımlar sırayla, aralarındaki ok bir önceki adımla birlikte gelir
         times = item_times(s, len(s["steps"]), t, sp)
         for i, at in enumerate(times):
@@ -986,6 +1014,13 @@ CHAIN_CSS = """.chain { display: flex; flex-direction: column; align-items: stre
       .chain-arrow { align-self: center; font: 800 52px/1 var(--font-body); color: var(--accent); padding: 4px 0; }"""
 
 
+NUMBER_CSS = """.number { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+      .num-label { font: 800 40px var(--font-body); color: #6b6f7a; text-transform: uppercase; letter-spacing: 3px; }
+      .num-row { display: flex; align-items: baseline; gap: 22px; }
+      .num-value { font: 400 220px/1 var(--font-display); color: var(--accent-ink, var(--card-ink)); }
+      .num-unit { font: 800 64px var(--font-body); }"""
+
+
 def build_html(cfg, total, *, output_root=None, include_captions=True):
     import copy
     cfg=copy.deepcopy(cfg)
@@ -1026,6 +1061,8 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
         css.append(KOMUR_CSS)
     if any(s["visual"] == "vs" for s in sc):
         css.append(VS_CSS)
+    if any(s["visual"] == "number" for s in sc):
+        css.append(NUMBER_CSS)
     if any(s["visual"] == "chain" for s in sc):
         css.append(CHAIN_CSS)
     if any("_bgart" in s for s in sc):

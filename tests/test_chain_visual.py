@@ -35,3 +35,28 @@ def test_chain_needs_three_to_five_short_steps():
         s = copy.deepcopy(CHAIN); s['steps'] = steps
         assert any("'chain'" in e for e in check_scenes._chain_errors('s', s['steps'])), steps
     assert check_scenes._chain_errors('s', CHAIN['steps']) == []
+
+
+NUMBER = {'id': 'n', 'start': 2, 'dur': 8, 'speech': 7.5, 'text': 'Kırk yedi bin kayıt.', 'head': ['KAYIT', 'SAYISI'],
+          'visual': 'number', 'number': {'value': 47000, 'unit': 'kayıt', 'label': 'Günde okunan'}}
+
+
+def test_number_text_keeps_decimals_and_groups_thousands():
+    assert build.number_text(5.6, 5.6) == '5,6'
+    assert build.number_text(47000, 47000) == '47.000'
+    assert build.number_text(1947, 1947) == '1947'
+    assert build.number_text(10, 3.0) == '3'
+
+
+def test_number_html_and_count_up_js():
+    h = build.visual_html(NUMBER)
+    assert 'Günde okunan' in h and 'class="num-value">0<' in h  # sayım 0'dan başlar
+    js = build.scene_js(copy.deepcopy(NUMBER), build.worlds.get(None))
+    assert 'v: 47000' in js and '.num-value' in js
+
+
+def test_number_validation():
+    assert check_scenes._number_errors('s', NUMBER['number']) == []
+    for bad in (None, {'value': -1, 'label': 'a'}, {'value': '5', 'label': 'a'}, {'value': 5, 'label': ''},
+                {'value': 5, 'label': 'a', 'unit': 'x' * 13}):
+        assert check_scenes._number_errors('s', bad), bad
