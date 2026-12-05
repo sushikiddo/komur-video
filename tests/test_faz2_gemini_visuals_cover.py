@@ -51,9 +51,9 @@ def test_parallel_visual_generation_runs_unique_shots_concurrently(tmp_path, mon
     cfg = config()
     cfg["visual_bible"] = "Moody cold Nordic documentary lighting, 35mm grain"
     cfg["scenes"] = [
-        {**copy.deepcopy(cfg["scenes"][0]), "id": "s1", "visual_plan": {"mode": "realistic", "prompt": "Shot one forest", "animation": art()}},
-        {**copy.deepcopy(cfg["scenes"][0]), "id": "s2", "visual_plan": {"mode": "realistic", "prompt": "Shot two cabin", "animation": art()}},
-        {**copy.deepcopy(cfg["scenes"][0]), "id": "s3", "visual_plan": {"mode": "realistic", "prompt": "Shot one forest", "animation": art()}},
+        {**copy.deepcopy(cfg["scenes"][0]), "id": "s1", "layout": "sinema", "visual_plan": {"mode": "realistic", "prompt": "Shot one forest", "animation": art()}},
+        {**copy.deepcopy(cfg["scenes"][0]), "id": "s2", "layout": "sinema", "visual_plan": {"mode": "realistic", "prompt": "Shot two cabin", "animation": art()}},
+        {**copy.deepcopy(cfg["scenes"][0]), "id": "s3", "layout": "sinema", "visual_plan": {"mode": "realistic", "prompt": "Shot one forest", "animation": art()}},
     ]
     warnings = visuals.prepare(tmp_path, cfg)
     assert not warnings
@@ -77,6 +77,7 @@ def test_force_retry_bypasses_six_hour_cooldown(tmp_path, monkeypatch, importer)
     monkeypatch.setattr(visuals, "generate", flaky)
     cfg = config()
     cfg["scenes"][0]["visual_plan"] = {"mode": "realistic", "prompt": "Unique canyon shot", "animation": art()}
+    cfg["scenes"][0]["layout"] = "sinema"
     cfg["scenes"] = [cfg["scenes"][0]]
     w1 = visuals.prepare(tmp_path, copy.deepcopy(cfg))
     assert len(w1) == 1 and calls == 1

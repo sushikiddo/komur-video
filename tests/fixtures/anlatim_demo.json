@@ -304,7 +304,20 @@
    "layout": "kart",
    "komur": "orta",
    "start": 60.0
+  },
+  {
+   "id": "s17",
+   "head": ["TAM", "EKRAN"],
+   "text": "Sinema sahnesi tam ekran görsel kullanır.",
+   "say": "Sinema sahnesi tam ekran görsel kullanır.",
+   "speech": 6.6,
+   "dur": 7.0,
+   "visual": "none",
+   "layout": "sinema",
+   "komur": "kose",
+   "start": 64.0,
+   "support": {"kind": "image", "src": "assets/support/07e1152ca16b45ea94eb192dd411ac9d.png", "alt": "Demo görseli"}
   }
  ],
- "total": 64.0
+ "total": 71.0
 }

@@ -392,15 +392,16 @@ def chunks(text, max_words=5):
 def timed_chunks(scene):
     hi = layouts.layout_of(scene) == "yakin"  # kart yok, Kömür büyük: altyazı yukarıda
     end = round(scene["start"] + scene["dur"], 3)
+    max_words = 2 if layouts.layout_of(scene) == "sinema" else 5  # sinemada kelime kelime büyük altyazı
     if "wt" in scene:  # gerçek kelime zamanları
-        groups = captions.group(scene["wt"])
+        groups = captions.group(scene["wt"], max_words)
         res = []
         for gi, g in enumerate(groups):
             st = max(scene["start"], g[0][1] - 0.05) if gi else scene["start"]
             nxt = groups[gi + 1][0][1] - 0.05 if gi + 1 < len(groups) else end
             res.append((" ".join(w for w, _, _ in g), round(st, 3), round(nxt - st, 3), hi))
         return res
-    parts = chunks(scene["text"])
+    parts = chunks(scene["text"], max_words)
     weights = [len(p) + 4 for p in parts]
     total_w, t, res = sum(weights), scene["start"], []
     for p, w in zip(parts, weights):
@@ -489,6 +490,17 @@ def visual_html(s):
         {side("a")}
         <div class="vs-line"></div>
         {side("b")}
+      </div>"""
+    if s["visual"] == "chain":  # neden-sonuç zinciri (scenes.json: "steps" = 3-5 kısa adım)
+        steps = f'<div class="chain-arrow">↓</div>'.join(f'<div class="chain-step">{html.escape(x)}</div>' for x in s["steps"])
+        return f"""
+      <div class="card chain">{steps}</div>"""
+    if s["visual"] == "number":  # tek büyük rakam (scenes.json: "number" = {"value", "unit", "label"})
+        n = s["number"]
+        return f"""
+      <div class="card number">
+        <div class="num-label">{html.escape(n["label"])}</div>
+        <div class="num-row"><b class="num-value">{number_text(n["value"], 0)}</b><span class="num-unit">{html.escape(n.get("unit", ""))}</span></div>
       </div>"""
     return VISUALS[s["visual"]]
 
@@ -698,7 +710,7 @@ def scene_html(s, world):
     flow = f' style="margin:0 {hr_}px 0 {hl_}px"' if lay in ("dev", "ust") else ""
     head = f'<h1 class="head"{flow} data-layout-allow-overlap>{h1}{h2}</h1>'
     visual = visual_html(s) if layouts.has_card(s) else ""
-    cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust") else ""
+    cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust", "sinema") else ""
     if s.get('support'):
         cls += ' with-support'
     if s.get('stage'):
@@ -751,6 +763,29 @@ def fx_js(s, sid, t, shake_at):
         js.append(f'tl.from("{sid} .hl", {{scaleX: 0, transformOrigin: "left center", duration: 0.45, '
                   f'ease: "power3.out"}}, {t + 0.6:.2f});')
     return js
+
+
+def number_text(value, shown):
+    """Rakam metni: değerin ondalık basamağı korunur, 10.000 ve üstü Türkçe binlik noktası alır."""
+    decimals = len(str(value).split(".")[1]) if isinstance(value, float) else 0
+    text = f"{shown:.{decimals}f}"
+    whole, _, frac = text.partition(".")
+    if len(whole) > 4:
+        whole = f"{int(whole):,}".replace(",", ".")
+    return whole + ("," + frac if frac else "")
+
+
+def item_times(s, n, t, sp):
+    """Sırayla gelen maddelerin zamanları; "cues" varsa her madde seste o kelime söylendiği an gelir."""
+    times = [t + 0.6 + (sp - 1.2) * i / n for i in range(n)]
+    words = [(re.sub(r"\W", "", w).casefold(), st) for w, st, _ in s.get("wt", [])]
+    k = 0
+    for i, cue in enumerate(s.get("cues", [])[:n]):
+        c = cue.casefold()
+        hit = next((j for j in range(k, len(words)) if words[j][0].startswith(c)), None)
+        if hit is not None:
+            times[i], k = max(words[hit][1] - 0.15, t + 0.3), hit + 1
+    return times
 
 
 def scene_js(s, world, last=False):
@@ -809,17 +844,26 @@ def scene_js(s, world, last=False):
     if v == "ask":
         js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + min(sp * 0.3, 1.2):.2f});',
                f'tl.from("{sid} .note", {{opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}}, {t + sp * 0.62:.2f});']
+    if v == "number":  # rakam 0'dan değere sayarak yükselir, bitince küçük bir vurgu yapar
+        n = s["number"]
+        end = t + 0.5 + min(sp * 0.55, 2.4)
+        decimals = len(str(n["value"]).split(".")[1]) if isinstance(n["value"], float) else 0
+        js += [f'(function(){{ var o = {{v: 0}}, el = document.querySelector("{sid} .num-value"); '
+               f'tl.to(o, {{v: {n["value"]}, duration: {end - t - 0.5:.2f}, ease: "power2.out", '
+               f'onUpdate: function(){{ var x = o.v.toFixed({decimals}).split("."); '
+               rf'if (x[0].length > 4) x[0] = x[0].replace(/\B(?=(\d{{3}})+(?!\d))/g, "."); el.textContent = x.join(","); }}}}, {t + 0.5:.2f}); }})();',
+               f'tl.from("{sid} .num-label", {{y: 30, opacity: 0, duration: 0.35}}, {t + 0.3:.2f});',
+               f'tl.fromTo("{sid} .num-value", {{scale: 1}}, {{scale: 1.12, duration: 0.18, yoyo: true, repeat: 1, '
+               f'transformOrigin: "left center", immediateRender: false}}, {end:.2f});']
+    if v == "chain":  # adımlar sırayla, aralarındaki ok bir önceki adımla birlikte gelir
+        times = item_times(s, len(s["steps"]), t, sp)
+        for i, at in enumerate(times):
+            js.append(f'tl.from("{sid} .chain-step:nth-of-type({i + 1})", {{y: 50, scale: 0.85, opacity: 0, duration: 0.4, ease: "back.out(1.8)"}}, {at:.2f});')
+            if i:
+                js.append(f'tl.from("{sid} .chain-arrow:nth-of-type({i})", {{scaleY: 0, transformOrigin: "top center", opacity: 0, duration: 0.25}}, {at - 0.2:.2f});')
     if v == "list":
         n = len(s["items"])
-        times = [t + 0.6 + (sp - 1.2) * i / n for i in range(n)]
-        # "cues": her madde, seste o kelime söylendiği an gelsin
-        words = [(re.sub(r"\W", "", w).casefold(), st) for w, st, _ in s.get("wt", [])]
-        k = 0
-        for i, cue in enumerate(s.get("cues", [])):
-            c = cue.casefold()
-            hit = next((j for j in range(k, len(words)) if words[j][0].startswith(c)), None)
-            if hit is not None:
-                times[i], k = max(words[hit][1] - 0.15, t + 0.3), hit + 1
+        times = item_times(s, n, t, sp)
         for i in range(n):
             js.append(f'tl.from("{sid} .li:nth-of-type({i + 2})", {{x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}}, '
                       f'{times[i]:.2f});')
@@ -911,6 +955,7 @@ def komur_js(cfg, total, subs):
             js.append(f'tl.to("#ears", {{rotate: {dx / 4}, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}}, {s["start"]:.2f});')
             js.append('\n'.join(blocking.expression_reset(s['start'])))
             js.append(blocking.expression_animation(s))
+            if layouts.layout_of(s)=='sinema':js.append(blocking.cinema_reactions(s))
         for index in ([] if s.get('blocking') else s.get("emphasis", [])):
             if index <= len(s.get("wt", [])):
                 at = s["wt"][index-1][1]
@@ -963,6 +1008,19 @@ VS_CSS = """.vs { display: flex; flex-direction: column; gap: 22px; }
       .vs-line { height: 8px; border-radius: 4px; background: var(--line, #cfc6b2); }"""
 
 
+CHAIN_CSS = """.chain { display: flex; flex-direction: column; align-items: stretch; }
+      .chain-step { display: flex; align-items: center; gap: 26px; font: 700 50px/1.15 var(--font-body); padding: 18px 26px;
+        border-radius: 22px; background: var(--card-soft, rgba(0,0,0,.05)); border-left: 14px solid var(--accent); }
+      .chain-arrow { align-self: center; font: 800 52px/1 var(--font-body); color: var(--accent); padding: 4px 0; }"""
+
+
+NUMBER_CSS = """.number { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+      .num-label { font: 800 40px var(--font-body); color: #6b6f7a; text-transform: uppercase; letter-spacing: 3px; }
+      .num-row { display: flex; align-items: baseline; gap: 22px; }
+      .num-value { font: 400 220px/1 var(--font-display); color: var(--accent-ink, var(--card-ink)); }
+      .num-unit { font: 800 64px var(--font-body); }"""
+
+
 def build_html(cfg, total, *, output_root=None, include_captions=True):
     import copy
     cfg=copy.deepcopy(cfg)
@@ -981,10 +1039,12 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
                     ident = f"em-{si}-{word_index}"
                     content.append(f'<b id="{ident}">{escaped}</b>')
                     at = scene.get("wt", [])[word_index-1][1] if "wt" in scene else st
-                    emphasis_js.append(f'tl.to("#{ident}", {{color: "var(--accent)", duration: 0.08}}, {at:.3f});')
+                    emphasis_js.append(f'tl.to("#{ident}", {{color: "{"#ffd54a" if layouts.layout_of(scene) == "sinema" else "var(--accent)"}", duration: 0.08}}, {at:.3f});')
                 else:
                     content.append(escaped)
-            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
+            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}{" cinema-sub" if layouts.layout_of(scene)=="sinema" else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
+            if layouts.layout_of(scene) == "sinema":
+                emphasis_js.append(f'tl.from("#sub-{sub_index} span", {{scale: 0.82, opacity: 0, duration: 0.14, ease: "back.out(2)"}}, {st:.3f});')
             sub_index += 1
     sub_html = "\n".join(markup) if include_captions else ''
     if not include_captions:emphasis_js=[]
@@ -1001,6 +1061,10 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
         css.append(KOMUR_CSS)
     if any(s["visual"] == "vs" for s in sc):
         css.append(VS_CSS)
+    if any(s["visual"] == "number" for s in sc):
+        css.append(NUMBER_CSS)
+    if any(s["visual"] == "chain" for s in sc):
+        css.append(CHAIN_CSS)
     if any("_bgart" in s for s in sc):
         css.append(bgart.ART_CSS)
     if any(s.get('support') or s.get('stage') for s in sc):
@@ -1306,6 +1370,8 @@ def produce(cfg):
         manifest=delivery.prune(ROOT,out,manifest['id'])
         kept=json.loads(path.read_text(encoding='utf-8'))['files'].values()
         job.tidy([path,*[Path(item['path']) for item in kept]])
+        # The report file is pruned above, so the console is the only place these survive.
+        for warning in report['warnings']:print(f'UYARI: {warning}',flush=True)
         print(f'video: {out / (cfg["slug"]+".mp4")}',flush=True)
         return manifest
 

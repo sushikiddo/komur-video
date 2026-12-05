@@ -319,32 +319,6 @@ def test_run_gemini_posix_default_uses_env_runner_with_args(
 
 
 @posix_only
-def test_run_gemini_posix_falls_back_to_home_runner(
-    tmp_path: Path, repo: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    home = tmp_path / "home"
-    runner = home / "Projects" / "claude-skills" / "gemini-delegate" / "gemini-run.py"
-    runner.parent.mkdir(parents=True)
-    _fake_py_runner(runner, exit_code=5)
-    monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("KOMUR_GEMINI_RUNNER", str(tmp_path / "yok.py"))
-    code, output = procs.run_gemini("p", model="m", timeout=30)
-    assert code == 5
-    assert "fake py output" in output
-
-
-@posix_only
-def test_run_gemini_posix_missing_runner_gives_clear_error(
-    tmp_path: Path, repo: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("HOME", str(tmp_path / "bos-home"))
-    monkeypatch.delenv("KOMUR_GEMINI_RUNNER", raising=False)
-    code, output = procs.run_gemini("p", model="m", timeout=30)
-    assert code != 0
-    assert "gemini-run.py" in output and "bulunamadı" in output
-
-
-@posix_only
 def test_gemini_busy_follows_flock_on_posix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
     assert procs.gemini_busy() is False  # kilit dosyası yok
@@ -368,3 +342,21 @@ def test_gemini_busy_follows_flock_on_posix(tmp_path: Path, monkeypatch: pytest.
         holder.kill()
         holder.wait()
     assert procs.gemini_busy() is False
+
+
+def test_run_gemini_default_runner_ships_with_project(
+    tmp_path: Path, repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Fikir bul hatası: runner kullanıcı klasöründeki bir skill'deydi, skill silinince Gemini durdu."""
+    for name in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(name, str(tmp_path / "bos-home"))
+    monkeypatch.delenv("KOMUR_GEMINI_RUNNER", raising=False)
+    seen: list[list[str]] = []
+
+    class Done:
+        returncode, stdout, stderr = 0, "", ""
+
+    monkeypatch.setattr(procs.subprocess, "run", lambda cmd, **k: seen.append(cmd) or Done())
+    assert procs.run_gemini("p", model="m", timeout=30) == (0, "")
+    runner = Path(next(a for a in seen[0] if a.endswith((".ps1", ".py"))))
+    assert runner.is_file() and runner.is_relative_to(PROJECT_ROOT / "tools")

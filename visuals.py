@@ -14,13 +14,14 @@ import tempfile
 import threading
 import time
 
+import archive
 import media_store
 import narration
 import production
 import scene_art
 
 STYLE = ('Create one photorealistic cinematic reconstruction for a Turkish educational short. '
-         'Landscape 3:2 composition, clear main subject and natural light. No text, captions, logos, '
+         'Vertical 9:16 portrait composition (1024x1536), main subject in the central third with free space above and below, natural light. No text, captions, logos, '
          'watermarks or diagrams. Never fabricate an archival photograph, evidence or a product screenshot. '
          'Historical people should be anonymous figures; do not claim this is a real photograph. Scene: ')
 CREDIT = 'Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.'
@@ -69,6 +70,11 @@ def required_plans(cfg):
             and (not isinstance(s.get('support'), dict) or s['support'].get('kind') not in ('image', 'video'))]
 
 
+def _failure_note(exc: Exception) -> str:
+    reason = f'{exc}; ' if isinstance(exc, ImageQuotaError) else 'Gemini görsel servisi kullanılamadı; '
+    return reason + 'konuya özel canlandırma seçildi.'
+
+
 def _extract_path(stdout: str) -> str | None:
     for line in reversed(stdout.splitlines()):
         text = line.strip()
@@ -86,12 +92,47 @@ def _extract_path(stdout: str) -> str | None:
     return None
 
 
+class ImageQuotaError(ValueError):
+    """Gemini görsel kotası doldu (HTTP 429); sıfırlanana kadar yeniden denemek boşuna."""
+
+
+def _quota_message(stdout: str) -> str | None:
+    if 'ResourceExhausted' not in stdout and 'quota exceeded' not in stdout.lower():
+        return None
+    reset = re.search(r'reset after ([0-9hms ]+)', stdout)
+    return 'Gemini görsel kotası doldu' + (f' (yaklaşık {reset.group(1).strip()} sonra sıfırlanır)' if reset else '')
+
+
+QUOTA_FILE = '.build/image-quota.json'
+
+
+def _reset_seconds(stdout: str) -> int:
+    match = re.search(r'reset after ((?:\d+h)?(?:\d+m)?(?:\d+s)?)', stdout)
+    parts = re.findall(r'(\d+)([hms])', match.group(1)) if match else []
+    seconds = sum(int(n) * {'h': 3600, 'm': 60, 's': 1}[u] for n, u in parts)
+    return seconds or 3600  # süre okunamazsa bir saat bekle
+
+
+def quota_block(root) -> str | None:
+    """Kota dolduğu kaydedildiyse sıfırlanana kadar kalan süreyi anlatan mesaj; yoksa None."""
+    try:
+        until = json.loads((Path(root) / QUOTA_FILE).read_text(encoding='utf-8'))['until']
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    left = until - time.time() if isinstance(until, (int, float)) else 0
+    if left <= 0:
+        return None
+    return f'Gemini görsel kotası doldu (yaklaşık {int(left // 3600)}s {int(left % 3600 // 60)}dk sonra sıfırlanır)'
+
+
 def generate(root, prompt, *, bible: str = ''):
     """Generate one photorealistic scene image via Antigravity CLI (Gemini image-generator).
 
     Accepts only a newly generated image inside Antigravity's per-conversation brain
     directory. No project files, .env secrets, or arbitrary commands are passed.
     """
+    if blocked := quota_block(root):
+        raise ImageQuotaError(blocked)  # agy'yi boşuna çağırma
     executable = shutil.which('agy')
     if not executable:
         raise ValueError('Gemini görsel üretim aracı (agy) bulunamadı.')
@@ -127,6 +168,9 @@ def generate(root, prompt, *, bible: str = ''):
         if result.returncode:
             raise ValueError('Gemini görsel servisi bir görüntü döndürmedi.')
         raw_path = _extract_path(result.stdout or '')
+        if not raw_path and (quota := _quota_message(result.stdout or '')):
+            production.atomic_json(Path(root) / QUOTA_FILE, {'until': time.time() + _reset_seconds(result.stdout)})
+            raise ImageQuotaError(quota)
         if not raw_path:
             raise ValueError('Gemini görsel servisi geçerli bir dosya yolu döndürmedi.')
         target = Path(raw_path)
@@ -217,15 +261,12 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
             raise ValueError('Görsel önbelleği proje içinde olmalı.')
         folder.mkdir(parents=True, exist_ok=True)
         resolved_by_key: dict[str, str] = {}
+        archive_meta: dict[str, dict] = {}
         to_generate: dict[str, tuple[str, str]] = {}  # key -> (first_scene_id, prompt)
         manifests: dict[str, Path] = {}
 
-        for scene in plans:
-            plan = scene['visual_plan']
-            old = scene.get('support', {})
-            if old.get('kind') in ('image', 'video') and not old.get('generation_key'):
-                continue
-            key = key_for(plan['prompt'], bible)
+        def _queue(sid, prompt, old, allow_new=True):
+            key = key_for(prompt, bible)
             manifest = folder / (key + '.json')
             manifests[key] = manifest
             saved = {}
@@ -236,10 +277,8 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                     pass
                 if not isinstance(saved, dict):
                     saved = {}
-            if plan['mode'] != 'realistic':
-                continue
             src = resolved_by_key.get(key) or _cached_src(root, saved)
-            if not src and old.get('generation_key') in (key, key_for(plan['prompt'])) and old.get('kind') == 'image':
+            if not src and old.get('generation_key') in (key, key_for(prompt)) and old.get('kind') == 'image':
                 try:
                     import supporting
                     path = supporting.media_path(old.get('src'), root)
@@ -249,13 +288,17 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                     pass
             if src:
                 resolved_by_key[key] = src
-                continue
+                return
             failed = saved.get('failed_at', 0)
             retry = force_retry or not scene_art.number(failed, 1, time.time()) or time.time() - failed >= 6 * 3600
-            if retry and key not in to_generate:
-                to_generate[key] = (scene['id'], plan['prompt'])
+            if retry and allow_new and key not in to_generate:
+                to_generate[key] = (sid, prompt)
 
-        if to_generate:
+        quota_hit = [False]  # kota dolduysa isteğe bağlı ikinci resim hiç denenmez
+
+        def _generate_pending():
+            if not to_generate:
+                return
             import_lock = threading.Lock()
             workers = min(MAX_WORKERS, len(to_generate))
 
@@ -277,9 +320,10 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                     try:
                         _, _, src = _run_one(item)
                         resolved_by_key[key] = src
-                    except (ValueError, OSError):
+                    except (ValueError, OSError) as exc:
                         production.atomic_json(manifests[key], {'failed_at': time.time()})
-                        log(f'{sid}: Gemini görsel servisi kullanılamadı; konuya özel canlandırma seçildi.')
+                        log(f'{sid}: {_failure_note(exc)}')
+                        quota_hit[0] |= isinstance(exc, ImageQuotaError)
             else:
                 with ThreadPoolExecutor(max_workers=workers) as pool:
                     futures = {pool.submit(_run_one, item): item for item in to_generate.items()}
@@ -288,10 +332,40 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                         try:
                             _, _, src = fut.result()
                             resolved_by_key[key] = src
-                        except (ValueError, OSError):
+                        except (ValueError, OSError) as exc:
                             with import_lock:
                                 production.atomic_json(manifests[key], {'failed_at': time.time()})
-                            log(f'{sid}: Gemini görsel servisi kullanılamadı; konuya özel canlandırma seçildi.')
+                            log(f'{sid}: {_failure_note(exc)}')
+                            quota_hit[0] |= isinstance(exc, ImageQuotaError)
+            to_generate.clear()
+
+        for scene in plans:
+            plan = scene['visual_plan']
+            old = scene.get('support', {})
+            if old.get('kind') in ('image', 'video') and not old.get('generation_key'):
+                continue
+            if plan['mode'] == 'realistic':
+                if scene.get('layout') == 'sinema' and plan.get('archive'):
+                    found = archive.fetch_image(root, plan['archive'])
+                    if found:
+                        key = key_for(plan['prompt'], bible)
+                        resolved_by_key[key] = found['src']
+                        archive_meta[key] = found
+                        continue
+                # Kota tasarrufu: yeni gerçekçi resim yalnız sinema sahnesine üretilir; diğerleri önbellekten.
+                _queue(scene['id'], plan['prompt'], old, allow_new=scene.get('layout') == 'sinema')
+        _generate_pending()
+
+        # A second shot is optional and only useful after the main image resolved.
+        for scene in plans if not quota_hit[0] else ():
+            plan = scene['visual_plan']
+            old = scene.get('support', {})
+            if old.get('kind') in ('image', 'video') and not old.get('generation_key'):
+                continue
+            if (scene.get('layout') == 'sinema' and plan['mode'] == 'realistic'
+                    and plan.get('second_prompt') and key_for(plan['prompt'], bible) in resolved_by_key):
+                _queue(scene['id'], plan['second_prompt'], {})
+        _generate_pending()
 
         warnings = []
         for scene in plans:
@@ -303,12 +377,22 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
             src = resolved_by_key.get(key) if plan['mode'] == 'realistic' else None
             base = _planned_support(plan, old, bible)
             if src:
-                base.update(kind='image', src=src, source=SOURCE_LABEL,
-                            credit=CREDIT, license='Bu proje için üretilmiş görsel.')
-                log(f'{scene["id"]}: görsel hazır (Gemini).')
+                if key in archive_meta:
+                    meta = archive_meta[key]
+                    base.update(kind='image', src=src, source=meta['source'],
+                                credit=meta['credit'], license=meta['license'])
+                    log(f'{scene["id"]}: görsel hazır (arşiv).')
+                else:
+                    base.update(kind='image', src=src, source=SOURCE_LABEL,
+                                credit=CREDIT, license='Bu proje için üretilmiş görsel.')
+                    log(f'{scene["id"]}: görsel hazır (Gemini).')
+                if scene.get('layout') == 'sinema' and plan.get('second_prompt'):
+                    second_src = resolved_by_key.get(key_for(plan['second_prompt'], bible))
+                    if second_src:
+                        base['second_src'] = second_src
             else:
                 base.update(kind='animation', art=copy.deepcopy(plan['animation']), credit=ANIMATION_CREDIT)
-                if plan['mode'] == 'realistic':
+                if plan['mode'] == 'realistic' and scene.get('layout') == 'sinema':
                     warnings.append(f'{scene["id"]}: gerçekçi görsel yerine konuya özel canlandırma kullanıldı.')
             scene['support'] = base
             scene.pop('stage', None)

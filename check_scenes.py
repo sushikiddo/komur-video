@@ -13,6 +13,7 @@ import sys
 import unicodedata
 
 from tones import strip_tags
+import narration
 
 
 def setup_encoding():
@@ -209,6 +210,10 @@ def validate_scenes(scenes):
         text_val = scene.get("text")
         if isinstance(text_val, str):
             text_val = strip_tags(text_val)  # satır içi ses etiketleri denetime girmez
+            for sentence in re.split(r"(?<!\d)[.!?…]+|[.!?…]+(?!\d)", text_val):
+                count = len(narration.words(sentence))
+                if count > 16:
+                    warnings.append(f"UYARI: {id_label} cümle çok uzun ({count} kelime); en çok 16 kelime kullan.")
             for m in re.finditer(r"(?<![\d.,])(\d+)\.\s+\w", text_val):
                 warnings.append(
                     f"UYARI: {id_label} 'text' içinde sıra sayısı rakamla yazılmış: '{m.group(1)}.'; "
@@ -352,11 +357,79 @@ def _vs_errors(label, side, val):
     return errors
 
 
+def _chain_errors(label, steps):
+    if not isinstance(steps, list) or not 3 <= len(steps) <= 5:
+        return [f"HATA: {label} 'chain' görselinde 'steps' 3-5 kısa adımlık bir liste olmalı."]
+    return [f"HATA: {label} 'chain' adımı boş ya da 28 karakterden uzun: {x!r}."
+            for x in steps if not isinstance(x, str) or not x.strip() or len(x) > 28]
+
+
+def _number_errors(label, n):
+    if not isinstance(n, dict):
+        return [f"HATA: {label} 'number' görselinde 'number' alanı {{\"value\", \"unit\", \"label\"}} nesnesi olmalı."]
+    errors = []
+    value = n.get("value")
+    if type(value) not in (int, float) or not 0 <= value <= 999999999:
+        errors.append(f"HATA: {label} 'number' görselinde 'value' 0 ile 999999999 arasında bir sayı olmalı.")
+    for key, limit in (("label", 30), ("unit", 12)):
+        text = n.get(key, "" if key == "unit" else None)
+        if not isinstance(text, str) or (key == "label" and not text.strip()) or len(text) > limit:
+            errors.append(f"HATA: {label} 'number' görselinde '{key}' en çok {limit} karakter olmalı{' ve boş olmamalı' if key == 'label' else ''}.")
+    return errors
+
+
+def validate_cinema(scenes):
+    """Sinema ve kadraj denetimi; build ve dosya kontrolünün ortak kapısı."""
+    import scene_art
+    errors = []
+    second_scenes = []
+    for idx, s in enumerate(scenes if isinstance(scenes, list) else []):
+        if not isinstance(s, dict):
+            continue
+        label = f'[{s.get("id", idx + 1)}]'
+        support = s.get('support')
+        plan = s.get('visual_plan')
+        if isinstance(plan, dict) and 'second_prompt' in plan:
+            second_scenes.append(label)
+            if s.get('layout') != 'sinema':
+                errors.append(f'HATA: {label} second_prompt yalnız sinema düzeninde kullanılır.')
+        if isinstance(support, dict) and 'second_src' in support and s.get('layout') != 'sinema':
+            errors.append(f'HATA: {label} second_src yalnız sinema düzeninde kullanılır.')
+        if isinstance(support, dict) and 'shots' in support:
+            if s.get('layout') != 'sinema' and support.get('presentation') != 'scene':
+                errors.append(f'HATA: {label} shots presentation scene gerektirir.')
+            shots = support['shots']
+            if not isinstance(shots, list) or len(shots) > 5:
+                errors.append(f'HATA: {label} shots en fazla 5 kadraj içeren liste olmalı.')
+            else:
+                previous = -1
+                duration = s.get('dur', s.get('speech'))
+                for i, shot in enumerate(shots):
+                    if not isinstance(shot, dict) or set(shot) != {'at', 'x', 'y', 'scale'}:
+                        errors.append(f'HATA: {label} shots kadrajı at/x/y/scale içermeli.')
+                        continue
+                    focus = {k: v for k, v in shot.items() if k != 'at'}
+                    if scene_art.validate_focus(focus):
+                        errors.append(f'HATA: {label} shots odağı x/y 0–100, scale 1–1.35 olmalı.')
+                    at = shot['at']
+                    if (not scene_art.number(at, 0, float('inf')) or at <= previous or
+                            (i == 0 and at != 0) or
+                            (scene_art.number(duration, 0, float('inf')) and at >= duration)):
+                        errors.append(f'HATA: {label} shots at ilk kadrajda 0, sonra artan sahne içi saniye olmalı.')
+                    else:
+                        previous = at
+    if len(second_scenes) > 1:
+        errors.append(f'HATA: ikinci resim videoda en çok 1 sahnede olabilir (görsel kotası): {", ".join(second_scenes)}.')
+    return errors
+
+
 def validate_variety(scenes):
     """Anlatım çeşitliliği: layout/komur/fx/vs değerleri (hata) ve tekdüzelik (uyarı)."""
     from layouts import FX, KOMUR, LAYOUTS, MAX_FX, layout_of
-
-    errors, warnings = [], []
+    from layouts import has_cinema_media
+    errors, warnings = validate_cinema(scenes), []
+    warnings += [f"UYARI: [{s.get('id', '?')}] sinema düzeninin gerçek görseli yok; sahne normal düzende gösterilecek."
+                 for s in scenes if isinstance(s, dict) and s.get('layout') == 'sinema' and not has_cinema_media(s)]
     valid = [s for s in scenes if isinstance(s, dict)]
     for idx, s in enumerate(scenes):
         if not isinstance(s, dict):
@@ -380,6 +453,10 @@ def validate_variety(scenes):
         if s.get("visual") == "vs":
             errors.extend(_vs_errors(label, "a", s.get("a")))
             errors.extend(_vs_errors(label, "b", s.get("b")))
+        if s.get("visual") == "number":
+            errors.extend(_number_errors(label, s.get("number")))
+        if s.get("visual") == "chain":
+            errors.extend(_chain_errors(label, s.get("steps")))
 
     return errors, warnings
 

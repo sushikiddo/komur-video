@@ -14,6 +14,7 @@ import re
 import uuid
 
 import brand
+import storytelling
 
 LIMITS = {'name': 80, 'identity': 4000, 'personality': 2000,
           'voice_notes': 2000, 'favourite_notes': 2000}
@@ -125,6 +126,12 @@ def remember_episode(root, cfg, manifest, *, output_root=None):
               'created': str(manifest.get('created', ''))[:80], 'status': 'rendered',
               'props': props, 'events': [str(s.get('text', ''))[:500] for s in scenes if s.get('text')],
               'world': str(cfg.get('world', ''))[:80], 'video': video.relative_to(allowed).as_posix()}
+    # Yalnız gerçekten kullanılan açılışın mekanizması; elle yazılan açılış etiketsiz kalır.
+    opening = scenes[0].get('text') if scenes else None
+    for hook in cfg.get('hooks') or []:
+        if isinstance(hook, dict) and hook.get('text') == opening and hook.get('mechanism') in storytelling.MECHANISMS:
+            record['mechanism'] = hook['mechanism']
+            break
     history = [row for row in episodes(root) if not (row.get('slug') == slug and row.get('sha256') == digest)]
     _write(root, 'episodes.json', (history + [record])[-100:])
     return record

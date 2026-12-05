@@ -4,7 +4,7 @@ Kaynak kod, üst klasör, anahtar, .env, oturum dosyası okuma; komut, ses, gör
 
 category ve style filtresini, kullanıcının kısa topic girdisini ve mode seçimini izle.
 new: farklı ve beklenmedik fikirler; similar: seed fikrine benzeyen başka somut olaylar; angle: seed konusuna farklı açıklama açısı.
-Önceki video başlıklarını ve kaydedilen fikirleri tekrarlama.
+previous_titles (yapılmış videolar), saved_titles (kaydedilenler) ve already_shown_titles (daha önce gösterilen fikirler) içindeki konuları başka başlıkla da olsa tekrarlama; aynı olayı, nesneyi veya etkiyi yeniden önerme.
 
 DERİN MERAK VE ANTİ-KLİŞE FİLTRESİ (çok önemli):
 - Herkesin zaten yüzlerce Reels'ta gördüğü bayat popüler konuları ASLA önerme (ör. Bermuda Şeytan Üçgeni, Titanik buzdağı, Einstein okulda başarısızdı, Piramitleri kim yaptı, "Yapay zekâ işimizi alacak mı", genel kahve/uyku/motivasyon klişeleri, genel "en iyi 5 araç" listeleri).

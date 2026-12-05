@@ -125,3 +125,13 @@ def test_successful_production_keeps_only_video_cover_and_post(tmp_path,monkeypa
     renders=calls['render']
     again=build.produce(copy.deepcopy(cfg))
     assert again['id']==result['id'] and calls['render']==renders
+
+
+def test_command_line_production_prints_quality_warnings(tmp_path,monkeypatch,capsys):
+    cfg,_=_bg_setup(tmp_path,monkeypatch,clean=False)
+    def hf(args,cwd=None):
+        if args[0]=='render':Path(args[-1]).write_bytes(b'encoded video')
+    monkeypatch.setattr(build,'_hyperframes',hf,raising=False)
+    monkeypatch.setattr(delivery,'inspect',lambda *args:{'ok':True,'errors':[],'warnings':['siyah kare uyarısı']})
+    build.produce(copy.deepcopy(cfg))
+    assert 'UYARI: siyah kare uyarısı' in capsys.readouterr().out

@@ -13,6 +13,7 @@ import uuid
 
 from app import core, procs
 import blocking
+import channel
 import check_scenes
 import direction
 import draft_store
@@ -43,6 +44,7 @@ STYLES={
 }
 ACTIONS=('naturalize','hook','visual')
 LIMIT=100
+SEEN_LIMIT=300  # daha önce gösterilen fikir başlıkları; aynı fikir yeniden önerilmez
 MODEL='gemini-4-hydrogen-medium'
 
 
@@ -129,7 +131,8 @@ def _card(data,*,stored=False,category='all',style='any'):
 
 def validate_store(data):
     """One owner validates disk records and portable imports before any writes."""
-    if not isinstance(data,dict) or set(data)!={'version','cards','favorites'} or type(data['version']) is not int or data['version']!=1:
+    if (not isinstance(data,dict) or not {'version','cards','favorites'}<=set(data)<={'version','cards','favorites','seen'}
+            or type(data['version']) is not int or data['version']!=1):
         raise ValueError('Fikir günlüğü geçersiz.')
     try:
         if len(json.dumps(data,ensure_ascii=False,allow_nan=False).encode('utf-8'))>1_000_000:
@@ -140,6 +143,11 @@ def validate_store(data):
         if not isinstance(data[key],list) or len(data[key])>limit:raise ValueError('Fikir kayıt sınırı aşıldı.')
         result[key]=[_card(card,stored=True) for card in data[key]]
         if len({card['id'] for card in result[key]})!=len(result[key]):raise ValueError('Yinelenen fikir kimliği.')
+    if 'seen' in data:  # eski kayıtlarda yok; dönüş yalnız verilen alanları taşır
+        seen=data['seen']
+        if not isinstance(seen,list) or len(seen)>SEEN_LIMIT or any(not isinstance(t,str) or not t.strip() or len(t)>200 for t in seen):
+            raise ValueError('Fikir geçmişi geçersiz.')
+        result['seen']=list(seen)
     return result
 
 
@@ -153,6 +161,20 @@ def _read(root):
 
 def _write(root,data):
     production.atomic_json(_local(root,'ideas.json'),data)
+
+
+def _stems(title):
+    # Türkçe ekler başlığı değiştirir (paraşütle/paraşüt); dört harflik kök aynı konuyu yakalar.
+    return {word[:4] for word in core._tokens(title)}
+
+
+def _same_topic(title,others):
+    mine=_stems(title)
+    for other in others:
+        theirs=_stems(other)
+        if narration.lower(title).strip()==narration.lower(other).strip():return True
+        if mine and theirs and (len(mine&theirs)>=3 or len(mine&theirs)/len(mine|theirs)>=.5):return True
+    return False
 
 
 def _request(data):
@@ -312,12 +334,12 @@ class StudioAssistant:
         return _json(folder/'result.json',80_000)
 
     def _generate(self,request):
-        stored=_read(self.pipe.root)
+        stored=_read(self.pipe.root);stored.setdefault('seen',[])
         seed=None
         if request['mode']!='new':
             seed=next((c for c in stored['cards']+stored['favorites'] if c['id']==request['seed_id']),None)
             if seed is None:raise ValueError('Seçilen fikir artık listede değil; yeniden seç.')
-        previous=self.pipe._recent_titles(None)
+        previous=self._used_titles(stored)
         metrics_summary=''
         try:
             records=engagement.read_records(self.pipe.root/'.engagement'/'metrics.json')
@@ -327,6 +349,7 @@ class StudioAssistant:
             metrics_summary=''
         payload={'request':request,'seed':seed,'previous_titles':previous,
             'saved_titles':[c['title'] for c in stored['favorites']],
+            'already_shown_titles':(stored['seen']+[c['title'] for c in stored['cards']])[-120:],
             'category_description':CATEGORIES[request['category']],'style_description':STYLES[request['style']]}
         if metrics_summary:
             payload['performance_context']=metrics_summary
@@ -334,15 +357,30 @@ class StudioAssistant:
         if not isinstance(result,dict) or set(result)!={'cards'} or not isinstance(result['cards'],list) or len(result['cards'])!=5:
             raise ValueError('Gemini beş geçerli fikir döndürmedi. Önceki fikirlerin korunuyor; yeniden deneyebilirsin.')
         cards=[_card(c,category=request['category'],style=request['style']) for c in result['cards']]
-        unique=[];titles=list(previous)+[c['title'] for c in stored['favorites']]
-        normalized={narration.lower(title).strip() for title in titles}
+        shown=stored['seen']+[c['title'] for c in stored['cards'] if c['title'] not in stored['seen']]
+        unique=[];titles=list(previous)+[c['title'] for c in stored['favorites']]+shown
         for card in cards:
-            title=narration.lower(card['title']).strip()
-            if title in normalized or core.similar_titles(card['title'],titles,threshold=.7):continue
-            unique.append(card);titles.append(card['title']);normalized.add(title)
+            if _same_topic(card['title'],titles):continue
+            unique.append(card);titles.append(card['title'])
         if not unique:raise ValueError('Öneriler önceki konulara çok benziyor. Başka konu veya açı deneyebilirsin.')
-        stored['cards']=unique;_write(self.pipe.root,stored)
+        stored['cards']=unique
+        stored['seen']=(shown+[c['title'] for c in unique])[-SEEN_LIMIT:]
+        _write(self.pipe.root,stored)
         self.job={'state':'done','message':f'{len(unique)} fikir hazır. Kaynak bağlantıları öneridir; doğruluğunu açıp kontrol et.'}
+
+    def _used_titles(self,stored):
+        """Bir daha önerilmeyecek konular: git'teki tüm videolar, siteden üretilen bölümler ve açık taslak."""
+        titles=list(self.pipe._recent_titles(None))
+        titles+=core.recent_titles(procs.video_commits(limit=500),500)
+        try:titles+=[str(row.get('title','')) for row in channel.episodes(self.pipe.root)]
+        except (OSError,ValueError):pass
+        draft=self.pipe._status.get('draft')
+        if isinstance(draft,dict) and isinstance(draft.get('title'),str):titles.append(draft['title'])
+        out=[];keys=set()
+        for title in titles:
+            key=narration.lower(title).strip()
+            if key and key not in keys:keys.add(key);out.append(title.strip()[:200])
+        return out
 
     def _suggest(self,request):
         cfg=request['draft'];scene=next(s for s in cfg['scenes'] if s['id']==request['scene_id'])
