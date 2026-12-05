@@ -300,6 +300,20 @@ def summarize(records: list[dict]) -> list[dict]:
     return results
 
 
+def by_mechanism(records: list[dict], mechanisms: dict) -> list[dict]:
+    """Compare hook mechanisms per platform, one snapshot (the most viewed) per video.
+
+    Several periods of one video would otherwise be summed twice. Observational only.
+    """
+    best = {}
+    for record in records:
+        key = (record["platform"], record["slug"])
+        if record["slug"] in mechanisms and (key not in best or record["views"] > best[key]["views"]):
+            best[key] = record
+    rows = summarize([{**r, "test_id": "kanca", "variant": mechanisms[r["slug"]]} for r in best.values()])
+    return [{**row, "mechanism": row["variant"], "videos": row["record_count"]} for row in rows]
+
+
 def training_summary(records: list[dict]) -> str:
     """Factual editorial input, not fine-tuning, causal proof, or a winner rank."""
     groups = summarize(records)

@@ -640,6 +640,9 @@ function renderMeasurements(){
   $('metricRecord').value=old;
   $('metricMessage').textContent=data.error||'';
   const pct=v=>v==null?'—':(v*100).toFixed(1)+'%';
+  const sec=v=>v==null?'—':v.toFixed(1);
+  const hooks=data.hooks||[];
+  $('hookSummary').innerHTML=hooks.length?'<table style="width:100%;text-align:left;border-spacing:8px"><thead><tr><th>Platform</th><th>Mekanizma</th><th>Video</th><th>İzlenme</th><th>3 sn</th><th>Ort. sn</th></tr></thead><tbody>'+hooks.map(r=>`<tr><td>${esc(r.platform)}</td><td>${esc(r.label)}</td><td>${r.videos}${r.videos<3?' (az veri)':''}</td><td>${r.views}</td><td>${pct(r.viewed_3s_rate)}</td><td>${sec(r.avg_watch_seconds)}</td></tr>`).join('')+'</tbody></table><p>Her video bir kez, en çok izlenmeli ölçümüyle sayılır. Video süreleri farklı olabilir; bu bir gözlemdir, neden-sonuç kanıtı değil.</p>':'<p>Henüz yok: kanca mekanizması seçili bir video üretip ölçümünü kaydet.</p>';
   $('metricSummary').innerHTML='<table style="width:100%;text-align:left;border-spacing:8px"><thead><tr><th>Platform / grup / alternatif</th><th>İzlenme</th><th>3 sn</th><th>Tamamlama</th><th>Ort. sn</th><th>Paylaşım</th><th>Kaydetme</th></tr></thead><tbody>'+(data.summary||[]).map(r=>`<tr><td>${esc(r.platform+' / '+r.test_id+' / '+r.variant)}</td><td>${r.views}</td><td>${pct(r.viewed_3s_rate)}</td><td>${pct(r.completion_rate)}</td><td>${r.avg_watch_seconds==null?'—':r.avg_watch_seconds.toFixed(1)}</td><td>${pct(r.share_rate)}</td><td>${pct(r.save_rate)}</td></tr>`).join('')+'</tbody></table>';
 }
 

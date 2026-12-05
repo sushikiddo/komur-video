@@ -60,3 +60,7 @@ Hook kütüphanesi (avenoxai/hook-kutuphanesi, CC BY 4.0) uyarlandı: 10 mekaniz
 ## Claude Code skill ve konsol uyarıları (2026-12-05)
 
 Üretim siteden yapılır; Claude Code skill'i 2026-12-05'te silindi. `build.py --render` kalite uyarılarını artık `UYARI:` satırı olarak yazar (rapor dosyası başarıdan sonra silindiği için). 1043 test geçti, 7 atlandı.
+
+## Kanca performansı (2026-12-05)
+
+Render edilen bölüm, kullanılan açılışın `mechanism` değerini `.studio/episodes.json` içine yazar (son 100 bölüm). Ölçüm ekranındaki "Hangi kanca tutuyor?" tablosu bunu slug ile ölçümlere bağlar: platform başına, video başına en çok izlenmeli tek kayıt (`engagement.by_mechanism`). 1045 test geçti, 7 atlandı.

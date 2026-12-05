@@ -511,7 +511,11 @@ class Pipeline:
     def measurements(self) -> dict:
         try:
             records = engagement.read_records(self.root / '.engagement' / 'metrics.json')
-            return {'records': records, 'summary': engagement.summarize(records), 'error': ''}
+            used = {row['slug']: row['mechanism'] for row in channel.episodes(self.root)
+                    if row.get('slug') and row.get('mechanism') in storytelling.MECHANISMS}
+            hooks = [{**row, 'label': storytelling.MECHANISMS[row['mechanism']]}
+                     for row in engagement.by_mechanism(records, used)]
+            return {'records': records, 'summary': engagement.summarize(records), 'hooks': hooks, 'error': ''}
         except (ValueError, OSError) as exc:
             return {'records': [], 'summary': [], 'error': str(exc)}
 
