@@ -266,6 +266,6 @@ CSS='''
       #root.story-film .scene.lay-sinema .head .l2 { font-size:84px !important; line-height:1.1; }
       #root.story-film .scene.lay-sinema .head span { color:#fff; }
       #root.story-film .sub.cinema-sub, #root.story-film .sub.cinema-sub.high { top:760px; left:60px; right:60px; color:#fff; }
-      #root.story-film .sub.cinema-sub span { background:none; font-size:112px; line-height:1.05; padding:0; text-align:center; text-transform:uppercase; text-shadow:0 4px 14px #000, 0 0 3px #000; }
+      #root.story-film .sub.cinema-sub span { background:none !important; border:0 !important; box-shadow:none !important; color:#fff !important; font-size:112px; line-height:1.05; padding:0; text-align:center; text-transform:uppercase; text-shadow:0 4px 14px #000, 0 0 3px #000; }
       #root.story-film:has(.support-cinema) #komur { z-index:8; bottom:24px; }
 '''

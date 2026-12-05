@@ -983,7 +983,7 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
                     ident = f"em-{si}-{word_index}"
                     content.append(f'<b id="{ident}">{escaped}</b>')
                     at = scene.get("wt", [])[word_index-1][1] if "wt" in scene else st
-                    emphasis_js.append(f'tl.to("#{ident}", {{color: "var(--accent)", duration: 0.08}}, {at:.3f});')
+                    emphasis_js.append(f'tl.to("#{ident}", {{color: "{"#ffd54a" if layouts.layout_of(scene) == "sinema" else "var(--accent)"}", duration: 0.08}}, {at:.3f});')
                 else:
                     content.append(escaped)
             markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}{" cinema-sub" if layouts.layout_of(scene)=="sinema" else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
