@@ -1,4 +1,5 @@
 """Finite mascot blocking: clear the explanatory stage and react on spoken beats."""
+import layouts
 import supporting
 
 MODES=('anlat','goster','sor','tepki','yaklas','gec')
@@ -26,7 +27,9 @@ def keys(scene,index):
     cue=start+min(max(cue-start,0),span*.95)
     reveal=start+min(max(reveal-start,cue-start),span*.97)
     def key(t,x,y,scale,flip):return {'time':round(t,4),'x':x,'y':y,'scale':scale,'flip':flip}
-    wide=a.get('presentation')=='scene'
+    # Sahnenin kendi kartı (zincir, rakam...) varken Kömür köşeye tırmanırsa kartın üstüne biner;
+    # geniş görseldeki gibi aşağıda kalıp oradan gösterir.
+    wide=a.get('presentation')=='scene' or (not a and layouts.has_card(scene))
     # A new sentence is not a reason to teleport to the other side. Wide media
     # keeps a stable presenter mark unless the author deliberately chooses one.
     left=scene.get('komur')=='sol' if wide else index%2==0

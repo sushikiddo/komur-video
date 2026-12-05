@@ -46,3 +46,9 @@ def test_full_body_and_paw_gestures_are_finite_and_word_timed():
     assert 'rotation: -72' in js and '1.0000);' in js
     assert 'repeat: -1' not in js
     assert js==blocking.gesture_animation(s)
+
+
+def test_goster_with_own_card_keeps_mascot_below_the_card():
+    s={'start':0,'speech':4,'dur':5,'blocking':'goster','visual':'chain','layout':'ust',
+       'steps':['A','B','C'],'wt':[('Bir',0,.3),('örnek',1,1.5)]}
+    assert all(k['y']>-400 for k in blocking.keys(s,0))

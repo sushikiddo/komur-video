@@ -850,8 +850,9 @@ def scene_js(s, world, last=False):
         decimals = len(str(n["value"]).split(".")[1]) if isinstance(n["value"], float) else 0
         js += [f'(function(){{ var o = {{v: 0}}, el = document.querySelector("{sid} .num-value"); '
                f'tl.to(o, {{v: {n["value"]}, duration: {end - t - 0.5:.2f}, ease: "power2.out", '
-               f'onUpdate: function(){{ var x = o.v.toFixed({decimals}).split("."); '
-               rf'if (x[0].length > 4) x[0] = x[0].replace(/\B(?=(\d{{3}})+(?!\d))/g, "."); el.textContent = x.join(","); }}}}, {t + 0.5:.2f}); }})();',
+               # onUpdate değil modifiers: render kare kare seek eder, GSAP seek'te geri çağrıları bastırır.
+               f'modifiers: {{v: function(v){{ var x = (+v).toFixed({decimals}).split("."); '
+               rf'if (x[0].length > 4) x[0] = x[0].replace(/\B(?=(\d{{3}})+(?!\d))/g, "."); el.textContent = x.join(","); return v; }}}}}}, {t + 0.5:.2f}); }})();',
                f'tl.from("{sid} .num-label", {{y: 30, opacity: 0, duration: 0.35}}, {t + 0.3:.2f});',
                f'tl.fromTo("{sid} .num-value", {{scale: 1}}, {{scale: 1.12, duration: 0.18, yoyo: true, repeat: 1, '
                f'transformOrigin: "left center", immediateRender: false}}, {end:.2f});']
@@ -993,9 +994,9 @@ ENGINE_CSS = """#cam { position: absolute; inset: 0; }
         border-right: 46px solid transparent; border-top: 42px solid var(--card); }
       #root .scene.lay-yan-r .tail { left: auto; right: 40px; border-right: 0; border-left: 46px solid transparent; }
       #root .scene.lay-ust .col { position: absolute; inset: 0; display: flex; flex-direction: column;
-        padding: 200px 0 0; gap: 70px; }
+        padding: 200px 90px 0; gap: 70px; }
       #root .scene.lay-ust .col > .card, #root .scene.lay-ust .col > .head { position: relative; top: 0; left: 0;
-        right: 0; width: auto; }"""
+        right: 0; width: auto; margin-left: 0 !important; margin-right: 0 !important; }"""
 
 # Kömür tek öğe: dünyanın kendi konumunu bırakıp x ile yerleştirilir (GSAP x/scaleX/scaleY)
 KOMUR_CSS = f"#root #komur {{ left: 0; right: auto; margin-left: 0; width: {layouts.KOMUR_W}px; bottom: -30px; }}"
@@ -1017,16 +1018,25 @@ CHAIN_CSS = """.chain { display: flex; flex-direction: column; align-items: stre
 NUMBER_CSS = """.number { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
       .num-label { font: 800 40px var(--font-body); color: #6b6f7a; text-transform: uppercase; letter-spacing: 3px; }
       .num-row { display: flex; align-items: baseline; gap: 22px; }
-      .num-value { font: 400 220px/1 var(--font-display); color: var(--accent-ink, var(--card-ink)); }
+      .num-value { font: 400 220px/1 var(--font-display); color: var(--card-ink, var(--ink)); }
       .num-unit { font: 800 64px var(--font-body); }"""
+
+
+def cards_over_support(cfg):
+    """Gemini'nin bilerek seçtiği zincir/rakam kartı, otomatik destek görselinin altında gizlenmesin."""
+    for s in cfg["scenes"]:
+        if s.get("visual") in ("chain", "number") and layouts.has_card(s):
+            s.pop("support", None)
 
 
 def build_html(cfg, total, *, output_root=None, include_captions=True):
     import copy
     cfg=copy.deepcopy(cfg)
+    cards_over_support(cfg)
     direction.prepare(cfg)
     world = worlds.get(cfg.get("world"))
     subs = [c for s in cfg["scenes"] for c in timed_chunks(s)]
+    story_film = any(s.get('support') or s.get('stage') for s in cfg["scenes"])
     markup, emphasis_js, sub_index = [], [], 0
     for si, scene in enumerate(cfg["scenes"]):
         word_index = 0
@@ -1042,7 +1052,7 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
                     emphasis_js.append(f'tl.to("#{ident}", {{color: "{"#ffd54a" if layouts.layout_of(scene) == "sinema" else "var(--accent)"}", duration: 0.08}}, {at:.3f});')
                 else:
                     content.append(escaped)
-            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}{" cinema-sub" if layouts.layout_of(scene)=="sinema" else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
+            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}{" cinema-sub" if layouts.layout_of(scene)=="sinema" else ""}{" card-sub" if story_film and layouts.has_card(scene) and not scene.get("support") and not scene.get("stage") else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
             if layouts.layout_of(scene) == "sinema":
                 emphasis_js.append(f'tl.from("#sub-{sub_index} span", {{scale: 0.82, opacity: 0, duration: 0.14, ease: "back.out(2)"}}, {st:.3f});')
             sub_index += 1
@@ -1073,6 +1083,7 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
         css.append(direction.CSS)
         css.append('#root.story-film .sub.stage-sub {top:1120px;left:120px;right:300px;} #root.story-film .sub.stage-sub span {font-size:44px;line-height:1.15;} #root #komur {z-index:8;} #root.story-film .scene.with-stage .head {top:300px;}')
     if any(s.get('support') or s.get('stage') for s in sc):
+        css.append('#root.story-film .sub.card-sub, #root.story-film .sub.card-sub.high {top:1180px;left:90px;right:90px;}')
         css.append('#root.story-film .lab-tag { display: none; }')
         css.append('#root.story-film .mast {top:100px;left:120px;right:120px;z-index:9;background:var(--paper);}')
         css.append('#root.story-film .mast span {display:none;}')
