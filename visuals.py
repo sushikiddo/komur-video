@@ -102,12 +102,36 @@ def _quota_message(stdout: str) -> str | None:
     return 'Gemini görsel kotası doldu' + (f' (yaklaşık {reset.group(1).strip()} sonra sıfırlanır)' if reset else '')
 
 
+QUOTA_FILE = '.build/image-quota.json'
+
+
+def _reset_seconds(stdout: str) -> int:
+    match = re.search(r'reset after ((?:\d+h)?(?:\d+m)?(?:\d+s)?)', stdout)
+    parts = re.findall(r'(\d+)([hms])', match.group(1)) if match else []
+    seconds = sum(int(n) * {'h': 3600, 'm': 60, 's': 1}[u] for n, u in parts)
+    return seconds or 3600  # süre okunamazsa bir saat bekle
+
+
+def quota_block(root) -> str | None:
+    """Kota dolduğu kaydedildiyse sıfırlanana kadar kalan süreyi anlatan mesaj; yoksa None."""
+    try:
+        until = json.loads((Path(root) / QUOTA_FILE).read_text(encoding='utf-8'))['until']
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    left = until - time.time() if isinstance(until, (int, float)) else 0
+    if left <= 0:
+        return None
+    return f'Gemini görsel kotası doldu (yaklaşık {int(left // 3600)}s {int(left % 3600 // 60)}dk sonra sıfırlanır)'
+
+
 def generate(root, prompt, *, bible: str = ''):
     """Generate one photorealistic scene image via Antigravity CLI (Gemini image-generator).
 
     Accepts only a newly generated image inside Antigravity's per-conversation brain
     directory. No project files, .env secrets, or arbitrary commands are passed.
     """
+    if blocked := quota_block(root):
+        raise ImageQuotaError(blocked)  # agy'yi boşuna çağırma
     executable = shutil.which('agy')
     if not executable:
         raise ValueError('Gemini görsel üretim aracı (agy) bulunamadı.')
@@ -144,6 +168,7 @@ def generate(root, prompt, *, bible: str = ''):
             raise ValueError('Gemini görsel servisi bir görüntü döndürmedi.')
         raw_path = _extract_path(result.stdout or '')
         if not raw_path and (quota := _quota_message(result.stdout or '')):
+            production.atomic_json(Path(root) / QUOTA_FILE, {'until': time.time() + _reset_seconds(result.stdout)})
             raise ImageQuotaError(quota)
         if not raw_path:
             raise ValueError('Gemini görsel servisi geçerli bir dosya yolu döndürmedi.')
@@ -238,7 +263,7 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
         to_generate: dict[str, tuple[str, str]] = {}  # key -> (first_scene_id, prompt)
         manifests: dict[str, Path] = {}
 
-        def _queue(sid, prompt, old):
+        def _queue(sid, prompt, old, allow_new=True):
             key = key_for(prompt, bible)
             manifest = folder / (key + '.json')
             manifests[key] = manifest
@@ -264,7 +289,7 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                 return
             failed = saved.get('failed_at', 0)
             retry = force_retry or not scene_art.number(failed, 1, time.time()) or time.time() - failed >= 6 * 3600
-            if retry and key not in to_generate:
+            if retry and allow_new and key not in to_generate:
                 to_generate[key] = (sid, prompt)
 
         quota_hit = [False]  # kota dolduysa isteğe bağlı ikinci resim hiç denenmez
@@ -318,7 +343,8 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
             if old.get('kind') in ('image', 'video') and not old.get('generation_key'):
                 continue
             if plan['mode'] == 'realistic':
-                _queue(scene['id'], plan['prompt'], old)
+                # Kota tasarrufu: yeni gerçekçi resim yalnız sinema sahnesine üretilir; diğerleri önbellekten.
+                _queue(scene['id'], plan['prompt'], old, allow_new=scene.get('layout') == 'sinema')
         _generate_pending()
 
         # A second shot is optional and only useful after the main image resolved.
@@ -351,7 +377,7 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                 log(f'{scene["id"]}: görsel hazır (Gemini).')
             else:
                 base.update(kind='animation', art=copy.deepcopy(plan['animation']), credit=ANIMATION_CREDIT)
-                if plan['mode'] == 'realistic':
+                if plan['mode'] == 'realistic' and scene.get('layout') == 'sinema':
                     warnings.append(f'{scene["id"]}: gerçekçi görsel yerine konuya özel canlandırma kullanıldı.')
             scene['support'] = base
             scene.pop('stage', None)

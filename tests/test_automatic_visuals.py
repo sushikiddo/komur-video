@@ -26,6 +26,7 @@ def planned(mode='realistic'):
     cfg=config()
     for scene in cfg['scenes']:
         scene['visual_plan']={'mode':mode,'prompt':'Dağın kraterinden yükselen kül bulutu.', 'animation':art()}
+        scene['layout']='sinema'  # yeni gerçekçi resim yalnız sinema sahnesine üretilir
     return cfg
 
 

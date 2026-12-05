@@ -188,7 +188,7 @@ def test_second_cinema_scope_and_video_budget_validation_are_preserved():
 def test_second_image_skipped_after_quota_error(tmp_path, image_service, monkeypatch):
     cfg = planned()
     other = json.loads(json.dumps(cfg['scenes'][0]))
-    other.update(id='other', layout='kart')
+    other.update(id='other', layout='sinema')
     other['visual_plan'] = {k: v for k, v in other['visual_plan'].items() if k != 'second_prompt'}
     other['visual_plan']['prompt'] = 'Köydeki çatılara kül yağıyor.'
     cfg['scenes'].append(other)
@@ -204,3 +204,22 @@ def test_second_image_skipped_after_quota_error(tmp_path, image_service, monkeyp
     visuals.prepare(tmp_path, cfg)
     assert FIRST in calls and SECOND not in calls
     assert 'second_src' not in cfg['scenes'][0]['support']
+
+
+def test_only_cinema_scenes_generate_new_images(tmp_path, image_service):
+    cfg = planned(layout='kart')
+    cfg['scenes'][0]['visual_plan'].pop('second_prompt')
+    visuals.prepare(tmp_path, cfg)
+    assert image_service == []
+    assert cfg['scenes'][0]['support']['kind'] == 'animation'
+
+
+def test_quota_marker_blocks_agy_until_reset(tmp_path):
+    production.atomic_json(tmp_path / visuals.QUOTA_FILE, {'until': visuals.time.time() + 5400})
+    assert 'kotası doldu' in visuals.quota_block(tmp_path)
+    with pytest.raises(visuals.ImageQuotaError):
+        visuals.generate(tmp_path, 'Any scene')
+    production.atomic_json(tmp_path / visuals.QUOTA_FILE, {'until': visuals.time.time() - 1})
+    assert visuals.quota_block(tmp_path) is None
+    assert visuals._reset_seconds('Your quota will reset after 2h30m51s.') == 9051
+    assert visuals._reset_seconds('no time') == 3600
