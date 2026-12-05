@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 
+import archive
 import media_store
 import narration
 import production
@@ -260,6 +261,7 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
             raise ValueError('Görsel önbelleği proje içinde olmalı.')
         folder.mkdir(parents=True, exist_ok=True)
         resolved_by_key: dict[str, str] = {}
+        archive_meta: dict[str, dict] = {}
         to_generate: dict[str, tuple[str, str]] = {}  # key -> (first_scene_id, prompt)
         manifests: dict[str, Path] = {}
 
@@ -343,6 +345,13 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
             if old.get('kind') in ('image', 'video') and not old.get('generation_key'):
                 continue
             if plan['mode'] == 'realistic':
+                if scene.get('layout') == 'sinema' and plan.get('archive'):
+                    found = archive.fetch_image(root, plan['archive'])
+                    if found:
+                        key = key_for(plan['prompt'], bible)
+                        resolved_by_key[key] = found['src']
+                        archive_meta[key] = found
+                        continue
                 # Kota tasarrufu: yeni gerçekçi resim yalnız sinema sahnesine üretilir; diğerleri önbellekten.
                 _queue(scene['id'], plan['prompt'], old, allow_new=scene.get('layout') == 'sinema')
         _generate_pending()
@@ -368,13 +377,19 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
             src = resolved_by_key.get(key) if plan['mode'] == 'realistic' else None
             base = _planned_support(plan, old, bible)
             if src:
-                base.update(kind='image', src=src, source=SOURCE_LABEL,
-                            credit=CREDIT, license='Bu proje için üretilmiş görsel.')
+                if key in archive_meta:
+                    meta = archive_meta[key]
+                    base.update(kind='image', src=src, source=meta['source'],
+                                credit=meta['credit'], license=meta['license'])
+                    log(f'{scene["id"]}: görsel hazır (arşiv).')
+                else:
+                    base.update(kind='image', src=src, source=SOURCE_LABEL,
+                                credit=CREDIT, license='Bu proje için üretilmiş görsel.')
+                    log(f'{scene["id"]}: görsel hazır (Gemini).')
                 if scene.get('layout') == 'sinema' and plan.get('second_prompt'):
                     second_src = resolved_by_key.get(key_for(plan['second_prompt'], bible))
                     if second_src:
                         base['second_src'] = second_src
-                log(f'{scene["id"]}: görsel hazır (Gemini).')
             else:
                 base.update(kind='animation', art=copy.deepcopy(plan['animation']), credit=ANIMATION_CREDIT)
                 if plan['mode'] == 'realistic' and scene.get('layout') == 'sinema':

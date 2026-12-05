@@ -69,7 +69,7 @@ def validate(art, word_count=None):
 
 
 def validate_plan(plan, word_count=None):
-    if not isinstance(plan,dict) or set(plan)-{'mode','prompt','animation','focus','at_word','reveal_word','second_prompt'}:
+    if not isinstance(plan,dict) or set(plan)-{'mode','prompt','animation','focus','at_word','reveal_word','second_prompt','archive'}:
         return ['Görsel planı mode, prompt ve animation içermeli.']
     errors=[]
     if plan.get('mode') not in ('realistic','animation'):errors.append('Görsel planı realistic veya animation olmalı.')
@@ -77,6 +77,8 @@ def validate_plan(plan, word_count=None):
         errors.append('Görsel planı 10–1600 karakterlik somut olay tarifi içermeli.')
     if 'second_prompt' in plan and (not isinstance(plan['second_prompt'],str) or not 10 <= len(plan['second_prompt'].strip()) <= 1600):
         errors.append('Görsel planı second_prompt 10–1600 karakterlik somut olay tarifi olmalı.')
+    if 'archive' in plan and (not isinstance(plan['archive'],str) or len(plan['archive']) > 80 or not 2 <= len(plan['archive'].split()) <= 6):
+        errors.append('Görsel planı archive 2–6 kelimelik İngilizce arama sorgusu olmalı.')
     if 'focus' in plan:errors+=validate_focus(plan['focus'])
     for name in ('at_word','reveal_word'):
         anchor=plan.get(name)
