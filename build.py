@@ -491,6 +491,10 @@ def visual_html(s):
         <div class="vs-line"></div>
         {side("b")}
       </div>"""
+    if s["visual"] == "chain":  # neden-sonuç zinciri (scenes.json: "steps" = 3-5 kısa adım)
+        steps = f'<div class="chain-arrow">↓</div>'.join(f'<div class="chain-step">{html.escape(x)}</div>' for x in s["steps"])
+        return f"""
+      <div class="card chain">{steps}</div>"""
     return VISUALS[s["visual"]]
 
 KOMUR_SVG = """
@@ -754,6 +758,19 @@ def fx_js(s, sid, t, shake_at):
     return js
 
 
+def item_times(s, n, t, sp):
+    """Sırayla gelen maddelerin zamanları; "cues" varsa her madde seste o kelime söylendiği an gelir."""
+    times = [t + 0.6 + (sp - 1.2) * i / n for i in range(n)]
+    words = [(re.sub(r"\W", "", w).casefold(), st) for w, st, _ in s.get("wt", [])]
+    k = 0
+    for i, cue in enumerate(s.get("cues", [])[:n]):
+        c = cue.casefold()
+        hit = next((j for j in range(k, len(words)) if words[j][0].startswith(c)), None)
+        if hit is not None:
+            times[i], k = max(words[hit][1] - 0.15, t + 0.3), hit + 1
+    return times
+
+
 def scene_js(s, world, last=False):
     t, sid = s["start"], f"#sc-{s['id']}"
     mo = world.motion
@@ -810,17 +827,15 @@ def scene_js(s, world, last=False):
     if v == "ask":
         js += [f'tl.from("{sid} .bubble", {{scale: 0, transformOrigin: "right bottom", duration: 0.35, ease: "back.out(2)"}}, {t + min(sp * 0.3, 1.2):.2f});',
                f'tl.from("{sid} .note", {{opacity: 0, y: 30, duration: 0.35, ease: "power3.out"}}, {t + sp * 0.62:.2f});']
+    if v == "chain":  # adımlar sırayla, aralarındaki ok bir önceki adımla birlikte gelir
+        times = item_times(s, len(s["steps"]), t, sp)
+        for i, at in enumerate(times):
+            js.append(f'tl.from("{sid} .chain-step:nth-of-type({i + 1})", {{y: 50, scale: 0.85, opacity: 0, duration: 0.4, ease: "back.out(1.8)"}}, {at:.2f});')
+            if i:
+                js.append(f'tl.from("{sid} .chain-arrow:nth-of-type({i})", {{scaleY: 0, transformOrigin: "top center", opacity: 0, duration: 0.25}}, {at - 0.2:.2f});')
     if v == "list":
         n = len(s["items"])
-        times = [t + 0.6 + (sp - 1.2) * i / n for i in range(n)]
-        # "cues": her madde, seste o kelime söylendiği an gelsin
-        words = [(re.sub(r"\W", "", w).casefold(), st) for w, st, _ in s.get("wt", [])]
-        k = 0
-        for i, cue in enumerate(s.get("cues", [])):
-            c = cue.casefold()
-            hit = next((j for j in range(k, len(words)) if words[j][0].startswith(c)), None)
-            if hit is not None:
-                times[i], k = max(words[hit][1] - 0.15, t + 0.3), hit + 1
+        times = item_times(s, n, t, sp)
         for i in range(n):
             js.append(f'tl.from("{sid} .li:nth-of-type({i + 2})", {{x: -140, opacity: 0, duration: 0.35, ease: "back.out(1.6)"}}, '
                       f'{times[i]:.2f});')
@@ -965,6 +980,12 @@ VS_CSS = """.vs { display: flex; flex-direction: column; gap: 22px; }
       .vs-line { height: 8px; border-radius: 4px; background: var(--line, #cfc6b2); }"""
 
 
+CHAIN_CSS = """.chain { display: flex; flex-direction: column; align-items: stretch; }
+      .chain-step { display: flex; align-items: center; gap: 26px; font: 700 50px/1.15 var(--font-body); padding: 18px 26px;
+        border-radius: 22px; background: var(--card-soft, rgba(0,0,0,.05)); border-left: 14px solid var(--accent); }
+      .chain-arrow { align-self: center; font: 800 52px/1 var(--font-body); color: var(--accent); padding: 4px 0; }"""
+
+
 def build_html(cfg, total, *, output_root=None, include_captions=True):
     import copy
     cfg=copy.deepcopy(cfg)
@@ -1005,6 +1026,8 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
         css.append(KOMUR_CSS)
     if any(s["visual"] == "vs" for s in sc):
         css.append(VS_CSS)
+    if any(s["visual"] == "chain" for s in sc):
+        css.append(CHAIN_CSS)
     if any("_bgart" in s for s in sc):
         css.append(bgart.ART_CSS)
     if any(s.get('support') or s.get('stage') for s in sc):

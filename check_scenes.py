@@ -352,6 +352,13 @@ def _vs_errors(label, side, val):
     return errors
 
 
+def _chain_errors(label, steps):
+    if not isinstance(steps, list) or not 3 <= len(steps) <= 5:
+        return [f"HATA: {label} 'chain' görselinde 'steps' 3-5 kısa adımlık bir liste olmalı."]
+    return [f"HATA: {label} 'chain' adımı boş ya da 28 karakterden uzun: {x!r}."
+            for x in steps if not isinstance(x, str) or not x.strip() or len(x) > 28]
+
+
 def validate_cinema(scenes):
     """Sinema ve kadraj denetimi; build ve dosya kontrolünün ortak kapısı."""
     import scene_art
@@ -417,6 +424,8 @@ def validate_variety(scenes):
         if s.get("visual") == "vs":
             errors.extend(_vs_errors(label, "a", s.get("a")))
             errors.extend(_vs_errors(label, "b", s.get("b")))
+        if s.get("visual") == "chain":
+            errors.extend(_chain_errors(label, s.get("steps")))
 
     return errors, warnings
 
