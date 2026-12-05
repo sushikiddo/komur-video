@@ -35,6 +35,7 @@ def planned(layout='sinema'):
 
 @pytest.fixture
 def image_service(monkeypatch):
+    monkeypatch.setenv('KOMUR_IMAGE_FALLBACK', 'off')
     calls = []
 
     def generate(root, prompt, *, bible=''):
@@ -59,7 +60,7 @@ def test_second_image_uses_same_key_manifest_and_cache(tmp_path, image_service):
     for prompt, field in [(FIRST, 'src'), (SECOND, 'second_src')]:
         key = visuals.key_for(prompt, cfg['visual_bible'])
         saved = json.loads((tmp_path / '.studio/visual-cache' / (key + '.json')).read_text())
-        assert saved == {'src': support[field], 'sha256': production.digest(tmp_path / support[field])}
+        assert saved == {'src': support[field], 'sha256': production.digest(tmp_path / support[field]), 'credit': visuals.CREDIT}
     again = planned()
     visuals.prepare(tmp_path, again)
     assert again['scenes'][0]['support'] == support
@@ -89,6 +90,7 @@ def test_second_failure_keeps_first_image_and_logs_reason(tmp_path, monkeypatch,
 
 
 def test_main_failure_never_attempts_second(tmp_path, monkeypatch):
+    monkeypatch.setenv('KOMUR_IMAGE_FALLBACK', 'off')
     calls = []
 
     def fail(root, prompt, **kwargs):
@@ -99,8 +101,7 @@ def test_main_failure_never_attempts_second(tmp_path, monkeypatch):
     cfg = planned()
     assert visuals.prepare(tmp_path, cfg)
     assert calls == [FIRST]
-    assert cfg['scenes'][0]['support']['kind'] == 'animation'
-    assert 'second_src' not in cfg['scenes'][0]['support']
+    assert 'support' not in cfg['scenes'][0]
 
 
 @pytest.mark.parametrize('layout,mode', [('kart', 'realistic'), ('sinema', 'animation')])
@@ -108,8 +109,13 @@ def test_second_is_only_generated_for_realistic_cinema(tmp_path, image_service, 
     cfg = planned(layout)
     cfg['scenes'][0]['visual_plan']['mode'] = mode
     visuals.prepare(tmp_path, cfg)
-    assert 'second_src' not in cfg['scenes'][0]['support']
+    support = cfg['scenes'][0].get('support')
+    assert 'second_src' not in (support or {})
     assert all(prompt != SECOND for prompt, _ in image_service)
+    if mode == 'realistic':
+        assert support and support['kind'] == 'image'
+    else:
+        assert support is None
 
 
 @pytest.mark.parametrize('count', [5, 16, 17])
@@ -206,12 +212,12 @@ def test_second_image_skipped_after_quota_error(tmp_path, image_service, monkeyp
     assert 'second_src' not in cfg['scenes'][0]['support']
 
 
-def test_only_cinema_scenes_generate_new_images(tmp_path, image_service):
+def test_non_cinema_realistic_scenes_also_generate_images(tmp_path, image_service):
     cfg = planned(layout='kart')
     cfg['scenes'][0]['visual_plan'].pop('second_prompt')
-    visuals.prepare(tmp_path, cfg)
-    assert image_service == []
-    assert cfg['scenes'][0]['support']['kind'] == 'animation'
+    assert visuals.prepare(tmp_path, cfg) == []
+    assert image_service == [(FIRST, cfg['visual_bible'])]
+    assert cfg['scenes'][0]['support']['kind'] == 'image'
 
 
 def test_quota_marker_blocks_agy_until_reset(tmp_path):

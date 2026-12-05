@@ -11,274 +11,293 @@
   "hooks": [
     {
       "head": [
-        "SES AYNI KALIYOR",
-        "DUYDUĞUN NEDEN DEĞİŞİR?"
+        "ÇELİK MİĞFER GELDİ",
+        "YARALANMALAR FIRLADI"
       ],
-      "label": "Göz açıkken değişen ses paradoksu",
-      "text": "Hoparlörden hep aynı hece geliyor, ama gözünü açınca bambaşka bir ses duyuyorsun. Kulakların mı yanılıyor?"
+      "label": "Miğfer dağıtıldı, yaralanmalar arttı",
+      "mechanism": "hikaye-girisi",
+      "text": "1915'te askerlere çelik miğfer dağıtıldı. Ama hastanelerde baş yaralanmaları hızla arttı."
     },
     {
       "head": [
-        "GÖZÜNÜ KAPATINCA",
-        "KELİME NEDEN DEĞİŞTİ?"
+        "KORUMA İÇİN MİĞFER",
+        "AMA HASTANE DOLDU"
       ],
-      "label": "Göz kapatınca geri dönen kelime",
-      "text": "Ekrana bakarken 'da' duyduğun bir ses, gözünü kapattığın an nasıl 'ba'ya dönüşebilir?"
+      "label": "Kumaş şapkadan daha mı tehlikeliydi?",
+      "mechanism": "merak-boslugu",
+      "text": "Kumaş şapka yerine çelik miğfer takılan askerlerde baş yaralanması kayıtları neden bir anda yükseldi?"
     },
     {
       "head": [
-        "SES HİÇ DEĞİŞMEDİ",
-        "KULAK MI YANILDI?"
+        "YALNIZCA KURTULANA",
+        "BAKAN VERİ HATASI"
       ],
-      "label": "Dudak ve kulak çelişkisi",
-      "text": "Duyduğun tek heceli ses hiç değişmiyor ama gördüğün dudak hareketi kelimeyi değiştiriyor. Bu nasıl oluyor?"
+      "label": "Hayatta kalma yanılgısının klasik örneği",
+      "mechanism": "isimli-vaat",
+      "text": "Hayatta kalma yanılgısı yüzünden, hayat kurtaran çelik miğfer ilk bakışta zararlı sanıldı."
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "mysterious curious ambient underscore"
+    "mood": "tense historical documentary underscore"
   },
   "post": {
-    "description": "1976'da Harry McGurk ve John MacDonald'ın keşfettiği McGurk etkisinde, hoparlörden sürekli aynı 'ba' sesi çalınırken ekrandaki kişinin dudakları 'ga' hareketi yapar. Gözler açıkken beyin görsel dudak bilgisini işitsel verinin önüne geçirip sesi 'da' olarak duyurur; gözler kapandığında ise gerçek 'ba' sesi işitilir.\n\nBu videodaki sahne görselleri ve canlandırmalar anlatım için üretilmiştir; gerçek deney kaydı değildir.",
+    "description": "1915'te Birinci Dünya Savaşı sırasında İngiliz ordusu askerlere kumaş şapka yerine Brodie çelik miğferi dağıttığında sahra hastanelerindeki baş yaralanması kayıtları hızla yükseldi. İlk bakışta miğferin zararlı olduğu sanılsa da gerçek tam tersiydi: miğfer şarapnel isabeti alan askerlerin hayatını kurtardığı için artık olay yerinde ölmek yerine hastaneye yaralı olarak ulaşabiliyorlardı.\n\nBu videodaki sahne görselleri ve kesit animasyonları anlatım için üretilmiştir; gerçek arşiv kaydı değildir.",
     "tags": {
       "instagram": [
-        "#mcgurketkisi",
+        "#hayattakalmayanilgisi",
+        "#survivorshipbias",
+        "#tarih",
         "#bilim",
         "#psikoloji",
-        "#beyin",
-        "#algi",
-        "#isitselalgi",
-        "#yanilsama",
+        "#istatistik",
+        "#birincidunyasavasi",
+        "#brodiemigferi",
         "#komur",
-        "#mcgurkeffect",
-        "#neuroscience"
+        "#reels"
       ],
       "tiktok": [
-        "#mcgurketkisi",
+        "#hayattakalmayanilgisi",
+        "#tarih",
         "#bilim",
-        "#psikoloji",
-        "#beyin",
+        "#istatistik",
         "#komur"
       ],
       "youtube": [
-        "#McGurkEtkisi",
-        "#Bilim",
-        "#Psikoloji",
+        "#HayattaKalmaYanılgısı",
+        "#Tarih",
+        "#İstatistik",
         "#Shorts"
       ]
     },
-    "title": "Gözünüzü Kapatınca Duyduğunuz Kelime Neden Değişir? (McGurk Etkisi)"
+    "title": "Çelik Miğfer Dağıtılınca Baş Yaralanmaları Neden Arttı?"
   },
   "pronunciations": {
-    "MacDonald": "Mekdanıld",
-    "McGurk": "Mekgörk"
+    "Brodie": "Brodi"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
+      "emphasis": [
+        4,
+        9
+      ],
       "fx": [
         "itis"
       ],
       "head": [
-        "SES AYNI KALIYOR",
-        "DUYDUĞUN NEDEN DEĞİŞİR?"
+        "ÇELİK MİĞFER GELDİ",
+        "YARALANMALAR FIRLADI"
       ],
       "id": "hook",
-      "komur": "orta",
-      "layout": "kart",
-      "say": "Hoparlörden hep aynı hece geliyor, ama gözünü açınca bambaşka bir ses duyuyorsun. Kulakların mı yanılıyor?",
+      "komur": "kose",
+      "layout": "sinema",
+      "pause_after": [
+        5
+      ],
+      "say": "1915'te askerlere çelik miğfer dağıtıldı. Ama hastanelerde baş yaralanmaları hızla arttı.",
       "support": {
         "presentation": "scene",
-        "alt": "Dark atmospheric neuroscience studio with a sleek studio speaker on the left and a glowing monitor screen on the right showing a human face, subtle cyan sound waves in the air, warm amber rim light, 3:2 landscape framing.",
-        "generation_key": "7e52024375c60a5eb1f153101348226db98e3d911a37d1d4dcfe95db7f924844",
+        "alt": "Vertical 9:16 moody museum-like historical reconstruction of a 1915 World War I Brodie steel helmet resting beside a cloth service cap on a weathered wooden field table, warm tungsten lamp light, subtle dust motes, no text.",
+        "generation_key": "b795946837022acdf88a2ca46a567b49671e2ab733f9f76c5de6c9e095cd2a31",
         "focus": {
           "scale": 1.15,
-          "x": 65,
-          "y": 50
+          "x": 50,
+          "y": 52
         },
+        "at_word": 1,
+        "reveal_word": 7,
         "kind": "image",
-        "src": "assets/support/d251b61fdc7742c7b41bd51257bbed05.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
+        "src": "assets/support/ff9939fff97247fbb753126d35557663.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:World_War_I_veteran_Joseph_Ambrose,_86,_at_the_dedication_day_parade_for_the_Vietnam_Veterans_Memorial_in_1982.jpg",
+        "credit": "Department of Defense. Defense Audiovisual Agency; Scene Camera Operator: Mickey Sanborn",
+        "license": "Public domain"
       },
-      "text": "Hoparlörden hep aynı hece geliyor, ama gözünü açınca bambaşka bir ses duyuyorsun. Kulakların mı yanılıyor?",
+      "text": "1915'te askerlere çelik miğfer dağıtıldı. Ama hastanelerde baş yaralanmaları hızla arttı.",
       "tone": "merakli",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#0f172a",
+          "background": "#1f2421",
           "layers": [
             {
               "appear": 0,
-              "name": "hoparlor",
+              "name": "ahsap_masa",
               "paths": [
                 {
-                  "d": "M140 220 L230 220 L310 150 L310 450 L230 380 L140 380 Z",
-                  "fill": "#334155",
-                  "stroke": "#94a3b8",
-                  "width": 6
+                  "d": "M80 420 L860 420 L860 520 L80 520 Z",
+                  "fill": "#3d2f24",
+                  "stroke": "#6b5340",
+                  "width": 4
                 }
               ]
             },
             {
               "appear": 0.1,
+              "at_word": 4,
               "move": {
                 "rotate": 0,
-                "scale": 1.1,
-                "x": 120,
-                "y": 0
-              },
-              "name": "ses_dalgasi",
-              "origin": [
-                420,
-                300
-              ],
-              "paths": [
-                {
-                  "d": "M360 220 Q420 300 360 380 M420 180 Q500 300 420 420",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 8
-                }
-              ]
-            },
-            {
-              "appear": 0.2,
-              "move": {
-                "rotate": 0,
-                "scale": 1.15,
+                "scale": 1.06,
                 "x": 0,
-                "y": 0
+                "y": -8
               },
-              "name": "goz_odagi",
+              "name": "celik_migfer",
               "origin": [
-                700,
-                300
+                470,
+                340
               ],
               "paths": [
                 {
-                  "d": "M580 300 Q700 210 820 300 Q700 390 580 300 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#f59e0b",
-                  "width": 7
-                },
-                {
-                  "d": "M675 300 A25 25 0 1 0 725 300 A25 25 0 1 0 675 300 Z",
-                  "fill": "#f59e0b",
-                  "stroke": "none",
-                  "width": 0
+                  "d": "M280 350 Q470 190 660 350 L720 375 L220 375 Z",
+                  "fill": "#5a6258",
+                  "stroke": "#a3ab9f",
+                  "width": 5
                 }
               ]
             }
           ]
         },
+        "archive": "Brodie helmet World War I",
+        "at_word": 1,
         "focus": {
           "scale": 1.15,
-          "x": 65,
-          "y": 50
+          "x": 50,
+          "y": 52
         },
         "mode": "realistic",
-        "prompt": "Dark atmospheric neuroscience studio with a sleek studio speaker on the left and a glowing monitor screen on the right showing a human face, subtle cyan sound waves in the air, warm amber rim light, 3:2 landscape framing."
+        "prompt": "Vertical 9:16 moody museum-like historical reconstruction of a 1915 World War I Brodie steel helmet resting beside a cloth service cap on a weathered wooden field table, warm tungsten lamp light, subtle dust motes, no text.",
+        "reveal_word": 7
       }
     },
     {
       "a": {
-        "label": "GÖZ AÇIK",
-        "text": "Ekranda 'ga' dudağı varken beyin 'da' duyar."
+        "label": "İLK SANILAN",
+        "text": "Çelik miğfer baş yaralanmalarını artırıyor."
       },
       "b": {
-        "label": "GÖZ KAPALI",
-        "text": "Görüntü gidince gerçek 'ba' sesi duyulur."
+        "label": "SORU",
+        "text": "Kumaş şapka daha mı güvenliydi?"
       },
       "beat": "question",
       "blocking": "goster",
       "emphasis": [
-        4,
+        8,
         13
       ],
       "fx": [
         "kayma"
       ],
       "head": [
-        "AYNI KAYIT",
-        "İKİ FARKLI ALGI"
+        "MİĞFER ZARARLI MIYDI",
+        "YOKSA BAŞKA BİR ŞEY Mİ?"
       ],
-      "id": "goz-acik-kapali",
+      "id": "yanlis-yorum",
       "komur": "sag",
       "layout": "ust",
       "pause_after": [
-        5
+        4,
+        10
       ],
-      "say": "Hayır, kulağın sesi doğru yakalıyor. 1976'da McGurk ve MacDonald aynı kaydı iki farklı şekilde dinletti.",
+      "say": "İlk bakışta tablo tuhaftı. Kumaş şapka yerine Brodie miğferi verilmişti. Miğfer gerçekten zararlı mıydı?",
       "support": {
         "presentation": "scene",
-        "alt": "Split-screen vintage 1976 psychology lab setup with reel-to-reel audio tape and a CRT monitor showing an anonymous speaker's lips, moody dark navy backdrop with warm amber desk lamp, 3:2 landscape framing.",
-        "generation_key": "856e1e17ee5f9489155b8530e67333dd940a81424f8124ce59842b0e06ecff5c",
+        "alt": "Minimalist historical museum display comparing a soft cloth service cap on the left with a steel Brodie helmet and a rising casualty tally bar on the right.",
+        "generation_key": "35efb78a370cadcd1d46a9a5af90f55dd860336a8809fc7b4250b03585fb0f40",
         "at_word": 1,
-        "reveal_word": 12,
-        "kind": "image",
-        "src": "assets/support/8a6ae58843e14032a1db8f6376f4a8ce.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Hayır, kulağın sesi doğru yakalıyor. 1976'da McGurk ve MacDonald aynı kaydı iki farklı şekilde dinletti.",
-      "tone": "gizemli",
-      "visual": "vs",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f172a",
+        "reveal_word": 13,
+        "kind": "animation",
+        "art": {
+          "background": "#1f2421",
           "layers": [
             {
               "appear": 0,
-              "name": "ekran_cercevesi",
+              "name": "karsilastirma_paneli",
               "paths": [
                 {
-                  "d": "M120 120 L430 120 L430 480 L120 480 Z M510 120 L820 120 L820 480 L510 480 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#475569",
-                  "width": 6
+                  "d": "M120 140 L430 140 L430 460 L120 460 Z M510 140 L820 140 L820 460 L510 460 Z",
+                  "fill": "#2b302c",
+                  "stroke": "#6c736b",
+                  "width": 4
                 }
               ]
             },
             {
-              "appear": 0.15,
-              "at_word": 12,
+              "appear": 0.2,
+              "at_word": 13,
               "move": {
                 "rotate": 0,
-                "scale": 1.05,
+                "scale": 1,
                 "x": 0,
-                "y": 0
+                "y": -60
               },
-              "name": "iki_algi",
+              "name": "yarali_cubugu",
               "origin": [
-                470,
-                300
+                665,
+                380
               ],
               "paths": [
                 {
-                  "d": "M180 300 Q275 230 370 300 Q275 370 180 300 Z",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 7
-                },
+                  "d": "M610 290 L720 290 L720 430 L610 430 Z",
+                  "fill": "#d97706",
+                  "stroke": "#fbbf24",
+                  "width": 4
+                }
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      },
+      "text": "İlk bakışta tablo tuhaftı. Kumaş şapka yerine Brodie miğferi verilmişti. Miğfer gerçekten zararlı mıydı?",
+      "tone": "saskin",
+      "visual": "vs",
+      "visual_plan": {
+        "animation": {
+          "background": "#1f2421",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "karsilastirma_paneli",
+              "paths": [
                 {
-                  "d": "M570 300 Q665 340 760 300",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 7
+                  "d": "M120 140 L430 140 L430 460 L120 460 Z M510 140 L820 140 L820 460 L510 460 Z",
+                  "fill": "#2b302c",
+                  "stroke": "#6c736b",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.2,
+              "at_word": 13,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 0,
+                "y": -60
+              },
+              "name": "yarali_cubugu",
+              "origin": [
+                665,
+                380
+              ],
+              "paths": [
+                {
+                  "d": "M610 290 L720 290 L720 430 L610 430 Z",
+                  "fill": "#d97706",
+                  "stroke": "#fbbf24",
+                  "width": 4
                 }
               ]
             }
           ]
         },
         "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Split-screen vintage 1976 psychology lab setup with reel-to-reel audio tape and a CRT monitor showing an anonymous speaker's lips, moody dark navy backdrop with warm amber desk lamp, 3:2 landscape framing.",
-        "reveal_word": 12
+        "mode": "animation",
+        "prompt": "Minimalist historical museum display comparing a soft cloth service cap on the left with a steel Brodie helmet and a rising casualty tally bar on the right.",
+        "reveal_word": 13
       }
     },
     {
@@ -286,306 +305,206 @@
       "blocking": "yaklas",
       "emphasis": [
         3,
-        17
+        16
       ],
       "fx": [
         "vurgu"
       ],
       "head": [
-        "KULAK 'BA' DUYAR",
-        "GÖZ 'GA' GÖRÜR"
+        "MİĞFERDEN ÖNCE",
+        "HASTANEYE KİM GİDİYORDU?"
       ],
-      "id": "dudak-celiskisi",
+      "id": "migferden-once",
       "komur": "sol",
       "layout": "kart",
       "pause_after": [
-        10
+        4,
+        13
       ],
-      "say": "Hoparlör durmadan 'ba' derken ekrandaki yüz dudaklarıyla 'ga' hareketi yapıyor. Ekrana baktığında beynin ikisini de değil, 'da' sesini duyuyor.",
+      "say": "Cevap, kayda girmeyenlerde saklıydı. Miğferden önce şarapnel isabeti alan askerler olay yerinde ölüyordu. Hastaneye değil, 'ölü' listesine yazılıyorlardı.",
+      "steps": [
+        "Şarapnel başa gelir",
+        "Kumaş şapka korumaz",
+        "Kayıt 'ölü' yazılır"
+      ],
       "support": {
         "presentation": "scene",
-        "alt": "Close-up of a screen displaying an anonymous speaker's mouth forming a clear 'ga' articulation while crisp cyan sound waves pulse from a nearby studio speaker, dark navy lab lighting, 3:2 landscape framing.",
-        "generation_key": "5a2eb8d42e6083fa966952ba7c9c5e49763babaa84190f3873153c5d6fccf854",
-        "focus": {
-          "scale": 1.2,
-          "x": 50,
-          "y": 55
-        },
+        "alt": "Schematic museum illustration showing a soft cloth cap failing to stop shrapnel, leading directly to a closed field ledger.",
+        "generation_key": "c6a7ff91417df589eb16e244719e9eb1dbf8b7dcc257e36c4b676b643aed0618",
         "at_word": 1,
-        "reveal_word": 17,
-        "kind": "image",
-        "src": "assets/support/8c8775f7bab745ba9f9385c349ff33cd.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Hoparlör durmadan 'ba' derken ekrandaki yüz dudaklarıyla 'ga' hareketi yapıyor. Ekrana baktığında beynin ikisini de değil, 'da' sesini duyuyor.",
-      "tone": "merakli",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f172a",
+        "reveal_word": 16,
+        "kind": "animation",
+        "art": {
+          "background": "#1f2421",
           "layers": [
             {
               "appear": 0,
-              "name": "dudak_hareketi",
+              "name": "kumas_sapka",
               "paths": [
                 {
-                  "d": "M330 280 Q470 210 610 280 Q470 360 330 280 Z",
-                  "fill": "#be123c",
-                  "stroke": "#fda4af",
-                  "width": 5
-                }
-              ]
-            },
-            {
-              "appear": 0.1,
-              "at_word": 3,
-              "move": {
-                "rotate": 0,
-                "scale": 1,
-                "x": 140,
-                "y": 0
-              },
-              "name": "ba_dalgasi",
-              "origin": [
-                200,
-                420
-              ],
-              "paths": [
-                {
-                  "d": "M120 420 Q170 370 220 420 Q270 470 320 420",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 8
-                }
-              ]
-            },
-            {
-              "appear": 0.25,
-              "at_word": 17,
-              "move": {
-                "rotate": 0,
-                "scale": 1.15,
-                "x": 0,
-                "y": -20
-              },
-              "name": "da_sinyali",
-              "origin": [
-                720,
-                220
-              ],
-              "paths": [
-                {
-                  "d": "M650 220 A70 70 0 1 0 790 220 A70 70 0 1 0 650 220 Z",
-                  "fill": "#f59e0b",
-                  "stroke": "#fef3c7",
-                  "width": 6
-                }
-              ]
-            }
-          ]
-        },
-        "at_word": 1,
-        "focus": {
-          "scale": 1.2,
-          "x": 50,
-          "y": 55
-        },
-        "mode": "realistic",
-        "prompt": "Close-up of a screen displaying an anonymous speaker's mouth forming a clear 'ga' articulation while crisp cyan sound waves pulse from a nearby studio speaker, dark navy lab lighting, 3:2 landscape framing.",
-        "reveal_word": 17
-      }
-    },
-    {
-      "beat": "proof",
-      "blocking": "tepki",
-      "emphasis": [
-        3,
-        10
-      ],
-      "fx": [
-        "sarsinti"
-      ],
-      "head": [
-        "GÖZ KAPANINCA",
-        "GERÇEK SES DÖNER"
-      ],
-      "id": "goz-kapaninca",
-      "komur": "sol",
-      "layout": "yan",
-      "pause_after": [
-        12
-      ],
-      "say": "Ama gözünü kapattığın an o 'da' sesi kaybolup gerçek 'ba' geri geliyor. Çünkü dudak görüntüsü kesilince ortada çelişki kalmıyor.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Anonymous listener with eyes gently closed in a dark quiet studio, wearing studio headphones as a pure glowing cyan acoustic wave flows cleanly to the ear, calm warm rim light, 3:2 landscape framing.",
-        "generation_key": "d10d50314ff3573725fa06b286103aa71f8a1ab934e7cfe33ac9ea15a2d48730",
-        "at_word": 1,
-        "reveal_word": 10,
-        "kind": "image",
-        "src": "assets/support/5cb1cab8fa0944638e763de800430161.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Ama gözünü kapattığın an o 'da' sesi kaybolup gerçek 'ba' geri geliyor. Çünkü dudak görüntüsü kesilince ortada çelişki kalmıyor.",
-      "tone": "saskin",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f172a",
-          "layers": [
-            {
-              "appear": 0,
-              "at_word": 3,
-              "move": {
-                "rotate": 0,
-                "scale": 1,
-                "x": 0,
-                "y": 15
-              },
-              "name": "kapali_goz",
-              "origin": [
-                470,
-                220
-              ],
-              "paths": [
-                {
-                  "d": "M320 220 Q470 290 620 220",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 10
+                  "d": "M320 340 Q470 250 620 340 L600 390 L340 390 Z",
+                  "fill": "#6b6352",
+                  "stroke": "#a89f8c",
+                  "width": 4
                 }
               ]
             },
             {
               "appear": 0.15,
-              "at_word": 10,
+              "at_word": 7,
               "move": {
                 "rotate": 0,
-                "scale": 1.1,
-                "x": 80,
-                "y": 0
+                "scale": 1,
+                "x": 160,
+                "y": 90
               },
-              "name": "saf_ba_dalgasi",
+              "name": "sarapnel_izi",
               "origin": [
-                470,
-                400
+                300,
+                200
               ],
               "paths": [
                 {
-                  "d": "M220 400 Q300 330 380 400 Q460 470 540 400 Q620 330 700 400",
+                  "d": "M220 180 L300 220",
                   "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 9
+                  "stroke": "#ef4444",
+                  "width": 7
+                }
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      },
+      "text": "Cevap, kayda girmeyenlerde saklıydı. Miğferden önce şarapnel isabeti alan askerler olay yerinde ölüyordu. Hastaneye değil, 'ölü' listesine yazılıyorlardı.",
+      "tone": "ciddi",
+      "visual": "chain",
+      "visual_plan": {
+        "animation": {
+          "background": "#1f2421",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "kumas_sapka",
+              "paths": [
+                {
+                  "d": "M320 340 Q470 250 620 340 L600 390 L340 390 Z",
+                  "fill": "#6b6352",
+                  "stroke": "#a89f8c",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 7,
+              "move": {
+                "rotate": 0,
+                "scale": 1,
+                "x": 160,
+                "y": 90
+              },
+              "name": "sarapnel_izi",
+              "origin": [
+                300,
+                200
+              ],
+              "paths": [
+                {
+                  "d": "M220 180 L300 220",
+                  "fill": "none",
+                  "stroke": "#ef4444",
+                  "width": 7
                 }
               ]
             }
           ]
         },
         "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Anonymous listener with eyes gently closed in a dark quiet studio, wearing studio headphones as a pure glowing cyan acoustic wave flows cleanly to the ear, calm warm rim light, 3:2 landscape framing.",
-        "reveal_word": 10
+        "mode": "animation",
+        "prompt": "Schematic museum illustration showing a soft cloth cap failing to stop shrapnel, leading directly to a closed field ledger.",
+        "reveal_word": 16
       }
     },
     {
       "beat": "reveal",
       "blocking": "goster",
       "emphasis": [
-        1,
-        21
+        10,
+        18
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "MCGURK ETKİSİ",
-        "BEYİN SESİ YAZAR"
+        "MİĞFER HAYAT KURTARDI",
+        "KAYIT YARALIYA DÖNDÜ"
       ],
-      "id": "beyin-montaji",
+      "id": "gercek-neden",
       "komur": "kose",
-      "layout": "kart",
+      "layout": "sinema",
       "pause_after": [
-        13
+        5,
+        10
       ],
-      "say": "McGurk etkisi denen bu durumda beyin, gördüğü dudak hareketini işittiği sesin önüne geçirir. Uyuşmayan iki veriyi birleştirip duyduğun sesi anında yeniden yazar.",
+      "say": "Çelik miğfer tam tersini yaptı. Şarapneli durdurup askerlerin hayatını kurtardı. Hayatta kaldıkları için de artık sahra hastanesine yaralı olarak ulaşıyorlardı.",
       "support": {
         "presentation": "scene",
-        "alt": "Stylized realistic glass brain model in a dark neuroscience lab with an amber visual light stream and a cyan sound wave converging inside, crisp studio lighting, 3:2 landscape framing.",
-        "generation_key": "12bc6e8813b37f96c539f3245300a991cd2b12bd4e5759a51baf9d95b0b69c44",
+        "alt": "Vertical 9:16 realistic historical reconstruction of a dented World War I Brodie steel helmet resting on a wooden bench inside a dimly lit canvas field hospital tent, warm lantern light, no text.",
+        "generation_key": "fc7bd9d786fe3c43907ae13c5fad9533c4798a2e48e49ae3511f537d2a2b94ef",
         "focus": {
-          "scale": 1.15,
-          "x": 55,
+          "scale": 1.18,
+          "x": 52,
           "y": 50
         },
         "at_word": 1,
-        "reveal_word": 17,
+        "reveal_word": 10,
         "kind": "image",
-        "src": "assets/support/a4050b2665914a4297abb7bd0f971bb1.jpg",
+        "src": "assets/support/90a5f988a6ff4cf3ab2fd3a660de17f6.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
+        "license": "Bu proje için üretilmiş görsel.",
+        "second_src": "assets/support/a50e84faa3db46fa9497a3f2e9b5bd6e.jpg"
       },
-      "text": "McGurk etkisi denen bu durumda beyin, gördüğü dudak hareketini işittiği sesin önüne geçirir. Uyuşmayan iki veriyi birleştirip duyduğun sesi anında yeniden yazar.",
-      "tone": "ciddi",
+      "text": "Çelik miğfer tam tersini yaptı. Şarapneli durdurup askerlerin hayatını kurtardı. Hayatta kaldıkları için de artık sahra hastanesine yaralı olarak ulaşıyorlardı.",
+      "tone": "sakin",
       "visual": "none",
       "visual_plan": {
         "animation": {
-          "background": "#0f172a",
+          "background": "#1f2421",
           "layers": [
             {
               "appear": 0,
-              "name": "gorsel_hat",
+              "name": "celik_kubbe",
               "paths": [
                 {
-                  "d": "M120 180 L420 280",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
-                  "width": 8
+                  "d": "M270 360 Q470 190 670 360 L720 385 L220 385 Z",
+                  "fill": "#5a6258",
+                  "stroke": "#cbd5c8",
+                  "width": 6
                 }
               ]
             },
             {
-              "appear": 0.1,
-              "name": "isitsel_hat",
-              "paths": [
-                {
-                  "d": "M120 420 L420 320",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 8
-                }
-              ]
-            },
-            {
-              "appear": 0.2,
-              "at_word": 17,
+              "appear": 0.15,
+              "at_word": 6,
               "move": {
-                "rotate": 0,
-                "scale": 1.18,
-                "x": 40,
-                "y": 0
+                "rotate": -35,
+                "scale": 1,
+                "x": 140,
+                "y": -90
               },
-              "name": "birlesen_algi",
+              "name": "seken_sarapnel",
               "origin": [
-                560,
-                300
+                410,
+                250
               ],
               "paths": [
                 {
-                  "d": "M430 300 A110 110 0 1 0 650 300 A110 110 0 1 0 430 300 Z",
-                  "fill": "#1e293b",
-                  "stroke": "#22d3ee",
-                  "width": 8
-                },
-                {
-                  "d": "M650 300 L820 300",
+                  "d": "M350 210 L420 260",
                   "fill": "none",
                   "stroke": "#fbbf24",
-                  "width": 10
+                  "width": 7
                 }
               ]
             }
@@ -593,84 +512,125 @@
         },
         "at_word": 1,
         "focus": {
-          "scale": 1.15,
-          "x": 55,
+          "scale": 1.18,
+          "x": 52,
           "y": 50
         },
         "mode": "realistic",
-        "prompt": "Stylized realistic glass brain model in a dark neuroscience lab with an amber visual light stream and a cyan sound wave converging inside, crisp studio lighting, 3:2 landscape framing.",
-        "reveal_word": 17
+        "prompt": "Vertical 9:16 realistic historical reconstruction of a dented World War I Brodie steel helmet resting on a wooden bench inside a dimly lit canvas field hospital tent, warm lantern light, no text.",
+        "reveal_word": 10,
+        "second_prompt": "Vertical 9:16 close-up realistic reconstruction of an open 1915 field hospital ledger book on a wooden desk beside a dented Brodie steel helmet, warm tungsten lamp light, anonymous background, no readable text."
       }
     },
     {
-      "beat": "callback",
+      "beat": "proof",
       "blocking": "anlat",
       "emphasis": [
-        9,
-        12
+        7,
+        18
       ],
-      "fx": [],
+      "fx": [
+        "sarsinti"
+      ],
       "head": [
-        "KULAK TEK BAŞINA",
-        "KARAR VERMİYOR"
+        "HAYATTA KALMA YANILGISI",
+        "EKSİK VERİ TUZAĞI"
       ],
-      "id": "cta",
-      "komur": "buyuk",
-      "layout": "yakin",
+      "id": "hayatta-kalma-yanilgisi",
+      "komur": "sol",
+      "layout": "yan",
       "pause_after": [
-        16
+        3,
+        7
       ],
-      "say": "Ses aynı kalsa da ne duyacağına tek başına kulağın karar vermiyor; gözlerin de o sese katılıyor. Sence bu etkiyi bilmek yanılsamayı bozar mı?",
+      "say": "Yani yaralanmalar artmadı. Sadece hayatta kalanlar çoğaldı. Yalnızca hastane verisine bakıp miğferi suçlamak, tam bir hayatta kalma yanılgısı.",
       "support": {
         "presentation": "scene",
-        "alt": "Warmly lit dark studio desk with a pair of studio headphones resting beside a muted monitor screen, calm atmosphere, soft amber and cyan highlights, 3:2 landscape framing.",
-        "generation_key": "7817664ed359f3ba0ef69fec15d7e7315bbf93167293ce55996f65add1063b2d",
+        "alt": "Clean diagram contrasting unseen field fatality records on the left against visible hospital injury records on the right, highlighting survivorship bias.",
+        "generation_key": "ec464fc270e3767bd0c5ba1d00281a733fa9e6a2134b46ec68d50c7e3ce034a4",
         "at_word": 1,
-        "reveal_word": 12,
-        "kind": "image",
-        "src": "assets/support/77e0ab175efe4da39d82df754a67ac40.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Ses aynı kalsa da ne duyacağına tek başına kulağın karar vermiyor; gözlerin de o sese katılıyor. Sence bu etkiyi bilmek yanılsamayı bozar mı?",
-      "tone": "sakin",
-      "visual": "none",
-      "visual_plan": {
-        "animation": {
-          "background": "#0f172a",
+        "reveal_word": 16,
+        "kind": "animation",
+        "art": {
+          "background": "#1f2421",
           "layers": [
             {
               "appear": 0,
-              "name": "sakin_dalga",
+              "name": "gorunmeyen_veri",
               "paths": [
                 {
-                  "d": "M150 300 Q310 240 470 300 Q630 360 790 300",
-                  "fill": "none",
-                  "stroke": "#38bdf8",
-                  "width": 7
+                  "d": "M140 180 L420 180 L420 440 L140 440 Z",
+                  "fill": "#272b28",
+                  "stroke": "#525852",
+                  "width": 4
                 }
               ]
             },
             {
               "appear": 0.15,
-              "at_word": 12,
+              "at_word": 9,
               "move": {
                 "rotate": 0,
                 "scale": 1.08,
                 "x": 0,
                 "y": 0
               },
-              "name": "denge_halkasi",
+              "name": "gorunen_hastane_verisi",
               "origin": [
-                470,
-                300
+                660,
+                310
               ],
               "paths": [
                 {
-                  "d": "M370 300 A100 100 0 1 0 570 300 A100 100 0 1 0 370 300 Z",
-                  "fill": "none",
-                  "stroke": "#f59e0b",
+                  "d": "M520 180 L800 180 L800 440 L520 440 Z",
+                  "fill": "#37423a",
+                  "stroke": "#fbbf24",
+                  "width": 6
+                }
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      },
+      "text": "Yani yaralanmalar artmadı. Sadece hayatta kalanlar çoğaldı. Yalnızca hastane verisine bakıp miğferi suçlamak, tam bir hayatta kalma yanılgısı.",
+      "tone": "merakli",
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#1f2421",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "gorunmeyen_veri",
+              "paths": [
+                {
+                  "d": "M140 180 L420 180 L420 440 L140 440 Z",
+                  "fill": "#272b28",
+                  "stroke": "#525852",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 9,
+              "move": {
+                "rotate": 0,
+                "scale": 1.08,
+                "x": 0,
+                "y": 0
+              },
+              "name": "gorunen_hastane_verisi",
+              "origin": [
+                660,
+                310
+              ],
+              "paths": [
+                {
+                  "d": "M520 180 L800 180 L800 440 L520 440 Z",
+                  "fill": "#37423a",
+                  "stroke": "#fbbf24",
                   "width": 6
                 }
               ]
@@ -678,30 +638,149 @@
           ]
         },
         "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Warmly lit dark studio desk with a pair of studio headphones resting beside a muted monitor screen, calm atmosphere, soft amber and cyan highlights, 3:2 landscape framing.",
-        "reveal_word": 12
+        "mode": "animation",
+        "prompt": "Clean diagram contrasting unseen field fatality records on the left against visible hospital injury records on the right, highlighting survivorship bias.",
+        "reveal_word": 16
+      }
+    },
+    {
+      "beat": "callback",
+      "blocking": "anlat",
+      "emphasis": [
+        10,
+        19
+      ],
+      "fx": [],
+      "head": [
+        "ARTAN SAYI DEĞİL",
+        "KURTULAN HAYATLARDI"
+      ],
+      "id": "cta",
+      "komur": "buyuk",
+      "layout": "yakin",
+      "pause_after": [
+        5,
+        11
+      ],
+      "say": "Artan sayı, kötü haber değildi. Miğfer askerleri yaralamadı; onları hayatta tuttu. Bir dahaki sefere bir istatistik gördüğünde, listede kimin hiç yer almadığını da sor.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Museum pedestal illuminated by a warm spotlight holding a Brodie steel helmet beside an open ledger.",
+        "generation_key": "332d05a6bf2bdd26b82cf9863e6badbb1345286a70a4b41e6f12fb04838132c4",
+        "at_word": 1,
+        "reveal_word": 10,
+        "kind": "animation",
+        "art": {
+          "background": "#1f2421",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "sergi_kaidesi",
+              "paths": [
+                {
+                  "d": "M280 390 L660 390 L680 480 L260 480 Z",
+                  "fill": "#333935",
+                  "stroke": "#8a9187",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 6,
+              "move": {
+                "rotate": 0,
+                "scale": 1.05,
+                "x": 0,
+                "y": 0
+              },
+              "name": "isikli_migfer",
+              "origin": [
+                470,
+                340
+              ],
+              "paths": [
+                {
+                  "d": "M320 355 Q470 220 620 355 L660 375 L280 375 Z",
+                  "fill": "#5a6258",
+                  "stroke": "#fbbf24",
+                  "width": 5
+                }
+              ]
+            }
+          ]
+        },
+        "credit": "Kömür Video için hazırlanmış konuya özel animasyon; gerçek kayıt değildir."
+      },
+      "text": "Artan sayı, kötü haber değildi. Miğfer askerleri yaralamadı; onları hayatta tuttu. Bir dahaki sefere bir istatistik gördüğünde, listede kimin hiç yer almadığını da sor.",
+      "tone": "sakin",
+      "visual": "none",
+      "visual_plan": {
+        "animation": {
+          "background": "#1f2421",
+          "layers": [
+            {
+              "appear": 0,
+              "name": "sergi_kaidesi",
+              "paths": [
+                {
+                  "d": "M280 390 L660 390 L680 480 L260 480 Z",
+                  "fill": "#333935",
+                  "stroke": "#8a9187",
+                  "width": 4
+                }
+              ]
+            },
+            {
+              "appear": 0.15,
+              "at_word": 6,
+              "move": {
+                "rotate": 0,
+                "scale": 1.05,
+                "x": 0,
+                "y": 0
+              },
+              "name": "isikli_migfer",
+              "origin": [
+                470,
+                340
+              ],
+              "paths": [
+                {
+                  "d": "M320 355 Q470 220 620 355 L660 375 L280 375 Z",
+                  "fill": "#5a6258",
+                  "stroke": "#fbbf24",
+                  "width": 5
+                }
+              ]
+            }
+          ]
+        },
+        "at_word": 1,
+        "mode": "animation",
+        "prompt": "Museum pedestal illuminated by a warm spotlight holding a Brodie steel helmet beside an open ledger.",
+        "reveal_word": 10
       }
     }
   ],
-  "slug": "22-gozunuzu-kapatinca-duydugunuz-kelime",
+  "slug": "24-celik-migfer-ve-hayatta-kalma-yanilgisi",
   "sound_design": {
     "enabled": true
   },
   "story": {
-    "payoff_scene": "beyin-montaji",
-    "promise": "Aynı 'ba' sesinin gözün açıkken neden 'da' gibi duyulduğunu, gözünü kapatınca neden eski haline döndüğünü açıklar.",
-    "series": "bir-soru",
-    "takeaway": "Beyin, gördüğü dudak hareketini duyduğu sesle birleştirerek işittiğin heceyi gerçek zamanlı olarak yeniden kurar."
+    "payoff_scene": "gercek-neden",
+    "promise": "1915'te çelik miğfer dağıtıldıktan sonra sahra hastanelerinde baş yaralanması kayıtlarının neden hızla yükseldiğini açıklar.",
+    "series": "tek-karar",
+    "takeaway": "Çelik miğfer baş yaralanmalarını artırmadı; şarapnel isabeti alan askerleri hayatta tuttuğu için ölüm kayıtları hastane yaralı kayıtlarına dönüştü."
   },
-  "style": "once-sonra",
-  "title": "Gözünüzü Kapatınca Duyduğunuz Kelime Neden Değişir?",
-  "visual_bible": "Clean atmospheric neuroscience studio, dark navy night backdrop with warm amber and crisp cyan acoustic wave highlights, soft studio rim lighting, 3:2 landscape framing.",
+  "style": "hikaye",
+  "title": "Çelik Miğfer Dağıtılınca Baş Yaralanmaları Neden Arttı?",
+  "visual_bible": "Moody World War I historical museum and field archive aesthetic, muted slate-olive and warm tungsten light with subtle dust motes, crisp 35mm documentary framing.",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.5
   },
-  "world": "gece",
-  "voice_take": "01e8bb44fc8b4937886ecd0b73e8e974"
+  "world": "muze",
+  "voice_take": "1e671ffc6c354ab095783056185f39e7"
 }

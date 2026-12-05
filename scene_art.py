@@ -88,7 +88,9 @@ def validate_plan(plan, word_count=None):
     if (type(plan.get('at_word',1)) is int and type(plan.get('reveal_word')) is int and
             plan.get('at_word',1)>plan['reveal_word']):
         errors.append('Görsel planında cevap görselden önce açılamaz.')
-    return errors+validate(plan.get('animation'),word_count)
+    if 'animation' in plan or plan.get('mode') == 'animation':
+        errors += validate(plan.get('animation'), word_count)
+    return errors
 
 
 def markup(art):

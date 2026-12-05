@@ -74,24 +74,10 @@ def test_image_quota_message_names_reset_time():
     assert visuals._failure_note(ValueError('x')).startswith('Gemini görsel servisi kullanılamadı')
 
 
-def test_chain_and_number_cards_win_over_automatic_support():
-    anim = {'kind': 'animation', 'art': {'background': '#000', 'layers': []}, 'presentation': 'scene'}
-    cfg = {'scenes': [
-        {**copy.deepcopy(CHAIN), 'layout': 'ust', 'support': copy.deepcopy(anim)},
-        {**copy.deepcopy(NUMBER), 'layout': 'kart', 'support': copy.deepcopy(anim)},
-        {**copy.deepcopy(CHAIN), 'id': 'sin', 'layout': 'sinema', 'support': copy.deepcopy(anim)},
-    ]}
-    build.cards_over_support(cfg)
-    chain, number, cinema = cfg['scenes']
-    assert 'support' not in chain and 'support' not in number
-    assert 'support' in cinema  # sinemada kart yok, görsel kalır
-    markup = build.scene_html(chain, build.worlds.get(None))
-    assert 'with-support' not in markup and 'class="chain-step"' in markup
-
-
 def test_ust_layout_keeps_side_margins_and_card_subtitle_clears_head(tmp_path):
     assert 'padding: 200px 90px 0' in build.ENGINE_CSS
-    scene={**copy.deepcopy(CHAIN),'layout':'ust','start':0,'dur':4,'speech':3}
+    scene={**copy.deepcopy(CHAIN),'layout':'ust','start':0,'dur':4,'speech':3,
+           'support':{'kind':'image','src':'x.png','alt':'x','presentation':'scene'}}
     cfg={'title':'T','slug':'t','scenes':[scene,{**copy.deepcopy(CHAIN),'id':'sin','layout':'sinema','start':4,'dur':4,'speech':3,
                            'support':{'kind':'image','src':'x.png','alt':'x','presentation':'scene'}}]}
     (tmp_path/'.build').mkdir()

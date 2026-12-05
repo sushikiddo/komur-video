@@ -25,6 +25,13 @@ NONE_TTL = 7 * 24 * 3600
 ALLOWED_LICENSES = ('public domain', 'pd', 'cc0', 'cc by')
 _FORBIDDEN_LICENSE_RE = re.compile(r'\b(sa|nc|nd)\b')
 _TAG_RE = re.compile(r'<[^>]+>')
+_STOPWORDS = frozenset({
+    'the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'over', 'under',
+    'near', 'about', 'after', 'before', 'between', 'during', 'through', 'without',
+    'are', 'was', 'were', 'been', 'being', 'have', 'has', 'had', 'not', 'but',
+    'out', 'off', 'all', 'one', 'two', 'its', 'his', 'her', 'their', 'our', 'your',
+    'photo', 'photograph', 'image', 'picture', 'file', 'jpg', 'jpeg', 'png',
+})
 
 
 def allowed_license(short_name: str) -> bool:
@@ -51,9 +58,54 @@ def _get(params: dict, fetch=None) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-def _clean_artist(raw: str) -> str:
+def _clean_text(raw: str, limit: int = 200) -> str:
     text = html.unescape(_TAG_RE.sub(' ', raw or ''))
-    return re.sub(r'\s+', ' ', text).strip()[:200]
+    return re.sub(r'\s+', ' ', text).strip()[:limit]
+
+
+def _clean_artist(raw: str) -> str:
+    return _clean_text(raw, 200)
+
+
+def _tokens(text: str) -> list[str]:
+    if not text:
+        return []
+    spaced = re.sub(r'([a-z])([A-Z])', r'\1 \2', text)
+    spaced = re.sub(
+        r'([A-Za-z])(\d)|(\d)([A-Za-z])',
+        lambda m: (m.group(1) or m.group(3)) + ' ' + (m.group(2) or m.group(4)),
+        spaced,
+    )
+    return re.findall(r'[^\W_]+', spaced.lower())
+
+
+def _stem(word: str) -> str:
+    if len(word) > 4 and word.endswith('es') and word[-3] in ('s', 'x', 'z', 'h'):
+        return word[:-2]
+    if len(word) > 3 and word.endswith('s') and not word.endswith('ss'):
+        return word[:-1]
+    return word
+
+
+def _query_terms(query: str) -> list[str]:
+    terms = []
+    for tok in _tokens(query or ''):
+        if len(tok) < 3 or tok in _STOPWORDS:
+            continue
+        stem = _stem(tok)
+        if stem not in _STOPWORDS and stem not in terms:
+            terms.append(stem)
+    return terms
+
+
+def _matches_query(text: str, query: str) -> bool:
+    terms = _query_terms(query)
+    if len(terms) < 2:
+        return False
+    target = {_stem(tok) for tok in _tokens(text or '')}
+    hits = sum(1 for term in terms if term in target)
+    needed = max(2, (len(terms) + 1) // 2)
+    return hits >= needed
 
 
 def search(query: str, fetch=None) -> list[dict]:
@@ -86,6 +138,7 @@ def search(query: str, fetch=None) -> list[dict]:
             page_url = 'https://commons.wikimedia.org/wiki/' + urllib.parse.quote(title.replace(' ', '_'))
         results.append({
             'title': title,
+            'description': _clean_text(_meta('ImageDescription') or _meta('ObjectName'), 500),
             'page': page_url,
             'url': str(info.get('thumburl') or info.get('url') or ''),
             'width': info.get('width') or 0,
@@ -99,8 +152,7 @@ def search(query: str, fetch=None) -> list[dict]:
 
 
 def pick(results: list[dict], query: str) -> dict | None:
-    words = [w for w in re.findall(r'\w+', (query or '').lower()) if len(w) > 3]
-    if not words:
+    if len(_query_terms(query)) < 2:
         return None
     for item in results:
         if not isinstance(item, dict):
@@ -115,13 +167,23 @@ def pick(results: list[dict], query: str) -> dict | None:
             continue
         if not allowed_license(item.get('license', '')):
             continue
-        title = str(item.get('title') or '').lower()
-        if not any(w in title for w in words):
+        haystack = f"{item.get('title') or ''} {item.get('description') or ''}"
+        if not _matches_query(haystack, query):
             continue
         if not item.get('url'):
             continue
         return item
     return None
+
+
+def _cached_matches(saved: dict, query: str) -> bool:
+    if not allowed_license(str(saved.get('license') or '')):
+        return False
+    text = f"{saved.get('title') or ''} {saved.get('description') or ''}".strip()
+    if not text:
+        source = urllib.parse.unquote(str(saved.get('source') or ''))
+        text = source.split('/wiki/', 1)[-1] if '/wiki/' in source else source
+    return _matches_query(text, query)
 
 
 def fetch_image(root, query: str, fetch=None) -> dict | None:
@@ -142,7 +204,7 @@ def fetch_image(root, query: str, fetch=None) -> dict | None:
                     at = saved.get('at', 0)
                     if isinstance(at, (int, float)) and time.time() - at < NONE_TTL:
                         return None
-                elif isinstance(saved.get('src'), str) and saved['src']:
+                elif isinstance(saved.get('src'), str) and saved['src'] and _cached_matches(saved, q):
                     return {k: str(saved.get(k) or '') for k in ('src', 'source', 'credit', 'license')}
         results = search(q, fetch=fetch)
         chosen = pick(results, q)
@@ -163,8 +225,9 @@ def fetch_image(root, query: str, fetch=None) -> dict | None:
             'license': lic,
         })
         result = {'src': src, 'source': source, 'credit': credit, 'license': lic}
+        cache_entry = {**result, 'title': chosen.get('title') or '', 'description': chosen.get('description') or ''}
         cache_dir.mkdir(parents=True, exist_ok=True)
-        production.atomic_json(cache_file, result)
+        production.atomic_json(cache_file, cache_entry)
         return result
     except (OSError, urllib.error.URLError, ValueError, KeyError, TypeError):
         return None

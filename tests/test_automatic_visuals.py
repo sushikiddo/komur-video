@@ -51,26 +51,24 @@ def test_generated_images_are_imported_once_cached_and_keep_the_voice(tmp_path,m
     assert not supporting.validate(cfg,root=tmp_path)
 
 
-def test_unavailable_image_service_uses_topic_animation_without_blind_retry(tmp_path,monkeypatch):
+def test_unavailable_image_service_leaves_scene_without_support_and_respects_cooldown(tmp_path,monkeypatch):
+    monkeypatch.setenv('KOMUR_IMAGE_FALLBACK','off')
     calls=[]
     def unavailable(*args):calls.append(1);raise ValueError('quota')
     monkeypatch.setattr(visuals,'generate',unavailable)
     cfg=planned();warnings=visuals.prepare(tmp_path,cfg)
     assert len(calls)==1 and len(warnings)==2
-    assert all(s['support']['art']==art() for s in cfg['scenes'])
+    assert all('gerçek görsel bulunamadı, sahne görselsiz' in w for w in warnings)
+    assert all('support' not in s for s in cfg['scenes'])
     visuals.prepare(tmp_path,cfg)
     assert len(calls)==1 and not supporting.validate(cfg,root=tmp_path)
-    scene={**cfg['scenes'][0],'start':0,'dur':5,'speech':4}
-    assert 'art-layer-1' in supporting.markup(scene)
-    assert '"y": -90' in supporting.animation(scene)
-    assert 'AÇIKLAYICI MODEL' not in supporting.markup(scene)
 
 
 def test_animation_mode_never_calls_image_or_voice_services(tmp_path,monkeypatch):
     monkeypatch.setattr(visuals,'generate',lambda *args:pytest.fail('No external image generation for animation'))
     cfg=planned('animation')
     assert not visuals.prepare(tmp_path,cfg)
-    assert all(s['support']['kind']=='animation' for s in cfg['scenes'])
+    assert all('support' not in s for s in cfg['scenes'])
 
 
 def test_orbit_motion_uses_the_planet_center_instead_of_a_straight_fall():
@@ -135,7 +133,7 @@ def test_image_worker_uses_isolated_output_and_does_not_inherit_api_keys(tmp_pat
 
 def test_generation_guidance_requires_concrete_topic_specific_fallbacks():
     text=(Path(__file__).parents[1]/'app/prompts/story-guide.md').read_text(encoding='utf-8')
-    assert 'visual_plan zorunlu' in text and 'üstteki üçgen' in text.lower()
+    assert 'visual_plan zorunlu' in text and 'mode: "realistic"' in text and 'svg' in text.lower()
 
 
 def test_new_drafts_require_plans_but_real_local_media_is_allowed():
@@ -171,8 +169,8 @@ def test_gemini_write_flow_prepares_visuals_before_draft_is_ready(pipeline_env,m
     result=pipe.status()
     assert result['state']=='ready' and not result['errors']
     assert calls==['gemini-4-hydrogen-medium','gemini-4-neon-medium']
-    assert all(s['support']['kind']=='animation' for s in result['draft']['scenes'])
-    assert all(s['support']['kind']=='animation' for s in json.loads(draft.read_text(encoding='utf-8'))['scenes'])
+    assert all('support' not in s for s in result['draft']['scenes'])
+    assert all('support' not in s for s in json.loads(draft.read_text(encoding='utf-8'))['scenes'])
 
 
 def test_visual_plan_requirement_uses_existing_repair_step(pipeline_env,monkeypatch):
