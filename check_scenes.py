@@ -382,9 +382,6 @@ def validate_cinema(scenes):
             continue
         label = f'[{s.get("id", idx + 1)}]'
         support = s.get('support')
-        if s.get('layout') == 'sinema' and (not isinstance(support, dict) or
-                support.get('kind') not in ('image', 'video')):
-            errors.append(f'HATA: {label} sinema düzeni destek görseli gerektirir.')
         if isinstance(support, dict) and 'shots' in support:
             if s.get('layout') != 'sinema' and support.get('presentation') != 'scene':
                 errors.append(f'HATA: {label} shots presentation scene gerektirir.')
@@ -414,7 +411,10 @@ def validate_cinema(scenes):
 def validate_variety(scenes):
     """Anlatım çeşitliliği: layout/komur/fx/vs değerleri (hata) ve tekdüzelik (uyarı)."""
     from layouts import FX, KOMUR, LAYOUTS, MAX_FX, layout_of
+    from layouts import has_cinema_media
     errors, warnings = validate_cinema(scenes), []
+    warnings += [f"UYARI: [{s.get('id', '?')}] sinema düzeninin gerçek görseli yok; sahne normal düzende gösterilecek."
+                 for s in scenes if isinstance(s, dict) and s.get('layout') == 'sinema' and not has_cinema_media(s)]
     valid = [s for s in scenes if isinstance(s, dict)]
     for idx, s in enumerate(scenes):
         if not isinstance(s, dict):

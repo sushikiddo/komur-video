@@ -102,3 +102,13 @@ def test_cinema_reactions_follow_shot_cuts():
 def test_cinema_reactions_skip_other_layouts():
     import blocking
     assert blocking.cinema_reactions(copy.deepcopy(LEGACY_SCENE)) == ''
+
+
+def test_cinema_without_real_image_falls_back_to_normal_layout():
+    s = cinema()
+    s['support'] = {'kind': 'animation', 'alt': 'x', 'presentation': 'scene', 'art': {'background': '#000', 'layers': []}}
+    assert build.layouts.layout_of(s) != 'sinema'
+    import check_scenes
+    errors, warnings = check_scenes.validate_variety([s])
+    assert not any('sinema' in e for e in errors)
+    assert any('sinema düzeninin gerçek görseli yok' in w for w in warnings)

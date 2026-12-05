@@ -61,10 +61,12 @@ def test_cut_intervals_and_final_shot_stay_between_two_and_three_seconds(duratio
 
 @pytest.mark.parametrize('support',[None,{}, {'kind':'diagram','model':'flow'},
                                     {'kind':'catalog'}, {'kind':'animation'}])
-def test_cinema_requires_image(support):
+def test_cinema_without_image_warns_and_falls_back(support):
     s=scene(support=support)
-    errors,_=check_scenes.validate_variety([s])
-    assert any('HATA:' in e and 'sinema' in e and 'görsel' in e for e in errors)
+    errors,warnings=check_scenes.validate_variety([s])
+    assert not any('sinema' in e for e in errors)
+    assert any('sinema düzeninin gerçek görseli yok' in w for w in warnings)
+    assert layouts.layout_of(s)!='sinema'
 
 
 @pytest.mark.parametrize('shots',[

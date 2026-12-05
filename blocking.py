@@ -169,7 +169,7 @@ def _pick_expression(scene, mode=None, mood=None):
     tone = scene.get('tone')
     if tone in _EXPRESSIONS:
         return _EXPRESSIONS[tone]
-    if scene.get('layout') == 'sinema' and not mode:
+    if not mode and __import__('layouts').layout_of(scene) == 'sinema':
         return _EXPRESSIONS['merakli']  # tonsuz sinema sahnesinde Kömür görsele ilgiyle bakar
     mode_fallback = {
         'sor': 'merakli', 'tepki': 'saskin', 'yaklas': 'gizemli',

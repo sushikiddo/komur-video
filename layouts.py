@@ -55,11 +55,19 @@ def layout_of(scene: dict) -> str:
     lay = scene.get("layout")
     if lay not in LAYOUTS:
         lay = "kart"
-    if lay in ("dev", "sinema"):
+    if lay == "sinema" and has_cinema_media(scene):
+        return lay
+    if lay == "dev":
         return lay
     if lay == "yakin" or scene.get("visual", "none") == "none":
         return "yakin"
     return lay
+
+
+def has_cinema_media(scene: dict) -> bool:
+    """Sinema yalnız gerçek resim/video ile çalışır; görsel üretilemezse sahne normal düzene düşer."""
+    support = scene.get("support")
+    return isinstance(support, dict) and support.get("kind") in ("image", "video")
 
 
 def has_card(scene: dict) -> bool:
