@@ -346,6 +346,23 @@ def validate_world(data, banned, require):
     return []
 
 
+_MISSING = object()
+
+
+def _photo_errors(label, where, val):
+    if not isinstance(val, dict) or set(val) - {"prompt", "archive"}:
+        return [f"HATA: {label} '{where}' fotoğraf alanı {{\"prompt\": ..., \"archive\"?: ...}} nesnesi olmalı."]
+    errors = []
+    prompt = val.get("prompt")
+    if not isinstance(prompt, str) or not 10 <= len(prompt.strip()) <= 600:
+        errors.append(f"HATA: {label} '{where}' fotoğraf 'prompt' alanı 10–600 karakterlik metin olmalı.")
+    if "archive" in val:
+        arch = val["archive"]
+        if not isinstance(arch, str) or len(arch) > 80 or not 2 <= len(arch.split()) <= 6:
+            errors.append(f"HATA: {label} '{where}' fotoğraf 'archive' alanı 2–6 kelimelik arama sorgusu olmalı.")
+    return errors
+
+
 def _vs_errors(label, side, val):
     if not isinstance(val, dict):
         return [f"HATA: {label} 'vs' görselinde '{side}' alanı yok ya da nesne değil ({{\"label\": ..., \"text\": ...}} olmalı)."]
@@ -354,14 +371,26 @@ def _vs_errors(label, side, val):
         v = val.get(key)
         if not isinstance(v, str) or not v.strip():
             errors.append(f"HATA: {label} 'vs' görselinde '{side}' alanının '{key}' değeri boş ya da yok.")
+    if "photo" in val:
+        errors.extend(_photo_errors(label, f"vs.{side}.photo", val["photo"]))
     return errors
 
 
-def _chain_errors(label, steps):
+def _chain_errors(label, steps, photos=_MISSING):
     if not isinstance(steps, list) or not 3 <= len(steps) <= 5:
-        return [f"HATA: {label} 'chain' görselinde 'steps' 3-5 kısa adımlık bir liste olmalı."]
-    return [f"HATA: {label} 'chain' adımı boş ya da 28 karakterden uzun: {x!r}."
-            for x in steps if not isinstance(x, str) or not x.strip() or len(x) > 28]
+        errors = [f"HATA: {label} 'chain' görselinde 'steps' 3-5 kısa adımlık bir liste olmalı."]
+    else:
+        errors = [f"HATA: {label} 'chain' adımı boş ya da 28 karakterden uzun: {x!r}."
+                  for x in steps if not isinstance(x, str) or not x.strip() or len(x) > 28]
+    if photos is not _MISSING:
+        if not isinstance(photos, list):
+            errors.append(f"HATA: {label} 'chain' görselinde 'photos' bir liste olmalı.")
+        else:
+            if isinstance(steps, list) and len(photos) != len(steps):
+                errors.append(f"HATA: {label} 'chain' görselinde 'photos' uzunluğu 'steps' ile aynı olmalı ({len(photos)} != {len(steps)}).")
+            for i, item in enumerate(photos):
+                errors.extend(_photo_errors(label, f"chain.photos[{i}]", item))
+    return errors
 
 
 def _number_errors(label, n):
@@ -456,7 +485,7 @@ def validate_variety(scenes):
         if s.get("visual") == "number":
             errors.extend(_number_errors(label, s.get("number")))
         if s.get("visual") == "chain":
-            errors.extend(_chain_errors(label, s.get("steps")))
+            errors.extend(_chain_errors(label, s.get("steps"), s["photos"] if "photos" in s else _MISSING))
 
     return errors, warnings
 

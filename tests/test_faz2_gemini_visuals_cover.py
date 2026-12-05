@@ -65,6 +65,7 @@ def test_parallel_visual_generation_runs_unique_shots_concurrently(tmp_path, mon
 
 
 def test_force_retry_bypasses_six_hour_cooldown(tmp_path, monkeypatch, importer):
+    monkeypatch.setenv("KOMUR_IMAGE_FALLBACK", "off")
     calls = 0
 
     def flaky(root, prompt, *, bible=""):

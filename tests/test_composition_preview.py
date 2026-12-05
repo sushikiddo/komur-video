@@ -37,7 +37,7 @@ def test_preview_rejects_unsafe_scene_id_before_build(tmp_path):
     with pytest.raises(ValueError):composition_preview.create(cfg,tmp_path)
 
 
-def test_unresolved_visual_proposal_has_silent_animated_rehearsal_without_generation(tmp_path,monkeypatch):
+def test_unresolved_visual_proposal_has_silent_rehearsal_without_svg_or_generation(tmp_path,monkeypatch):
     cfg=config();original=copy.deepcopy(cfg)
     cfg['scenes'][0]['visual_plan']={'mode':'realistic','prompt':'Kraterden yükselen kül bulutu.',
         'at_word':1,'reveal_word':2,'focus':{'x':40,'y':50,'scale':1.2},
@@ -48,7 +48,7 @@ def test_unresolved_visual_proposal_has_silent_animated_rehearsal_without_genera
     monkeypatch.setattr(composition_preview.build,'build_voice',lambda *a,**k:pytest.fail('rehearsal must not generate voice'))
     result=composition_preview.create(cfg,tmp_path)
     source=composition_preview.page_file(tmp_path,result['url']).read_text(encoding='utf-8')
-    assert 'story-art' in source and 'support-frame' in source
+    assert 'story-art' not in source and 'support-frame' not in source
     assert result['warnings'] and cfg==original
     assert not (tmp_path/'.studio/visual-cache').exists()
 

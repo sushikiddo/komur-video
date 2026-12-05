@@ -482,17 +482,28 @@ def visual_html(s):
         <div class="doc"><b>{html.escape(s['file'].rstrip('✓✕ ').strip())}</b><i></i><i></i><i class="s"></i></div>
       </div>"""
     if s["visual"] == "vs":  # önce/sonra ya da mit/gerçek (scenes.json: "a", "b" = {"label", "text"})
-        def side(k):
-            return (f'<div class="vs-{k}"><b>{html.escape(s[k]["label"])}</b>'
+        media = s.get("card_media") if isinstance(s.get("card_media"), list) else []
+        def side(k, idx):
+            src = media[idx] if idx < len(media) and isinstance(media[idx], str) and media[idx] else None
+            photo = f'<img class="vs-photo" src="{html.escape(src, quote=True)}" alt="{html.escape(s[k]["text"], quote=True)}">' if src else ""
+            return (f'<div class="vs-{k}">{photo}<b>{html.escape(s[k]["label"])}</b>'
                     f'<p>{html.escape(s[k]["text"])}</p></div>')
         return f"""
       <div class="card vs">
-        {side("a")}
+        {side("a", 0)}
         <div class="vs-line"></div>
-        {side("b")}
+        {side("b", 1)}
       </div>"""
     if s["visual"] == "chain":  # neden-sonuç zinciri (scenes.json: "steps" = 3-5 kısa adım)
-        steps = f'<div class="chain-arrow">↓</div>'.join(f'<div class="chain-step">{html.escape(x)}</div>' for x in s["steps"])
+        media = s.get("card_media") if isinstance(s.get("card_media"), list) else []
+        def step_html(i, x):
+            src = media[i] if i < len(media) and isinstance(media[i], str) and media[i] else None
+            if not src:
+                return f'<div class="chain-step">{html.escape(x)}</div>'
+            return (f'<div class="chain-step">'
+                    f'<img class="chain-photo" src="{html.escape(src, quote=True)}" alt="{html.escape(x, quote=True)}">'
+                    f'<span>{html.escape(x)}</span></div>')
+        steps = '<div class="chain-arrow">↓</div>'.join(step_html(i, x) for i, x in enumerate(s["steps"]))
         return f"""
       <div class="card chain">{steps}</div>"""
     if s["visual"] == "number":  # tek büyük rakam (scenes.json: "number" = {"value", "unit", "label"})
@@ -713,6 +724,8 @@ def scene_html(s, world):
     cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust", "sinema") else ""
     if s.get('support'):
         cls += ' with-support'
+        if supporting.keeps_card(s):
+            cls += ' keep-card'
     if s.get('stage'):
         cls += ' with-stage ' + direction.theme_class(s)
     if lay == "yan":  # kart Kömür'ün karşı yanına kayar, kuyruğu Kömür'e doğru
@@ -1005,13 +1018,22 @@ VS_CSS = """.vs { display: flex; flex-direction: column; gap: 22px; }
         background: var(--accent); color: var(--accent-ink, #151821); border-left: 16px solid; }
       .vs-a b { border-left-color: var(--pill-3, #b2442e); } .vs-b b { border-left-color: var(--pill-1, #2f8f6b); }
       .vs p { margin-top: 12px; font: 700 48px/1.2 var(--font-body); }
-      .vs-line { height: 8px; border-radius: 4px; background: var(--line, #cfc6b2); }"""
+      .vs-line { height: 8px; border-radius: 4px; background: var(--line, #cfc6b2); }
+      .vs-photo { display: block; width: 100%; height: 240px; object-fit: cover; border-radius: 16px; margin-bottom: 12px; }
+      .card.vs:has(.vs-photo) { display: grid; grid-template-columns: minmax(0, 1fr) 6px minmax(0, 1fr); align-items: stretch; padding: 28px 34px; gap: 20px; }
+      .card.vs:has(.vs-photo) .vs-line { width: 6px; height: auto; align-self: stretch; }
+      .card.vs:has(.vs-photo) b { font-size: 34px; padding: 4px 16px; }
+      .card.vs:has(.vs-photo) p { font-size: 40px; line-height: 1.18; margin-top: 8px; }"""
 
 
 CHAIN_CSS = """.chain { display: flex; flex-direction: column; align-items: stretch; }
       .chain-step { display: flex; align-items: center; gap: 26px; font: 700 50px/1.15 var(--font-body); padding: 18px 26px;
         border-radius: 22px; background: var(--card-soft, rgba(0,0,0,.05)); border-left: 14px solid var(--accent); }
-      .chain-arrow { align-self: center; font: 800 52px/1 var(--font-body); color: var(--accent); padding: 4px 0; }"""
+      .chain-arrow { align-self: center; font: 800 52px/1 var(--font-body); color: var(--accent); padding: 4px 0; }
+      .chain-photo { flex: none; display: block; width: 150px; height: 150px; object-fit: cover; border-radius: 16px; }
+      .card.chain:has(.chain-photo) { padding: 20px 28px; }
+      .card.chain:has(.chain-photo) .chain-step { font-size: 46px; padding: 12px 20px; gap: 22px; }
+      .card.chain:has(.chain-photo) .chain-arrow { font-size: 36px; padding: 2px 0; }"""
 
 
 NUMBER_CSS = """.number { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
@@ -1042,7 +1064,7 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
                     emphasis_js.append(f'tl.to("#{ident}", {{color: "{"#ffd54a" if layouts.layout_of(scene) == "sinema" else "var(--accent)"}", duration: 0.08}}, {at:.3f});')
                 else:
                     content.append(escaped)
-            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}{" cinema-sub" if layouts.layout_of(scene)=="sinema" else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
+            markup.append(f'<div id="sub-{sub_index}" class="clip sub{" high" if hi else ""}{" stage-sub" if scene.get("stage") else ""}{" cinema-sub" if layouts.layout_of(scene)=="sinema" else ""}{" card-sub" if scene.get("support") and supporting.keeps_card(scene) else ""}" data-start="{st}" data-duration="{d}"><span>{" ".join(content)}</span></div>')
             if layouts.layout_of(scene) == "sinema":
                 emphasis_js.append(f'tl.from("#sub-{sub_index} span", {{scale: 0.82, opacity: 0, duration: 0.14, ease: "back.out(2)"}}, {st:.3f});')
             sub_index += 1

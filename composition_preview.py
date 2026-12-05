@@ -74,7 +74,7 @@ def create(cfg,root):
              'action':s.get('stage',{}).get('action') or s.get('blocking') or 'anlat',
              'url':url+'?at='+str(round(s['start']+s['speech']*.6,3))} for i,s in enumerate(timed['scenes'])]
     result={'ok':True,'url':url,'duration':total,'timing':'estimated','frames':frames,
-            'warnings':['Yeni gerçekçi görsel planları bu ücretsiz provada konuya özel canlandırmayla gösteriliyor; gerçekçi görüntü üretimde hazırlanır.'] if planned else []}
+            'warnings':['Yeni gerçekçi görsel planları bu ücretsiz provada görselsiz gösteriliyor; gerçekçi görüntü üretimde hazırlanır.'] if planned else []}
     if (folder/'index.html').is_file():return result
     # Match production media preparation on the rehearsal copy, never the user's draft.
     supporting.resolve(timed,root=root)

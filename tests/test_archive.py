@@ -141,10 +141,78 @@ def test_pick_filters_mime_size_license_and_title_word():
         {**base, 'width': 699, 'height': 1200},
         {**base, 'license': 'CC BY-SA 4.0'},
         {**base, 'title': 'File:Unrelated_photo_1947.jpg'},
-        {**base, 'mime': 'image/png', 'title': 'File:Moth_relay_1947.png'},
+        {**base, 'mime': 'image/png', 'title': 'File:Moth_relay_1947.png'},  # yalnız 1 kelime eşleşir -> elenir
+        {**base, 'mime': 'image/png', 'title': 'File:Harvard_moth_relay_1947.png'},
     ]
     chosen = archive.pick(candidates, 'Harvard Mark II moth logbook')
     assert chosen is candidates[-1]
+
+
+def test_pick_rejects_irrelevant_titles_supports_plurals_and_returns_none():
+    base = {
+        'page': 'https://commons.wikimedia.org/wiki/File:Example.jpg',
+        'url': 'https://upload.wikimedia.org/example.jpg',
+        'width': 1600,
+        'height': 1200,
+        'mime': 'image/jpeg',
+        'license': 'Public domain',
+        'artist': 'Archive',
+        'license_url': '',
+        'description': '',
+    }
+    badge = {**base, 'title': 'File:British_Army_Regimental_Badge.jpg', 'description': 'Emblem of a regiment'}
+    cap = {**base, 'title': 'File:British_service_cap_1914.jpg'}
+    assert archive.pick([badge], 'British army service cap 1914') is None
+    assert archive.pick([badge, cap], 'British army service cap 1914') is cap
+
+    trench_only = {**base, 'title': 'File:Western_Front_trench_landscape_1916.jpg'}
+    soldiers_helmets = {
+        **base,
+        'title': 'File:WWI_Soldiers_wearing_Brodie_helmets.jpg',
+        'description': 'Infantry in a muddy trench',
+    }
+    assert archive.pick([trench_only], 'Brodie helmet soldier trench') is None
+    assert archive.pick([trench_only, soldiers_helmets], 'Brodie helmet soldier trench') is soldiers_helmets
+
+    # Tek anlamlı kelimeli sorgu en az 2 kelime kuralını karşılayamaz -> None
+    assert archive.pick([{**base, 'title': 'File:Moth.jpg'}], 'the moth') is None
+
+
+def test_fetch_image_ignores_stale_cache_violating_strict_pick(tmp_path, monkeypatch):
+    query = 'Brodie helmet soldier trench'
+    cache_dir = tmp_path / '.build' / 'archive'
+    cache_dir.mkdir(parents=True)
+    cache_file = cache_dir / f'{hashlib.sha256(query.encode("utf-8")).hexdigest()}.json'
+    # Eski kural zamanında tek kelimeyle ("trench") önbelleğe yazılmış alakasız kayıt
+    cache_file.write_text(json.dumps({
+        'src': 'assets/support/old-trench.jpg',
+        'source': 'https://commons.wikimedia.org/wiki/File:Western_Front_trench_landscape_1916.jpg',
+        'credit': 'IWM',
+        'license': 'Public domain',
+    }), encoding='utf-8')
+
+    calls = []
+
+    def fake_fetch(url):
+        calls.append(url)
+        return _commons_response({
+            '1': {
+                'index': 1,
+                'title': 'File:Western_Front_trench_landscape_1916.jpg',
+                'imageinfo': [{
+                    'width': 1600,
+                    'height': 1200,
+                    'thumburl': 'https://upload.wikimedia.org/trench.jpg',
+                    'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Western_Front_trench_landscape_1916.jpg',
+                    'mime': 'image/jpeg',
+                    'extmetadata': {'LicenseShortName': {'value': 'Public domain'}},
+                }],
+            }
+        })
+
+    assert archive.fetch_image(tmp_path, query, fetch=fake_fetch) is None
+    assert len(calls) == 1
+    assert json.loads(cache_file.read_text(encoding='utf-8')).get('none') is True
 
 
 def test_fetch_image_caches_result_and_skips_second_fetch(tmp_path, monkeypatch):

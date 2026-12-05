@@ -15,6 +15,11 @@ import layouts
 ROOT = Path(__file__).resolve().parent
 KINDS = ('diagram', 'image', 'video', 'catalog', 'animation')
 MODELS = ('journey', 'boundary', 'expansion', 'flow', 'comparison', 'cycle', 'circuit', 'orbit', 'balance', 'network')
+KEEP_CARD_VISUALS = ('vs', 'chain', 'number')
+
+
+def keeps_card(scene):
+    return layouts.has_card(scene) and scene.get('visual') in KEEP_CARD_VISUALS
 
 
 def media_path(src, root=ROOT):
@@ -159,12 +164,14 @@ def markup(scene):
             visual+=f'<img class="support-media support-second" src="{e(a["second_src"])}" alt="">'
     labels=a.get('labels',[])
     labels_html=''.join(f'<span>{e(x)}</span>' for x in labels)
+    bg=not cinema and keeps_card(scene)
     if cinema or a.get('presentation')=='scene':
-        cls=' support-cinema' if cinema else ''
+        cls=' support-cinema' if cinema else (' support-bg' if bg else '')
         return f'<div class="support support-scene{cls}" role="img" aria-label="{e(a["alt"])}"><div class="support-frame">{visual}</div></div>'
     title=brand.visible_caption(a.get('title'))
     title_html=f'<div class="support-title">{e(title)}</div>' if title else ''
-    return (f'<div class="support" role="img" aria-label="{e(a["alt"])}">'
+    cls=' support-bg' if bg else ''
+    return (f'<div class="support{cls}" role="img" aria-label="{e(a["alt"])}">'
             f'{title_html}{visual}<div class="support-labels">{labels_html}</div></div>')
 
 
@@ -244,11 +251,13 @@ def animation(scene):
 CSS='''
       #root.story-film #komur { aspect-ratio: 400 / 640; height: auto; }
       .support-layer { position: absolute; inset: 0; pointer-events: none; }
-      #root .scene.with-support .col { position: absolute; inset: 0; display: block; padding: 0; }
+      #root .scene.with-support .col, #root.story-film .scene.with-support .col { position: absolute; inset: 0; display: block; padding: 0; z-index: 2; }
       #root.story-film .scene .head { position: absolute; top: 300px; left: 120px; right: 200px; margin: 0 !important; width: auto; }
       #root.story-film .scene .head .l1 { font-size: 44px !important; letter-spacing: 3px; line-height: 1.5; }
       #root.story-film .scene .head .l2 { font-size: 70px !important; line-height: 1.35; margin-top: 16px; }
-      #root .scene.with-support .card { display: none; }
+      #root .scene.with-support:not(.keep-card) .card { display: none; }
+      #root.story-film .scene.with-support.keep-card .col > .head, #root.story-film .scene.with-support.keep-card .head { position: absolute; top: 220px; left: 90px; right: 90px; margin: 0 !important; width: auto; z-index: 2; }
+      #root.story-film .scene.with-support.keep-card .col > .card, #root.story-film .scene.with-support.keep-card .card { position: absolute; top: 430px; left: 70px; right: 70px; margin: 0 !important; width: auto; z-index: 2; }
       .support { position: absolute; top: 520px; left: 120px; right: 300px; height: 510px; color: var(--ink); --accent: var(--ink); opacity: 0; }
       .support .answer, .support .support-labels span:not(:first-child) { opacity: 0; }
       .support-label { font: 700 28px var(--font-body); letter-spacing: 2px; color: var(--accent); }
@@ -261,9 +270,14 @@ CSS='''
       #root.story-film .support.support-scene { top:500px; left:70px; right:70px; height:600px; overflow:hidden; border-radius:20px; }
       .support.support-scene .support-frame { width:100%; height:100%; }
       .support.support-scene .support-media { display:block; width:100%; height:100%; margin:0; object-fit:cover; border-radius:0; }
+      #root .support.support-bg, #root.story-film .support.support-scene.support-bg { inset: 0; top: 0; left: 0; right: 0; bottom: 0; height: auto; border-radius: 0; overflow: hidden; z-index: 0; }
+      #root .support.support-bg .support-frame { width: 100%; height: 100%; }
+      #root .support.support-bg .support-media { display: block; width: 100%; height: 100%; margin: 0; object-fit: cover; border-radius: 0; opacity: 0.35; background: transparent; }
+      #root.story-film:has(.keep-card) #komur { z-index: 8; }
       .catalog-illustration { background: var(--accent); border-radius: 0; -webkit-mask: var(--catalog-image) center/contain no-repeat; mask: var(--catalog-image) center/contain no-repeat; }
       #root.story-film .sub, #root.story-film .sub.high { top: 1060px; left: 120px; right: 300px; }
       #root.story-film .sub span { font-size: 44px; line-height: 1.18; padding: 10px 18px; }
+      #root.story-film .sub.card-sub, #root.story-film .sub.card-sub.high { top: 1260px; left: 100px; right: 300px; }
       #root.story-film .support.support-cinema { inset:0; height:auto; border-radius:0; }
       .support-cinema::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(to bottom,rgba(0,0,0,.72),transparent 30%,transparent 55%,rgba(0,0,0,.8)); }
       #root.story-film .scene.lay-sinema .head { top:220px; left:108px; right:108px; z-index:2; color:#fff; text-shadow:0 2px 6px #000; }
