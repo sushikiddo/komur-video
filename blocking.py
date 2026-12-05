@@ -169,6 +169,8 @@ def _pick_expression(scene, mode=None, mood=None):
     tone = scene.get('tone')
     if tone in _EXPRESSIONS:
         return _EXPRESSIONS[tone]
+    if scene.get('layout') == 'sinema' and not mode:
+        return _EXPRESSIONS['merakli']  # tonsuz sinema sahnesinde Kömür görsele ilgiyle bakar
     mode_fallback = {
         'sor': 'merakli', 'tepki': 'saskin', 'yaklas': 'gizemli',
         'goster': 'merakli', 'gec': 'heyecanli', 'anlat': 'sakin',
@@ -220,6 +222,23 @@ def expression_animation(scene, mode=None, mood=None, cue=None, reveal=None):
         lines.append(_to('#whiskers-l', f'rotation: {expr["wl"] * 0.5:.2f}, svgOrigin: "150 294"', settle, end, .32, 'sine.inOut'))
         lines.append(_to('#whiskers-r', f'rotation: {expr["wr"] * 0.5:.2f}, svgOrigin: "250 294"', settle, end, .32, 'sine.inOut'))
         lines.append(_to('#tail', f'rotation: {expr["tail"] * 0.75:.2f}, svgOrigin: "286 480"', settle, end, .4, 'sine.inOut'))
+    return '\n'.join(lines)
+
+
+def cinema_reactions(scene):
+    """Sinema sahnesinde her kadraj kesmesinde Kömür görsele bakar ve küçük bir tepki verir."""
+    import layouts
+    if layouts.layout_of(scene)!='sinema' or scene.get('blocking'):return ''
+    start=scene['start']; end=start+scene['dur']
+    toward=-9 if layouts.komur_pos(scene) in ('sag','kose') else 9
+    lines=[]
+    for shot in layouts.shots_of(scene)[1:]:
+        at=start+shot['at']
+        if at>=end-.3:continue
+        lines.append(f'tl.to("#pupils", {{x: {toward}, y: -6, duration: 0.12}}, {at:.3f});')
+        lines.append(f'tl.to("#pupils", {{x: {toward}, y: 0, duration: 0.2}}, {at+.5:.3f});')
+        lines.append(f'tl.to("#komur", {{y: -28, duration: 0.1, ease: "power2.out", yoyo: true, repeat: 1}}, {at:.3f});')
+        lines.append(f'tl.to("#ears", {{rotate: {toward/3:.1f}, transformOrigin: "50% 100%", duration: 0.1, yoyo: true, repeat: 1}}, {at:.3f});')
     return '\n'.join(lines)
 
 

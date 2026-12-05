@@ -912,6 +912,7 @@ def komur_js(cfg, total, subs):
             js.append(f'tl.to("#ears", {{rotate: {dx / 4}, transformOrigin: "50% 100%", duration: 0.12, yoyo: true, repeat: 1}}, {s["start"]:.2f});')
             js.append('\n'.join(blocking.expression_reset(s['start'])))
             js.append(blocking.expression_animation(s))
+            if layouts.layout_of(s)=='sinema':js.append(blocking.cinema_reactions(s))
         for index in ([] if s.get('blocking') else s.get("emphasis", [])):
             if index <= len(s.get("wt", [])):
                 at = s["wt"][index-1][1]

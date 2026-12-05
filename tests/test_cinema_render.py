@@ -90,3 +90,15 @@ def test_explicit_shots_work_in_existing_scene_presentation():
     s=copy.deepcopy(LEGACY_SCENE)
     s['support']['shots']=[{'at':0,'x':50,'y':50,'scale':1.2}]
     assert len(movements(s)[1])==1
+
+
+def test_cinema_reactions_follow_shot_cuts():
+    import blocking
+    js = blocking.cinema_reactions(cinema())
+    assert js.count('tl.to("#komur"') == len(build.layouts.shots_of(cinema())) - 1
+    assert '"#pupils"' in js
+
+
+def test_cinema_reactions_skip_other_layouts():
+    import blocking
+    assert blocking.cinema_reactions(copy.deepcopy(LEGACY_SCENE)) == ''
