@@ -11,259 +11,331 @@
   "hooks": [
     {
       "head": [
-        "5 YIL ÖLÜ SANILDI",
-        "YAN ODADA SAKLANDI"
+        "YAMUK KURBAĞAYA",
+        "NİYE YÜKSEK FİYAT?"
       ],
-      "label": "Ölü sanılan adamın yan odadaki sırrı",
-      "mechanism": "hikaye-girisi",
-      "text": "5 yıl boyunca ölü sanılan adam, evinin yanındaki gizli odada saklandı. Peki planı ne bozdu?"
+      "label": "Yamuk kâğıt kurbağaya biçilen yüksek değer",
+      "mechanism": "zihin-okuma",
+      "text": "Kendi ellerinle yamuk katladığın kâğıt kurbağaya, ustanın yaptığıyla neredeyse aynı fiyatı biçiyorsun. Gözün seni niye kandırıyor?"
     },
     {
       "head": [
-        "BİR FOTOĞRAF",
-        "5 YILI YAKTI"
+        "2012 DENEYİNDE",
+        "YAMUK KURBAĞA YARIŞI"
       ],
-      "label": "Bir fotoğraf 5 yıllık sırrı bozdu",
-      "mechanism": "merak-boslugu",
-      "text": "5 yıllık sahte ölüm planını tek bir fotoğraf bozdu. Nasıl mı?"
+      "label": "2012 origami kurbağa deneyiyle kanıt",
+      "mechanism": "odunc-kanit",
+      "text": "2012'deki bir deneyde insanlar, kendi yamuk kâğıt kurbağalarına uzman işiyle neredeyse aynı fiyatı verdi. Neden?"
     },
     {
       "head": [
-        "DENİZDE KAYBOLDU",
-        "YAN ODADA ÇIKTI"
+        "EMEĞİN BÜKTÜĞÜ",
+        "BİR KALİTE ALGISI"
       ],
-      "label": "Denizde kayboldu ama yan odada saklandı",
-      "mechanism": "ters-hukum",
-      "text": "Resmen ölü ilan edildi. Ama adam yıllarca evinin yanındaki odada saklandı."
+      "label": "IKEA Etkisi: emeğin kalite algısını bükmesi",
+      "mechanism": "isimli-vaat",
+      "text": "Buna IKEA Etkisi deniyor. Kendi emeğin işin içine girince, gözündeki kalite terazisi şaşıyor."
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "mysterious investigative ambient underscore",
-    "id": "8558b19bf39645fbbc71c6bb53e55c65",
-    "name": "Astral Generated Music: 8558b19b"
+    "mood": "playful curious acoustic marimba underscore",
+    "id": "d92d771f146943d0a73e9d205b19a29c",
+    "name": "Astral Generated Music: d92d771f"
   },
   "post": {
-    "description": "2002'de kanosuyla denizde kaybolmuş gibi yapan John Darwin, resmi olarak ölü ilan edilmesine rağmen yıllarca evinin bitişiğindeki gizli odada saklandı. Eşiyle Panama'da çekilmiş bir fotoğrafının 2007'de Google aramasında ortaya çıkması tüm planı bozdu.\n\nBu videodaki sahne görselleri anlatım için üretilmiş gerçekçi canlandırmalardır.",
+    "description": "2012'de Michael Norton, Daniel Mochon ve Dan Ariely, insanların kendi katladıkları kâğıt kurbağalara neden uzman işiyle yarışan fiyatlar biçtiğini test etti. Emek verdiğimiz işi tamamladığımızda değer algımız yükseliyor ve buna IKEA Etkisi deniyor.\n\nBu videodaki sahne görselleri anlatım için üretilmiş gerçekçi canlandırmalardır.",
     "tags": {
       "instagram": [
-        "#johndarwin",
-        "#gercekhikaye",
-        "#belgesel",
-        "#gizem",
-        "#tarih",
-        "#ilgincolaylar",
-        "#panama",
+        "#ikeaetkisi",
+        "#psikoloji",
+        "#bilim",
+        "#deney",
+        "#davranisekonomisi",
+        "#insanzihni",
+        "#origami",
         "#komur",
         "#reels",
-        "#truestory"
+        "#psychology"
       ],
       "tiktok": [
-        "#johndarwin",
-        "#gercekhikaye",
-        "#gizem",
+        "#ikeaetkisi",
+        "#psikoloji",
+        "#deney",
         "#ilgincbilgiler",
         "#komur"
       ],
       "youtube": [
-        "#JohnDarwin",
-        "#GizemliOlaylar",
-        "#GerçekHikaye",
-        "#Tarih",
+        "#IKEAEtkisi",
+        "#Psikoloji",
+        "#DavranışEkonomisi",
+        "#Bilim",
         "#Shorts"
       ]
     },
-    "title": "5 Yıl Ölü Sanıldı, Yan Odada Saklandı, Bir Fotoğraf Yaktı"
+    "title": "Kendi Yaptığın Şeyi Neden Daha Değerli Sanıyorsun?"
   },
   "pronunciations": {
-    "Darwin": "Darvin",
-    "Google": "Gugıl",
-    "John": "Con"
+    "IKEA": "İkea"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
       "emphasis": [
-        4,
-        9
+        3,
+        10
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "5 YIL ÖLÜ SANILDI",
-        "YAN ODADA SAKLANDI"
+        "YAMUK KURBAĞAYA",
+        "NİYE YÜKSEK FİYAT?"
       ],
       "id": "hook",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        11
+        12
       ],
-      "say": "5 yıl boyunca ölü sanılan adam, evinin yanındaki gizli odada saklandı. Peki planı ne bozdu?",
-      "text": "5 yıl boyunca ölü sanılan adam, evinin yanındaki gizli odada saklandı. Peki planı ne bozdu?",
+      "say": "Kendi ellerinle yamuk katladığın kâğıt kurbağaya, ustanın yaptığıyla neredeyse aynı fiyatı biçiyorsun. Gözün seni niye kandırıyor?",
+      "support": {
+        "presentation": "scene",
+        "alt": "Vertical 9:16 overhead studio photograph on a pale oak table showing two green paper origami frogs side by side: one crisply folded and symmetrical, the other crumpled and lopsided; a human hand places matching paper price tags next to both",
+        "generation_key": "6c10b8e6c03a5de347bc3737686a578b7e73bcce3dd6d765bb8e2721104aa64f",
+        "at_word": 1,
+        "reveal_word": 10,
+        "kind": "image",
+        "src": "assets/support/4fa8e62f7c984d0d979417eab7d4ce83.png",
+        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "Kendi ellerinle yamuk katladığın kâğıt kurbağaya, ustanın yaptığıyla neredeyse aynı fiyatı biçiyorsun. Gözün seni niye kandırıyor?",
       "tone": "merakli",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 moody documentary photograph of a quiet British coastal brick terraced house at dusk, one dim warm light glowing behind a narrow adjacent side window, overcast slate-blue sky, 35mm film grain, no text.",
-        "reveal_word": 9
+        "prompt": "Vertical 9:16 overhead studio photograph on a pale oak table showing two green paper origami frogs side by side: one crisply folded and symmetrical, the other crumpled and lopsided; a human hand places matching paper price tags next to both frogs, soft natural daylight, no readable text.",
+        "reveal_word": 10
       }
     },
     {
       "a": {
-        "label": "GÖRÜNEN",
-        "text": "Kanosuyla denizde kayboldu."
+        "label": "YAPANLAR",
+        "photo": {
+          "prompt": "Vertical close-up of a slightly crumpled green paper origami frog on a wooden table under soft studio daylight, no text."
+        },
+        "text": "Kendi yamuk kurbağasına yüksek fiyat verdi."
       },
       "b": {
-        "label": "AMAÇ",
-        "text": "Borçtan kurtulup sigorta almak."
+        "label": "İZLEYENLER",
+        "photo": {
+          "prompt": "Vertical close-up of a pristine symmetrical green paper origami frog crafted by an expert on a wooden table, soft daylight, no text."
+        },
+        "text": "Aynı yamuk kurbağaya çok düşük fiyat verdi."
       },
       "beat": "question",
       "blocking": "goster",
+      "card_media": [
+        "assets/support/67e6242c426e48fa9496614f37b4021c.png",
+        "assets/support/2375681ec751438ba2ec67c48817cdd2.png"
+      ],
       "emphasis": [
         5,
-        11
+        10
       ],
       "fx": [
         "kayma"
       ],
       "head": [
-        "2002 YILINDA",
-        "DENİZDE KAYBOLDU"
+        "2012 DENEYİNDE",
+        "İKİ KURBAĞA YARIŞTI"
       ],
-      "id": "sahte-kayip",
+      "id": "origami-deneyi",
       "komur": "sol",
       "layout": "kart",
       "pause_after": [
-        10
+        6,
+        11
       ],
-      "say": "2002'de İngiliz John Darwin, borçlarından kurtulup hayat sigortasını almak istedi. Kanosuyla denizde kaybolmuş gibi yaptı.",
-      "text": "2002'de İngiliz John Darwin, borçlarından kurtulup hayat sigortasını almak istedi. Kanosuyla denizde kaybolmuş gibi yaptı.",
+      "say": "2012'de psikologlar katılımcılara kâğıttan kurbağa katlattı. Sonra aynı kurbağalara fiyat biçildi. Kim ne kadar verdi?",
+      "support": {
+        "presentation": "scene",
+        "alt": "Vertical 9:16 documentary shot of green origami paper sheets and folded paper frogs arranged on a clean psychology lab table with wooden pencils, warm natural window light, shallow depth of field, no text.",
+        "generation_key": "a4c0dd744b0a850e75e938a20cd48b3106f729dcf05da38bd7e94bb75bbda901",
+        "at_word": 1,
+        "reveal_word": 10,
+        "kind": "image",
+        "src": "assets/support/f82aed9afd8448dbaf5226771e588b50.png",
+        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "2012'de psikologlar katılımcılara kâğıttan kurbağa katlattı. Sonra aynı kurbağalara fiyat biçildi. Kim ne kadar verdi?",
       "tone": "ciddi",
       "visual": "vs",
       "visual_plan": {
-        "archive": "red kayak sea coast",
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 overcast documentary photograph of an empty red kayak drifting near a misty British rocky shoreline at dawn, cold slate-blue sea waves, realistic 35mm film grain, no text.",
-        "reveal_word": 11
+        "prompt": "Vertical 9:16 documentary shot of green origami paper sheets and folded paper frogs arranged on a clean psychology lab table with wooden pencils, warm natural window light, shallow depth of field, no text.",
+        "reveal_word": 10
       }
     },
     {
       "beat": "tension",
       "blocking": "tepki",
       "emphasis": [
-        5,
-        15
+        4,
+        12
       ],
       "fx": [
         "vurgu"
       ],
       "head": [
-        "RESMEN ÖLÜ",
-        "İLAN EDİLDİ"
+        "DIŞARIDAN BAKAN",
+        "ÇOK AZ DEĞER BİÇTİ"
       ],
-      "id": "resmi-olum",
+      "id": "algi-farki",
       "komur": "orta",
       "layout": "yakin",
       "pause_after": [
-        7,
-        13
+        9,
+        14
       ],
-      "say": "Bir yıl sonra resmen ölü ilan edildi. Kendi çocukları bile yıllarca yas tuttu. Ama eşi gerçeği biliyordu.",
-      "text": "Bir yıl sonra resmen ölü ilan edildi. Kendi çocukları bile yıllarca yas tuttu. Ama eşi gerçeği biliyordu.",
-      "tone": "ciddi",
+      "say": "Dışarıdan bakanlar o yamuk kurbağaya neredeyse hiç para vermedi. Katlayanlar ise uzman işiyle yarıştırdı. Fark neydi?",
+      "support": {
+        "presentation": "scene",
+        "alt": "Vertical 9:16 close-up of a lopsided amateur green paper frog sitting alone on a pale oak table while a blurred hand reaches toward a crisp expert-folded frog in the background, warm daylight, no text.",
+        "generation_key": "3778b076d99f6bd5af7f3579c26fae32fd378624ebc04ef6c5922a97077ad963",
+        "at_word": 1,
+        "reveal_word": 9,
+        "kind": "image",
+        "src": "assets/support/047379e4f295469e8459f9deeab32177.png",
+        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "Dışarıdan bakanlar o yamuk kurbağaya neredeyse hiç para vermedi. Katlayanlar ise uzman işiyle yarıştırdı. Fark neydi?",
+      "tone": "saskin",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 close-up of folded legal papers and an old black-and-white family snapshot resting on a dark oak table under dim tungsten lamp light, moody documentary look, no readable text.",
-        "reveal_word": 15
+        "prompt": "Vertical 9:16 close-up of a lopsided amateur green paper frog sitting alone on a pale oak table while a blurred hand reaches toward a crisp expert-folded frog in the background, warm daylight, no text.",
+        "reveal_word": 9
       }
     },
     {
       "beat": "reveal",
       "blocking": "yaklas",
       "emphasis": [
-        6,
-        11
+        2,
+        9
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "EVİN BİTİŞİĞİNDE",
-        "GİZLİ BİR ODA"
+        "EMEĞİN ADI",
+        "IKEA ETKİSİ"
       ],
-      "id": "gizli-oda",
+      "id": "ikea-etkisi",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        5
+        4
       ],
-      "say": "Çünkü John Darwin uzağa gitmemişti. Yıllarca kendi evlerinin bitişiğindeki o gizli odada saklandı.",
-      "text": "Çünkü John Darwin uzağa gitmemişti. Yıllarca kendi evlerinin bitişiğindeki o gizli odada saklandı.",
-      "tone": "gizemli",
+      "say": "Buna IKEA Etkisi deniyor. Bir işe kendi emeğini kattığında, beynin o ürünü olduğundan daha kaliteli sanıyor.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Vertical 9:16 documentary shot of two hands carefully pressing a crease into a green origami frog on a wooden workbench, warm side light highlighting the paper folds, shallow depth of field, no text.",
+        "generation_key": "93d806b196dbed6ca1605ca7ef8283ed871432431e439224d5c56dff0e0faea2",
+        "focus": {
+          "scale": 1.2,
+          "x": 50,
+          "y": 52
+        },
+        "at_word": 1,
+        "reveal_word": 9,
+        "kind": "image",
+        "src": "assets/support/d79a49538b004dbb9b02c2fc7740ebd4.png",
+        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "license": "Bu proje için üretilmiş görsel.",
+        "second_src": "assets/support/fb8426d66b4c4aaf92e76f82e22d2723.png"
+      },
+      "text": "Buna IKEA Etkisi deniyor. Bir işe kendi emeğini kattığında, beynin o ürünü olduğundan daha kaliteli sanıyor.",
+      "tone": "merakli",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "focus": {
           "scale": 1.2,
-          "x": 55,
-          "y": 48
+          "x": 50,
+          "y": 52
         },
         "mode": "realistic",
-        "prompt": "Vertical 9:16 interior photograph of a narrow, dimly lit hidden room behind a wooden wardrobe door in an old British house, a single armchair and stacked books in warm tungsten shadow, 35mm film look, no text.",
-        "reveal_word": 11,
-        "second_prompt": "Vertical 9:16 close-up of a half-open concealed wooden door connecting two adjacent brick houses, warm indoor light spilling from the narrow gap into a shadowy hallway, shallow depth of field, no text."
+        "prompt": "Vertical 9:16 documentary shot of two hands carefully pressing a crease into a green origami frog on a wooden workbench, warm side light highlighting the paper folds, shallow depth of field, no text.",
+        "reveal_word": 9,
+        "second_prompt": "Vertical 9:16 close-up of a finished slightly uneven handmade paper frog standing upright on the workbench beside folded paper scraps, warm golden daylight, crisp 35mm film grain, no text."
       }
     },
     {
       "beat": "proof",
       "blocking": "goster",
       "cues": [
-        "Plan",
-        "2007'ye",
-        "fotoğrafı",
-        "Google"
+        "şart",
+        "yarım",
+        "tamamladığın"
       ],
       "emphasis": [
-        13,
-        16
+        4,
+        14
       ],
       "fx": [
         "parcacik"
       ],
       "head": [
-        "BİR GOOGLE ARAMASI",
-        "HER ŞEYİ BOZDU"
+        "AMA BİR ŞARTLA",
+        "İŞİ BİTİRMELİSİN"
       ],
-      "id": "tek-fotograf",
+      "id": "tamamlama-sarti",
       "komur": "sag",
       "layout": "ust",
       "pause_after": [
-        4,
-        8
+        5,
+        11
       ],
-      "say": "Plan tıkır tıkır işliyordu. Ta ki 2007'ye kadar. Eşiyle Panama'da çekilen bir fotoğrafı, basit bir Google aramasında ortaya çıktı.",
+      "say": "Ama küçük bir şart var. Katlamayı yarım bırakırsan bu etki kayboluyor. Sadece tamamladığın emeği seviyorsun.",
       "steps": [
-        "Sahte ölüm ilanı",
-        "Yıllarca gizli oda",
-        "Panama fotoğrafı",
-        "Google aramasında çıktı"
+        "Kendi emeğini koy",
+        "İşi sonuna kadar bitir",
+        "Değer algın yükselsin"
       ],
-      "text": "Plan tıkır tıkır işliyordu. Ta ki 2007'ye kadar. Eşiyle Panama'da çekilen bir fotoğrafı, basit bir Google aramasında ortaya çıktı.",
-      "tone": "saskin",
+      "support": {
+        "presentation": "scene",
+        "alt": "Vertical 9:16 photograph of an unfolded half-creased green square paper lying flat next to a completed paper frog on a wooden table, soft natural daylight, no text.",
+        "generation_key": "a34cf6b8e85ee1bf264d3e5218d89097954ef75a9782ab78d0a25f0325d0bda3",
+        "at_word": 1,
+        "reveal_word": 12,
+        "kind": "image",
+        "src": "assets/support/5f79f82d0cae4bd697ea83c016d607fe.png",
+        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "Ama küçük bir şart var. Katlamayı yarım bırakırsan bu etki kayboluyor. Sadece tamamladığın emeği seviyorsun.",
+      "tone": "ciddi",
       "visual": "chain",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 close-up of a 2007-era desktop computer monitor on a dim wooden desk displaying a bright real-estate agency photo of a smiling middle-aged couple in Panama, realistic documentary lighting, no readable text.",
-        "reveal_word": 13
+        "prompt": "Vertical 9:16 photograph of an unfolded half-creased green square paper lying flat next to a completed paper frog on a wooden table, soft natural daylight, no text.",
+        "reveal_word": 12
       }
     },
     {
@@ -271,49 +343,62 @@
       "blocking": "anlat",
       "emphasis": [
         2,
-        14
+        13
       ],
       "fx": [],
       "head": [
-        "DENİZDE ARANAN",
-        "YAN ODADAYMIŞ"
+        "YAMUK DA OLSA",
+        "SENİN EMEĞİN"
       ],
       "id": "payoff",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        5
+        8,
+        13
       ],
-      "say": "Tek fotoğraf 5 yılı yaktı. Denizde ölü sanılan adam, meğer kendi evinin yan odasında yaşamış.",
-      "text": "Tek fotoğraf 5 yılı yaktı. Denizde ölü sanılan adam, meğer kendi evinin yan odasında yaşamış.",
+      "say": "O yamuk kurbağaya yüksek fiyat biçmen tesadüf değil. Emek verdiğin şey gözünde değerleniyor. Şimdi masandaki o kusurlu eşyaya bir daha bak.",
+      "support": {
+        "presentation": "scene",
+        "alt": "Vertical 9:16 quiet atmospheric shot of a slightly lopsided handmade paper frog resting on a sunlit oak desk beside a warm ceramic mug, soft morning shadows, 35mm film grain, no text.",
+        "generation_key": "850607627200f43f60d40a09c40c0ef87eca07c6a687472b40f266ec1366c35a",
+        "at_word": 1,
+        "reveal_word": 10,
+        "kind": "image",
+        "src": "assets/support/4f1080aff7f7416bbdba677b590c31a6.png",
+        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "O yamuk kurbağaya yüksek fiyat biçmen tesadüf değil. Emek verdiğin şey gözünde değerleniyor. Şimdi masandaki o kusurlu eşyaya bir daha bak.",
       "tone": "sakin",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 quiet atmospheric shot of an empty wooden chair inside a dim side room looking out through an ajar doorway into a sunlit British hallway, 35mm film grain, no text.",
-        "reveal_word": 13
+        "prompt": "Vertical 9:16 quiet atmospheric shot of a slightly lopsided handmade paper frog resting on a sunlit oak desk beside a warm ceramic mug, soft morning shadows, 35mm film grain, no text.",
+        "reveal_word": 10
       }
     }
   ],
-  "slug": "26-bes-yil-gizli-odada-saklandi",
+  "slug": "27-ikea-etkisi",
   "sound_design": {
     "enabled": true
   },
   "story": {
     "payoff_scene": "payoff",
-    "promise": "5 yıl boyunca ölü sanılan John Darwin'in nasıl yakalanmadan yaşadığını ve tek bir fotoğrafla nasıl ortaya çıktığını anlatır.",
-    "series": "tek-karar",
-    "takeaway": "5 yıl boyunca ölü sanılan John Darwin, evinin bitişiğindeki gizli odada yaşadı ama 2007'de ortaya çıkan bir Panama fotoğrafı sırrı bozdu."
+    "promise": "Kendi ellerimizle yaptığımız kusurlu şeylere neden uzman işiyle yarışan değer biçtiğimizi 2012 origami deneyiyle açıklar.",
+    "series": "bir-soru",
+    "takeaway": "Bir işi kendi emeğimizle tamamladığımızda, ortaya çıkan ürün kusurlu olsa bile zihnimiz ona olduğundan yüksek değer biçer; buna IKEA Etkisi denir."
   },
-  "style": "klasik",
-  "title": "5 Yıl Ölü Sanıldı, Yan Odada Saklandı, Bir Fotoğraf Yaktı",
-  "visual_bible": "Moody 2000s British coastal documentary aesthetic, overcast slate-blue exterior light and dim warm tungsten indoor shadows, crisp 35mm film grain, shallow depth of field.",
+  "style": "soru-cevap",
+  "title": "Kendi Yaptığın Şeyi Neden Daha Değerli Sanıyorsun?",
+  "visual_bible": "Warm tactile craft-studio documentary aesthetic, soft natural daylight over a pale oak workbench, crisp 35mm shallow depth of field, muted warm cream and kraft paper tones.",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.35
   },
-  "world": "gazete",
-  "voice_take": "fc82523bf46944539b050fa71776e0d4"
+  "world": "kraft",
+  "voice_take": "fedb5db246e94fac8c7bd8986f2b06f2"
 }
