@@ -11,349 +11,309 @@
   "hooks": [
     {
       "head": [
-        "KAYITTAKİ O SES",
-        "GERÇEK SESİN"
+        "5 YIL ÖLÜ SANILDI",
+        "YAN ODADA SAKLANDI"
       ],
-      "label": "Kayıttaki yabancı sesin acı gerçeği",
-      "mechanism": "zihin-okuma",
-      "text": "Ses kaydını açıp kendi sesini duyunca garip bir utanma geliyor. O aslında senin gerçek sesin."
+      "label": "Ölü sanılan adamın yan odadaki sırrı",
+      "mechanism": "hikaye-girisi",
+      "text": "5 yıl boyunca ölü sanılan adam, evinin yanındaki gizli odada saklandı. Peki planı ne bozdu?"
     },
     {
       "head": [
-        "SORUN MİKROFONDA",
-        "DEĞİLMİŞ"
+        "BİR FOTOĞRAF",
+        "5 YILI YAKTI"
       ],
-      "label": "Mikrofonu suçlamayı bırak",
-      "mechanism": "ortak-dusman",
-      "text": "Kendi sesini kayıtta ince bulunca mikrofonu suçluyorsun. Ama sorun telefonda değil."
-    },
-    {
-      "head": [
-        "SESİN KULAĞINA",
-        "2 YOLDAN GELİR"
-      ],
-      "label": "2 ayrı yoldan gelen ses",
+      "label": "Bir fotoğraf 5 yıllık sırrı bozdu",
       "mechanism": "merak-boslugu",
-      "text": "Konuşurken sesin kulağına tek bir yoldan değil, 2 farklı yoldan ulaşıyor."
+      "text": "5 yıllık sahte ölüm planını tek bir fotoğraf bozdu. Nasıl mı?"
+    },
+    {
+      "head": [
+        "DENİZDE KAYBOLDU",
+        "YAN ODADA ÇIKTI"
+      ],
+      "label": "Denizde kayboldu ama yan odada saklandı",
+      "mechanism": "ters-hukum",
+      "text": "Resmen ölü ilan edildi. Ama adam yıllarca evinin yanındaki odada saklandı."
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "id": "3d042e6e1b714cd384c5929b939c3cdb",
-    "mood": "curious minimal ambient underscore",
-    "name": "Astral Generated Music: 3d042e6e"
+    "mood": "mysterious investigative ambient underscore",
+    "id": "8558b19bf39645fbbc71c6bb53e55c65",
+    "name": "Astral Generated Music: 8558b19b"
   },
   "post": {
-    "description": "Ses kaydında kendi sesini ince ve yabancı bulmanın nedeni mikrofonun bozuk olması değil, kafatasının sesi iletme biçimidir. Konuşurken sesini hem havadan hem de kemik iletimiyle duyarsın; dışarıdaki mikrofon ve diğer insanlar ise yalnızca havadan gelen sesi alır.\n\nBu videodaki sahne görselleri anlatım için üretilmiş gerçekçi canlandırmalardır.",
+    "description": "2002'de kanosuyla denizde kaybolmuş gibi yapan John Darwin, resmi olarak ölü ilan edilmesine rağmen yıllarca evinin bitişiğindeki gizli odada saklandı. Eşiyle Panama'da çekilmiş bir fotoğrafının 2007'de Google aramasında ortaya çıkması tüm planı bozdu.\n\nBu videodaki sahne görselleri anlatım için üretilmiş gerçekçi canlandırmalardır.",
     "tags": {
       "instagram": [
-        "#kemikiletimi",
-        "#boneconduction",
-        "#seskaydi",
-        "#akustik",
-        "#bilim",
-        "#psikoloji",
-        "#anatomi",
-        "#gunlukbilim",
+        "#johndarwin",
+        "#gercekhikaye",
+        "#belgesel",
+        "#gizem",
+        "#tarih",
+        "#ilgincolaylar",
+        "#panama",
         "#komur",
-        "#reels"
+        "#reels",
+        "#truestory"
       ],
       "tiktok": [
-        "#kemikiletimi",
-        "#seskaydi",
+        "#johndarwin",
+        "#gercekhikaye",
+        "#gizem",
         "#ilgincbilgiler",
-        "#bilim",
         "#komur"
       ],
       "youtube": [
-        "#Kemikİletimi",
-        "#SesKaydı",
-        "#Bilim",
-        "#Psikoloji",
+        "#JohnDarwin",
+        "#GizemliOlaylar",
+        "#GerçekHikaye",
+        "#Tarih",
         "#Shorts"
       ]
     },
-    "title": "Kayıtta Beğenmediğin O Ses, Herkesin Duyduğu Gerçek Sesin"
+    "title": "5 Yıl Ölü Sanıldı, Yan Odada Saklandı, Bir Fotoğraf Yaktı"
   },
   "pronunciations": {
-    "Brodie": "Brodi"
+    "Darwin": "Darvin",
+    "Google": "Gugıl",
+    "John": "Con"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
       "emphasis": [
-        9,
-        14
+        4,
+        9
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "KAYITTAKİ O SES",
-        "GERÇEK SESİN"
+        "5 YIL ÖLÜ SANILDI",
+        "YAN ODADA SAKLANDI"
       ],
       "id": "hook",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        10
+        11
       ],
-      "say": "Ses kaydını açıp kendi sesini duyunca garip bir utanma geliyor. O aslında senin gerçek sesin.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Vertical 9:16 close-up portrait of a young person holding a smartphone up to their mouth to record a voice message in a quiet sunlit room, slightly puzzled expression as they listen back, warm natural lighting, shallow depth of field, no te",
-        "generation_key": "24e35c1c05a77e6392000cf825e1def3fb54c86a159ea97550d4bc09eceedcd2",
-        "at_word": 1,
-        "reveal_word": 14,
-        "kind": "image",
-        "src": "assets/support/55045cd7d72b4991b34066fec74c88ba.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Ses kaydını açıp kendi sesini duyunca garip bir utanma geliyor. O aslında senin gerçek sesin.",
+      "say": "5 yıl boyunca ölü sanılan adam, evinin yanındaki gizli odada saklandı. Peki planı ne bozdu?",
+      "text": "5 yıl boyunca ölü sanılan adam, evinin yanındaki gizli odada saklandı. Peki planı ne bozdu?",
       "tone": "merakli",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 close-up portrait of a young person holding a smartphone up to their mouth to record a voice message in a quiet sunlit room, slightly puzzled expression as they listen back, warm natural lighting, shallow depth of field, no text.",
-        "reveal_word": 14
+        "prompt": "Vertical 9:16 moody documentary photograph of a quiet British coastal brick terraced house at dusk, one dim warm light glowing behind a narrow adjacent side window, overcast slate-blue sky, 35mm film grain, no text.",
+        "reveal_word": 9
       }
     },
     {
       "a": {
-        "label": "SANILAN",
-        "text": "Mikrofon sesimi inceltiyor."
+        "label": "GÖRÜNEN",
+        "text": "Kanosuyla denizde kayboldu."
       },
       "b": {
-        "label": "GERÇEK",
-        "text": "Sesin kulağına 2 yoldan geliyor."
+        "label": "AMAÇ",
+        "text": "Borçtan kurtulup sigorta almak."
       },
       "beat": "question",
       "blocking": "goster",
       "emphasis": [
         5,
-        13
+        11
       ],
       "fx": [
         "kayma"
       ],
       "head": [
-        "SORUN MİKROFONDA",
-        "DEĞİL"
+        "2002 YILINDA",
+        "DENİZDE KAYBOLDU"
       ],
-      "id": "mikrofon-yanilgisi",
+      "id": "sahte-kayip",
       "komur": "sol",
       "layout": "kart",
       "pause_after": [
-        6,
         10
       ],
-      "say": "Peki neden bu kadar ince geliyor? Sorun telefonun mikrofonunda değil. Konuşurken sesini 2 farklı yoldan duyuyorsun.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Vertical 9:16 studio close-up of a smartphone microphone grille next to a person's profile in soft laboratory light, clean minimal background, no text or icons.",
-        "generation_key": "1649c2add9c2aeebbff1f2e59b18553e119a9a7771a5e95cf5d41de36a28f7c3",
-        "at_word": 1,
-        "reveal_word": 13,
-        "kind": "image",
-        "src": "assets/support/0cfa0c4e4221451daefa238e9d21a130.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Peki neden bu kadar ince geliyor? Sorun telefonun mikrofonunda değil. Konuşurken sesini 2 farklı yoldan duyuyorsun.",
-      "tone": "merakli",
+      "say": "2002'de İngiliz John Darwin, borçlarından kurtulup hayat sigortasını almak istedi. Kanosuyla denizde kaybolmuş gibi yaptı.",
+      "text": "2002'de İngiliz John Darwin, borçlarından kurtulup hayat sigortasını almak istedi. Kanosuyla denizde kaybolmuş gibi yaptı.",
+      "tone": "ciddi",
       "visual": "vs",
       "visual_plan": {
+        "archive": "red kayak sea coast",
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 studio close-up of a smartphone microphone grille next to a person's profile in soft laboratory light, clean minimal background, no text or icons.",
-        "reveal_word": 13
+        "prompt": "Vertical 9:16 overcast documentary photograph of an empty red kayak drifting near a misty British rocky shoreline at dawn, cold slate-blue sea waves, realistic 35mm film grain, no text.",
+        "reveal_word": 11
       }
     },
     {
       "beat": "tension",
-      "blocking": "anlat",
+      "blocking": "tepki",
       "emphasis": [
-        2,
-        13
+        5,
+        15
       ],
       "fx": [
-        "itis"
+        "vurgu"
       ],
       "head": [
-        "HAVADAN GELEN",
-        "SES YOLU"
+        "RESMEN ÖLÜ",
+        "İLAN EDİLDİ"
       ],
-      "id": "hava-iletimi",
-      "komur": "kose",
-      "layout": "sinema",
+      "id": "resmi-olum",
+      "komur": "orta",
+      "layout": "yakin",
       "pause_after": [
-        3,
-        10
+        7,
+        13
       ],
-      "say": "Biri hava yolu. Ses dalgaları ağzından çıkıp dış kulaktan geçer. Mikrofon da yalnızca bunu yakalar.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Vertical 9:16 side-profile photograph of a person speaking toward a condenser microphone in a clean acoustic studio, subtle dust particles illuminated by rim light showing air space between mouth and mic, no text.",
-        "generation_key": "6d85964473d46ab7cf57fc9aebaf35d296ea243a6d3eb996a01d931b2c9ac4e7",
-        "at_word": 1,
-        "reveal_word": 11,
-        "kind": "image",
-        "src": "assets/support/9f009c53c6b04186840087ff54ea1995.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Biri hava yolu. Ses dalgaları ağzından çıkıp dış kulaktan geçer. Mikrofon da yalnızca bunu yakalar.",
+      "say": "Bir yıl sonra resmen ölü ilan edildi. Kendi çocukları bile yıllarca yas tuttu. Ama eşi gerçeği biliyordu.",
+      "text": "Bir yıl sonra resmen ölü ilan edildi. Kendi çocukları bile yıllarca yas tuttu. Ama eşi gerçeği biliyordu.",
       "tone": "ciddi",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 side-profile photograph of a person speaking toward a condenser microphone in a clean acoustic studio, subtle dust particles illuminated by rim light showing air space between mouth and mic, no text.",
-        "reveal_word": 11,
-        "second_prompt": "Vertical 9:16 macro close-up of a person's outer ear and ear canal in warm natural studio light with a sleek smartphone microphone nearby, shallow depth of field, no text."
+        "prompt": "Vertical 9:16 close-up of folded legal papers and an old black-and-white family snapshot resting on a dark oak table under dim tungsten lamp light, moody documentary look, no readable text.",
+        "reveal_word": 15
       }
     },
     {
       "beat": "reveal",
       "blocking": "yaklas",
       "emphasis": [
-        9,
-        14
-      ],
-      "fx": [
-        "vurgu"
-      ],
-      "head": [
-        "İÇERİDEN GELEN",
-        "KEMİK İLETİMİ"
-      ],
-      "id": "kemik-iletimi",
-      "komur": "sol",
-      "layout": "yan",
-      "pause_after": [
         6,
         11
       ],
-      "say": "Ama içeride bir yol daha var. Titreşim doğrudan kafatası kemiklerinden geçer. Böylece ses iç kulağına ulaşır.",
-      "text": "Ama içeride bir yol daha var. Titreşim doğrudan kafatası kemiklerinden geçer. Böylece ses iç kulağına ulaşır.",
-      "tone": "saskin",
+      "fx": [
+        "itis"
+      ],
+      "head": [
+        "EVİN BİTİŞİĞİNDE",
+        "GİZLİ BİR ODA"
+      ],
+      "id": "gizli-oda",
+      "komur": "kose",
+      "layout": "sinema",
+      "pause_after": [
+        5
+      ],
+      "say": "Çünkü John Darwin uzağa gitmemişti. Yıllarca kendi evlerinin bitişiğindeki o gizli odada saklandı.",
+      "text": "Çünkü John Darwin uzağa gitmemişti. Yıllarca kendi evlerinin bitişiğindeki o gizli odada saklandı.",
+      "tone": "gizemli",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "focus": {
-          "scale": 1.18,
-          "x": 52,
-          "y": 42
+          "scale": 1.2,
+          "x": 55,
+          "y": 48
         },
         "mode": "realistic",
-        "prompt": "Vertical 9:16 anatomical teaching model of a human skull and jawbone next to a tuning fork on a clean white laboratory table, soft directional light highlighting the temporal bone near the ear, no text.",
-        "reveal_word": 9
+        "prompt": "Vertical 9:16 interior photograph of a narrow, dimly lit hidden room behind a wooden wardrobe door in an old British house, a single armchair and stacked books in warm tungsten shadow, 35mm film look, no text.",
+        "reveal_word": 11,
+        "second_prompt": "Vertical 9:16 close-up of a half-open concealed wooden door connecting two adjacent brick houses, warm indoor light spilling from the narrow gap into a shadowy hallway, shallow depth of field, no text."
       }
     },
     {
       "beat": "proof",
       "blocking": "goster",
+      "cues": [
+        "Plan",
+        "2007'ye",
+        "fotoğrafı",
+        "Google"
+      ],
       "emphasis": [
-        2,
-        18
+        13,
+        16
       ],
       "fx": [
         "parcacik"
       ],
       "head": [
-        "KEMİK KALIN",
-        "TONLARI GÜÇLENDİRİR"
+        "BİR GOOGLE ARAMASI",
+        "HER ŞEYİ BOZDU"
       ],
-      "id": "kalin-ton",
+      "id": "tek-fotograf",
       "komur": "sag",
       "layout": "ust",
       "pause_after": [
-        7,
-        13
+        4,
+        8
       ],
-      "say": "Kemikler kalın tonları havadan daha iyi taşır. Bu yüzden sesini olduğundan kalın duyarsın. Kayıtta o kemik desteği yok.",
+      "say": "Plan tıkır tıkır işliyordu. Ta ki 2007'ye kadar. Eşiyle Panama'da çekilen bir fotoğrafı, basit bir Google aramasında ortaya çıktı.",
       "steps": [
-        "Kemik kalın tonu taşır",
-        "Sesin sana kalın gelir",
-        "Kayıtta kemik yolu yok"
+        "Sahte ölüm ilanı",
+        "Yıllarca gizli oda",
+        "Panama fotoğrafı",
+        "Google aramasında çıktı"
       ],
-      "support": {
-        "presentation": "scene",
-        "alt": "Vertical 9:16 clean laboratory setup with an acoustic tuning fork resting against a wooden resonance box beside a smartphone displaying an audio waveform, soft bright studio light, no text.",
-        "generation_key": "00d39ae01a000db273195eea1d240aede208d1a3feffd4c18de0047f5de6c1c4",
-        "at_word": 1,
-        "reveal_word": 14,
-        "kind": "image",
-        "src": "assets/support/816b0ea1d7544a10b82e15f9138544c0.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Kemikler kalın tonları havadan daha iyi taşır. Bu yüzden sesini olduğundan kalın duyarsın. Kayıtta o kemik desteği yok.",
-      "tone": "merakli",
+      "text": "Plan tıkır tıkır işliyordu. Ta ki 2007'ye kadar. Eşiyle Panama'da çekilen bir fotoğrafı, basit bir Google aramasında ortaya çıktı.",
+      "tone": "saskin",
       "visual": "chain",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 clean laboratory setup with an acoustic tuning fork resting against a wooden resonance box beside a smartphone displaying an audio waveform, soft bright studio light, no text.",
-        "reveal_word": 14
+        "prompt": "Vertical 9:16 close-up of a 2007-era desktop computer monitor on a dim wooden desk displaying a bright real-estate agency photo of a smiling middle-aged couple in Panama, realistic documentary lighting, no readable text.",
+        "reveal_word": 13
       }
     },
     {
       "beat": "payoff",
       "blocking": "anlat",
       "emphasis": [
-        3,
-        15
+        2,
+        14
       ],
       "fx": [],
       "head": [
-        "İNCE DEĞİL,",
-        "GERÇEK SESİN"
+        "DENİZDE ARANAN",
+        "YAN ODADAYMIŞ"
       ],
-      "id": "gercek-ses",
-      "komur": "orta",
+      "id": "payoff",
+      "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        3
+        5
       ],
-      "say": "Kayıt bozuk değil. Kemik iletimi olmadan duyduğun o ince ses, karşındakilerin her gün duyduğu gerçek sesin.",
-      "text": "Kayıt bozuk değil. Kemik iletimi olmadan duyduğun o ince ses, karşındakilerin her gün duyduğu gerçek sesin.",
+      "say": "Tek fotoğraf 5 yılı yaktı. Denizde ölü sanılan adam, meğer kendi evinin yan odasında yaşamış.",
+      "text": "Tek fotoğraf 5 yılı yaktı. Denizde ölü sanılan adam, meğer kendi evinin yan odasında yaşamış.",
       "tone": "sakin",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 warm natural portrait of two friends talking comfortably in a bright cafe, one smiling naturally while speaking, soft bokeh background, 35mm film look, no text.",
-        "reveal_word": 15
+        "prompt": "Vertical 9:16 quiet atmospheric shot of an empty wooden chair inside a dim side room looking out through an ajar doorway into a sunlit British hallway, 35mm film grain, no text.",
+        "reveal_word": 13
       }
     }
   ],
-  "slug": "25-kayittaki-sesin-gercek-sesin",
+  "slug": "26-bes-yil-gizli-odada-saklandi",
   "sound_design": {
     "enabled": true
   },
   "story": {
-    "payoff_scene": "gercek-ses",
-    "promise": "Ses kaydında kendi sesimizin neden bize yabancı ve ince geldiğini açıklar.",
-    "series": "dogru-sanilan",
-    "takeaway": "Kayıtta duyduğun ince ses mikrofonun hatası değil; kemik iletimi olmadan başkalarının her zaman duyduğu gerçek sesindir."
+    "payoff_scene": "payoff",
+    "promise": "5 yıl boyunca ölü sanılan John Darwin'in nasıl yakalanmadan yaşadığını ve tek bir fotoğrafla nasıl ortaya çıktığını anlatır.",
+    "series": "tek-karar",
+    "takeaway": "5 yıl boyunca ölü sanılan John Darwin, evinin bitişiğindeki gizli odada yaşadı ama 2007'de ortaya çıkan bir Panama fotoğrafı sırrı bozdu."
   },
-  "style": "mit-gercek",
-  "title": "Kayıtta Beğenmediğin O Ses, Herkesin Duyduğu Gerçek Sesin",
-  "visual_bible": "Clean modern acoustic lab and everyday portrait aesthetic, warm natural indoor lighting with subtle cool cyan-slate shadows, crisp 35mm shallow depth-of-field photography.",
+  "style": "klasik",
+  "title": "5 Yıl Ölü Sanıldı, Yan Odada Saklandı, Bir Fotoğraf Yaktı",
+  "visual_bible": "Moody 2000s British coastal documentary aesthetic, overcast slate-blue exterior light and dim warm tungsten indoor shadows, crisp 35mm film grain, shallow depth of field.",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.35
   },
-  "voice_take": "881d7c1bab0347eeb97b582ad66ecad8",
-  "world": "defter"
+  "world": "gazete",
+  "voice_take": "fc82523bf46944539b050fa71776e0d4"
 }
