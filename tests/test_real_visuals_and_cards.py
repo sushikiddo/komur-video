@@ -182,15 +182,56 @@ def test_keep_card_lay_ust_places_head_above_card_and_sub_below_card(tmp_path):
     assert 'class="clip scene lay-ust with-support keep-card"' in page
     assert 'class="clip sub card-sub"' in page
 
+    col_m = re.search(r'\.scene\.with-support\.keep-card \.col\s*\{([^}]*)\}', supporting.CSS)
     head_m = re.search(r'\.scene\.with-support\.keep-card \.col > \.head[^{]*\{([^}]*)\}', supporting.CSS)
     card_m = re.search(r'\.scene\.with-support\.keep-card \.col > \.card[^{]*\{([^}]*)\}', supporting.CSS)
     sub_m = re.search(r'\.sub\.card-sub[^{]*\{([^}]*)\}', supporting.CSS)
-    assert head_m and card_m and sub_m
-    assert 'position: absolute' in head_m.group(1) and 'position: absolute' in card_m.group(1)
-    head_top = int(re.search(r'top:\s*(\d+)px', head_m.group(1)).group(1))
-    card_top = int(re.search(r'top:\s*(\d+)px', card_m.group(1)).group(1))
+    assert col_m and head_m and card_m and sub_m
+    assert 'display: flex' in col_m.group(1) and 'flex-direction: column' in col_m.group(1)
+    assert 'position: relative' in head_m.group(1) and 'position: relative' in card_m.group(1)
+    col_pad_top = int(re.search(r'padding:\s*(\d+)px', col_m.group(1)).group(1))
     sub_top = int(re.search(r'top:\s*(\d+)px', sub_m.group(1)).group(1))
-    assert head_top < card_top < sub_top
+    assert sub_top > col_pad_top + 600
+
+    # lay-ust + keep-card: head appears before card in flex-column DOM flow
+    sec_m = re.search(r'<section id="sc-s_vs"[^>]*>.*?</section>', page, re.S)
+    assert sec_m
+    sec_html = sec_m.group(0)
+    assert sec_html.index('class="head"') < sec_html.index('class="card vs"')
+
+    # Plain lay-ust (without support) keeps original card-above-head DOM order
+    plain_ust = build.scene_html(_vs_scene(layout='ust'), worlds.get('muze'))
+    assert plain_ust.index('class="card vs"') < plain_ust.index('class="head"')
+
+
+def test_story_dev_head_uses_deterministic_fit_before_timeline(tmp_path):
+    head = ['KARANLIKTA GÖRMEK İÇİN', 'YANINA BAK']
+    cfg = {
+        'title': 'Dev Test',
+        'slug': '99-dev-test',
+        'world': 'muze',
+        'scenes': [{
+            'id': 'kapanis',
+            'start': 0.0,
+            'dur': 5.0,
+            'speech': 4.5,
+            'head': head,
+            'text': 'Karanlıkta görmek için yanına bak.',
+            'visual': 'none',
+            'layout': 'dev',
+            'support': {'kind': 'image', 'src': 'assets/support/bg.jpg', 'alt': 'Arka plan', 'presentation': 'scene'},
+        }],
+    }
+    build.build_html(cfg, 5.0, output_root=tmp_path)
+    page = (tmp_path / 'index.html').read_text(encoding='utf-8')
+    # No clipping overflow: hidden on lay-dev .col
+    for rule in re.findall(r'\.scene\.lay-dev \.col\s*\{([^}]*)\}', page):
+        assert 'overflow: hidden' not in rule
+    # Deterministic fit script runs before gsap.timeline and uses no Date/Math.random
+    script = page.split('<script>', 1)[1]
+    assert '.scene.lay-dev .col' in script
+    assert script.index('.scene.lay-dev .col') < script.index('gsap.timeline')
+    assert 'Date' not in script and 'Math.random' not in script
 
 
 # ---- 3. visuals.prepare(): archive first, then Gemini on non-cinema, quota block, no SVG animation ----
