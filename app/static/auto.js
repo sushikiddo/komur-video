@@ -1,0 +1,523 @@
+/* Üretim föyü: sunucu tarafı otomatik akış görünümü ve #studio geçişi. */
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const el = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (text !== undefined) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  };
+  const fmtNum = (n) => Number(n || 0).toLocaleString("tr-TR");
+
+  let lastStatus = null;
+  let quotaData = null;
+  let quotaLoadedForState = "";
+  let busyReq = false;
+  let forceIdle = false;
+  let shownPreviewUrl = "";
+  let shownVideoUrl = "";
+  let lastIdeasKey = "";
+
+  function syncRoute() {
+    const inStudio = location.hash === "#studio";
+    byId("foy")?.classList.toggle("hidden", inStudio);
+    byId("studioView")?.classList.toggle("hidden", !inStudio);
+    document.body.classList.toggle("in-foy", !inStudio);
+  }
+
+  async function postJson(path, body = {}) {
+    busyReq = true;
+    try {
+      const r = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      let data = {};
+      try {
+        data = await r.json();
+      } catch (_) {
+        data = { ok: false, message: "Sunucudan geçerli yanıt alınamadı." };
+      }
+      data._http = r.status;
+      return data;
+    } finally {
+      busyReq = false;
+    }
+  }
+
+  async function fetchQuota() {
+    try {
+      const r = await fetch("/api/auto/quota", { cache: "no-store" });
+      if (r.ok) quotaData = await r.json();
+    } catch (_) {
+      quotaData = { state: "unknown", remaining: null, message: "Kalan kredi okunamadı." };
+    }
+    renderQuotaBar();
+    if (lastStatus) renderFoy(lastStatus);
+  }
+
+  function renderQuotaBar() {
+    const box = byId("foyQuota");
+    if (!box) return;
+    box.replaceChildren();
+    if (!quotaData) {
+      box.textContent = "ElevenLabs kredisi kontrol ediliyor…";
+      return;
+    }
+    if (quotaData.state === "known" && typeof quotaData.remaining === "number") {
+      box.append(
+        document.createTextNode("ElevenLabs "),
+        el("b", fmtNum(quotaData.remaining), "foy-num"),
+        document.createTextNode(" karakter kaldı"),
+      );
+    } else {
+      box.textContent = "ElevenLabs kredisi okunamadı";
+    }
+  }
+
+  function videoNumberLabel(slug) {
+    const m = /^(\d+)-/.exec(String(slug || ""));
+    return m ? `Video ${parseInt(m[1], 10)}` : "Yeni video";
+  }
+
+  function stateLabel(state) {
+    return (
+      {
+        writing: "hazırlanıyor",
+        preview: "prova hazırlanıyor",
+        awaiting_voice: "sesini bekliyor",
+        rendering: "üretiliyor",
+        done: "hazır",
+        blocked: "düzeltme bekliyor",
+        error: "hata",
+        cancelled: "durduruldu",
+      }[state] || ""
+    );
+  }
+
+  function historyEntry(history, step) {
+    const rows = (history || []).filter((h) => h.step === step);
+    return rows.length ? rows[rows.length - 1] : null;
+  }
+
+  function publicationTextFrom(draft) {
+    const p = draft?.post || {};
+    const parts = [
+      p.title || draft?.title || "",
+      p.description || "",
+      ...Object.entries(p.tags || {}).map(([platform, tags]) =>
+        platform + ": " + (Array.isArray(tags) ? tags.join(" ") : String(tags || "")),
+      ),
+    ].filter(Boolean);
+    return parts.join("\n\n");
+  }
+
+  function videoUrlFrom(st) {
+    const raw = st?.video;
+    if (raw) {
+      const name = String(raw).split(/[\\/]/).pop();
+      if (name) return "/video/" + encodeURIComponent(name);
+    }
+    const slug = st?.draft?.slug;
+    if (slug) return "/video/" + encodeURIComponent(slug + ".mp4");
+    return "";
+  }
+
+  async function startAuto(ideaText) {
+    const idea = String(ideaText || "").trim();
+    if (!idea) {
+      byId("foyIdleStatus").textContent = "Önce bir fikir yaz veya listeden seç.";
+      byId("foyIdea")?.focus();
+      return;
+    }
+    if (typeof edited !== "undefined" && edited) {
+      if (!confirm("Kaydedilmemiş düzenlemeler kaybolacak. Devam edilsin mi?")) return;
+    }
+    byId("foyIdleStatus").textContent = "Akış başlatılıyor…";
+    const res = await postJson("/api/auto/start", { idea });
+    if (!res.ok) {
+      byId("foyIdleStatus").textContent = res.message || "Akış başlatılamadı.";
+      return;
+    }
+    forceIdle = false;
+    byId("foyIdleStatus").textContent = "";
+    await pollAuto();
+  }
+
+  function renderIdeas(ideas) {
+    const box = byId("foyIdeaList");
+    const status = byId("foyIdleStatus");
+    if (!box || !ideas) return;
+    const key = JSON.stringify([ideas.state, ideas.message, ideas.cards || []]);
+    if (key === lastIdeasKey) return;
+    lastIdeasKey = key;
+
+    if (ideas.state === "running") {
+      if (status) status.textContent = "Gemini fikirleri hazırlıyor…";
+    } else if (ideas.state === "error" && ideas.message) {
+      if (status) status.textContent = ideas.message;
+    } else if (ideas.cards?.length && status && status.textContent.includes("hazırlıyor")) {
+      status.textContent = "";
+    }
+
+    const cards = ideas.cards || [];
+    box.classList.toggle("hidden", !cards.length);
+    box.replaceChildren();
+    for (const card of cards) {
+      const item = el("article", undefined, "foy-idea-row");
+      const head = el("div", undefined, "foy-idea-head");
+      head.append(el("h2", card.title || "Fikir", "foy-serif foy-idea-title"));
+      if (typeof card.score === "number") {
+        head.append(el("span", `${card.score}/10`, "foy-idea-score foy-num"));
+      }
+      item.append(head);
+      if (card.summary) item.append(el("p", card.summary, "foy-idea-summary"));
+      const btn = el("button", "Bu fikirle başla", "foy-btn-ghost");
+      btn.type = "button";
+      btn.onclick = () => {
+        const text = [card.title, card.summary, card.hook ? "Açılış: " + card.hook : ""]
+          .filter(Boolean)
+          .join("\n\n");
+        startAuto(text);
+      };
+      item.append(btn);
+      box.append(item);
+    }
+  }
+
+  function buildStepRows(auto) {
+    const state = auto.state;
+    const step = auto.step;
+    const hist = auto.history || [];
+    const ideaHit = hist[0];
+    const writeHit = historyEntry(hist, "writing");
+    const prevHit = historyEntry(hist, "preview");
+    const doneHit = historyEntry(hist, "done");
+
+    const order = { writing: 1, preview: 2, awaiting_voice: 3, rendering: 4, done: 5 };
+    const failed = state === "blocked" || state === "error" || state === "cancelled";
+    const cur = order[state] || order[step] || 0;
+
+    function rowState(idx, key) {
+      if (state === "done") return "done";
+      if (failed) {
+        if (step === key || (key === "writing" && !step)) return "err";
+        return idx < cur ? "done" : "later";
+      }
+      if (idx < cur) return "done";
+      if (idx === cur) return "now";
+      return "later";
+    }
+
+    const chars = Number(auto.characters || 0);
+    let voiceNote = chars ? `Tahmini ${fmtNum(chars)} karakter` : "";
+    if (state === "awaiting_voice") {
+      if (auto.stale) {
+        voiceNote = "Taslak değişmiş; onay öncesi prova yenilenmeli.";
+      } else if (quotaData?.state === "known" && typeof quotaData.remaining === "number" && quotaData.remaining < chars) {
+        voiceNote = `Tahmini ${fmtNum(chars)} karakter · kalan ${fmtNum(quotaData.remaining)} karakter yetmiyor.`;
+      } else if (quotaData?.state === "unknown") {
+        voiceNote = (voiceNote ? voiceNote + " · " : "") + "kalan kredi okunamadı";
+      }
+    }
+
+    return [
+      {
+        status: state === "idle" ? "later" : "done",
+        title: "Fikir seçildi",
+        note: auto.idea ? auto.idea.slice(0, 110) : "",
+        at: ideaHit?.at || "",
+      },
+      {
+        status: rowState(1, "writing"),
+        title: "Gemini yazdı, denetledi",
+        note: writeHit && writeHit !== ideaHit ? writeHit.note : "",
+        at: writeHit && writeHit !== ideaHit ? writeHit.at : "",
+      },
+      {
+        status: rowState(2, "preview"),
+        title: "Görseller ve sessiz prova",
+        note: prevHit?.note || "",
+        at: prevHit?.at || "",
+      },
+      {
+        status: rowState(3, "awaiting_voice"),
+        title: state === "awaiting_voice" ? "Seslendirme için onayın gerekiyor" : "Seslendirme onayı",
+        note: voiceNote,
+        at: "",
+      },
+      {
+        status: rowState(4, "rendering"),
+        title: "Render, kapak, açıklama",
+        note: state === "done" ? doneHit?.note || "" : "",
+        at: state === "done" ? doneHit?.at || "" : "",
+      },
+    ];
+  }
+
+  function renderMedia(st, auto) {
+    const empty = byId("foyStageEmpty");
+    const emptyLabel = byId("foyStageLabel");
+    const frame = byId("foyPreviewFrame");
+    const video = byId("foyVideo");
+    const controls = byId("foyPreviewControls");
+
+    if (auto.state === "done") {
+      const vurl = videoUrlFrom(st);
+      frame.classList.add("hidden");
+      controls.classList.add("hidden");
+      if (vurl) {
+        empty.classList.add("hidden");
+        video.classList.remove("hidden");
+        if (shownVideoUrl !== vurl) {
+          shownVideoUrl = vurl;
+          video.src = vurl;
+        }
+      } else {
+        video.classList.add("hidden");
+        empty.classList.remove("hidden");
+        emptyLabel.textContent = "Video hazır";
+      }
+      return;
+    }
+
+    video.classList.add("hidden");
+    shownVideoUrl = "";
+    const purl = auto.preview_url || "";
+    if (purl && (auto.state === "awaiting_voice" || auto.state === "rendering" || auto.state === "blocked" || auto.state === "cancelled" || auto.state === "error")) {
+      empty.classList.add("hidden");
+      frame.classList.remove("hidden");
+      controls.classList.remove("hidden");
+      if (shownPreviewUrl !== purl) {
+        shownPreviewUrl = purl;
+        frame.src = purl;
+      }
+      return;
+    }
+
+    frame.classList.add("hidden");
+    controls.classList.add("hidden");
+    shownPreviewUrl = "";
+    empty.classList.remove("hidden");
+    emptyLabel.textContent =
+      auto.state === "writing"
+        ? "Senaryo ve görseller hazırlanıyor…"
+        : auto.state === "preview"
+          ? "Sessiz prova hazırlanıyor…"
+          : "Sessiz prova yok";
+  }
+
+  function renderActions(st, auto) {
+    const box = byId("foyActions");
+    const msg = byId("foyMsg");
+    box.replaceChildren();
+    const state = auto.state;
+    const chars = Number(auto.characters || 0);
+    const quotaShort =
+      quotaData?.state === "known" && typeof quotaData.remaining === "number" && quotaData.remaining < chars;
+
+    msg.textContent = auto.message || "";
+    msg.className = "foy-msg" + (state === "blocked" || state === "error" ? " is-err" : "");
+
+    if (state === "writing" || state === "preview" || state === "rendering") {
+      const cancelBtn = el("button", "Durdur", "foy-btn-ghost");
+      cancelBtn.type = "button";
+      cancelBtn.disabled = busyReq;
+      cancelBtn.onclick = async () => {
+        const res = await postJson("/api/auto/cancel", {});
+        msg.textContent = res.message || "";
+        await pollAuto();
+      };
+      box.append(cancelBtn);
+      return;
+    }
+
+    if (state === "awaiting_voice") {
+      const approveBtn = el("button", auto.stale ? "Provayı yenile" : "Sesi üret ve bitir", "foy-btn");
+      approveBtn.type = "button";
+      approveBtn.disabled = busyReq || (!auto.stale && quotaShort);
+      if (quotaShort && !auto.stale) {
+        msg.textContent = `ElevenLabs kredisi yetmiyor: kalan ${fmtNum(quotaData.remaining)}, gereken ${fmtNum(chars)} karakter.`;
+        msg.className = "foy-msg is-err";
+      } else if (auto.stale) {
+        msg.textContent = "Metin stüdyoda değişmiş; ses öncesi prova yenilenmeli.";
+      } else if (quotaData?.state === "unknown") {
+        msg.textContent = "Kalan ElevenLabs kredisi okunamadı; istersen yine de devam edebilirsin.";
+      }
+      approveBtn.onclick = async () => {
+        const res = await postJson("/api/auto/approve-voice", {});
+        if (!res.ok) {
+          msg.textContent = res.message || "Onaylanamadı.";
+          msg.className = "foy-msg is-err";
+        }
+        await pollAuto();
+      };
+
+      const editLink = el("a", "Metni düzenle", "foy-lnk");
+      editLink.href = "#studio";
+
+      const cancelBtn = el("button", "Durdur", "foy-btn-text");
+      cancelBtn.type = "button";
+      cancelBtn.onclick = async () => {
+        const res = await postJson("/api/auto/cancel", {});
+        msg.textContent = res.message || "";
+        await pollAuto();
+      };
+
+      box.append(approveBtn, editLink, cancelBtn);
+      return;
+    }
+
+    if (state === "blocked" || state === "error" || state === "cancelled") {
+      const retryBtn = el("button", "Yeniden dene", "foy-btn");
+      retryBtn.type = "button";
+      retryBtn.disabled = busyReq;
+      retryBtn.onclick = async () => {
+        const res = await postJson("/api/auto/retry", {});
+        if (!res.ok) {
+          msg.textContent = res.message || "Yeniden başlatılamadı.";
+          msg.className = "foy-msg is-err";
+        }
+        await pollAuto();
+      };
+      const editLink = el("a", "Metni düzenle", "foy-lnk");
+      editLink.href = "#studio";
+      const newBtn = el("button", "Yeni fikir", "foy-btn-text");
+      newBtn.type = "button";
+      newBtn.onclick = () => {
+        forceIdle = true;
+        renderFoy(st);
+      };
+      box.append(retryBtn, editLink, newBtn);
+      return;
+    }
+
+    if (state === "done") {
+      const copyBtn = el("button", "Açıklamayı kopyala", "foy-btn");
+      copyBtn.type = "button";
+      copyBtn.onclick = async () => {
+        const text = publicationTextFrom(st.draft);
+        if (!text) {
+          msg.textContent = "Kopyalanacak açıklama metni bulunamadı.";
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          msg.textContent = "Açıklama ve etiketler panoya kopyalandı.";
+          msg.className = "foy-msg is-ok";
+        } catch (_) {
+          msg.textContent = "Panoya erişilemedi; stüdyodan indirebilirsin.";
+        }
+      };
+
+      const folderBtn = el("button", "Klasörü aç", "foy-btn-ghost");
+      folderBtn.type = "button";
+      folderBtn.onclick = async () => {
+        await postJson("/api/open-folder", {});
+      };
+
+      const newBtn = el("button", "Yeni video", "foy-btn-text");
+      newBtn.type = "button";
+      newBtn.onclick = () => {
+        forceIdle = true;
+        renderFoy(st);
+      };
+
+      const studioLink = el("a", "Stüdyo", "foy-lnk");
+      studioLink.href = "#studio";
+
+      box.append(copyBtn, folderBtn, newBtn, studioLink);
+    }
+  }
+
+  function renderFoy(st) {
+    const auto = st?.auto || { state: "idle", step: "", idea: "", history: [], preview_url: "", characters: 0, message: "", stale: false };
+    const showIdle = forceIdle || auto.state === "idle";
+
+    byId("foyIdle")?.classList.toggle("hidden", !showIdle);
+    byId("foySheet")?.classList.toggle("hidden", showIdle);
+
+    if (st?.ideas) renderIdeas(st.ideas);
+
+    if (showIdle) {
+      const btnStart = byId("foyStart");
+      const btnIdeas = byId("foyFindIdeas");
+      if (btnStart) btnStart.disabled = busyReq;
+      if (btnIdeas) btnIdeas.disabled = busyReq || st?.ideas?.state === "running";
+      return;
+    }
+
+    if (auto.state === "awaiting_voice" && quotaLoadedForState !== "awaiting_voice") {
+      quotaLoadedForState = "awaiting_voice";
+      fetchQuota();
+    } else if (auto.state !== "awaiting_voice") {
+      quotaLoadedForState = "";
+    }
+
+    const numLabel = videoNumberLabel(st?.draft?.slug);
+    const stText = stateLabel(auto.state);
+    byId("foyKick").textContent = stText ? `${numLabel} · ${stText}` : numLabel;
+    byId("foyTitle").textContent = st?.draft?.title || auto.idea || "Yeni video";
+
+    const list = byId("foySteps");
+    list.replaceChildren();
+    for (const row of buildStepRows(auto)) {
+      const li = el("li", undefined, row.status === "now" ? "now" : row.status === "later" ? "later" : row.status === "err" ? "err" : "");
+      const sym = row.status === "done" ? "✓" : row.status === "now" ? "●" : row.status === "err" ? "✕" : "○";
+      li.append(el("span", sym, "foy-d"));
+      const mid = el("span", row.title);
+      if (row.note) mid.append(el("small", row.note));
+      li.append(mid);
+      li.append(el("span", row.at || "", "foy-t foy-num"));
+      list.append(li);
+    }
+
+    renderMedia(st, auto);
+    renderActions(st, auto);
+  }
+
+  async function pollAuto() {
+    try {
+      const r = await fetch("/api/status", { cache: "no-store" });
+      if (!r.ok) return;
+      const data = await r.json();
+      lastStatus = data;
+      renderFoy(data);
+    } catch (_) {
+      const msg = byId("foyMsg");
+      if (msg && !byId("foySheet")?.classList.contains("hidden")) {
+        msg.textContent = "Sunucuya ulaşılamıyor; yeniden deneniyor…";
+      }
+    }
+  }
+
+  byId("foyStart")?.addEventListener("click", () => startAuto(byId("foyIdea")?.value || ""));
+  byId("foyFindIdeas")?.addEventListener("click", async () => {
+    const status = byId("foyIdleStatus");
+    if (status) status.textContent = "Gemini fikirleri hazırlıyor…";
+    const res = await postJson("/api/ideas/generate", {
+      topic: (byId("foyIdea")?.value || "").trim(),
+      category: "all",
+      style: "any",
+      mode: "new",
+    });
+    if (!res.ok && status) status.textContent = res.message || "Fikir isteği başlatılamadı.";
+    await pollAuto();
+  });
+
+  function sendFoyPreview(action) {
+    byId("foyPreviewFrame")?.contentWindow?.postMessage(
+      { type: "komur-preview", action },
+      location.origin,
+    );
+  }
+  byId("foyPlayPreview")?.addEventListener("click", () => sendFoyPreview("play"));
+  byId("foyPausePreview")?.addEventListener("click", () => sendFoyPreview("pause"));
+
+  window.addEventListener("hashchange", syncRoute);
+  syncRoute();
+  fetchQuota();
+  pollAuto();
+  setInterval(pollAuto, 2000);
+})();

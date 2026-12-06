@@ -3,18 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#20231f">
+<meta name="theme-color" content="#121214">
 <title>Kömür — Video stüdyosu</title>
 <link rel="stylesheet" href="/static/studio.css">
 <script src="/static/studio.js" defer>
 </script>
 <script src="/static/workflow.js" defer></script>
 <script src="/static/release.js" defer></script>
+<script src="/static/auto.js" defer></script>
 </head>
 <body>
+<main id="foy" class="foy" aria-label="Üretim föyü">
+<header class="foy-bar">
+<a class="foy-brand" href="#" aria-label="Kömür ana ekranı">
+<span class="foy-mark" aria-hidden="true"></span>
+<span class="foy-name">Kömür</span>
+</a>
+<span class="foy-sp"></span>
+<span id="foyQuota" class="foy-credit" aria-live="polite">ElevenLabs kredisi kontrol ediliyor…</span>
+<a href="#studio" class="foy-bar-link">Stüdyo</a>
+</header>
+<div class="foy-wrap">
+<section id="foyIdle" class="foy-idle">
+<p class="foy-kick">Yeni video</p>
+<h1 class="foy-serif foy-idle-title">Bugün ne anlatalım?</h1>
+<p class="foy-idle-sub">Fikrini yaz veya Gemini ile yeni fikir bul. Seçince senaryo, görseller ve sessiz prova kendiliğinden hazırlanır; seslendirme senin onayını bekler.</p>
+<label class="sr-only" for="foyIdea">Video fikri</label>
+<textarea id="foyIdea" class="foy-textarea" rows="3" placeholder="Örn. Kayıttaki sesin neden gerçek sesin değil?"></textarea>
+<div class="foy-act">
+<button id="foyStart" type="button" class="foy-btn">Videoyu başlat</button>
+<button id="foyFindIdeas" type="button" class="foy-btn-ghost">Fikir bul</button>
+<a href="#studio" class="foy-lnk">Stüdyoda düzenle</a>
+</div>
+<p id="foyIdleStatus" class="foy-msg" role="status" aria-live="polite"></p>
+<div id="foyIdeaList" class="foy-ideas hidden" aria-label="Önerilen fikirler"></div>
+</section>
+<section id="foySheet" class="foy-sheet hidden" aria-live="polite">
+<div class="foy-media">
+<div id="foyStage" class="foy-stage">
+<div id="foyStageEmpty" class="foy-stage-empty">
+<span class="foy-stage-label" id="foyStageLabel">Prova hazırlanıyor</span>
+</div>
+<iframe id="foyPreviewFrame" class="hidden" title="Sessiz video provası"></iframe>
+<video id="foyVideo" class="hidden" controls preload="metadata"></video>
+</div>
+<div id="foyPreviewControls" class="foy-preview-controls hidden">
+<button id="foyPlayPreview" type="button" class="foy-btn-ghost">Oynat</button>
+<button id="foyPausePreview" type="button" class="foy-btn-ghost">Duraklat</button>
+</div>
+</div>
+<div class="foy-body">
+<p id="foyKick" class="foy-kick"></p>
+<h1 id="foyTitle" class="foy-serif foy-title"></h1>
+<ol id="foySteps" class="foy-log" aria-label="Üretim adımları"></ol>
+<p id="foyMsg" class="foy-msg" role="status" aria-live="polite"></p>
+<div id="foyActions" class="foy-act"></div>
+</div>
+</section>
+</div>
+</main>
+<div id="studioView" class="hidden">
 <a class="skip" href="#workspace">Çalışma alanına geç</a>
 <header class="projectbar">
-<a class="brand" href="/" aria-label="Kömür stüdyosu">
+<a class="brand" href="#studio" aria-label="Kömür stüdyosu">
 <b>k.</b>
 <span>KÖMÜR<small>VİDEO STÜDYOSU</small>
 </span>
@@ -25,6 +76,7 @@
 </div>
 <span id="saveState" role="status">Bağlanıyor…</span>
 <div class="top-actions">
+<a href="#" id="btnBackToFoy" class="button ghost">Föye dön</a>
 <button id="btnTools" class="ghost" type="button" aria-haspopup="dialog" aria-controls="toolsDrawer">Ayarlar ve araçlar</button>
 <button id="btnSave" class="ghost" disabled>Kaydet <kbd>Ctrl S</kbd>
 </button>
@@ -427,5 +479,6 @@
 <p id="workflowHint" class="sub" role="status">Fikrini seçerek başla.</p>
 <button id="workflowNext" class="go" type="button">Hikâyeye geç <span aria-hidden="true">→</span></button>
 </footer>
+</div>
 </body>
 </html>

@@ -135,7 +135,7 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self.wfile.write(body)
             elif path == '/favicon.ico':
                 self.send_response(204);self.end_headers()
-            elif path in ('/static/studio.css','/static/studio.js','/static/release.js','/static/workflow.js'):
+            elif path in ('/static/studio.css','/static/studio.js','/static/release.js','/static/workflow.js','/static/auto.js'):
                 self._send_file(STATIC/Path(path).name)
             elif path.startswith('/static/fonts/'):
                 name=path.rsplit('/',1)[-1]
