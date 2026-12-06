@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from importlib import import_module
 import json
 import os
 import re
@@ -13,12 +14,6 @@ from app import core
 
 ROOT = Path(__file__).resolve().parent.parent
 DRAFT = ROOT / "app" / "draft"
-
-
-def _gemini_state_dir() -> Path:
-    """Mac/Linux runner'ının (gemini-run.py) durum klasörü: kilit ve saklanan gizli dosyalar."""
-    base = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local" / "state")
-    return Path(base) / "gemini-delegate"
 
 
 def _default_runner() -> Path:
@@ -281,19 +276,15 @@ def gemini_busy() -> bool:
     """Gemini runner'ı şu an çalışıyor mu? Runner run.lock'u paylaşımsız açık tutar
     ve çalışırken gizli dosyaları klasör dışına saklar."""
     if os.name != "nt":
-        import fcntl
-
-        lock = _gemini_state_dir() / "run.lock"
-        if not lock.exists():
+        runner = import_module("tools.gemini-run")
+        state = runner.state_dir()
+        if not (state / "run.lock").exists():
             return False
         try:
-            with open(lock, "a") as fh:
-                try:
-                    fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError:
-                    return True
-                fcntl.flock(fh, fcntl.LOCK_UN)
+            with runner.try_lock(state):
                 return False
+        except BlockingIOError:
+            return True
         except OSError:
             return False
 
@@ -313,6 +304,19 @@ def gemini_busy() -> bool:
 
 
 def restore_secrets() -> bool:
+    if os.name != "nt":
+        runner = import_module("tools.gemini-run")
+        state = runner.state_dir()
+        if (state / "hidden").is_dir():
+            try:
+                lock = runner.try_lock(state)
+            except OSError:
+                # A held or inaccessible lock makes it unsafe to touch the stash.
+                return (ROOT / ".env").exists()
+            with lock:
+                runner.restore_leftovers(state, str(ROOT.resolve()))
+        return (ROOT / ".env").exists()
+
     local_app_data = os.environ.get("LOCALAPPDATA")
     if not local_app_data:
         return (ROOT / ".env").exists()

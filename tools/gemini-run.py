@@ -30,28 +30,38 @@ SECRET_NAMES = [".env", ".env.*", "*.key", "*.pem", "*.p12", "*.pfx",
 SKIP_DIRS = {".git", "node_modules"}
 PROMPT_FILE_LIMIT = 6000  # long briefs go through a file, like the Windows runner
 
-STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state")) / "gemini-delegate"
-STASH_ROOT = STATE / "hidden"
-RUN_LOG = STATE / "runs.log"
+
+def state_dir():
+    base = os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state"
+    return Path(base) / "gemini-delegate"
 
 
 def warn(msg):
     print(f"WARNING: {msg}", file=sys.stderr)
 
 
-def run_log(msg):
-    with open(RUN_LOG, "a", encoding="utf-8") as f:
+def run_log(state, msg):
+    with open(state / "runs.log", "a", encoding="utf-8") as f:
         f.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} pid={os.getpid()} {msg}\n")
 
 
-def acquire_lock(wait_sec):
-    fh = open(STATE / "run.lock", "w")
+def try_lock(state):
+    """Hold the runner lock until the caller closes the returned file."""
+    fh = (state / "run.lock").open("a")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)  # released by the OS if killed
+    except BaseException:
+        fh.close()
+        raise
+    return fh
+
+
+def acquire_lock(state, wait_sec):
     deadline = time.monotonic() + wait_sec
     noted = False
     while True:
         try:
-            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)  # released by the OS if killed
-            return fh
+            return try_lock(state)
         except BlockingIOError:
             if time.monotonic() >= deadline:
                 print(f"Another Gemini run is still going (waited {wait_sec} s). Try again later.",
@@ -63,40 +73,64 @@ def acquire_lock(wait_sec):
             time.sleep(3)
 
 
-def restore_stash(stash):
-    man = json.loads((stash / "manifest.json").read_text(encoding="utf-8"))
+def restore_stash(stash, work_dir, *, log=False):
+    try:
+        man = json.loads((stash / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(man, dict) or man.get("dir") != work_dir:
+        return None
+    rels = man.get("files")
+    if not isinstance(rels, list) or not all(isinstance(rel, str) and rel for rel in rels):
+        return None
+
+    root, files = Path(work_dir), stash / "files"
+    if stash.is_symlink() or files.is_symlink():
+        return None
     failed, moved = [], 0
-    for rel in man["files"]:
-        src, dst = stash / "files" / rel, Path(man["dir"]) / rel
-        if not src.exists():
+    for rel in map(Path, rels):
+        if rel.is_absolute() or not rel.parts or ".." in rel.parts or "\0" in str(rel):
+            failed.append("invalid manifest path")
             continue
-        if dst.exists():
-            failed.append(f"{rel} (a file with that name exists again; hidden copy kept in {stash})")
+        src, dst = files / rel, root / rel
+        try:
+            try:
+                src.lstat()
+            except FileNotFoundError:
+                continue  # Already restored or never moved before the interruption.
+            if (not src.parent.resolve().is_relative_to(files.resolve())
+                    or not dst.parent.resolve().is_relative_to(root)):
+                failed.append(f"{rel} (path leaves its folder)")
+                continue
+            if os.path.lexists(dst):
+                failed.append(f"{rel} (a file with that name exists again)")
+                continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(src), str(dst))
+        except (OSError, RuntimeError):
+            failed.append(f"{rel} (could not move the hidden copy)")
             continue
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(src), str(dst))
         moved += 1
-    if failed:
-        warn("Could not restore: " + "; ".join(failed))
-        run_log(f"restore-failed {stash} {'; '.join(failed)}")
-    else:
-        shutil.rmtree(stash)
+    if not failed:
+        shutil.rmtree(stash, ignore_errors=True)
+    elif log:
+        warn(f"Hidden copies kept in {stash}: " + "; ".join(failed))
+        run_log(stash.parent.parent, f"restore-failed {stash} {'; '.join(failed)}")
     return moved
 
 
-def restore_leftovers(work_dir):
-    if not STASH_ROOT.exists():
-        return
-    for old in STASH_ROOT.iterdir():
-        m = old / "manifest.json"
-        if old.is_dir() and m.exists() and json.loads(m.read_text(encoding="utf-8"))["dir"] == work_dir:
-            n = restore_stash(old)
+def restore_leftovers(state, work_dir, *, log=False):
+    """Restore stashes for work_dir while the caller holds the runner lock."""
+    for manifest in (state / "hidden").glob("*/manifest.json"):
+        old = manifest.parent
+        n = restore_stash(old, work_dir, log=log)
+        if log and n is not None:
             if n:
                 warn(f"Put back {n} secret file(s) that an earlier interrupted run had left hidden ({old.name}).")
-            run_log(f"leftover-stash {old.name} restored={n}")
+            run_log(state, f"leftover-stash {old.name} restored={n}")
 
 
-def hide_secrets(work_dir):
+def hide_secrets(state, work_dir):
     rels = []
     for root, dirs, files in os.walk(work_dir):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
@@ -105,7 +139,7 @@ def hide_secrets(work_dir):
                 rels.append(os.path.relpath(os.path.join(root, name), work_dir))
     if not rels:
         return None
-    stash = STASH_ROOT / uuid.uuid4().hex
+    stash = state / "hidden" / uuid.uuid4().hex
     (stash / "files").mkdir(parents=True)
     # Manifest first, so an interrupted run can always be undone.
     (stash / "manifest.json").write_text(json.dumps({"dir": work_dir, "files": rels}), encoding="utf-8")
@@ -114,7 +148,7 @@ def hide_secrets(work_dir):
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(os.path.join(work_dir, rel), str(dst))
     warn(f"Hid {len(rels)} secret file(s) for this run: {', '.join(rels)}")
-    run_log(f"hid {len(rels)} stash={stash.name} files={','.join(rels)}")
+    run_log(state, f"hid {len(rels)} stash={stash.name} files={','.join(rels)}")
     return stash
 
 
@@ -224,16 +258,17 @@ def main():
         return 2
     work_dir = os.path.realpath(a.dir)
 
-    STATE.mkdir(parents=True, exist_ok=True)
-    lock = acquire_lock(a.wait_sec)
-    run_log(f"start dir={work_dir} hide={a.hide_secrets} edit={a.edit}")
-    restore_leftovers(work_dir)
+    state = state_dir()
+    state.mkdir(parents=True, exist_ok=True)
+    lock = acquire_lock(state, a.wait_sec)
+    run_log(state, f"start dir={work_dir} hide={a.hide_secrets} edit={a.edit}")
+    restore_leftovers(state, work_dir, log=True)
 
     stash = task_file = None
     code = 1
     try:
         if a.hide_secrets:
-            stash = hide_secrets(work_dir)
+            stash = hide_secrets(state, work_dir)
 
         body = a.prompt
         if len(a.prompt) > PROMPT_FILE_LIMIT:
@@ -250,7 +285,7 @@ def main():
             text = body + footer(a.edit, work_dir)
             if denied:
                 text = RETRY_NOTE.format(denied, ", edit_file and write_file" if a.edit else "") + text
-            fd, log_path = tempfile.mkstemp(prefix="agy-", suffix=".log", dir=STATE)
+            fd, log_path = tempfile.mkstemp(prefix="agy-", suffix=".log", dir=state)
             os.close(fd)
             try:
                 proc = subprocess.run(
@@ -280,9 +315,9 @@ def main():
         if task_file:
             task_file.unlink(missing_ok=True)
         if stash:
-            n = restore_stash(stash)
-            run_log(f"restored {n} stash={stash.name}")
-        run_log(f"end exit={code}")
+            n = restore_stash(stash, work_dir, log=True)
+            run_log(state, f"restored {n} stash={stash.name}")
+        run_log(state, f"end exit={code}")
         lock.close()
 
 

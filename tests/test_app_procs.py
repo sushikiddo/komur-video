@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from types import SimpleNamespace
 import pytest
 
 # Proje kökünü sys.path'e ekle
@@ -89,6 +90,7 @@ def test_revert_outside_draft_keeps_preexisting_changes(repo: Path) -> None:
 
 
 def test_restore_secrets_moves_stash_back(tmp_path: Path, repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(procs, "os", SimpleNamespace(name="nt", environ=os.environ, path=os.path))
     localappdata = tmp_path / "localappdata"
     monkeypatch.setenv("LOCALAPPDATA", str(localappdata))
 
@@ -119,6 +121,7 @@ def test_restore_secrets_moves_stash_back(tmp_path: Path, repo: Path, monkeypatc
 
 
 def test_restore_secrets_false_when_no_env(tmp_path: Path, repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(procs, "os", SimpleNamespace(name="nt", environ=os.environ, path=os.path))
     localappdata = tmp_path / "localappdata"
     monkeypatch.setenv("LOCALAPPDATA", str(localappdata))
 
@@ -284,6 +287,63 @@ def test_video_commits_limit_counts_distinct_videos(repo: Path) -> None:
 posix_only = pytest.mark.skipif(os.name == "nt", reason="Mac/Linux runner")
 
 
+@pytest.fixture
+def gemini_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    state_home = tmp_path / "xdg-state"
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.setenv("XDG_STATE_HOME", str(state_home))
+    return state_home / "gemini-delegate"
+
+
+def _make_stash(state: Path, name: str, root: Path, files: dict[str, str]) -> Path:
+    stash = state / "hidden" / name
+    for rel, content in files.items():
+        path = stash / "files" / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    (stash / "manifest.json").write_text(
+        json.dumps({"dir": str(root.resolve()), "files": list(files)}), encoding="utf-8"
+    )
+    return stash
+
+
+@posix_only
+def test_restore_secrets_posix_restores_only_this_project(gemini_state: Path, repo: Path) -> None:
+    stash = _make_stash(gemini_state, "ours", repo, {".env": "test env", ".build/eleven.key": "test key"})
+    other = repo.parent / "other-project"
+    other_stash = _make_stash(gemini_state, "other", other, {".env": "other env"})
+
+    assert procs.restore_secrets() is True
+    assert (repo / ".env").read_text(encoding="utf-8") == "test env"
+    assert (repo / ".build/eleven.key").read_text(encoding="utf-8") == "test key"
+    assert not stash.exists()
+    assert (other_stash / "files/.env").is_file()
+    assert not (other / ".env").exists()
+
+
+@posix_only
+@pytest.mark.parametrize("dangling_link", [False, True])
+def test_restore_secrets_posix_keeps_conflicting_stash(
+    gemini_state: Path, repo: Path, dangling_link: bool
+) -> None:
+    stash = _make_stash(gemini_state, "ours", repo, {".env": "old env", ".build/eleven.key": "test key"})
+    env = repo / ".env"
+    if dangling_link:
+        env.symlink_to("missing")
+    else:
+        env.write_text("current env", encoding="utf-8")
+
+    assert procs.restore_secrets() is (not dangling_link)
+    if dangling_link:
+        assert env.readlink() == Path("missing")
+    else:
+        assert env.read_text(encoding="utf-8") == "current env"
+    assert (stash / "files/.env").read_text(encoding="utf-8") == "old env"
+    assert (stash / "manifest.json").is_file()
+    assert (repo / ".build/eleven.key").read_text(encoding="utf-8") == "test key"
+    assert not (stash / "files/.build/eleven.key").exists()
+
+
 def _fake_py_runner(path: Path, exit_code: int = 0) -> Path:
     path.write_text(
         "import json, sys\n"
@@ -319,11 +379,10 @@ def test_run_gemini_posix_default_uses_env_runner_with_args(
 
 
 @posix_only
-def test_gemini_busy_follows_flock_on_posix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
+def test_posix_lock_blocks_recovery_until_process_dies(gemini_state: Path, repo: Path) -> None:
     assert procs.gemini_busy() is False  # kilit dosyası yok
-    lock = tmp_path / "gemini-delegate" / "run.lock"
-    lock.parent.mkdir(parents=True)
+    stash = _make_stash(gemini_state, "ours", repo, {".env": "test env"})
+    lock = gemini_state / "run.lock"
     lock.write_text("", encoding="utf-8")
     assert procs.gemini_busy() is False  # dosya var ama kimse tutmuyor
     holder = subprocess.Popen(
@@ -338,10 +397,16 @@ def test_gemini_busy_follows_flock_on_posix(tmp_path: Path, monkeypatch: pytest.
     try:
         assert holder.stdout.readline().strip() == "held"
         assert procs.gemini_busy() is True
+        assert procs.restore_secrets() is False
+        assert (stash / "files/.env").is_file()
+        assert not (repo / ".env").exists()
     finally:
         holder.kill()
         holder.wait()
     assert procs.gemini_busy() is False
+    assert procs.restore_secrets() is True
+    assert (repo / ".env").read_text(encoding="utf-8") == "test env"
+    assert not stash.exists()
 
 
 def test_run_gemini_default_runner_ships_with_project(
