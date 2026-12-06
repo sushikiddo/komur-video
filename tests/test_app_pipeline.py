@@ -19,6 +19,7 @@ from app.pipeline import Pipeline
 
 
 STATUS_KEYS = {
+    'auto',
     'ideas', 'assistant', 'queue',
     'brand', 'readiness', 'history', 'draft_revision', 'direction_options', 'studio',
     'story_options',
@@ -640,3 +641,57 @@ def test_writer_prompt_gets_allowed_styles_and_values(pipeline_env: Path, monkey
     assert "geri-sayim:" in task and "mit-gercek:" in task and "klasik:" in task
     assert "hikaye:" not in task and "soru-cevap:" not in task and "once-sonra:" not in task
     assert "yakin:" in task and "gizli:" in task
+
+
+def test_warnings_recomputed_after_visuals(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import visuals
+
+    draft_path = pipeline_env / "app" / "draft" / "scenes.json"
+
+    def fake_gemini(short_prompt: str, model: str, timeout: int, runner=None):
+        draft_path.write_text(
+            json.dumps({
+                "slug": "06-gorsel-uyari",
+                "title": "Görsel Uyarı Testi",
+                "world": "gece",
+                "scenes": [
+                    {
+                        "id": "s1",
+                        "head": ["Başlık 1", "Başlık 2"],
+                        "text": "Kısa bir anlatım metni.",
+                        "say": "Kısa bir anlatım metni.",
+                    }
+                ],
+            }),
+            encoding="utf-8",
+        )
+        return (0, "ok")
+
+    def fake_prepare(root, cfg, log, *args, **kwargs):
+        cfg["scenes"][0]["support"] = {"src": "assets/support/s1.png"}
+        return []
+
+    check_calls: list[bool] = []
+
+    def fake_check(path: Path, *, require_visual_plan: bool = False) -> dict:
+        check_calls.append(require_visual_plan)
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        has_src = bool((data["scenes"][0].get("support") or {}).get("src"))
+        if has_src:
+            return {"ok": True, "errors": [], "warnings": [], "text": ""}
+        return {
+            "ok": True,
+            "errors": [],
+            "warnings": ["sinema düzeninin gerçek görseli yok"],
+            "text": "",
+        }
+
+    monkeypatch.setattr(procs, "run_gemini", fake_gemini)
+    monkeypatch.setattr(visuals, "prepare", fake_prepare)
+
+    pipe = Pipeline(pipeline_env, sync=True)
+    monkeypatch.setattr(pipe, "_check", fake_check)
+
+    assert pipe.start_write("Görsel sonrası uyarı testi") is True
+    assert "sinema düzeninin gerçek görseli yok" not in pipe.status()["warnings"]
+    assert len(check_calls) >= 3

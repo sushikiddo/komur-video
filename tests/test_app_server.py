@@ -11,11 +11,50 @@ import pytest
 from app.server import make_server
 
 
+class FakeAuto:
+    def __init__(self) -> None:
+        self.started: list[str] = []
+        self.approved: list[int | None] = []
+        self.cancelled: int = 0
+        self.retried: int = 0
+
+    def start(self, idea: str) -> dict:
+        if not str(idea).strip():
+            return {"ok": False, "message": "Fikir boş."}
+        self.started.append(idea)
+        return {"ok": True, "message": ""}
+
+    def approve_voice(self, quota_remaining: int | None) -> dict:
+        self.approved.append(quota_remaining)
+        return {"ok": True, "message": ""}
+
+    def cancel(self) -> dict:
+        self.cancelled += 1
+        return {"ok": True, "message": ""}
+
+    def retry(self) -> dict:
+        self.retried += 1
+        return {"ok": True, "message": ""}
+
+    def snapshot(self) -> dict:
+        return {
+            "state": "idle",
+            "step": "",
+            "idea": "",
+            "history": [],
+            "preview_url": "",
+            "characters": 0,
+            "message": "",
+            "stale": False,
+        }
+
+
 class FakePipeline:
     def __init__(self, out: Path, busy: bool = False) -> None:
         self._out = out
         self.busy = busy
         self.ideas: list[str] = []
+        self.auto = FakeAuto()
 
     def out_dir(self) -> Path:
         return self._out
@@ -215,3 +254,96 @@ def test_dropped_browser_connection_is_not_reported(capsys):
     except ValueError:
         srv.handle_error(None, ('127.0.0.1', 1))
     assert 'gerçek hata' in capsys.readouterr().err
+
+
+def _real_pipeline_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import app.procs as procs
+    from app.pipeline import Pipeline
+
+    draft_dir = tmp_path / "app" / "draft"
+    draft_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(procs, "DRAFT", draft_dir)
+    monkeypatch.setattr(procs, "ROOT", tmp_path)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "localappdata"))
+    monkeypatch.setattr(procs, "video_commits", lambda: [])
+    monkeypatch.setattr(Pipeline, "check_dirty_scenes", lambda self: False)
+    monkeypatch.setattr(Pipeline, "out_dir", lambda self: tmp_path / "out")
+
+    pipe = Pipeline(tmp_path, sync=True)
+    srv = make_server(pipe, port=0)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    return base, pipe, srv
+
+
+def test_auto_start_route(served) -> None:
+    base, pipe, _ = served
+    with _post(base + "/api/auto/start", {"idea": "x"}) as r:
+        assert r.status == 200
+        assert json.loads(r.read())["ok"] is True
+    assert pipe.auto.started == ["x"]
+
+
+def test_auto_start_empty_idea_400(served) -> None:
+    base, pipe, _ = served
+    with pytest.raises(urllib.error.HTTPError) as e:
+        _post(base + "/api/auto/start", {"idea": "   "})
+    assert e.value.code == 400
+    assert pipe.auto.started == []
+
+
+def test_approve_passes_quota_remaining(served, monkeypatch: pytest.MonkeyPatch) -> None:
+    import build
+    import production
+
+    base, pipe, _ = served
+    monkeypatch.setattr(build, "_eleven_key", lambda: "fake-key")
+
+    monkeypatch.setattr(
+        production,
+        "quota",
+        lambda key: {"state": "known", "remaining": 700, "limit": 1000, "used": 300, "message": ""},
+    )
+    with _post(base + "/api/auto/approve-voice", {}) as r:
+        assert r.status == 200
+        assert json.loads(r.read())["ok"] is True
+
+    monkeypatch.setattr(
+        production,
+        "quota",
+        lambda key: {"state": "unknown", "remaining": None, "limit": None, "used": None, "message": ""},
+    )
+    with _post(base + "/api/auto/approve-voice", {}) as r:
+        assert r.status == 200
+        assert json.loads(r.read())["ok"] is True
+
+    assert pipe.auto.approved == [700, None]
+
+
+def test_manual_write_busy_during_auto(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    base, pipe, srv = _real_pipeline_server(tmp_path, monkeypatch)
+    try:
+        assert pipe.lock.acquire(blocking=False) is True
+        try:
+            with pytest.raises(urllib.error.HTTPError) as e:
+                _post(base + "/api/write", {"idea": "elle fikir"})
+            assert e.value.code == 409
+        finally:
+            pipe.lock.release()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_status_has_auto(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    base, _, srv = _real_pipeline_server(tmp_path, monkeypatch)
+    try:
+        with urllib.request.urlopen(base + "/api/status") as r:
+            assert r.status == 200
+            body = json.loads(r.read())
+        assert "auto" in body
+        assert body["auto"]["state"] == "idle"
+    finally:
+        srv.shutdown()
+        srv.server_close()

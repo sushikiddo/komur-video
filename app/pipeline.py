@@ -39,6 +39,7 @@ import draft_queue
 import edge_preview
 import visuals
 from app import studio
+from app.auto import AutoFlow
 from app.ideas import StudioAssistant
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
@@ -90,6 +91,7 @@ class Pipeline:
             "preview": {"state": "idle", "message": "", "version": 0},
         }
         self.helpers=StudioAssistant(self)
+        self.auto = AutoFlow(self)
 
     @property
     def draft_dir(self) -> Path:
@@ -263,6 +265,7 @@ class Pipeline:
         st["rendered_before"] = self._status.get("rendered_before", False) or bool(
             slug and (self.out_dir() / f"{slug}.mp4").exists()
         )
+        st["auto"] = self.auto.snapshot()
         return st
 
     def ideas_status(self):
@@ -787,9 +790,12 @@ class Pipeline:
         self._status["warnings"] = final_check.get("warnings", [])
         if not self._status['errors']:
             self._status["step"] = "Konuya özel görseller hazırlanıyor"
-            self._status['warnings']+=visuals.prepare(self.root,after_audit_data,self._status['log'].append)
-            draft_store.save(draft_path,after_audit_data,'Otomatik görseller ve canlandırmalar hazırlandı')
-            self._status['draft']=after_audit_data
+            prepare_warnings = visuals.prepare(self.root, after_audit_data, self._status['log'].append)
+            draft_store.save(draft_path, after_audit_data, 'Otomatik görseller ve canlandırmalar hazırlandı')
+            self._status['draft'] = after_audit_data
+            post_check = self._check(draft_path, require_visual_plan=True)
+            self._status["errors"] = post_check.get("errors", [])
+            self._status["warnings"] = list(post_check.get("warnings", [])) + list(prepare_warnings or [])
 
         self._status["state"] = "ready"
         self._status["step"] = "Hazır"

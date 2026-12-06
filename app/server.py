@@ -12,8 +12,10 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import build
 import composition_preview
 import delivery
+import production
 import project_archive
 import source_fetch
 
@@ -22,6 +24,13 @@ PORT = 8765
 REJECT_BODY_LIMIT = 64 * 1024
 REJECT_BODY_TIMEOUT = .25
 MEDIA_TYPES = {".mp4": "video/mp4", ".png": "image/png", ".mp3": "audio/mpeg", '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.webm':'video/webm', '.mov':'video/quicktime','.m4a':'audio/mp4','.wav':'audio/wav','.srt':'text/plain; charset=utf-8','.vtt':'text/vtt; charset=utf-8','.zip':'application/zip'}
+
+
+def _read_eleven_key() -> str | None:
+    try:
+        return build._eleven_key()
+    except (SystemExit, OSError, ValueError):
+        return None
 
 
 def _media_file(out_dir: Path, raw_name: str) -> Path | None:
@@ -136,6 +145,8 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self._send_file(file)
             elif path == "/api/status":
                 self._json(pipeline.status())
+            elif path == "/api/auto/quota":
+                self._json(production.quota(_read_eleven_key()))
             elif path == '/api/ideas':
                 self._json(pipeline.ideas_status())
             elif path == '/oauth/youtube/callback':
@@ -253,6 +264,23 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             if path == '/api/queue/delete':
                 res = pipeline.queue_delete(str(data.get('id', '')))
                 return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
+            if path == "/api/auto/start":
+                idea = str(data.get("idea", "")).strip()
+                if not idea:
+                    return self._json({"ok": False, "message": "Fikir boş."}, 400)
+                res = pipeline.auto.start(idea)
+                return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
+            if path == "/api/auto/approve-voice":
+                q = production.quota(_read_eleven_key())
+                remaining = q.get("remaining") if isinstance(q, dict) and q.get("state") == "known" else None
+                res = pipeline.auto.approve_voice(remaining)
+                return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
+            if path == "/api/auto/cancel":
+                res = pipeline.auto.cancel()
+                return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
+            if path == "/api/auto/retry":
+                res = pipeline.auto.retry()
+                return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
             if path == "/api/write":
                 idea = str(data.get("idea", "")).strip()
                 if not idea:
