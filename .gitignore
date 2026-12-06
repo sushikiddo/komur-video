@@ -25,3 +25,5 @@ pytest-cache-files-*/
 .engagement/
 .studio/
 Kömür Kaynak Video Bilgileri/
+
+.superpowers/
