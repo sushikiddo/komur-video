@@ -88,3 +88,148 @@ def test_mixed_staged_story_does_not_flash_a_blank_frame_between_actions(tmp_pat
     source=composition_preview.page_file(tmp_path,result['url']).read_text(encoding='utf-8')
     assert 'id="fx"' not in source
     assert 'stage-theme-space' in source and '#sc-son' in source
+
+
+def _realistic_plan(prompt, archive_query=None):
+    plan={
+        'mode':'realistic',
+        'prompt':prompt,
+        'at_word':1,
+        'reveal_word':2,
+        'focus':{'x':40,'y':50,'scale':1.2},
+        'animation':{'background':'#142030','layers':[{'name':'Katman',
+            'paths':[{'d':'M100 300 L400 100 L700 300 Z','fill':'#64748b'}]}]},
+    }
+    if archive_query is not None:
+        plan['archive']=archive_query
+    return plan
+
+
+def test_preview_uses_free_archive_and_never_calls_gemini_or_chatgpt(tmp_path,monkeypatch):
+    cfg=config()
+    cfg['scenes'][0]['visual_plan']=_realistic_plan(
+        'Historical photograph of the Harvard Mark II moth logbook',
+        archive_query='Harvard Mark II moth logbook',
+    )
+    original=copy.deepcopy(cfg)
+    seen_queries=[]
+
+    def fake_archive(root,query):
+        seen_queries.append(query)
+        return {
+            'src':'assets/support/arch-moth.jpg',
+            'source':'https://commons.wikimedia.org/wiki/File:H96566k.jpg',
+            'credit':'US Navy',
+            'license':'Public domain',
+        }
+
+    monkeypatch.setattr(composition_preview.visuals.archive,'fetch_image',fake_archive)
+    monkeypatch.setattr(composition_preview.visuals,'generate',lambda *a,**k:pytest.fail('preview must not call Gemini generate'))
+    monkeypatch.setattr(composition_preview.visuals,'generate_chatgpt',lambda *a,**k:pytest.fail('preview must not call ChatGPT generate'))
+    monkeypatch.setattr(composition_preview.build,'build_voice',lambda *a,**k:pytest.fail('preview must not call TTS'))
+
+    result=composition_preview.create(cfg,tmp_path)
+    source=composition_preview.page_file(tmp_path,result['url']).read_text(encoding='utf-8')
+    assert seen_queries==['Harvard Mark II moth logbook']
+    assert 'assets/support/arch-moth.jpg' in source
+    assert result['warnings']==[]
+    assert cfg==original
+
+
+def test_preview_warns_only_for_missing_archive_scenes_with_count(tmp_path,monkeypatch):
+    cfg=config()
+    cfg['scenes'][0]['visual_plan']=_realistic_plan('First shot',archive_query='Harvard Mark II moth')
+    cfg['scenes'][1]['visual_plan']=_realistic_plan('Second shot',archive_query='Krakatoa eruption 1883')
+    original=copy.deepcopy(cfg)
+
+    def fake_archive(root,query):
+        if 'Harvard' in query:
+            return {
+                'src':'assets/support/arch-first.jpg',
+                'source':'https://commons.wikimedia.org/wiki/File:First.jpg',
+                'credit':'Archive',
+                'license':'Public domain',
+            }
+        return None
+
+    monkeypatch.setattr(composition_preview.visuals.archive,'fetch_image',fake_archive)
+    monkeypatch.setattr(composition_preview.visuals,'generate',lambda *a,**k:pytest.fail('no Gemini'))
+    monkeypatch.setattr(composition_preview.visuals,'generate_chatgpt',lambda *a,**k:pytest.fail('no ChatGPT'))
+
+    result=composition_preview.create(cfg,tmp_path)
+    source=composition_preview.page_file(tmp_path,result['url']).read_text(encoding='utf-8')
+    assert 'assets/support/arch-first.jpg' in source
+    assert len(result['warnings'])==1
+    assert '1 sahne' in result['warnings'][0]
+    assert cfg==original
+
+
+def test_preview_survives_archive_network_error_with_warning(tmp_path,monkeypatch):
+    cfg=config()
+    cfg['scenes'][0]['visual_plan']=_realistic_plan('First shot',archive_query='Harvard Mark II moth')
+    original=copy.deepcopy(cfg)
+
+    def broken_archive(root,query):
+        raise OSError('network unreachable')
+
+    monkeypatch.setattr(composition_preview.visuals.archive,'fetch_image',broken_archive)
+    monkeypatch.setattr(composition_preview.visuals,'generate',lambda *a,**k:pytest.fail('no Gemini'))
+    monkeypatch.setattr(composition_preview.visuals,'generate_chatgpt',lambda *a,**k:pytest.fail('no ChatGPT'))
+
+    result=composition_preview.create(cfg,tmp_path)
+    source=composition_preview.page_file(tmp_path,result['url']).read_text(encoding='utf-8')
+    assert result['ok'] is True
+    assert 'support-frame' not in source
+    assert result['warnings'] and '1 sahne' in result['warnings'][0]
+    assert cfg==original
+
+
+def test_preview_key_changes_when_archive_result_changes(tmp_path,monkeypatch):
+    cfg=config()
+    cfg['scenes'][0]['visual_plan']=_realistic_plan('First shot',archive_query='Harvard Mark II moth')
+    monkeypatch.setattr(composition_preview.visuals,'generate',lambda *a,**k:pytest.fail('no Gemini'))
+    monkeypatch.setattr(composition_preview.visuals,'generate_chatgpt',lambda *a,**k:pytest.fail('no ChatGPT'))
+
+    monkeypatch.setattr(composition_preview.visuals.archive,'fetch_image',lambda root,query:None)
+    first=composition_preview.create(cfg,tmp_path)
+    first_html=composition_preview.page_file(tmp_path,first['url']).read_text(encoding='utf-8')
+    assert 'assets/support/arch-new.jpg' not in first_html
+
+    monkeypatch.setattr(composition_preview.visuals.archive,'fetch_image',lambda root,query:{
+        'src':'assets/support/arch-new.jpg',
+        'source':'https://commons.wikimedia.org/wiki/File:New.jpg',
+        'credit':'Archive',
+        'license':'Public domain',
+    })
+    second=composition_preview.create(cfg,tmp_path)
+    second_html=composition_preview.page_file(tmp_path,second['url']).read_text(encoding='utf-8')
+    assert second['url']!=first['url']
+    assert 'assets/support/arch-new.jpg' in second_html
+    assert second['warnings']==[]
+
+
+def test_preview_reuses_existing_visual_cache_without_generation(tmp_path,monkeypatch):
+    import production
+    cfg=config()
+    prompt='Cached dramatic scene shot'
+    cfg['scenes'][0]['visual_plan']=_realistic_plan(prompt,archive_query='Nonexistent archive query')
+    img_path=tmp_path/'assets/support/cached-shot.png'
+    img_path.parent.mkdir(parents=True)
+    img_path.write_bytes(b'\x89PNG\r\n\x1a\ncached')
+    key=composition_preview.visuals.key_for(prompt)
+    cache_dir=tmp_path/'.studio/visual-cache'
+    cache_dir.mkdir(parents=True)
+    (cache_dir/f'{key}.json').write_text(json.dumps({
+        'src':'assets/support/cached-shot.png',
+        'sha256':production.digest(img_path),
+        'credit':composition_preview.visuals.CREDIT,
+    }),encoding='utf-8')
+
+    monkeypatch.setattr(composition_preview.visuals.archive,'fetch_image',lambda root,query:None)
+    monkeypatch.setattr(composition_preview.visuals,'generate',lambda *a,**k:pytest.fail('no Gemini'))
+    monkeypatch.setattr(composition_preview.visuals,'generate_chatgpt',lambda *a,**k:pytest.fail('no ChatGPT'))
+
+    result=composition_preview.create(cfg,tmp_path)
+    source=composition_preview.page_file(tmp_path,result['url']).read_text(encoding='utf-8')
+    assert 'assets/support/cached-shot.png' in source
+    assert result['warnings']==[]

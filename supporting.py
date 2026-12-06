@@ -253,11 +253,14 @@ CSS='''
       .support-layer { position: absolute; inset: 0; pointer-events: none; }
       #root .scene.with-support .col, #root.story-film .scene.with-support .col { position: absolute; inset: 0; display: block; padding: 0; z-index: 2; }
       #root.story-film .scene .head { position: absolute; top: 300px; left: 120px; right: 200px; margin: 0 !important; width: auto; }
-      #root.story-film .scene .head .l1 { font-size: 44px !important; letter-spacing: 3px; line-height: 1.5; }
-      #root.story-film .scene .head .l2 { font-size: 70px !important; line-height: 1.35; margin-top: 16px; }
+      #root.story-film .scene .head:where(:not(.dev-fit-short)) .l1 { font-size: 44px !important; letter-spacing: 3px; line-height: 1.5; }
+      #root.story-film .scene .head:where(:not(.dev-fit-short)) .l2 { font-size: 70px !important; line-height: 1.35; margin-top: 16px; }
       #root .scene.with-support:not(.keep-card) .card { display: none; }
-      #root.story-film .scene.with-support.keep-card .col > .head, #root.story-film .scene.with-support.keep-card .head { position: absolute; top: 220px; left: 90px; right: 90px; margin: 0 !important; width: auto; z-index: 2; }
-      #root.story-film .scene.with-support.keep-card .col > .card, #root.story-film .scene.with-support.keep-card .card { position: absolute; top: 430px; left: 70px; right: 70px; margin: 0 !important; width: auto; z-index: 2; }
+      #root.story-film .scene.with-support.keep-card .col { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 220px 70px 0 !important; gap: 36px; z-index: 2; }
+      #root.story-film .scene.with-support.keep-card .col > .head { position: relative; top: 0; left: 0; right: 0; margin: 0 20px !important; width: auto; z-index: 2; }
+      #root.story-film .scene.with-support.keep-card .col > .card { position: relative; top: 0; left: 0; right: 0; margin: 0 !important; width: auto; z-index: 2; }
+      #root.story-film .scene.lay-dev .col { position: absolute; left: 0; right: 0; top: 150px; height: 870px; max-height: 870px; display: flex; flex-direction: column; justify-content: center; padding: 0 60px; }
+      #root.story-film .scene.lay-dev .col > .head { position: relative; top: 0; left: 0; right: 0; width: auto; line-height: 1.25; }
       .support { position: absolute; top: 520px; left: 120px; right: 300px; height: 510px; color: var(--ink); --accent: var(--ink); opacity: 0; }
       .support .answer, .support .support-labels span:not(:first-child) { opacity: 0; }
       .support-label { font: 700 28px var(--font-body); letter-spacing: 2px; color: var(--accent); }

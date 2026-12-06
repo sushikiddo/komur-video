@@ -63,18 +63,30 @@ def create(cfg,root):
     cfg=check_scenes.public_config(cfg)
     root=Path(root);_validate(cfg,root)
     timed,total=timed_draft(cfg)
-    planned=visuals.preview(timed)
-    # Source fingerprints prevent serving an older render after a code/visual update.
+    archive_errors=[]
+    missing=visuals.preview(timed,root=root,errors=archive_errors)
+    # Source fingerprints and resolved visual state prevent serving an older render after code/archive changes.
     fingerprint=''.join((Path(__file__).parent/name).read_text(encoding='utf-8') for name in ('composition_preview.py','build.py','direction.py','supporting.py','blocking.py','scene_art.py','visuals.py'))
-    key=hashlib.sha256((json.dumps(cfg,ensure_ascii=False,sort_keys=True)+fingerprint).encode()).hexdigest()[:32]
+    visual_state=[{
+        'id':s.get('id'),
+        'src':(s.get('support') or {}).get('src'),
+        'second_src':(s.get('support') or {}).get('second_src'),
+        'card_media':s.get('card_media'),
+    } for s in timed.get('scenes',[])]
+    key=hashlib.sha256((json.dumps(cfg,ensure_ascii=False,sort_keys=True)+json.dumps(visual_state,ensure_ascii=False,sort_keys=True)+fingerprint).encode()).hexdigest()[:32]
     folder=root/'.build/visual-previews'/key
     url=f'/draft-preview/{key}/index.html'
     frames=[{'id':s['id'],'index':i,'start':s['start'],'duration':s['dur'],
              'mid':round(s['start']+s['speech']*.6,3),'text':s['text'],
              'action':s.get('stage',{}).get('action') or s.get('blocking') or 'anlat',
              'url':url+'?at='+str(round(s['start']+s['speech']*.6,3))} for i,s in enumerate(timed['scenes'])]
-    result={'ok':True,'url':url,'duration':total,'timing':'estimated','frames':frames,
-            'warnings':['Yeni gerçekçi görsel planları bu ücretsiz provada görselsiz gösteriliyor; gerçekçi görüntü üretimde hazırlanır.'] if planned else []}
+    warnings=[]
+    if archive_errors:
+        warnings.append(f'Arşiv görseli alınamadı ({len(archive_errors)} sahne); bu sahneler ücretsiz provada görselsiz gösteriliyor.')
+    not_found=[sid for sid in missing if sid not in archive_errors]
+    if not_found:
+        warnings.append(f'{len(not_found)} sahne arşivde bulunamadı, ücretsiz provada görselsiz gösteriliyor; gerçekçi görüntü üretimde hazırlanır.')
+    result={'ok':True,'url':url,'duration':total,'timing':'estimated','frames':frames,'warnings':warnings}
     if (folder/'index.html').is_file():return result
     # Match production media preparation on the rehearsal copy, never the user's draft.
     supporting.resolve(timed,root=root)

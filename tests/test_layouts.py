@@ -96,34 +96,11 @@ def test_subtitle_high_only_for_yakin(demo, out):
     assert sub("s3").group(1) is None  # dev: dev yazı üstte, altyazı altta
 
 
-def test_dev_words_split_and_zoom(demo, out):
+def test_dev_words_split_for_animation(demo, out):
     lay(demo, "s2", layout="dev", head=["KOTAN", "BİTİYOR HIZLA"])
     h = section(make(demo, out), "s2")
     assert h.count('<i class="dw">') == 3
-    assert "zoom:" in h
-
-
-def dev_zooms(h):
-    return [float(z) for z in re.findall(r'class="l[12]" style="zoom:([\d.]+)"', h)]
-
-
-def test_dev_is_giant_and_centered_in_box(demo, out):
-    lay(demo, "s2", layout="dev", head=["KOTAN", "BİTİYOR"])
-    h = section(make(demo, out), "s2")
-    assert all(z >= 1.8 for z in dev_zooms(h)) and len(dev_zooms(h)) == 2
     assert h.index('class="col"') < h.index('class="head"')  # dikey ortalama kutusu
-
-
-def test_dev_zoom_shrinks_for_long_text_but_not_below_one(demo, out):
-    lay(demo, "s2", layout="dev", head=["ASİSTANLARIN BİRLEŞTİRİLMESİ", "ÇOK UZUN BİR İKİNCİ SATIR METNİ"])
-    zs = dev_zooms(section(make(demo, out), "s2"))
-    assert all(1.0 <= z < 1.8 for z in zs)
-
-
-def test_dev_height_estimate_fits_every_world():
-    for w in worlds.WORLDS.values():
-        zs = build.dev_zooms(["TEK KELİME", "YETERLİ"], w)
-        assert min(zs) >= 1.0
 
 
 def test_inset_parsing_from_world_css():

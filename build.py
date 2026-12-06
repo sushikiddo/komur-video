@@ -633,10 +633,6 @@ def head_span(cls, text, cap, hl=False):
     return f'<span class="{cls}"{fit}>{inner}</span>'
 
 
-DEV_ZOOM = 2.0  # dev düzen: başlık satırı normal başlığın en çok bu kadar katı olur
-DEV_MAX_H = 960  # dev başlık kutusunun (altyazıdan önceki alan) kullanılabilir yüksekliği, px
-
-
 def _rules(world):
     return re.findall(r"([^{}]+)\{([^}]*)\}", world.css)
 
@@ -654,47 +650,57 @@ def rule_insets(world, sel, default):
     return left, right
 
 
-def head_px(world, sel, default):
-    """Dünyanın başlık satırı (.l1/.l2) yazı boyu (px)."""
-    px = default
+def rule_top(world, sel, default):
+    """Dünya CSS'inde `sel` kuralının top px değeri; yoksa default."""
+    top = default
     for s_, body in _rules(world):
         if sel in [x.strip() for x in s_.split(",")]:
-            m = re.search(r"font(?:-size)?\s*:\s*(?:[^;}]*?\s)?(\d+)px", body)
-            px = int(m.group(1)) if m else px
-    return px
+            m = re.search(r"(?<![-\w])top\s*:\s*(\d+)px", body)
+            top = int(m.group(1)) if m else top
+    return top
 
 
-def dev_zooms(head, world):
-    """dev düzen: her satırın zoom'u. En uzun kelime genişliğe sığar, toplam yükseklik DEV_MAX_H'yi aşmaz."""
+def _estimated_head_lines(head, world):
+    """Başlığın ekranda kaç görsel satıra çıkacağını tahmin eder."""
+    if not isinstance(head, list):
+        return 0
     caps = world.head_chars
-    sizes = (head_px(world, ".l1", 104), head_px(world, ".l2", 120))
-    lines = [h.split() or [h] for h in head[:2]]
-    zs = [min(DEV_ZOOM, 0.95 * cap / max(len(w) for w in ws)) for ws, cap in zip(lines, caps)]
-
-    def height(zs):
-        total = 0.0
-        for ws, cap, size, z in zip(lines, caps, sizes, zs):
-            budget, n, cur = 0.95 * cap / z, 1, len(ws[0])
-            for w in ws[1:]:
-                if cur + 1 + len(w) <= budget:
-                    cur += 1 + len(w)
-                else:
-                    n, cur = n + 1, len(w)
-            total += n * size * z * 1.3
-        return total
-
-    while height(zs) > DEV_MAX_H and max(zs) > 1.0:
-        zs = [max(1.0, z * 0.95) for z in zs]
-    return zs
+    total = 0
+    for i, text in enumerate(head):
+        cap = caps[min(i, len(caps) - 1)]
+        words = str(text).split()
+        if not words:
+            continue
+        lines, cur = 1, len(words[0])
+        for w in words[1:]:
+            if cur + 1 + len(w) <= cap:
+                cur += 1 + len(w)
+            else:
+                lines, cur = lines + 1, len(w)
+        total += lines
+    return total
 
 
-def dev_span(cls, text, z, hl=False):
-    """dev düzen: kelimeler ayrı öğe (tek tek vurularak gelir), satır z kat büyür."""
+def _uses_head_card_flow(s, world):
+    """Başlık ile kartın çakışmaması için dikey akış (.col.head-flow) kullanılacak mı?"""
+    lay = layouts.layout_of(s)
+    if not layouts.has_card(s) or lay == "ust":
+        return False
+    if s.get("support") and supporting.keeps_card(s):
+        return True
+    if s.get("visual") in supporting.KEEP_CARD_VISUALS:
+        return True
+    head = s.get("head") or []
+    return len(head) > 2 or _estimated_head_lines(head, world) > 2
+
+
+def dev_span(cls, text, hl=False):
+    """dev düzen: kelimeler ayrı öğe olarak tek tek vurularak gelir."""
     words = text.split() or [text]
     inner = " ".join(f'<i class="dw">{html.escape(w)}</i>' for w in words)
     if hl:
         inner += '<i class="hl"></i>'
-    return f'<span class="{cls}" style="zoom:{z:.3f}">{inner}</span>'
+    return f'<span class="{cls}">{inner}</span>'
 
 
 def particles_html(sid):
@@ -709,17 +715,19 @@ def scene_html(s, world):
     lay, fx = layouts.layout_of(s), layouts.fx_of(s)
     hl = "vurgu" in fx
     if lay == "dev":
-        zs = dev_zooms(s["head"], world)
-        h1, h2 = (dev_span(c, x, z, hl and c == "l2") for c, x, z in zip(("l1", "l2"), s["head"], zs))
+        spans = [dev_span(c, x, hl and c == "l2") for c, x in zip(("l1", "l2"), s["head"])]
     else:
-        h1, h2 = (head_span(c, x, cap, hl and c == "l2")
-                  for c, x, cap in zip(("l1", "l2"), s["head"], world.head_chars))
+        spans = [head_span(c, x, cap, hl and c == "l2")
+                 for c, x, cap in zip(("l1", "l2"), s["head"], world.head_chars)]
+        for extra in s["head"][2:]:
+            spans.append(head_span("l2", extra, world.head_chars[1], False))
     hdef = (60, 60) if world.id == "gece" else (60, 160)
     cdef = (90, 90) if world.id == "gece" else (60, 160)
     hl_, hr_ = rule_insets(world, ".head", hdef)
-    # dev/ust: öğeler akış içinde dizilir; dünyanın kendi kenar boşlukları satır içi margin olarak korunur
-    flow = f' style="margin:0 {hr_}px 0 {hl_}px"' if lay in ("dev", "ust") else ""
-    head = f'<h1 class="head"{flow} data-layout-allow-overlap>{h1}{h2}</h1>'
+    use_flow = _uses_head_card_flow(s, world)
+    # dev/ust/head-flow: öğeler akış içinde dizilir; dünyanın kendi kenar boşlukları satır içi margin olarak korunur
+    flow = f' style="margin:0 {hr_}px 0 {hl_}px"' if (lay in ("dev", "ust") or use_flow) else ""
+    head = f'<h1 class="head"{flow} data-layout-allow-overlap>{"".join(spans)}</h1>'
     visual = visual_html(s) if layouts.has_card(s) else ""
     cls = f" lay-{lay}" if s.get("layout") == lay and lay in ("yan", "dev", "ust", "sinema") else ""
     if s.get('support'):
@@ -736,7 +744,21 @@ def scene_html(s, world):
     if lay == "ust":
         cl, cr = rule_insets(world, ".card", cdef)
         visual = re.sub(r'(<div class="card[^"]*")', rf'\1 style="margin:0 {cr}px 0 {cl}px"', visual, count=1)
-    body = f'<div class="col">{visual}{head}</div>' if lay in ("ust", "dev") else f"{head}\n      {visual}"
+    elif use_flow:
+        if lay == "yan":
+            cl, cr = (140, 190) if "lay-yan-r" in cls else (190, 140)
+        else:
+            cl, cr = rule_insets(world, ".card", cdef)
+        visual = re.sub(r'(<div class="card[^"]*")', rf'\1 style="margin:0 {cr}px 0 {cl}px"', visual, count=1)
+    if lay == "ust" and s.get("support") and supporting.keeps_card(s):
+        body = f'<div class="col">{head}{visual}</div>'
+    elif lay in ("ust", "dev"):
+        body = f'<div class="col">{visual}{head}</div>'
+    elif use_flow:
+        head_top = rule_top(world, ".head", 170)
+        body = f'<div class="col head-flow" style="padding-top:{head_top}px">{head}\n      {visual}</div>'
+    else:
+        body = f"{head}\n      {visual}"
     burst = particles_html(s["id"]) if "parcacik" in fx else ""
     burst = (bgart.art_html(s) if "_bgart" in s else "") + burst  # arka plan ikonları en arkada
     support = direction.markup(s) if s.get('stage') else supporting.markup(s)
@@ -996,9 +1018,12 @@ ENGINE_CSS = """#cam { position: absolute; inset: 0; }
       .dw { display: inline-block; }
       .hlw { position: relative; display: inline-block; font-style: inherit; }
       .hl { position: absolute; left: 0; right: 0; bottom: -6px; height: 14px; border-radius: 7px; background: var(--accent); }
-      #root .scene.lay-dev .col { position: absolute; left: 0; right: 0; top: 150px; height: 1000px; display: flex;
-        flex-direction: column; justify-content: center; }
-      #root .scene.lay-dev .col > .head { position: relative; top: 0; left: 0; right: 0; width: auto; line-height: 1.25; }
+      #root .scene.lay-dev .col { position: absolute; left: 0; right: 0; top: 150px; height: 870px; max-height: 870px;
+        display: flex; flex-direction: column; justify-content: center; }
+      #root .scene.lay-dev .col > .head { position: relative; top: 0; left: 0; right: 0; width: auto; line-height: 1.25; flex: none; }
+      #root .scene.lay-dev .head.dev-fit { text-align: left; }
+      #root .scene.lay-dev .head.dev-fit-short { white-space: nowrap; }
+      #root .scene.lay-dev .head.dev-fit * { transform: none !important; }
       #root .scene.lay-dev .head span { padding: 6px 0; }
       #root .scene.lay-dev .l2 { position: relative; }
       #root .scene.lay-yan .card { left: 190px; right: 140px; padding: 40px 36px; }
@@ -1010,6 +1035,11 @@ ENGINE_CSS = """#cam { position: absolute; inset: 0; }
         padding: 200px 90px 0; gap: 70px; }
       #root .scene.lay-ust .col > .card, #root .scene.lay-ust .col > .head { position: relative; top: 0; left: 0;
         right: 0; width: auto; margin-left: 0 !important; margin-right: 0 !important; }"""
+
+FLOW_CSS = """#root .scene .col.head-flow { position: absolute; inset: 0; display: flex; flex-direction: column;
+        gap: 40px; z-index: 2; }
+      #root .scene .col.head-flow > .head, #root .scene .col.head-flow > .card { position: relative; top: 0; left: 0;
+        right: 0; width: auto; }"""
 
 # Kömür tek öğe: dünyanın kendi konumunu bırakıp x ile yerleştirilir (GSAP x/scaleX/scaleY)
 KOMUR_CSS = f"#root #komur {{ left: 0; right: auto; margin-left: 0; width: {layouts.KOMUR_W}px; bottom: -30px; }}"
@@ -1042,6 +1072,58 @@ NUMBER_CSS = """.number { display: flex; flex-direction: column; gap: 10px; alig
       .num-row { display: flex; align-items: baseline; gap: 22px; }
       .num-value { font: 400 220px/1 var(--font-display); color: var(--card-ink, var(--ink)); }
       .num-unit { font: 800 64px var(--font-body); }"""
+
+
+DEV_FIT_JS = """(function () {
+        function fitHeadings() {
+          document.querySelectorAll(".scene.lay-dev .col").forEach((col) => {
+            const head = col.querySelector(".head");
+            const lines = head.querySelectorAll(":scope > span");
+            const scene = col.closest(".scene");
+            const display = scene.style.display;
+            if (display === "none") scene.style.display = "";
+            try {
+              // Pay: yazı gölgesi, vurgu çizgisi ve dünya dekorları.
+              const maxHeight = col.clientHeight - 32;
+              if (maxHeight <= 0) return;
+              // Soldan ölçerek iki yana dağılan yatay taşmayı tek kenarda yakala.
+              head.classList.add("dev-fit");
+              function fits(zoom) {
+                lines.forEach((line) => { line.style.zoom = zoom; });
+                return head.offsetHeight <= maxHeight && head.scrollWidth <= head.clientWidth;
+              }
+
+              // Kısa başlığı dünyanın normal yazısıyla tanı, story-film puntolarıyla değil.
+              const shortZoom = 2;
+              head.classList.add("dev-fit-short");
+              const fitsOnTwoLines = fits(shortZoom);
+              head.classList.remove("dev-fit-short");
+              if (fitsOnTwoLines && fits(shortZoom)) return;
+
+              let low = 0;
+              let high = shortZoom;
+              while (fits(high)) {
+                low = high;
+                high *= 2;
+              }
+              for (let i = 0; i < 16; i++) {
+                const zoom = (low + high) / 2;
+                if (fits(zoom)) low = zoom;
+                else high = zoom;
+              }
+              fits(low);
+            } finally {
+              head.classList.remove("dev-fit", "dev-fit-short");
+              scene.style.display = display;
+            }
+          });
+        }
+
+        fitHeadings();
+        // Önizleme zaman çizelgesini hemen kullanır. Geç gelen yerel fontların
+        // gerçek metrikleriyle, GSAP dönüşümlerini ölçüme katmadan tekrar sığdır.
+        if (document.fonts.status === "loading") document.fonts.ready.then(fitHeadings);
+      })();"""
 
 
 def build_html(cfg, total, *, output_root=None, include_captions=True):
@@ -1080,6 +1162,8 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
     css = []
     if layouts.engine_active(sc):
         css.append(ENGINE_CSS)
+    if any(_uses_head_card_flow(s, world) for s in sc):
+        css.append(FLOW_CSS)
     if layouts.komur_active(sc) or any(s.get('stage') for s in sc):
         css.append(KOMUR_CSS)
     if any(s["visual"] == "vs" for s in sc):
@@ -1108,11 +1192,13 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
     fx_js = worlds.transition_js(transition, [(s["start"], f"#sc-{s['id']}") for s in cfg["scenes"]])
     if fx_js:
         fx_js = "\n      " + fx_js
+    dev_fit_js = DEV_FIT_JS + "\n      " if any(layouts.layout_of(s) == "dev" for s in sc) else ""
     page = TEMPLATE.format(
         title=html.escape(cfg["title"]), total=total, scenes=scenes, subs=sub_html,
         root_class=' class="story-film"' if any(s.get('support') or s.get('stage') for s in sc) else '',
         komur=komur_svg(world), world_css=worlds.world_css(world) + engine_css, decor=world.decor,
         fx='\n      <div id="fx"></div>' if transition != "none" else "",
+        dev_fit_js=dev_fit_js,
         scene_anims=scene_anims + fx_js, komur_anims=komur_js(cfg, total, subs) + "\n" + "\n".join(emphasis_js))
     page = "\n".join(line.rstrip() for line in page.splitlines()) + "\n"
     destination = Path(output_root) if output_root is not None else ROOT
@@ -1217,7 +1303,7 @@ TEMPLATE = """<!doctype html>
       <audio id="voice" src="assets/voice.m4a" data-start="0" data-duration="{total}" data-volume="1"></audio>
     </div>
     <script>
-      window.__timelines = window.__timelines || {{}};
+      {dev_fit_js}window.__timelines = window.__timelines || {{}};
       const tl = gsap.timeline({{ paused: true }});
       {scene_anims}
       {komur_anims}

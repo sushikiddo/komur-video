@@ -305,23 +305,118 @@ def _planned_support(plan, old, bible=''):
     return base
 
 
-def preview(cfg):
-    """Resolve planned art on the rehearsal copy, without model, disk or cache work."""
-    planned = []
+def _fetch_archive(root, query):
+    """Ücretsiz Wikimedia Commons arşiv görselini arar (prepare ve preview ortak)."""
+    if not isinstance(query, str) or not query.strip():
+        return None
+    return archive.fetch_image(root, query)
+
+
+def _read_cached_manifest(root: Path, cache_dir: Path, key: str) -> tuple[str | None, dict]:
+    """Mevcut .studio/visual-cache kaydını salt-okunur okur; klasör yoksa oluşturmaz."""
+    if not cache_dir.is_dir() or cache_dir.is_symlink():
+        return None, {}
+    manifest = cache_dir / (key + '.json')
+    if not manifest.is_file() or manifest.is_symlink():
+        return None, {}
+    try:
+        saved = json.loads(manifest.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None, {}
+    if not isinstance(saved, dict):
+        return None, {}
+    return _cached_src(root, saved), saved
+
+
+def preview(cfg, root=None, *, errors=None):
+    """Resolve planned art on the rehearsal copy using only free archive lookup and existing cache.
+
+    Never invokes Gemini or ChatGPT image generation. Network errors from archive lookup
+    are recorded in `errors` (if provided) and leave the scene without an image.
+    """
+    missing = []
     bible = style_context(cfg)
+    root_path = Path(root).resolve() if root is not None else None
+    cache_dir = None
+    if root_path is not None:
+        candidate = root_path / '.studio/visual-cache'
+        if candidate.is_dir() and not candidate.is_symlink() and candidate.resolve().is_relative_to(root_path):
+            cache_dir = candidate
+    archive_seen: dict[str, tuple[dict | None, bool]] = {}
+
+    def _try_archive(query, sid):
+        if root_path is None or not isinstance(query, str) or not query.strip():
+            return None, False
+        q = query.strip()
+        if q not in archive_seen:
+            try:
+                archive_seen[q] = (_fetch_archive(root_path, q), False)
+            except Exception:
+                archive_seen[q] = (None, True)
+        found, had_error = archive_seen[q]
+        if had_error and errors is not None and sid not in errors:
+            errors.append(sid)
+        return found, had_error
+
     for scene in cfg.get('scenes', []):
+        if not isinstance(scene, dict):
+            continue
+        sid = scene.get('id', '?')
         plan = scene.get('visual_plan')
-        if not isinstance(plan, dict):
-            continue
-        old = scene.get('support', {})
-        expected_keys = {key_for(plan['prompt'], bible), key_for(plan['prompt'])}
-        if old.get('kind') in ('image', 'video') and (not old.get('generation_key') or old['generation_key'] in expected_keys):
-            continue
-        if old.get('generation_key') or old.get('kind') == 'animation':
-            scene.pop('support', None)
-        if plan['mode'] == 'realistic':
-            planned.append(scene['id'])
-    return planned
+        if isinstance(plan, dict):
+            old = scene.get('support', {})
+            expected_keys = {key_for(plan['prompt'], bible), key_for(plan['prompt'])}
+            has_valid = (old.get('kind') in ('image', 'video')
+                         and (not old.get('generation_key') or old['generation_key'] in expected_keys))
+            if not has_valid:
+                if old.get('generation_key') or old.get('kind') == 'animation':
+                    scene.pop('support', None)
+                if plan.get('mode') == 'realistic':
+                    found, _ = _try_archive(plan.get('archive'), sid)
+                    if found:
+                        base = _planned_support(plan, old, bible)
+                        base.update(kind='image', src=found['src'], source=found['source'],
+                                    credit=found['credit'], license=found['license'])
+                        scene['support'] = base
+                        scene.pop('stage', None)
+                        scene.pop('bg', None)
+                    else:
+                        key = key_for(plan['prompt'], bible)
+                        src, saved = _read_cached_manifest(root_path, cache_dir, key) if cache_dir else (None, {})
+                        if src:
+                            base = _planned_support(plan, old, bible)
+                            is_chatgpt = saved.get('credit') == CHATGPT_CREDIT
+                            base.update(
+                                kind='image', src=src,
+                                source=CHATGPT_SOURCE_LABEL if is_chatgpt else SOURCE_LABEL,
+                                credit=CHATGPT_CREDIT if is_chatgpt else CREDIT,
+                                license='Bu proje için üretilmiş görsel.',
+                            )
+                            if scene.get('layout') == 'sinema' and plan.get('second_prompt') and cache_dir:
+                                second_src, _ = _read_cached_manifest(
+                                    root_path, cache_dir, key_for(plan['second_prompt'], bible))
+                                if second_src:
+                                    base['second_src'] = second_src
+                            scene['support'] = base
+                            scene.pop('stage', None)
+                            scene.pop('bg', None)
+                        else:
+                            missing.append(sid)
+        specs = _card_photo_specs(scene)
+        if specs is not None and root_path is not None:
+            media = []
+            for spec in specs:
+                src = None
+                if isinstance(spec, dict):
+                    found, _ = _try_archive(spec.get('archive'), sid)
+                    if found:
+                        src = found['src']
+                    elif cache_dir and isinstance(spec.get('prompt'), str) and spec['prompt'].strip():
+                        src, _ = _read_cached_manifest(root_path, cache_dir, key_for(spec['prompt'], bible))
+                media.append(src)
+            if any(media):
+                scene['card_media'] = media
+    return missing
 
 
 def _card_photo_specs(scene: dict) -> list[dict | None] | None:
@@ -418,7 +513,7 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
         def _resolve_plan(sid, prompt, archive_query=None, old=None, allow_new=True):
             key = key_for(prompt, bible)
             if archive_query and key not in resolved_by_key:
-                found = archive.fetch_image(root, archive_query)
+                found = _fetch_archive(root, archive_query)
                 if found:
                     resolved_by_key[key] = found['src']
                     archive_meta[key] = found
