@@ -71,5 +71,11 @@ def test_owner_validator_returns_copy_and_applies_same_store_bounds():
     assert validated==data and data==before
     validated['favorites'][0]['title']='Changed copy'
     assert data==before
-    oversized=store();oversized['cards']=[copy.deepcopy(oversized['cards'][0]) for _ in range(6)]
+    eight_cards=[]
+    for i in range(8):
+        item=copy.deepcopy(data['cards'][0])
+        item['id']=f'{i:032x}'
+        eight_cards.append(item)
+    assert len(ideas.validate_store({'version':1,'cards':eight_cards,'favorites':[]})['cards'])==8
+    oversized={'version':1,'cards':eight_cards+[{**copy.deepcopy(data['cards'][0]),'id':f'{8:032x}'}],'favorites':[]}
     with pytest.raises(ValueError):ideas.validate_store(oversized)

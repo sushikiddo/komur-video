@@ -46,7 +46,20 @@
 
   function ideaCard(card,saved){
     const article=node('article',undefined,'idea-card');
-    article.append(node('h3',card.title),node('p',card.summary));
+    article.append(node('h3',card.title));
+    if(typeof card.score==='number'){
+      const scoreRow=node('div',undefined,'idea-score');
+      const badge=node('span',card.score+'/10','idea-score-badge'+(card.score>=8?' high':card.score<=5?' low':''));
+      badge.setAttribute('aria-label','Fikir puanı: '+card.score+' / 10');
+      scoreRow.append(badge);
+      if(card.score_reason){
+        const reason=node('span',card.score_reason,'idea-score-reason');
+        reason.title=card.score_reason;
+        scoreRow.append(reason);
+      }
+      article.append(scoreRow);
+    }
+    article.append(node('p',card.summary));
     const details=node('div',undefined,'idea-card-meta');
     for(const [label,text] of [['Neden ilginç?',card.interest],['Açılış önerisi',card.hook],['Nasıl gösterilir?',card.visual]]){
       const part=node('div');part.append(node('strong',label),node('p',text));details.append(part);
@@ -94,7 +107,7 @@
     $('ideaStatus').textContent=data.message||(data.state==='running'?'Fikirler hazırlanıyor…':'Bir konu seç veya boş bırakarak keşfet.');
     const saved=new Set((data.favorites||[]).map(c=>c.id));
     $('ideaResults').replaceChildren(...(data.cards||[]).map(c=>ideaCard(c,saved.has(c.id))));
-    if(!data.cards?.length)$('ideaResults').append(node('p','Fikirler burada görünecek. “Bana 5 fikir öner” ile başlayabilirsin.','release-empty'));
+    if(!data.cards?.length)$('ideaResults').append(node('p','Fikirler burada görünecek. “Bana 8 fikir öner” ile başlayabilirsin.','release-empty'));
     $('ideaFavorites').replaceChildren(...(data.favorites||[]).map(c=>ideaCard(c,true)));
     if(!data.favorites?.length)$('ideaFavorites').append(node('p','Kaydettiğin fikirler sonraki ziyaretinde de burada kalır.','release-empty'));
   }

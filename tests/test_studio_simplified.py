@@ -17,11 +17,16 @@ from test_final_server import served_final, request, decoded, snapshot
 
 
 def cards():
-    titles=['Arıların polen yükü','Yanardağın kül bulutu','Uyduların Dünya yörüngesi',
-            'Fotoğrafçının koruduğu film','Mıknatısın demir çekimi']
+    titles=[
+        'Arıların polen yükü','Yanardağın kül bulutu','Uyduların Dünya yörüngesi',
+        'Fotoğrafçının koruduğu film','Mıknatısın demir çekimi','Buzul altındaki göl',
+        'Çölde unutulan gemi','Kayıp telgraf şifresi','Kutup fenerinin sırrı',
+        'Saat kulesinin hatası','Maden ocağındaki yankı','Köprü halatının sesi',
+    ]
     return [{'title':title,'summary':'Konuyu somut bir olayla anlatır.',
              'interest':'Günlük tahmin ile gözlenen sonuç arasındaki fark.',
              'hook':title+' nasıl açıklanır?', 'visual':'Konuyla ilgili nesnenin eylemi.',
+             'score':8,'score_reason':'Güçlü merak kancası ve somut görsel karşılık.',
              'sources':[{'title':'NASA açıklaması','url':'https://www.nasa.gov/','published':'2026-11-01'}]}
             for title in titles]
 
@@ -60,7 +65,7 @@ def test_idea_generation_and_favorites_never_replace_draft_or_start_voice(served
     original_idea=pipe.last_idea
     assert post(served_final,'/api/ideas/generate',{'category':'science','style':'curious','topic':'Gözlenebilir olaylar'})[0]==200
     status=snapshot(served_final)
-    assert status['ideas']['state']=='done' and len(status['ideas']['cards'])==5
+    assert status['ideas']['state']=='done' and len(status['ideas']['cards'])==8
     assert len(calls)==1
     assert status['draft']==before['draft'] and status['draft_revision']==before['draft_revision']
     assert draft_file.read_bytes()==original and pipe.last_idea==original_idea

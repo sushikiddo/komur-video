@@ -97,11 +97,20 @@ def _url(value):
 
 
 def _card(data,*,stored=False,category='all',style='any'):
-    expected={'title','summary','interest','hook','visual','sources'}
-    if not isinstance(data,dict) or set(data)!=(expected|{'id','category','style','verification','created'} if stored else expected):
+    base={'title','summary','interest','hook','visual','sources'}
+    scored={'score','score_reason'}
+    stored_keys=base|{'id','category','style','verification','created'}
+    if not isinstance(data,dict) or (not (stored_keys<=set(data)<=stored_keys|scored) if stored else set(data)!=base|scored):
         raise ValueError('Fikir kartının alanları geçersiz.')
     result={key:_text(data.get(key),limit,key) for key,limit in
             [('title',140),('summary',900),('interest',500),('hook',500),('visual',700)]}
+    if not stored or 'score' in data:
+        score=data.get('score')
+        if type(score) is not int or not 1<=score<=10:
+            raise ValueError('Fikir puanı 1 ile 10 arasında tam sayı olmalı.')
+        result['score']=score
+    if not stored or 'score_reason' in data:
+        result['score_reason']=_text(data.get('score_reason'),300,'score_reason')
     sources=data.get('sources')
     if not isinstance(sources,list) or len(sources)>4:raise ValueError('En fazla dört önerilen kaynak olabilir.')
     result['sources']=[]
@@ -139,7 +148,7 @@ def validate_store(data):
             raise ValueError('Fikir kaydı fazla büyük.')
     except (TypeError,RecursionError) as exc:raise ValueError('Fikir günlüğü geçersiz.') from exc
     result={'version':1}
-    for key,limit in [('cards',5),('favorites',LIMIT)]:
+    for key,limit in [('cards',8),('favorites',LIMIT)]:
         if not isinstance(data[key],list) or len(data[key])>limit:raise ValueError('Fikir kayıt sınırı aşıldı.')
         result[key]=[_card(card,stored=True) for card in data[key]]
         if len({card['id'] for card in result[key]})!=len(result[key]):raise ValueError('Yinelenen fikir kimliği.')
@@ -331,7 +340,7 @@ class StudioAssistant:
         if code:
             # Deliberately avoid echoing the raw provider output into browser status.
             raise ValueError('Gemini öneriyi tamamlayamadı. Kota/bağlantıyı kontrol edip yeniden deneyebilirsin.' if code!=124 else 'Gemini yanıtı zaman aşımına uğradı. Yeniden deneyebilirsin.')
-        return _json(folder/'result.json',80_000)
+        return _json(folder/'result.json',160_000)
 
     def _generate(self,request):
         stored=_read(self.pipe.root);stored.setdefault('seen',[])
@@ -354,8 +363,8 @@ class StudioAssistant:
         if metrics_summary:
             payload['performance_context']=metrics_summary
         result=self._run('ideas.txt',payload)
-        if not isinstance(result,dict) or set(result)!={'cards'} or not isinstance(result['cards'],list) or len(result['cards'])!=5:
-            raise ValueError('Gemini beş geçerli fikir döndürmedi. Önceki fikirlerin korunuyor; yeniden deneyebilirsin.')
+        if not isinstance(result,dict) or set(result)!={'cards'} or not isinstance(result['cards'],list) or not 8<=len(result['cards'])<=12:
+            raise ValueError('Gemini en az 8 geçerli fikir döndürmedi. Önceki fikirlerin korunuyor; yeniden deneyebilirsin.')
         cards=[_card(c,category=request['category'],style=request['style']) for c in result['cards']]
         shown=stored['seen']+[c['title'] for c in stored['cards'] if c['title'] not in stored['seen']]
         unique=[];titles=list(previous)+[c['title'] for c in stored['favorites']]+shown
@@ -363,10 +372,12 @@ class StudioAssistant:
             if _same_topic(card['title'],titles):continue
             unique.append(card);titles.append(card['title'])
         if not unique:raise ValueError('Öneriler önceki konulara çok benziyor. Başka konu veya açı deneyebilirsin.')
-        stored['cards']=unique
-        stored['seen']=(shown+[c['title'] for c in unique])[-SEEN_LIMIT:]
+        unique.sort(key=lambda c:c['score'],reverse=True)
+        top=unique[:8]
+        stored['cards']=top
+        stored['seen']=(shown+[c['title'] for c in top])[-SEEN_LIMIT:]
         _write(self.pipe.root,stored)
-        self.job={'state':'done','message':f'{len(unique)} fikir hazır. Kaynak bağlantıları öneridir; doğruluğunu açıp kontrol et.'}
+        self.job={'state':'done','message':f'{len(top)} fikir hazır. Kaynak bağlantıları öneridir; doğruluğunu açıp kontrol et.'}
 
     def _used_titles(self,stored):
         """Bir daha önerilmeyecek konular: git'teki tüm videolar, siteden üretilen bölümler ve açık taslak."""

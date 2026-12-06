@@ -12,7 +12,7 @@ import edge_preview
 import engagement
 from test_app_pipeline import pipeline_env
 from test_composition_preview import config
-from test_studio_ideas import five
+from test_studio_ideas import batch
 
 
 def test_edge_preview_strips_tags_speaks_numbers_and_uses_zero_credits(tmp_path):
@@ -65,7 +65,7 @@ def test_ideas_passes_engagement_summary_when_metrics_exist(pipeline_env, monkey
 
     def fake_gemini(prompt, model, timeout, working_root=None, **kwargs):
         seen_payload.append((working_root / "task.md").read_text(encoding="utf-8"))
-        (working_root / "result.json").write_text(json.dumps(five()), encoding="utf-8")
+        (working_root / "result.json").write_text(json.dumps(batch()), encoding="utf-8")
         return 0, ""
 
     monkeypatch.setattr(procs, "run_gemini", fake_gemini)
