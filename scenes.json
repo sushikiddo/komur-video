@@ -40,8 +40,8 @@
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "curious minimal ambient underscore",
     "id": "3d042e6e1b714cd384c5929b939c3cdb",
+    "mood": "curious minimal ambient underscore",
     "name": "Astral Generated Music: 3d042e6e"
   },
   "post": {
@@ -354,6 +354,6 @@
     "similarity_boost": 0.75,
     "stability": 0.35
   },
-  "world": "defter",
-  "voice_take": "881d7c1bab0347eeb97b582ad66ecad8"
+  "voice_take": "881d7c1bab0347eeb97b582ad66ecad8",
+  "world": "defter"
 }
