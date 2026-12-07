@@ -56,6 +56,10 @@ class QuietServer(ThreadingHTTPServer):
 
 
 def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
+    from app.share import Sharer
+
+    sharer = Sharer(getattr(pipeline, "root", Path(__file__).resolve().parent.parent), lambda: pipeline.out_dir())
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args) -> None:  # konsolu sessiz tut
             pass
@@ -147,6 +151,8 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self._json(pipeline.status())
             elif path == "/api/auto/quota":
                 self._json(production.quota(_read_eleven_key()))
+            elif path == "/api/share/status":
+                self._json(sharer.status())
             elif path == '/api/ideas':
                 self._json(pipeline.ideas_status())
             elif path == '/oauth/youtube/callback':
@@ -281,6 +287,12 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             if path == "/api/auto/retry":
                 res = pipeline.auto.retry()
                 return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
+            if path == "/api/share/start":
+                res = sharer.start(str(data.get("platform", "")), str(data.get("slug", "")))
+                return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
+            if path == "/api/share/youtube-text":
+                res = sharer.youtube_text(str(data.get("slug", "")))
+                return self._json(res, 200 if res.get("ok") else 400)
             if path == "/api/write":
                 idea = str(data.get("idea", "")).strip()
                 if not idea:

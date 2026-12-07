@@ -10,6 +10,7 @@ import time
 
 import build
 import composition_preview
+import visuals
 import draft_store
 import production
 from app import procs
@@ -231,7 +232,7 @@ class AutoFlow:
 
         self._run_preview_step()
 
-    def _run_preview_step(self) -> None:
+    def _run_preview_step(self, *, retry_visuals: bool = False) -> None:
         self._set_state("preview", "preview", "")
         if self._cancel_requested:
             self._set_state("cancelled", "preview", "Akış durduruldu.", note="Durduruldu")
@@ -245,6 +246,26 @@ class AutoFlow:
         except (OSError, ValueError) as exc:
             msg = f"Taslak okunamadı: {exc}"
             self._set_state("error", "preview", msg, note=msg)
+            return
+
+        if retry_visuals and visuals.missing_images(draft):
+            try:
+                visuals.prepare(self.pipe.root, draft, force_retry=True)
+            except (OSError, ValueError) as exc:
+                msg = f"Görseller yeniden denenemedi: {exc}"
+                self._set_state("error", "preview", msg, note=msg)
+                return
+            saved = self.pipe._save_draft_locked(draft)
+            if not saved.get("ok"):
+                msg = str(saved.get("message") or "Taslak kaydedilemedi.")
+                self._set_state("error", "preview", msg, note=msg)
+                return
+
+        # Görselsiz video sessizce render edilmesin: ses kredisinden önce dur.
+        if missing := visuals.missing_images(draft):
+            msg = (f"{len(missing)} sahnenin görseli alınamadı ({', '.join(missing)}). "
+                   "Yeniden dene; Gemini ve ChatGPT görsel kotasını kontrol et.")
+            self._set_state("blocked", "preview", msg, note=msg)
             return
 
         try:
@@ -375,5 +396,5 @@ class AutoFlow:
             self._set_state("rendering", "rendering", "")
             self._dispatch(self._run_render_step)
         else:
-            self._dispatch(self._run_preview_step)
+            self._dispatch(lambda: self._run_preview_step(retry_visuals=True))
         return {"ok": True, "message": ""}

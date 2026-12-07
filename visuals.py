@@ -78,6 +78,14 @@ def required_plans(cfg):
             and (not isinstance(s.get('support'), dict) or s['support'].get('kind') not in ('image', 'video'))]
 
 
+def missing_images(cfg) -> list[str]:
+    """Scene ids whose visual_plan did not end up with a real image/video support."""
+    scenes = cfg.get('scenes', []) if isinstance(cfg, dict) else []
+    return [str(s.get('id', '?')) for s in scenes if isinstance(s, dict)
+            and isinstance(s.get('visual_plan'), dict) and s['visual_plan'].get('mode') == 'realistic'
+            and (not isinstance(s.get('support'), dict) or s['support'].get('kind') not in ('image', 'video'))]
+
+
 def _failure_note(exc: Exception) -> str:
     reason = f'{exc}; ' if isinstance(exc, (ImageQuotaError, ChatGPTQuotaError)) else 'Gemini görsel servisi kullanılamadı; '
     return reason + 'gerçek görsel üretilemedi.'
@@ -240,6 +248,23 @@ def generate(root, prompt, *, bible: str = ''):
         return _validate_image_file(target, started, max_bytes=media_store.MAX_BYTES)
 
 
+_CODEX_SESSION_RE = re.compile(r'^session id:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\s*$', re.M | re.I)
+
+
+def _codex_session_images(output: str) -> list[Path]:
+    """Images Codex saved under CODEX_HOME/generated_images/<session id> for this exec run only."""
+    match = _CODEX_SESSION_RE.search(output)
+    if not match:
+        return []
+    home = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex').resolve()
+    folder = home / 'generated_images' / match.group(1)
+    if folder.is_symlink() or not folder.is_dir():
+        return []
+    return [p for p in folder.iterdir()
+            if not p.is_symlink() and p.is_file() and p.suffix.lower() in _IMAGE_EXTS
+            and p.resolve().is_relative_to(folder.resolve())]
+
+
 def generate_chatgpt(root, prompt, *, bible: str = ''):
     """Generate one photorealistic scene image via Codex CLI (ChatGPT image_generation).
 
@@ -284,6 +309,10 @@ def generate_chatgpt(root, prompt, *, bible: str = ''):
             if not p.is_symlink() and p.is_file() and p.suffix.lower() in _IMAGE_EXTS
             and p.resolve().is_relative_to(scratch_path)
         ]
+        if not candidates:
+            # Windows korumalı alanı Codex'in resmi scratch'e kopyalamasını engelleyebilir;
+            # resim yine de bu çalıştırmanın kendi oturum klasöründe durur.
+            candidates = _codex_session_images(combined)
         if len(candidates) != 1:
             if quota := _chatgpt_quota_message(combined):
                 production.atomic_json(Path(root) / CHATGPT_QUOTA_FILE, {'until': time.time() + _reset_seconds(combined)})
@@ -449,7 +478,7 @@ def _cached_src(root: Path, saved: dict) -> str | None:
     return None
 
 
-def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
+def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False, progress=None):
     """Mutate only visual fields; explicit user media and spoken words are preserved.
 
     Generates missing realistic shots in parallel (up to MAX_WORKERS) via Gemini
@@ -550,6 +579,13 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
             import_lock = threading.Lock()
             chatgpt_lock = threading.Lock()
             workers = min(MAX_WORKERS, len(to_generate))
+            total, done = len(to_generate), [0]
+
+            def _tick(step=1):
+                done[0] += step
+                if progress:
+                    progress(done[0], total)
+            _tick(0)
 
             def _run_one(item):
                 key, (sid, prompt) = item
@@ -606,6 +642,7 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                         log(f'{sid}: {_failure_note(exc)}')
                         gemini_quota_hit[0] |= isinstance(exc, ImageQuotaError)
                         chatgpt_quota_hit[0] |= isinstance(exc, ChatGPTQuotaError)
+                    _tick()
             else:
                 with ThreadPoolExecutor(max_workers=workers) as pool:
                     futures = {pool.submit(_run_one, item): item for item in to_generate.items()}
@@ -621,6 +658,7 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
                             log(f'{sid}: {_failure_note(exc)}')
                             gemini_quota_hit[0] |= isinstance(exc, ImageQuotaError)
                             chatgpt_quota_hit[0] |= isinstance(exc, ChatGPTQuotaError)
+                        _tick()
             to_generate.clear()
 
         for scene in plans:
@@ -637,7 +675,8 @@ def prepare(root, cfg, log=lambda message: None, *, force_retry: bool = False):
         _generate_pending()
 
         # A second shot is optional and only useful after the main image resolved.
-        for scene in plans if not _all_quota_exhausted() else ():
+        # Skipped once Gemini is out: ChatGPT takes minutes per image, not worth it for an extra.
+        for scene in plans if not gemini_quota_hit[0] else ():
             plan = scene['visual_plan']
             old = scene.get('support', {})
             if old.get('kind') in ('image', 'video') and not old.get('generation_key'):

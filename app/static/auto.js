@@ -17,6 +17,13 @@
   let shownPreviewUrl = "";
   let shownVideoUrl = "";
   let lastIdeasKey = "";
+  let shareState = {
+    tiktok: { state: "idle", message: "", slug: "" },
+    instagram: { state: "idle", message: "", slug: "" },
+  };
+  let shareTimer = null;
+  let sharePollInFlight = false;
+  let shareLoadedForDoneSlug = "";
 
   function syncRoute() {
     const inStudio = location.hash === "#studio";
@@ -308,6 +315,66 @@
           : "Sessiz prova yok";
   }
 
+  function clearShareTimer() {
+    if (shareTimer) {
+      clearTimeout(shareTimer);
+      shareTimer = null;
+    }
+  }
+
+  function scheduleSharePoll() {
+    clearShareTimer();
+    const active = shareState.tiktok?.state === "working" || shareState.instagram?.state === "working";
+    if (active) {
+      shareTimer = setTimeout(pollShare, 2000);
+    }
+  }
+
+  async function pollShare() {
+    if (sharePollInFlight) return;
+    sharePollInFlight = true;
+    clearShareTimer();
+    try {
+      const r = await fetch("/api/share/status", { cache: "no-store" });
+      if (r.ok) {
+        shareState = await r.json();
+        if (lastStatus) renderActions(lastStatus, lastStatus.auto || {});
+      }
+    } catch (_) {
+      // geçici ağ hatası; çalışır durumdaysa bir sonraki yoklamada tekrar denenir
+    } finally {
+      sharePollInFlight = false;
+      scheduleSharePoll();
+    }
+  }
+
+  async function startShare(platform, slug) {
+    const label = platform === "tiktok" ? "TikTok" : "Instagram";
+    if (!slug) {
+      shareState[platform] = { state: "error", message: "Video adı (slug) bulunamadı.", slug: "" };
+      if (lastStatus) renderActions(lastStatus, lastStatus.auto || {});
+      return;
+    }
+    shareState[platform] = { state: "working", message: `${label} hazırlanıyor…`, slug };
+    if (lastStatus) renderActions(lastStatus, lastStatus.auto || {});
+    let res;
+    try {
+      res = await postJson("/api/share/start", { platform, slug });
+    } catch (_) {
+      shareState[platform] = { state: "error", message: "Sunucuya ulaşılamadı", slug };
+      if (lastStatus) renderActions(lastStatus, lastStatus.auto || {});
+      await pollShare();
+      return;
+    }
+    if (!res.ok) {
+      shareState[platform] = { state: "error", message: res.message || `${label} başlatılamadı.`, slug };
+      scheduleSharePoll();
+      if (lastStatus) renderActions(lastStatus, lastStatus.auto || {});
+      return;
+    }
+    await pollShare();
+  }
+
   function renderActions(st, auto) {
     const box = byId("foyActions");
     const msg = byId("foyMsg");
@@ -393,23 +460,79 @@
       return;
     }
 
+    if (state !== "done") {
+      shareLoadedForDoneSlug = "";
+    }
+
     if (state === "done") {
-      const copyBtn = el("button", "Açıklamayı kopyala", "foy-btn");
+      const slug = st?.draft?.slug || "";
+      const doneKey = slug || "__done__";
+      if (shareLoadedForDoneSlug !== doneKey) {
+        shareLoadedForDoneSlug = doneKey;
+        pollShare();
+      }
+
+      const copyBtn = el("button", "YouTube metnini kopyala", "foy-btn");
       copyBtn.type = "button";
       copyBtn.onclick = async () => {
-        const text = publicationTextFrom(st.draft);
-        if (!text) {
-          msg.textContent = "Kopyalanacak açıklama metni bulunamadı.";
+        if (!slug) {
+          msg.textContent = "Video adı (slug) bulunamadı.";
+          msg.className = "foy-msg is-err";
+          return;
+        }
+        let res;
+        try {
+          res = await postJson("/api/share/youtube-text", { slug });
+        } catch (_) {
+          msg.textContent = "Sunucuya ulaşılamadı.";
+          msg.className = "foy-msg is-err";
+          return;
+        }
+        if (!res.ok) {
+          msg.textContent = res.message || "YouTube metni alınamadı.";
+          msg.className = "foy-msg is-err";
           return;
         }
         try {
-          await navigator.clipboard.writeText(text);
-          msg.textContent = "Açıklama ve etiketler panoya kopyalandı.";
+          await navigator.clipboard.writeText(res.text || "");
+          msg.textContent = "YouTube metni panoya kopyalandı.";
           msg.className = "foy-msg is-ok";
         } catch (_) {
           msg.textContent = "Panoya erişilemedi; stüdyodan indirebilirsin.";
+          msg.className = "foy-msg is-err";
         }
       };
+
+      const shareButtons = [];
+      const shareNotes = [];
+      for (const [platform, btnLabel, name] of [
+        ["tiktok", "TikTok'a hazırla", "TikTok"],
+        ["instagram", "Instagram'a hazırla", "Instagram"],
+      ]) {
+        const ps = shareState[platform] || { state: "idle", message: "", slug: "" };
+        const isWorking = ps.state === "working";
+        const sameSlug = Boolean(slug && ps.slug === slug);
+        const btn = el("button", btnLabel, "foy-btn");
+        btn.type = "button";
+        btn.disabled = isWorking;
+        btn.onclick = () => startShare(platform, slug);
+        shareButtons.push(btn);
+
+        let noteText = "";
+        let noteCls = "foy-msg";
+        if (isWorking && !sameSlug) {
+          noteText = `${name}: başka video hazırlanıyor`;
+        } else if (sameSlug && ps.state && ps.state !== "idle") {
+          noteText = isWorking ? `${name} hazırlanıyor…` : ps.message || "";
+          noteCls = "foy-msg" + (ps.state === "error" ? " is-err" : ps.state === "ready" ? " is-ok" : "");
+        }
+        if (noteText) {
+          const note = el("p", noteText, noteCls);
+          note.style.flexBasis = "100%";
+          note.style.margin = "0";
+          shareNotes.push(note);
+        }
+      }
 
       const folderBtn = el("button", "Klasörü aç", "foy-btn-ghost");
       folderBtn.type = "button";
@@ -427,7 +550,7 @@
       const studioLink = el("a", "Stüdyo", "foy-lnk");
       studioLink.href = "#studio";
 
-      box.append(copyBtn, folderBtn, newBtn, studioLink);
+      box.append(copyBtn, ...shareButtons, folderBtn, newBtn, studioLink, ...shareNotes);
     }
   }
 
@@ -467,7 +590,10 @@
       const sym = row.status === "done" ? "✓" : row.status === "now" ? "●" : row.status === "err" ? "✕" : "○";
       li.append(el("span", sym, "foy-d"));
       const mid = el("span", row.title);
-      if (row.note) mid.append(el("small", row.note));
+      // Uzun süren adımda (ör. ChatGPT görselleri) sunucunun anlık adımı görünsün: "… (4/6)".
+      const live = row.status === "now" && st?.step && st.state !== "ready" && st.state !== "idle" ? st.step : "";
+      const note = row.note || live;
+      if (note) mid.append(el("small", note));
       li.append(mid);
       li.append(el("span", row.at || "", "foy-t foy-num"));
       list.append(li);
@@ -518,6 +644,7 @@
   window.addEventListener("hashchange", syncRoute);
   syncRoute();
   fetchQuota();
+  pollShare();
   pollAuto();
   setInterval(pollAuto, 2000);
 })();

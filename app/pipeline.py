@@ -790,7 +790,11 @@ class Pipeline:
         self._status["warnings"] = final_check.get("warnings", [])
         if not self._status['errors']:
             self._status["step"] = "Konuya özel görseller hazırlanıyor"
-            prepare_warnings = visuals.prepare(self.root, after_audit_data, self._status['log'].append)
+
+            def visual_progress(done, total):
+                self._status["step"] = f"Konuya özel görseller hazırlanıyor ({done}/{total})"
+            prepare_warnings = visuals.prepare(self.root, after_audit_data, self._status['log'].append,
+                                               progress=visual_progress)
             draft_store.save(draft_path, after_audit_data, 'Otomatik görseller ve canlandırmalar hazırlandı')
             self._status['draft'] = after_audit_data
             post_check = self._check(draft_path, require_visual_plan=True)

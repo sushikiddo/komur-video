@@ -96,6 +96,41 @@ def test_generate_chatgpt_rejects_missing_multiple_bad_signature_or_oversized_fi
         visuals.generate_chatgpt(tmp_path, 'A steel helmet on desk')
 
 
+SESSION = '01a24b75-cd2a-74b3-8ec4-d7dc5d4d176a'
+
+
+def _codex_session_run(tmp_path, monkeypatch, images, session_line=f'session id: {SESSION}'):
+    """Codex resmi kendi oturum klasörüne üretir ama scratch'e kopyalayamaz (Windows korumalı alanı)."""
+    home = tmp_path / 'codex-home'
+    monkeypatch.setenv('CODEX_HOME', str(home))
+    monkeypatch.setattr(visuals.shutil, 'which', lambda name: '/usr/local/bin/codex' if name == 'codex' else None)
+
+    def fake_run(args, **kwargs):
+        folder = home / 'generated_images' / SESSION
+        folder.mkdir(parents=True)
+        for name, data in images.items():
+            (folder / name).write_bytes(data)
+        return SimpleNamespace(returncode=0, stdout='Copy-Item erişim reddedildi', stderr=session_line)
+
+    monkeypatch.setattr(visuals.subprocess, 'run', fake_run)
+
+
+def test_generate_chatgpt_takes_image_from_codex_session_folder_when_copy_fails(tmp_path, monkeypatch):
+    _codex_session_run(tmp_path, monkeypatch, {'exec-1.png': PNG})
+    assert visuals.generate_chatgpt(tmp_path, 'Red kayak on grey sea') == PNG
+
+
+@pytest.mark.parametrize('images,session_line', [
+    ({'a.png': PNG, 'b.png': PNG}, f'session id: {SESSION}'),  # birden fazla resim
+    ({'exec-1.png': PNG}, 'no session header'),  # oturum kimliği yok
+    ({'exec-1.png': PNG}, 'session id: ../../outside'),  # geçersiz kimlik
+])
+def test_generate_chatgpt_session_folder_fallback_is_strict(tmp_path, monkeypatch, images, session_line):
+    _codex_session_run(tmp_path, monkeypatch, images, session_line)
+    with pytest.raises(ValueError):
+        visuals.generate_chatgpt(tmp_path, 'Red kayak on grey sea')
+
+
 def test_gemini_quota_error_falls_back_to_chatgpt_including_second_and_card_photos(tmp_path, monkeypatch):
     monkeypatch.delenv('KOMUR_IMAGE_FALLBACK', raising=False)
     monkeypatch.setattr(visuals, 'generate', lambda *a, **k: (_ for _ in ()).throw(visuals.ImageQuotaError('Gemini görsel kotası doldu')))
@@ -134,15 +169,18 @@ def test_gemini_quota_error_falls_back_to_chatgpt_including_second_and_card_phot
         },
     ])
     logs = []
-    warnings = visuals.prepare(tmp_path, cfg, log=logs.append)
+    progress = []
+    warnings = visuals.prepare(tmp_path, cfg, log=logs.append, progress=lambda done, total: progress.append((done, total)))
     assert warnings == []
-    assert len(codex_prompts) == 3  # hook main, vs.a (vs.b deduplicated with hook main), hook second_prompt
+    # hook main, vs.a (vs.b deduplicated with hook main); the optional second shot is skipped on slow ChatGPT
+    assert len(codex_prompts) == 2
+    assert progress == [(0, 2), (1, 2), (2, 2)]
 
     support = cfg['scenes'][0]['support']
     assert support['kind'] == 'image'
     assert support['credit'] == visuals.CHATGPT_CREDIT
     assert support['source'] == visuals.CHATGPT_SOURCE_LABEL
-    assert 'second_src' in support and support['second_src'] != support['src']
+    assert 'second_src' not in support
     assert any('hook: görsel hazır (ChatGPT).' in line for line in logs)
 
     vs_media = cfg['scenes'][1]['card_media']

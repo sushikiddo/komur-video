@@ -342,3 +342,52 @@ def test_start_busy_when_locked(auto_env: Path, monkeypatch: pytest.MonkeyPatch)
         assert res == {"ok": False, "message": "meşgul"}
     finally:
         pipe.lock.release()
+
+
+def _planless_image_draft() -> dict:
+    draft = _make_draft()
+    draft["scenes"][0]["visual_plan"] = {"at_word": 1, "mode": "realistic", "prompt": "red kayak"}
+    return draft
+
+
+def test_missing_visuals_block_before_voice_and_retry_regenerates(auto_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import visuals
+
+    pipe = Pipeline(auto_env, sync=True)
+    calls = _wire_fakes(pipe, monkeypatch)
+    plain_write = pipe._run_write
+
+    def write_with_plan(idea: str) -> None:
+        plain_write(idea)
+        draft = _planless_image_draft()
+        (pipe.draft_dir / "scenes.json").write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
+        pipe._status["draft"] = draft
+
+    monkeypatch.setattr(pipe, "_run_write", write_with_plan)
+    prepared = []
+
+    def fake_prepare(root, cfg, log=lambda m: None, *, force_retry=False):
+        prepared.append(force_retry)
+        for s in cfg["scenes"]:
+            s["support"] = {"kind": "image", "src": "assets/support/x.png"}
+        return []
+
+    monkeypatch.setattr(visuals, "prepare", fake_prepare)
+
+    def fake_save(draft: dict) -> dict:
+        (pipe.draft_dir / "scenes.json").write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
+        return {"ok": True}
+
+    monkeypatch.setattr(pipe, "_save_draft_locked", fake_save)
+
+    pipe.auto.start("x")
+    snap = pipe.auto.snapshot()
+    assert snap["state"] == "blocked"
+    assert "görsel" in snap["message"].lower()
+    assert len(calls["preview"]) == 0
+
+    assert pipe.auto.retry()["ok"] is True
+    assert prepared == [True]
+    assert pipe.auto.snapshot()["state"] == "awaiting_voice", pipe.auto.snapshot()["message"]
+    saved = json.loads((pipe.draft_dir / "scenes.json").read_text(encoding="utf-8"))
+    assert saved["scenes"][0]["support"]["kind"] == "image"
