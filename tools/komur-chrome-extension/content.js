@@ -228,7 +228,7 @@
     return actual.includes(head) && actual.includes(tail);
   }
 
-  function clearEditable(el) {
+  function selectEditorContents(el) {
     el.focus();
     const sel = window.getSelection();
     if (sel) {
@@ -237,8 +237,6 @@
       sel.removeAllRanges();
       sel.addRange(range);
     }
-    document.execCommand("selectAll", false);
-    document.execCommand("delete", false);
   }
 
   function pasteText(el, text) {
@@ -254,41 +252,20 @@
     el.dispatchEvent(ev);
   }
 
-  function typeTextFallback(el, text) {
-    el.focus();
-    const lines = String(text || "")
-      .replace(/\r\n?/g, "\n")
-      .split("\n");
-    for (let i = 0; i < lines.length; i += 1) {
-      if (i > 0) {
-        document.execCommand("insertLineBreak", false);
-      }
-      if (lines[i]) {
-        document.execCommand("insertText", false, lines[i]);
-      }
-    }
-  }
-
   async function fillCaption(el, text) {
     const target = String(text || "");
 
-    // Birincil yol: odakla, temizle, sentetik ClipboardEvent('paste') ile ver.
-    clearEditable(el);
-    pasteText(el, target);
-    await sleep(400);
-    if (captionMatches(el, target)) {
-      return;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      selectEditorContents(el);
+      await sleep(300);
+      pasteText(el, target);
+      await sleep(2000);
+      if (captionMatches(el, target)) {
+        return;
+      }
     }
 
-    // Yedek yol: temizle, satır satır insertText + insertLineBreak ile yaz.
-    clearEditable(el);
-    typeTextFallback(el, target);
-    await sleep(400);
-    if (captionMatches(el, target)) {
-      return;
-    }
-
-    // İkisi de başarısızsa metni panoya kopyalamayı dene (sessiz geç) ve hata ver.
+    // Başarısızsa metni panoya kopyalamayı dene (sessiz geç) ve hata ver.
     try {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         await navigator.clipboard.writeText(target);

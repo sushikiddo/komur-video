@@ -35,6 +35,11 @@ test("content.js never dispatches Enter keyboard events", () => {
   assert.doesNotMatch(src, /KeyboardEvent\([^)]*Enter/);
 });
 
+test("content.js never uses execCommand", () => {
+  const src = fs.readFileSync(path.join(EXT_DIR, "content.js"), "utf8");
+  assert.doesNotMatch(src, /execCommand/);
+});
+
 test("content.js restricts all .click( calls strictly inside safeClick and never passes allow", () => {
   const src = fs.readFileSync(path.join(EXT_DIR, "content.js"), "utf8");
   const allMatches = [...src.matchAll(/\.click\(/g)];
