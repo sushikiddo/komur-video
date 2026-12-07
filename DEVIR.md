@@ -53,3 +53,4 @@ Kullanıcının hedefi: videolar tutsun ve üretim büyük ölçüde otomatik ol
 - Paylaş'a asla basılmaz: tüm tıklamalar `_click` kapısından; öğe + tıklanabilir atası sözcük sözcük yasak listesiyle denetlenir, okunamazsa tıklanmaz; açıklama `insert_text` + Shift+Enter ile yazılır (yalın Enter yok).
 - Gerçek deneme video 27 ile: TikTok (komurbilir) ve Instagram taslakları tam doldu, paylaşılmadı. Instagram'da şu an kişisel hesap açık; Kömür profesyonel hesabına kullanıcı geçecek.
 - Yazım: Neon · Denetim: Codex (8 bulgu; 7'si düzeltildi, CDP profil doğrulaması gereksiz görüldü) · canlı denemede 3 düzeltmeyi ben yaptım (Anladım baloncuğu, TikTok pencere boyutu, Instagram diyalog kapsamı).
+- Mac kurulumu (2026-12-08): Playwright Homebrew Python 3.15'e kuruldu: `python3 -m pip install --break-system-packages playwright`. Yeni makinede bu yapılmazsa tuşlar "Playwright kurulu değil" der.

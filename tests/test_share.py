@@ -523,3 +523,20 @@ def test_youtube_text_found_and_missing(tmp_path):
     root3, out_dir3 = _prepare_assets(tmp_path / "missing", "25-yok", desc_text=None)
     res3 = share.Sharer(root3, lambda: out_dir3).youtube_text("25-yok")
     assert res3["ok"] is False
+
+
+def test_connect_passes_cdp_url_and_no_defaults():
+    calls: list[tuple[tuple, dict]] = []
+    sentinel = FakeBrowser()
+
+    class FakeChromium:
+        def connect_over_cdp(self, *args, **kwargs):
+            calls.append((args, kwargs))
+            return sentinel
+
+    class FakePlaywright:
+        chromium = FakeChromium()
+
+    browser = share._connect(FakePlaywright())
+    assert browser is sentinel
+    assert calls == [((share.CDP_URL,), {"no_defaults": True})]

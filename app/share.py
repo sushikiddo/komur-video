@@ -225,7 +225,10 @@ def _sync_playwright():
 
 
 def _connect(p):
-    return p.chromium.connect_over_cdp(CDP_URL)
+    # Chrome 158 varsayılan bağlamda Browser.setDownloadBehavior komutunu reddediyor
+    # ('Browser context management is not supported'); no_defaults Playwright'ın
+    # bu varsayılanları kullanıcının Chrome'una uygulamasını atlar.
+    return p.chromium.connect_over_cdp(CDP_URL, no_defaults=True)
 
 
 def _click_first_text(page, labels: tuple[str, ...], error_msg: str) -> None:
