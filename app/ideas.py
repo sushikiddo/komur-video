@@ -45,7 +45,7 @@ STYLES={
 ACTIONS=('naturalize','hook','visual')
 LIMIT=100
 SEEN_LIMIT=300  # daha önce gösterilen fikir başlıkları; aynı fikir yeniden önerilmez
-MODEL='gemini-4-hydrogen-medium'
+MODEL='gemini-4-neon-high'
 
 
 def _text(value,limit,name):
