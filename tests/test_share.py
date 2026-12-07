@@ -1,178 +1,45 @@
-"""app/share.py birim testleri (Playwright ve gerçek Chrome'a dokunmadan)."""
+"""app/share.py ve paylaşım sunucu uçları birim testleri."""
 from __future__ import annotations
 
-import ast
+import http.client
+import json
+import re
 import threading
-from contextlib import contextmanager
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import pytest
 
 import output_layout
 from app import share
+from app.server import make_server
 
 
-class FakeLocator:
-    def __init__(
-        self,
-        text: str = "",
-        aria_label: str | None = None,
-        title: str | None = None,
-        ancestor_labels: list[str] | None = None,
-        *,
-        fail_all_reads: bool = False,
-    ) -> None:
-        self._text = text
-        self._aria_label = aria_label
-        self._title = title
-        self._ancestor_labels = ancestor_labels or []
-        self._fail_all_reads = fail_all_reads
-        self.clicked = False
+class FakeClock:
+    def __init__(self, start: float = 1000.0) -> None:
+        self.now = start
 
-    def inner_text(self) -> str:
-        if self._fail_all_reads:
-            raise RuntimeError("okunamadı")
-        return self._text
+    def __call__(self) -> float:
+        return self.now
 
-    def get_attribute(self, name: str) -> str | None:
-        if self._fail_all_reads:
-            raise RuntimeError("okunamadı")
-        if name == "aria-label":
-            return self._aria_label
-        if name == "title":
-            return self._title
-        return None
-
-    def evaluate(self, script: str) -> list[str]:
-        if self._fail_all_reads:
-            raise RuntimeError("okunamadı")
-        return list(self._ancestor_labels)
-
-    def click(self) -> None:
-        self.clicked = True
+    def advance(self, seconds: float) -> None:
+        self.now += seconds
 
 
-class RecordingKeyboard:
-    def __init__(self) -> None:
-        self.events: list[tuple[str, str]] = []
+class FakePipeline:
+    def __init__(self, root: Path, out: Path) -> None:
+        self.root = root
+        self._out = out
 
-    def insert_text(self, text: str) -> None:
-        self.events.append(("insert_text", text))
+    def out_dir(self) -> Path:
+        return self._out
 
-    def press(self, key: str) -> None:
-        self.events.append(("press", key))
+    def status(self) -> dict:
+        return {"state": "idle", "video": None}
 
-    def type(self, *args, **kwargs) -> None:
-        raise AssertionError("keyboard.type asla çağrılmamalı")
-
-
-class RecordingLocator:
-    def __init__(
-        self,
-        events: list[tuple],
-        *,
-        selector: str = "",
-        label: str = "",
-        aria_label: str | None = None,
-        present: bool = True,
-    ) -> None:
-        self._events = events
-        self._selector = selector
-        self._label = label
-        self._aria_label = aria_label
-        self._present = present
-
-    @property
-    def first(self) -> RecordingLocator:
-        return self
-
-    @property
-    def last(self) -> RecordingLocator:
-        return self
-
-    def is_visible(self) -> bool:
-        return self.count() > 0
-
-    def count(self) -> int:
-        return 1 if self._present else 0
-
-    def wait_for(self, timeout: int | None = None, state: str | None = None) -> None:
-        return None
-
-    def inner_text(self) -> str:
-        return self._label
-
-    def get_attribute(self, name: str) -> str | None:
-        if name == "aria-label":
-            return self._aria_label
-        return None
-
-    def evaluate(self, script: str) -> list[str]:
-        return []
-
-    def click(self) -> None:
-        self._events.append(("raw_click", self._label or self._aria_label or self._selector))
-
-    def set_input_files(self, path: str) -> None:
-        self._events.append(("set_input_files", self._selector, path))
-
-    def locator(self, selector: str) -> RecordingLocator:
-        return RecordingLocator(self._events, selector=selector)
-
-    def get_by_text(self, text: str, exact: bool = False) -> RecordingLocator:
-        return RecordingLocator(self._events, label=text)
-
-    def get_by_role(self, role: str, name: str = "", exact: bool = False) -> RecordingLocator:
-        return RecordingLocator(self._events, label=name)
-
-
-class RecordingPage:
-    def __init__(self) -> None:
-        self.keyboard = RecordingKeyboard()
-        self.events: list[tuple] = []
-
-    def goto(self, url: str, wait_until: str | None = None) -> None:
-        self.events.append(("goto", url))
-
-    def bring_to_front(self) -> None:
-        self.events.append(("bring_to_front",))
-
-    def set_viewport_size(self, size: dict) -> None:
-        self.events.append(("viewport", size))
-
-    def locator(self, selector: str) -> RecordingLocator:
-        if "Yeni gönderi" in selector:
-            return RecordingLocator(self.events, selector=selector, aria_label="Yeni gönderi")
-        if "Kırpmayı seç" in selector:
-            return RecordingLocator(self.events, selector=selector, aria_label="Kırpmayı seç")
-        return RecordingLocator(self.events, selector=selector)
-
-    def get_by_text(self, text: str, exact: bool = False) -> RecordingLocator:
-        return RecordingLocator(self.events, label=text)
-
-
-class FakePage:
-    pass
-
-
-class FakeContext:
-    def __init__(self) -> None:
-        self.pages: list[FakePage] = []
-
-    def new_page(self) -> FakePage:
-        p = FakePage()
-        self.pages.append(p)
-        return p
-
-
-class FakeBrowser:
-    def __init__(self) -> None:
-        self.contexts = [FakeContext()]
-
-
-@contextmanager
-def _fake_sync_playwright():
-    yield object()
+    def start_write(self, idea: str) -> bool:
+        return True
 
 
 def _prepare_assets(
@@ -182,15 +49,17 @@ def _prepare_assets(
     video: bool = True,
     cover: bool = True,
     desc_text: str | None = None,
+    video_bytes: bytes = b"mp4-video-data",
+    cover_bytes: bytes = b"png-cover-data",
 ) -> tuple[Path, Path]:
     root = tmp_path / "repo"
     root.mkdir(parents=True, exist_ok=True)
     out_dir = tmp_path / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
     if video:
-        (out_dir / f"{slug}.mp4").write_bytes(b"mp4")
+        (out_dir / f"{slug}.mp4").write_bytes(video_bytes)
     if cover:
-        (out_dir / f"{slug}-kapak.png").write_bytes(b"png")
+        (out_dir / f"{slug}-kapak.png").write_bytes(cover_bytes)
     if desc_text is not None:
         src_dir = output_layout.sources(out_dir)
         src_dir.mkdir(parents=True, exist_ok=True)
@@ -215,6 +84,13 @@ Instagram açıklama #reels
 
 """
 
+EXTENSION_ORIGIN = "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+
+def _extract_token(url: str) -> str:
+    assert "#komur=" in url
+    return url.split("#komur=", 1)[1]
+
 
 def test_parse_description_three_sections():
     parsed = share.parse_description(FULL_DESC)
@@ -235,117 +111,6 @@ def test_parse_description_trims_outer_whitespace():
     text = "ön söz yok sayılır\n\n  TIKTOK  \n\n   ilk satır\nikinci satır   \n\n\n"
     parsed = share.parse_description(text)
     assert parsed == {"tiktok": "ilk satır\nikinci satır"}
-
-
-def test_type_text_multiline_uses_insert_text_and_shift_enter():
-    page = RecordingPage()
-    share._type_text(page, "a\nb\n\nc")
-    assert page.keyboard.events == [
-        ("insert_text", "a"),
-        ("press", "Shift+Enter"),
-        ("insert_text", "b"),
-        ("press", "Shift+Enter"),
-        ("press", "Shift+Enter"),
-        ("insert_text", "c"),
-    ]
-    assert ("press", "Enter") not in page.keyboard.events
-
-
-@pytest.mark.parametrize(
-    "label",
-    [
-        "Paylaş",
-        " paylaş ",
-        "Share",
-        "Share now",
-        "Post",
-        "Gönder",
-        "Yayınla",
-        "Publish",
-        "Paylaşın",
-        "Gönderin",
-    ],
-)
-def test_click_blocks_forbidden_text(label):
-    loc = FakeLocator(text=label)
-    with pytest.raises(RuntimeError):
-        share._click(loc)
-    assert loc.clicked is False
-
-
-@pytest.mark.parametrize("aria", ["Paylaş", " Share ", "Post", "Publish"])
-def test_click_blocks_forbidden_aria_label(aria):
-    loc = FakeLocator(text="", aria_label=aria)
-    with pytest.raises(RuntimeError):
-        share._click(loc)
-    assert loc.clicked is False
-
-
-def test_click_blocks_forbidden_ancestor_label():
-    loc = FakeLocator(text="", ancestor_labels=["", "Share", ""])
-    with pytest.raises(RuntimeError):
-        share._click(loc)
-    assert loc.clicked is False
-
-
-def test_click_fails_closed_when_unreadable():
-    loc = FakeLocator(fail_all_reads=True)
-    with pytest.raises(RuntimeError):
-        share._click(loc)
-    assert loc.clicked is False
-
-
-def test_click_allows_safe_labels_and_yeni_gonderi():
-    loc1 = FakeLocator(text="İleri")
-    share._click(loc1)
-    assert loc1.clicked is True
-
-    loc2 = FakeLocator(text="", aria_label="Yeni gönderi")
-    share._click(loc2)
-    assert loc2.clicked is True
-
-
-def test_click_allow_param_for_post_only_when_explicit():
-    loc_blocked = FakeLocator(text="Post")
-    with pytest.raises(RuntimeError):
-        share._click(loc_blocked)
-    assert loc_blocked.clicked is False
-
-    loc_allowed = FakeLocator(text="Post")
-    share._click(loc_allowed, allow={"post"})
-    assert loc_allowed.clicked is True
-
-
-def test_flows_multiline_and_all_clicks_guarded(tmp_path, monkeypatch):
-    monkeypatch.setattr(share.time, "sleep", lambda *_: None)
-    video = tmp_path / "25-deneme.mp4"
-    cover = tmp_path / "25-deneme-kapak.png"
-    video.write_bytes(b"mp4")
-    cover.write_bytes(b"png")
-    caption = "Satır 1\nSatır 2\n\n#komur"
-
-    for flow in (share._tiktok_flow, share._instagram_flow):
-        page = RecordingPage()
-        click_calls = 0
-        orig_click = share._click
-
-        def wrapped_click(*args, **kwargs):
-            nonlocal click_calls
-            click_calls += 1
-            return orig_click(*args, **kwargs)
-
-        monkeypatch.setattr(share, "_click", wrapped_click)
-        flow(page, video, cover, caption)
-        monkeypatch.setattr(share, "_click", orig_click)
-
-        raw_clicks = [ev for ev in page.events if ev[0] == "raw_click"]
-        assert click_calls > 0
-        assert click_calls == len(raw_clicks)
-        assert ("press", "Enter") not in page.keyboard.events
-        assert ("press", "Shift+Enter") in page.keyboard.events
-        assert ("insert_text", "Satır 1") in page.keyboard.events
-        assert ("insert_text", "Satır 2") in page.keyboard.events
-        assert ("insert_text", "#komur") in page.keyboard.events
 
 
 def test_start_rejects_invalid_platform_and_slug(tmp_path):
@@ -401,113 +166,281 @@ def test_start_rejects_over_char_limit(tmp_path):
     assert "2200" in res_ig["message"]
 
 
-def test_start_busy_rejects_second_call_and_tracks_slug(tmp_path, monkeypatch):
+def test_start_generates_token_and_opens_chrome_with_expected_urls(tmp_path, monkeypatch):
     root, out_dir = _prepare_assets(tmp_path, desc_text=FULL_DESC)
-    sharer = share.Sharer(root, lambda: out_dir)
-    assert sharer.status()["tiktok"]["slug"] == ""
+    clock = FakeClock()
+    sharer = share.Sharer(root, lambda: out_dir, clock=clock)
+    opened: list[str] = []
+    monkeypatch.setattr(share, "_open_in_chrome", opened.append)
 
-    entered = threading.Event()
-    release = threading.Event()
+    res_tt = sharer.start("tiktok", "25-deneme")
+    assert res_tt == {"ok": True}
+    assert len(opened) == 1
+    assert opened[0].startswith("https://www.tiktok.com/tiktokstudio/upload#komur=")
+    tok_tt = _extract_token(opened[0])
+    assert len(tok_tt) >= 20
 
-    def slow_flow(page, video, cover, text):
-        entered.set()
-        release.wait(timeout=5)
+    st_tt = sharer.status()["tiktok"]
+    assert st_tt == {
+        "state": "working",
+        "message": "Chrome'da sekme açılıyor…",
+        "slug": "25-deneme",
+    }
 
-    monkeypatch.setattr(share, "_ensure_chrome", lambda *a, **kw: None)
-    monkeypatch.setattr(share, "_sync_playwright", _fake_sync_playwright)
-    monkeypatch.setattr(share, "_connect", lambda p: FakeBrowser())
-    monkeypatch.setattr(share, "_tiktok_flow", slow_flow)
+    res_ig = sharer.start("instagram", "25-deneme")
+    assert res_ig == {"ok": True}
+    assert len(opened) == 2
+    assert opened[1].startswith("https://www.instagram.com/#komur=")
+    tok_ig = _extract_token(opened[1])
+    assert tok_ig != tok_tt
 
-    first = sharer.start("tiktok", "25-deneme")
-    assert first == {"ok": True}
-    assert entered.wait(timeout=5)
-    assert sharer.status()["tiktok"]["slug"] == "25-deneme"
 
-    second = sharer.start("tiktok", "25-deneme")
-    assert second == {"ok": False, "message": "meşgul"}
+def test_start_rejects_busy_same_platform_and_allows_after_terminal_or_timeout(tmp_path, monkeypatch):
+    root, out_dir = _prepare_assets(tmp_path, desc_text=FULL_DESC)
+    clock = FakeClock()
+    sharer = share.Sharer(root, lambda: out_dir, clock=clock)
+    opened: list[str] = []
+    monkeypatch.setattr(share, "_open_in_chrome", opened.append)
 
-    release.set()
-    sharer._threads["tiktok"].join(timeout=5)
+    assert sharer.start("tiktok", "25-deneme") == {"ok": True}
+    assert sharer.start("instagram", "25-deneme") == {"ok": True}
+    tok_tt_old = _extract_token(opened[0])
+    tok_ig = _extract_token(opened[1])
+    assert sharer.payload(tok_ig)["ok"] is True
+
+    # Aynı platform "working" iken yeni start "meşgul" döner ve eski anahtarı iptal etmez.
+    assert sharer.start("tiktok", "25-deneme") == {"ok": False, "message": "meşgul"}
+    assert len(opened) == 2
+    assert sharer.payload(tok_tt_old)["ok"] is True
+
+    # Eklenti göründükten sonra 2 dk'dan yeniyse yine "meşgul" döner.
+    clock.advance(60.0)
+    assert sharer.start("tiktok", "25-deneme") == {"ok": False, "message": "meşgul"}
+    assert sharer.file_path(tok_tt_old, "video") is not None
+
+    # Eski iş done/error olunca yeni start açılabilir; öteki platform etkilenmez.
+    assert sharer.report(tok_tt_old, "error", "deneme hata", origin=EXTENSION_ORIGIN) == {"ok": True}
+    assert sharer.start("tiktok", "25-deneme") == {"ok": True}
+    tok_tt_new = _extract_token(opened[2])
+
+    assert sharer.payload(tok_tt_old) == {"ok": False}
+    assert sharer.payload(tok_tt_new)["ok"] is True
+    assert sharer.payload(tok_ig)["ok"] is True
+
+    # Zaman aşımı sonrası da yeni start açılabilir.
+    clock.advance(share.STALE_AFTER_SEEN)
+    assert sharer.start("tiktok", "25-deneme") == {"ok": True}
+    assert sharer.payload(tok_tt_new) == {"ok": False}
+
+
+def test_payload_and_file_path_valid_invalid_and_expired(tmp_path, monkeypatch):
+    root, out_dir = _prepare_assets(tmp_path, desc_text=FULL_DESC)
+    clock = FakeClock()
+    sharer = share.Sharer(root, lambda: out_dir, clock=clock)
+    opened: list[str] = []
+    monkeypatch.setattr(share, "_open_in_chrome", opened.append)
+
+    assert sharer.start("tiktok", "25-deneme") == {"ok": True}
+    tok = _extract_token(opened[0])
+
+    data = sharer.payload(tok)
+    assert data["ok"] is True
+    assert data["platform"] == "tiktok"
+    assert data["label"] == "TikTok"
+    assert data["text"] == "TikTok açıklama #komur"
+
+    assert sharer.file_path(tok, "video") == (out_dir / "25-deneme.mp4").resolve()
+    assert sharer.file_path(tok, "cover") == (out_dir / "25-deneme-kapak.png").resolve()
+    assert sharer.file_path(tok, "other") is None
+    assert sharer.payload("yanlis-anahtar") == {"ok": False}
+    assert sharer.file_path("yanlis-anahtar", "video") is None
+
+    # Arada etkinlik olsa bile toplam 15 dk (TOKEN_TTL) dolunca anahtar geçersizleşir.
+    for _ in range(14):
+        clock.advance(60)
+        assert sharer.payload(tok)["ok"] is True
+    clock.advance(61)
+    assert sharer.payload(tok) == {"ok": False}
+    assert sharer.file_path(tok, "video") is None
+
+
+def test_file_path_never_returns_other_slug_files(tmp_path, monkeypatch):
+    root, out_dir = _prepare_assets(tmp_path, "25-bir", desc_text=FULL_DESC, video_bytes=b"bir-v", cover_bytes=b"bir-c")
+    (out_dir / "26-iki.mp4").write_bytes(b"iki-v")
+    (out_dir / "26-iki-kapak.png").write_bytes(b"iki-c")
+    src_dir = output_layout.sources(out_dir)
+    (src_dir / "26-iki-aciklama.txt").write_text(FULL_DESC, encoding="utf-8")
+
+    sharer = share.Sharer(root, lambda: out_dir, clock=FakeClock())
+    opened: list[str] = []
+    monkeypatch.setattr(share, "_open_in_chrome", opened.append)
+
+    assert sharer.start("tiktok", "25-bir") == {"ok": True}
+    assert sharer.start("instagram", "26-iki") == {"ok": True}
+    tok_bir = _extract_token(opened[0])
+    tok_iki = _extract_token(opened[1])
+
+    assert sharer.file_path(tok_bir, "video").read_bytes() == b"bir-v"
+    assert sharer.file_path(tok_bir, "cover").read_bytes() == b"bir-c"
+    assert sharer.file_path(tok_iki, "video").read_bytes() == b"iki-v"
+    assert sharer.file_path(tok_iki, "cover").read_bytes() == b"iki-c"
+
+
+def test_report_transitions_sanitizes_and_deletes_token_on_terminal_states(tmp_path, monkeypatch):
+    root, out_dir = _prepare_assets(tmp_path, desc_text=FULL_DESC)
+    sharer = share.Sharer(root, lambda: out_dir, clock=FakeClock())
+    opened: list[str] = []
+    monkeypatch.setattr(share, "_open_in_chrome", opened.append)
+
+    assert sharer.start("tiktok", "25-deneme") == {"ok": True}
+    tok = _extract_token(opened[0])
+
+    noisy = "Video\nyükleniyor\t" + ("x" * 400)
+    assert sharer.report(tok, "working", noisy, origin=EXTENSION_ORIGIN) == {"ok": True}
     st = sharer.status()["tiktok"]
-    assert st["state"] == "ready"
-    assert st["slug"] == "25-deneme"
+    assert st["state"] == "working"
+    assert "\n" not in st["message"]
+    assert "\t" not in st["message"]
+    assert len(st["message"]) == 300
+
+    bad_state = sharer.report(tok, "unknown", "yok", origin=EXTENSION_ORIGIN)
+    assert bad_state == {"ok": False, "message": "Geçersiz durum."}
+
+    assert sharer.report(tok, "done", origin=EXTENSION_ORIGIN) == {"ok": True}
+    st_done = sharer.status()["tiktok"]
+    assert st_done["state"] == "ready"
+    assert st_done["message"] == share.READY_MESSAGES["tiktok"]
+    assert st_done["slug"] == "25-deneme"
+
+    # done sonrası anahtar silinmiştir.
+    assert sharer.payload(tok) == {"ok": False}
+    assert sharer.report(tok, "working", "tekrar", origin=EXTENSION_ORIGIN) == {"ok": False}
+
+    # error sonrası da anahtar silinir.
+    assert sharer.start("instagram", "25-deneme") == {"ok": True}
+    tok_ig = _extract_token(opened[1])
+    assert sharer.report(tok_ig, "error", "Kapak alanı bulunamadı.", origin=EXTENSION_ORIGIN) == {"ok": True}
+    st_err = sharer.status()["instagram"]
+    assert st_err == {"state": "error", "message": "Kapak alanı bulunamadı.", "slug": "25-deneme"}
+    assert sharer.payload(tok_ig) == {"ok": False}
 
 
-def test_start_success_sets_ready_and_slug(tmp_path, monkeypatch):
+@pytest.mark.parametrize("origin", [None, "", "  ", "http://127.0.0.1:8765"])
+def test_first_report_rejects_missing_or_non_extension_origin(tmp_path, monkeypatch, origin):
     root, out_dir = _prepare_assets(tmp_path, desc_text=FULL_DESC)
-    sharer = share.Sharer(root, lambda: out_dir)
-    captured = {}
+    sharer = share.Sharer(root, lambda: out_dir, clock=FakeClock())
+    opened: list[str] = []
+    monkeypatch.setattr(share, "_open_in_chrome", opened.append)
 
-    def fake_tiktok(page, video, cover, text):
-        captured["page"] = page
-        captured["video"] = video
-        captured["cover"] = cover
-        captured["text"] = text
+    assert sharer.start("tiktok", "25-deneme") == {"ok": True}
+    tok = _extract_token(opened[0])
+    original_state = sharer.status()
 
-    monkeypatch.setattr(share, "_ensure_chrome", lambda *a, **kw: None)
-    monkeypatch.setattr(share, "_sync_playwright", _fake_sync_playwright)
-    monkeypatch.setattr(share, "_connect", lambda p: FakeBrowser())
-    monkeypatch.setattr(share, "_tiktok_flow", fake_tiktok)
-
-    res = sharer.start("tiktok", "25-deneme")
-    assert res == {"ok": True}
-    sharer._threads["tiktok"].join(timeout=5)
-
-    st = sharer.status()["tiktok"]
-    assert st["state"] == "ready"
-    assert st["slug"] == "25-deneme"
-    assert "Paylaş'a sen bas" in st["message"]
-    assert captured["video"] == out_dir / "25-deneme.mp4"
-    assert captured["cover"] == out_dir / "25-deneme-kapak.png"
-    assert captured["text"] == "TikTok açıklama #komur"
+    assert sharer.report(tok, "done", origin=origin) == {"ok": False}
+    assert sharer.status() == original_state
+    assert sharer.report(tok, "done", origin=EXTENSION_ORIGIN) == {"ok": True}
 
 
-def test_start_error_sets_error_status_and_slug(tmp_path, monkeypatch):
+def test_report_binds_token_to_first_origin(tmp_path, monkeypatch):
     root, out_dir = _prepare_assets(tmp_path, desc_text=FULL_DESC)
-    sharer = share.Sharer(root, lambda: out_dir)
+    sharer = share.Sharer(root, lambda: out_dir, clock=FakeClock())
+    opened: list[str] = []
+    monkeypatch.setattr(share, "_open_in_chrome", opened.append)
 
-    def broken_flow(page, video, cover, text):
-        raise RuntimeError("kapak yüklenemedi")
+    assert sharer.start("tiktok", "25-deneme") == {"ok": True}
+    tok = _extract_token(opened[0])
 
-    monkeypatch.setattr(share, "_ensure_chrome", lambda *a, **kw: None)
-    monkeypatch.setattr(share, "_sync_playwright", _fake_sync_playwright)
-    monkeypatch.setattr(share, "_connect", lambda p: FakeBrowser())
-    monkeypatch.setattr(share, "_tiktok_flow", broken_flow)
+    origin_a = EXTENSION_ORIGIN
+    origin_b = "chrome-extension://bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 
+    assert sharer.report(tok, "working", "adım 1", origin=origin_a) == {"ok": True}
+    assert sharer.report(tok, "working", "adım 2", origin=origin_a) == {"ok": True}
+
+    # Farklı Origin veya boş Origin reddedilir; durum ve anahtar korunur.
+    assert sharer.report(tok, "done", "", origin=origin_b) == {"ok": False}
+    assert sharer.report(tok, "error", "sahte", origin=None) == {"ok": False}
+    assert sharer.status()["tiktok"] == {
+        "state": "working",
+        "message": "adım 2",
+        "slug": "25-deneme",
+    }
+
+    # İlk Origin ile devam edilebilir.
+    assert sharer.report(tok, "done", "", origin=origin_a) == {"ok": True}
+    assert sharer.status()["tiktok"]["state"] == "ready"
+
+
+def test_extension_timeout_45s_and_stale_after_seen_2m(tmp_path, monkeypatch):
+    root, out_dir = _prepare_assets(tmp_path, desc_text=FULL_DESC)
+    clock = FakeClock()
+    sharer = share.Sharer(root, lambda: out_dir, clock=clock)
+    opened: list[str] = []
+    monkeypatch.setattr(share, "_open_in_chrome", opened.append)
+
+    # 1) Eklenti hiç bağlanmazsa 45 sn sonunda zaman aşımı + kurulum adımı.
+    assert sharer.start("tiktok", "25-deneme") == {"ok": True}
+    tok1 = _extract_token(opened[0])
+    clock.advance(44.0)
+    assert sharer.status()["tiktok"]["state"] == "working"
+    clock.advance(1.5)
+    st1 = sharer.status()["tiktok"]
+    assert st1["state"] == "error"
+    assert "chrome://extensions" in st1["message"]
+    assert "tools/komur-chrome-extension" in st1["message"]
+    assert sharer.payload(tok1) == {"ok": False}
+
+    # 2) Eklenti bağlandıktan sonra 45 sn'de düşmez, 2 dk (STALE_AFTER_SEEN=120) sessiz kalınca düşer.
+    assert sharer.start("instagram", "25-deneme") == {"ok": True}
+    tok2 = _extract_token(opened[1])
+    clock.advance(5.0)
+    assert sharer.payload(tok2)["ok"] is True
+    clock.advance(60.0)
+    assert sharer.status()["instagram"]["state"] == "working"
+    clock.advance(60.0)
+    st2 = sharer.status()["instagram"]
+    assert st2["state"] == "error"
+    assert st2["message"] == "Eklentiden 2 dakikadır haber yok."
+    assert sharer.payload(tok2) == {"ok": False}
+
+
+def test_open_in_chrome_error_sets_error_and_removes_token(tmp_path, monkeypatch):
+    root, out_dir = _prepare_assets(tmp_path, desc_text=FULL_DESC)
+    sharer = share.Sharer(root, lambda: out_dir, clock=FakeClock())
+
+    def fail_open(url: str) -> None:
+        raise RuntimeError("Google Chrome bulunamadı.")
+
+    monkeypatch.setattr(share, "_open_in_chrome", fail_open)
     res = sharer.start("tiktok", "25-deneme")
-    assert res == {"ok": True}
-    sharer._threads["tiktok"].join(timeout=5)
-
+    assert res["ok"] is False
+    assert "Chrome" in res["message"]
     st = sharer.status()["tiktok"]
     assert st["state"] == "error"
-    assert st["slug"] == "25-deneme"
-    assert "kapak yüklenemedi" in st["message"]
+    assert "Chrome" in st["message"]
+    assert sharer._tokens == {}
 
 
-def test_source_code_safety_guards():
-    source_path = Path(share.__file__)
-    source = source_path.read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    click_fn = next(
-        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_click"
-    )
+def test_open_in_chrome_platform_commands(tmp_path, monkeypatch):
+    url = "https://www.tiktok.com/tiktokstudio/upload#komur=testtoken123456789012"
 
-    assert source.count(".click(") == 1
-    click_lines = [i for i, line in enumerate(source.splitlines(), start=1) if ".click(" in line]
-    assert len(click_lines) == 1
-    assert click_fn.lineno <= click_lines[0] <= click_fn.end_lineno
+    # macOS
+    run_calls: list[tuple] = []
+    monkeypatch.setattr(share.sys, "platform", "darwin")
+    monkeypatch.setattr(share.subprocess, "run", lambda *a, **kw: run_calls.append((a, kw)))
+    share._open_in_chrome(url)
+    assert run_calls == [((["open", "-a", "Google Chrome", url],), {"check": True, "timeout": 15})]
 
-    assert "keyboard.type(" not in source
-    assert 'press("Enter")' not in source
-    assert "press('Enter')" not in source
-    assert ".tap(" not in source
-    assert "dispatch_event(" not in source
-    assert ".check(" not in source
-
-    eval_lines = [i for i, line in enumerate(source.splitlines(), start=1) if ".evaluate(" in line]
-    assert len(eval_lines) == 1
-    assert click_fn.lineno <= eval_lines[0] <= click_fn.end_lineno
-    assert "click" not in share._ANCESTOR_READ_JS.casefold()
+    # Windows
+    popen_calls: list[tuple] = []
+    fake_chrome = tmp_path / "chrome.exe"
+    fake_chrome.write_bytes(b"")
+    monkeypatch.setattr(share.sys, "platform", "win32")
+    monkeypatch.setattr(share, "_find_chrome", lambda: fake_chrome)
+    monkeypatch.setattr(share.subprocess, "Popen", lambda *a, **kw: popen_calls.append((a, kw)))
+    share._open_in_chrome(url)
+    assert len(popen_calls) == 1
+    assert popen_calls[0][0] == ([str(fake_chrome), url],)
+    assert "creationflags" in popen_calls[0][1]
 
 
 def test_youtube_text_found_and_missing(tmp_path):
@@ -525,18 +458,210 @@ def test_youtube_text_found_and_missing(tmp_path):
     assert res3["ok"] is False
 
 
-def test_connect_passes_cdp_url_and_no_defaults():
-    calls: list[tuple[tuple, dict]] = []
-    sentinel = FakeBrowser()
+@pytest.fixture
+def share_server(tmp_path: Path, monkeypatch):
+    root, out_dir = _prepare_assets(
+        tmp_path,
+        "28-test",
+        desc_text=FULL_DESC,
+        video_bytes=b"FAKE-MP4-BYTES",
+        cover_bytes=b"FAKE-PNG-BYTES",
+    )
+    opened: list[str] = []
+    monkeypatch.setattr(share, "_open_in_chrome", opened.append)
 
-    class FakeChromium:
-        def connect_over_cdp(self, *args, **kwargs):
-            calls.append((args, kwargs))
-            return sentinel
+    pipe = FakePipeline(root, out_dir)
+    srv = make_server(pipe, port=0)
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    yield base, opened, srv
+    srv.shutdown()
+    srv.server_close()
 
-    class FakePlaywright:
-        chromium = FakeChromium()
 
-    browser = share._connect(FakePlaywright())
-    assert browser is sentinel
-    assert calls == [((share.CDP_URL,), {"no_defaults": True})]
+def _post_json(url: str, body: dict, headers: dict[str, str] | None = None):
+    hdrs = {"Content-Type": "application/json"}
+    if headers:
+        hdrs.update(headers)
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        method="POST",
+        headers=hdrs,
+    )
+    return urllib.request.urlopen(req)
+
+
+def test_server_share_payload_file_and_report_endpoints(share_server):
+    base, opened, _ = share_server
+
+    with _post_json(base + "/api/share/start", {"platform": "tiktok", "slug": "28-test"}) as r:
+        assert r.status == 200
+        assert json.loads(r.read()) == {"ok": True}
+    assert len(opened) == 1
+    tok = _extract_token(opened[0])
+
+    # Aynı platform meşgulken ikinci start 409 döner
+    with pytest.raises(urllib.error.HTTPError) as e_busy:
+        _post_json(base + "/api/share/start", {"platform": "tiktok", "slug": "28-test"})
+    assert e_busy.value.code == 409
+    assert json.loads(e_busy.value.read()) == {"ok": False, "message": "meşgul"}
+
+    # Payload GET
+    with urllib.request.urlopen(f"{base}/api/share/payload?token={tok}") as r:
+        assert r.status == 200
+        body = json.loads(r.read())
+        assert body["ok"] is True
+        assert body["platform"] == "tiktok"
+        assert body["text"] == "TikTok açıklama #komur"
+
+    # File GET Range probe (bytes=0-0) ve tam indirme (video ve cover)
+    req_range = urllib.request.Request(
+        f"{base}/api/share/file?token={tok}&kind=video",
+        headers={"Range": "bytes=0-0"},
+    )
+    with urllib.request.urlopen(req_range) as r:
+        assert r.status == 206
+        assert r.headers.get("Content-Range") == f"bytes 0-0/{len(b'FAKE-MP4-BYTES')}"
+        assert r.read() == b"F"
+
+    with urllib.request.urlopen(f"{base}/api/share/file?token={tok}&kind=video") as r:
+        assert r.status == 200
+        assert r.headers.get("Content-Type") == "video/mp4"
+        assert r.headers.get("Cache-Control") == "no-store"
+        assert r.read() == b"FAKE-MP4-BYTES"
+
+    with urllib.request.urlopen(f"{base}/api/share/file?token={tok}&kind=cover") as r:
+        assert r.status == 200
+        assert r.headers.get("Content-Type") == "image/png"
+        assert r.headers.get("Cache-Control") == "no-store"
+        assert r.read() == b"FAKE-PNG-BYTES"
+
+    # Geçersiz token 404 JSON
+    with pytest.raises(urllib.error.HTTPError) as e_payload:
+        urllib.request.urlopen(f"{base}/api/share/payload?token=gecersiz")
+    assert e_payload.value.code == 404
+    assert json.loads(e_payload.value.read())["ok"] is False
+
+    with pytest.raises(urllib.error.HTTPError) as e_file:
+        urllib.request.urlopen(f"{base}/api/share/file?token=gecersiz&kind=video")
+    assert e_file.value.code == 404
+    assert json.loads(e_file.value.read())["ok"] is False
+
+    # Origin'siz ilk rapor belirteci tüketmez.
+    with pytest.raises(urllib.error.HTTPError) as e_no_origin:
+        _post_json(base + "/api/share/report", {"token": tok, "state": "done"})
+    assert e_no_origin.value.code == 404
+    assert json.loads(e_no_origin.value.read()) == {"ok": False}
+
+    # POST /api/share/report ilk chrome-extension:// Origin'e bağlanır, farklı Origin reddedilir
+    ext_origin = "chrome-extension://abcdefghijklmnopabcdefghijklmnop"
+    other_ext_origin = "chrome-extension://zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+    with _post_json(
+        base + "/api/share/report",
+        {"token": tok, "state": "working", "message": "Hazırlanıyor…"},
+        headers={"Origin": ext_origin},
+    ) as r:
+        assert r.status == 200
+        assert json.loads(r.read()) == {"ok": True}
+
+    with pytest.raises(urllib.error.HTTPError) as e_other_origin:
+        _post_json(
+            base + "/api/share/report",
+            {"token": tok, "state": "done", "message": ""},
+            headers={"Origin": other_ext_origin},
+        )
+    assert e_other_origin.value.code == 404
+    assert json.loads(e_other_origin.value.read()) == {"ok": False}
+
+    with _post_json(
+        base + "/api/share/report",
+        {"token": tok, "state": "done", "message": ""},
+        headers={"Origin": ext_origin},
+    ) as r:
+        assert r.status == 200
+        assert json.loads(r.read()) == {"ok": True}
+
+    with urllib.request.urlopen(base + "/api/share/status") as r:
+        st = json.loads(r.read())
+        assert st["tiktok"]["state"] == "ready"
+        assert st["tiktok"]["message"] == share.READY_MESSAGES["tiktok"]
+
+    # done sonrası token artık 404
+    with pytest.raises(urllib.error.HTTPError) as e_after:
+        urllib.request.urlopen(f"{base}/api/share/payload?token={tok}")
+    assert e_after.value.code == 404
+
+
+def test_server_origin_and_local_host_restrictions(share_server):
+    base, _, srv = share_server
+    ext_origin = "chrome-extension://abcdefghijklmnopabcdefghijklmnop"
+
+    # Başka uçlarda chrome-extension:// Origin reddedilir
+    with pytest.raises(urllib.error.HTTPError) as e_start:
+        _post_json(
+            base + "/api/share/start",
+            {"platform": "tiktok", "slug": "28-test"},
+            headers={"Origin": ext_origin},
+        )
+    assert e_start.value.code == 403
+
+    with pytest.raises(urllib.error.HTTPError) as e_write:
+        _post_json(base + "/api/write", {"idea": "test"}, headers={"Origin": ext_origin})
+    assert e_write.value.code == 403
+
+    # /api/share/report'ta rastgele web Origin reddedilir
+    with pytest.raises(urllib.error.HTTPError) as e_evil:
+        _post_json(
+            base + "/api/share/report",
+            {"token": "abc", "state": "working", "message": "x"},
+            headers={"Origin": "https://evil.example"},
+        )
+    assert e_evil.value.code == 403
+
+    # /api/share/report'ta JSON olmayan Content-Type 415 reddedilir
+    req_plain = urllib.request.Request(
+        base + "/api/share/report",
+        data=b"not-json",
+        method="POST",
+        headers={"Content-Type": "text/plain", "Origin": ext_origin},
+    )
+    with pytest.raises(urllib.error.HTTPError) as e_ct:
+        urllib.request.urlopen(req_plain)
+    assert e_ct.value.code == 415
+
+    # Yeni GET uçları da _local_host şartına tabi
+    conn = http.client.HTTPConnection("127.0.0.1", srv.server_address[1])
+    try:
+        conn.request("GET", "/api/share/payload?token=abc", headers={"Host": "evil.example"})
+        resp = conn.getresponse()
+        assert resp.status == 403
+    finally:
+        conn.close()
+
+
+def test_extension_manifest_and_safety_sync():
+    repo_root = Path(__file__).resolve().parent.parent
+    ext_dir = repo_root / "tools" / "komur-chrome-extension"
+    manifest = json.loads((ext_dir / "manifest.json").read_text(encoding="utf-8"))
+
+    assert manifest["manifest_version"] == 3
+    assert set(manifest["host_permissions"]) == {
+        "https://www.tiktok.com/*",
+        "https://www.instagram.com/*",
+        "http://127.0.0.1:8765/*",
+    }
+    assert len(manifest["host_permissions"]) == 3
+    assert not manifest.get("permissions")
+
+    gate_src = (ext_dir / "gate.js").read_text(encoding="utf-8")
+    m = re.search(r"FORBIDDEN_WORDS\s*=\s*Object\.freeze\(\[(.*?)\]\)", gate_src, re.S)
+    assert m is not None
+    js_words = set(re.findall(r'"([^"]+)"', m.group(1)))
+    assert js_words == set(share.FORBIDDEN_WORDS)
+
+    share_src = Path(share.__file__).read_text(encoding="utf-8")
+    assert "playwright" not in share_src.lower()
+    assert "connect_over_cdp" not in share_src
+    assert "9333" not in share_src

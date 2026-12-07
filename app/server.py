@@ -153,6 +153,16 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self._json(production.quota(_read_eleven_key()))
             elif path == "/api/share/status":
                 self._json(sharer.status())
+            elif path == "/api/share/payload":
+                query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                res = sharer.payload(query.get("token", [""])[0])
+                self._json(res, 200 if res.get("ok") else 404)
+            elif path == "/api/share/file":
+                query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                file = sharer.file_path(query.get("token", [""])[0], query.get("kind", [""])[0])
+                if file is None:
+                    return self._json({"ok": False, "message": "Dosya bulunamadı."}, 404)
+                self._send_file(file)
             elif path == '/api/ideas':
                 self._json(pipeline.ideas_status())
             elif path == '/oauth/youtube/callback':
@@ -210,11 +220,12 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 return self.send_error(403,'Local host required')
             # Başka bir sitenin tarayıcı üzerinden istek atıp render (kredi) başlatmasını engelle:
             # yalnızca JSON (tarayıcı CORS ön kontrolü yapar) ve kendi adresimizden gelen istekler.
+            path = urllib.parse.urlsplit(self.path).path
             origin = self.headers.get("Origin")
             port = self.server.server_address[1]
-            if origin and origin not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
+            ext_origin_ok = path == "/api/share/report" and bool(origin and origin.startswith("chrome-extension://"))
+            if origin and origin not in (f"http://127.0.0.1:{port}", f"http://localhost:{port}") and not ext_origin_ok:
                 return self._reject_json({"ok": False, "message": "İzin verilmeyen kaynak."}, 403)
-            path = urllib.parse.urlsplit(self.path).path
             if path in ('/api/assets','/api/backup-import'):
                 if (self.headers.get('Content-Type') or '').split(';')[0].lower() != 'application/octet-stream':
                     return self._reject_json({'ok': False, 'message': 'Dosya bekleniyor.'},415)
@@ -290,6 +301,15 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             if path == "/api/share/start":
                 res = sharer.start(str(data.get("platform", "")), str(data.get("slug", "")))
                 return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
+            if path == "/api/share/report":
+                res = sharer.report(
+                    str(data.get("token", "")),
+                    str(data.get("state", "")),
+                    str(data.get("message", "")),
+                    origin=origin,
+                )
+                code = 200 if res.get("ok") else 400 if res.get("message") else 404
+                return self._json(res, code)
             if path == "/api/share/youtube-text":
                 res = sharer.youtube_text(str(data.get("slug", "")))
                 return self._json(res, 200 if res.get("ok") else 400)
@@ -384,7 +404,9 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                         return  # tarayıcı ileri sarınca bağlantıyı keser
                     remaining -= len(chunk)
 
-    return QuietServer(("127.0.0.1", port), Handler)
+    srv = QuietServer(("127.0.0.1", port), Handler)
+    srv.sharer = sharer
+    return srv
 
 
 def main() -> None:

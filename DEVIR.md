@@ -48,9 +48,10 @@ Kullanıcının hedefi: videolar tutsun ve üretim büyük ölçüde otomatik ol
 ## Bilinen
 - Takipsiz `assets/support/*.json` ve `avenox-100-video.md` bu işle ilgili değil; dokunma.
 
-## Paylaşım tuşları (2026-12-06, YAPILDI, commit yok)
-- `app/share.py` (Sharer, Playwright CDP 9333, profil `.studio/share-chrome`), uçlar `/api/share/status|start|youtube-text` (`app/server.py`), föy "done" ekranında 3 tuş (`app/static/auto.js`), testler `tests/test_share.py`.
-- Paylaş'a asla basılmaz: tüm tıklamalar `_click` kapısından; öğe + tıklanabilir atası sözcük sözcük yasak listesiyle denetlenir, okunamazsa tıklanmaz; açıklama `insert_text` + Shift+Enter ile yazılır (yalın Enter yok).
-- Gerçek deneme video 27 ile: TikTok (komurbilir) ve Instagram taslakları tam doldu, paylaşılmadı. Instagram'da şu an kişisel hesap açık; Kömür profesyonel hesabına kullanıcı geçecek.
-- Yazım: Neon · Denetim: Codex (8 bulgu; 7'si düzeltildi, CDP profil doğrulaması gereksiz görüldü) · canlı denemede 3 düzeltmeyi ben yaptım (Anladım baloncuğu, TikTok pencere boyutu, Instagram diyalog kapsamı).
-- Mac kurulumu (2026-12-08): Playwright Homebrew Python 3.15'e kuruldu: `python3 -m pip install --break-system-packages playwright`. Yeni makinede bu yapılmazsa tuşlar "Playwright kurulu değil" der.
+## Paylaşım tuşları (2026-12-08, Chrome eklentisi)
+- Playwright/CDP yolu kaldırıldı; eski ayrı-Chrome hâlinin yedeği `yedek/paylasim-ayri-chrome` etiketinde.
+- Yeni akış: `app/share.py` (tek kullanımlık 15 dk anahtar + normal Chrome'da yeni sekme), sunucu uçları `/api/share/status|start|youtube-text|payload|file|report` (`app/server.py`), eklenti `tools/komur-chrome-extension/` (`manifest.json`, `gate.js`, `background.js`, `content.js`), föy `app/static/auto.js` değişmeden çalışır, testler `tests/test_share.py` ve `tests/extension/`.
+- Paylaş'a asla basılmaz. Tek `safeClick` kapısı hedefin ve `body` dahil atalarının etiketlerini denetler. Öğe metnini hedefte ve tıklanabilir atalarda okur. `onclick` özniteliği olan atalar da buna dahildir. Açıklama `execCommand('insertText')` ve `insertLineBreak` ile yazılır.
+- Tek seferlik kurulum: `chrome://extensions` → Geliştirici modu → "Paketlenmemiş öğe yükle" → `tools/komur-chrome-extension`. Tasarım: `docs/superpowers/specs/2026-12-08-paylasim-eklentisi-design.md`.
+- Instagram'da Kömür profesyonel hesabında olunduğu kontrol edilecek; canlı deneme video 28 ile hiçbir şey paylaşılmadan yapılacak.
+- İkinci denetim düzeltmeleri uygulandı. Instagram yeni menüden açılan oluşturma diyaloğunda kalır ve kırpma ikonunu doğrular. TikTok yeni yükleme göstergesi ve yeni kapak diyaloğu ister. Dosya gövdesi okunurken 60 saniyelik süre ve port iptali işler. Rapor ilk geçerli eklenti Origin'ine bağlanır. 35 Node ve 21 Python testi geçti. İki HTTP testi yerel soket iznine takıldı. Origin akışı bellek içi HTTP istekleriyle ayrıca doğrulandı.

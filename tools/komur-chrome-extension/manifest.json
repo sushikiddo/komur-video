@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Kömür Paylaşım",
+  "version": "1.0.0",
+  "description": "Kömür Video taslaklarını (video, kapak, açıklama) TikTok ve Instagram yükleme sayfalarına doldurur. Paylaş tuşuna asla basmaz.",
+  "host_permissions": [
+    "https://www.tiktok.com/*",
+    "https://www.instagram.com/*",
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.tiktok.com/*",
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "gate.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
