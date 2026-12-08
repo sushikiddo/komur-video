@@ -117,7 +117,7 @@ def test_start_rejects_invalid_platform_and_slug(tmp_path):
     root, out_dir = _prepare_assets(tmp_path, desc_text=FULL_DESC)
     sharer = share.Sharer(root, lambda: out_dir)
 
-    res = sharer.start("youtube", "25-deneme")
+    res = sharer.start("facebook", "25-deneme")
     assert res["ok"] is False
 
     for bad_slug in ("../x", "a/b", "a\\b", ""):
@@ -193,6 +193,85 @@ def test_start_generates_token_and_opens_chrome_with_expected_urls(tmp_path, mon
     assert opened[1].startswith("https://www.instagram.com/#komur=")
     tok_ig = _extract_token(opened[1])
     assert tok_ig != tok_tt
+
+    res_yt = sharer.start("youtube", "25-deneme")
+    assert res_yt == {"ok": True}
+    assert len(opened) == 3
+    assert opened[2].startswith("https://studio.youtube.com/#komur=")
+    tok_yt = _extract_token(opened[2])
+    assert tok_yt not in (tok_tt, tok_ig)
+    assert sharer.status()["youtube"] == {
+        "state": "working",
+        "message": "Chrome'da sekme açılıyor…",
+        "slug": "25-deneme",
+    }
+
+
+def test_youtube_start_payload_split_limits_and_status(tmp_path, monkeypatch):
+    desc = (
+        "YOUTUBE SHORTS\n\n"
+        "   Kömür Kısa Başlık   \n\n\n"
+        "Açıklama ilk satır\n"
+        "Açıklama ikinci satır #shorts\n"
+    )
+    root, out_dir = _prepare_assets(tmp_path / "ok", "29-yt", desc_text=desc)
+    sharer = share.Sharer(root, lambda: out_dir, clock=FakeClock())
+    opened: list[str] = []
+    monkeypatch.setattr(share, "_open_in_chrome", opened.append)
+
+    st_initial = sharer.status()
+    assert set(st_initial.keys()) == {"tiktok", "instagram", "youtube"}
+    assert st_initial["youtube"] == {"state": "idle", "message": "", "slug": ""}
+
+    assert sharer.start("youtube", "29-yt") == {"ok": True}
+    assert len(opened) == 1
+    assert opened[0].startswith("https://studio.youtube.com/#komur=")
+    tok = _extract_token(opened[0])
+
+    data = sharer.payload(tok)
+    assert data == {
+        "ok": True,
+        "platform": "youtube",
+        "slug": "29-yt",
+        "label": "YouTube",
+        "title": "Kömür Kısa Başlık",
+        "text": "Açıklama ilk satır\nAçıklama ikinci satır #shorts",
+    }
+
+    assert sharer.report(tok, "done", origin=EXTENSION_ORIGIN) == {"ok": True}
+    assert sharer.status()["youtube"] == {
+        "state": "ready",
+        "message": share.READY_MESSAGES["youtube"],
+        "slug": "29-yt",
+    }
+
+
+def test_youtube_rejects_long_title_angle_brackets_and_long_description(tmp_path):
+    slug = "29-limit"
+
+    root1, out1 = _prepare_assets(
+        tmp_path / "t101", slug, desc_text=f"YOUTUBE SHORTS\n{'a' * 101}\nKısa açıklama\n"
+    )
+    res1 = share.Sharer(root1, lambda: out1).start("youtube", slug)
+    assert res1["ok"] is False
+    assert "100" in res1["message"]
+
+    for bad_title in ("Başlık <yasak", "Başlık yasak>"):
+        root_ab, out_ab = _prepare_assets(
+            tmp_path / f"ab-{len(bad_title)}",
+            slug,
+            desc_text=f"YOUTUBE SHORTS\n{bad_title}\nAçıklama\n",
+        )
+        res_ab = share.Sharer(root_ab, lambda: out_ab).start("youtube", slug)
+        assert res_ab["ok"] is False
+        assert "<" in res_ab["message"] or ">" in res_ab["message"]
+
+    root2, out2 = _prepare_assets(
+        tmp_path / "d5001", slug, desc_text=f"YOUTUBE SHORTS\nNormal başlık\n{'x' * 5001}\n"
+    )
+    res2 = share.Sharer(root2, lambda: out2).start("youtube", slug)
+    assert res2["ok"] is False
+    assert "5000" in res2["message"]
 
 
 def test_start_rejects_busy_same_platform_and_allows_after_terminal_or_timeout(tmp_path, monkeypatch):
@@ -650,9 +729,10 @@ def test_extension_manifest_and_safety_sync():
     assert set(manifest["host_permissions"]) == {
         "https://www.tiktok.com/*",
         "https://www.instagram.com/*",
+        "https://studio.youtube.com/*",
         "http://127.0.0.1:8765/*",
     }
-    assert len(manifest["host_permissions"]) == 3
+    assert len(manifest["host_permissions"]) == 4
     assert not manifest.get("permissions")
 
     gate_src = (ext_dir / "gate.js").read_text(encoding="utf-8")

@@ -9,7 +9,7 @@ const readScript = (name) => fs.readFileSync(
 const gateSource = readScript("gate");
 const flowSource = readScript("content").replace(
   'window.addEventListener("hashchange", handleHash);\n  handleHash();',
-  "globalThis.flows = { instagramFlow, tiktokFlow };",
+  "globalThis.flows = { instagramFlow, tiktokFlow, youtubeFlow, youtubeSafeClick };",
 );
 
 class Element {
@@ -28,6 +28,7 @@ class Element {
     this.label = label;
   }
 
+  get id() { return this.attrs.id ?? ""; }
   get innerText() { return [this.label, ...this.children.map((child) => child.innerText)].filter(Boolean).join(" "); }
   get textContent() { return this.innerText; }
   get isConnected() { return this.tagName === "BODY" || !!this.parentElement?.isConnected; }
@@ -35,20 +36,53 @@ class Element {
 
   getAttribute(name) { return this.attrs[name] ?? null; }
   hasAttribute(name) { return this.getAttribute(name) !== null; }
+  _matchesSimple(simple) {
+    if (simple === ":disabled") return this.disabled;
+    const withoutAttrs = simple.replace(/\[[^\]]*\]/g, "");
+    const tag = withoutAttrs.match(/^[\w-]+/)?.[0];
+    if (tag && tag.toUpperCase() !== this.tagName) return false;
+    const idMatch = withoutAttrs.match(/#([\w-]+)/);
+    if (idMatch && this.getAttribute("id") !== idMatch[1]) return false;
+    for (const [, name, op, quoted, unquoted, insensitive] of simple.matchAll(
+      /\[([\w-]+)(?:(\*=|=)(?:"([^"]*)"|([\w-]+))( i)?)?\]/g,
+    )) {
+      let actual = this.getAttribute(name);
+      if (actual === null) return false;
+      const expected = quoted ?? unquoted;
+      if (insensitive) actual = actual.toLowerCase();
+      if (op === "=" && actual !== (insensitive ? expected.toLowerCase() : expected)) return false;
+      if (op === "*=" && !actual.includes(expected)) return false;
+    }
+    return true;
+  }
   matches(selector) {
     if (selector === ":disabled") return this.disabled;
-    return selector.split(",").some((part) => {
-      const tag = part.trim().match(/^\w+/)?.[0];
-      if (tag && tag.toUpperCase() !== this.tagName) return false;
-      for (const [, name, op, quoted, unquoted, insensitive] of part.matchAll(
-        /\[([\w-]+)(?:(\*=|=)(?:"([^"]*)"|([\w-]+))( i)?)?\]/g,
-      )) {
-        let actual = this.getAttribute(name);
-        if (actual === null) return false;
-        const expected = quoted ?? unquoted;
-        if (insensitive) actual = actual.toLowerCase();
-        if (op === "=" && actual !== (insensitive ? expected.toLowerCase() : expected)) return false;
-        if (op === "*=" && !actual.includes(expected)) return false;
+    return selector.split(",").some((rawPart) => {
+      const tokens = [];
+      let cur = "";
+      let inBracket = false;
+      for (const ch of rawPart.trim()) {
+        if (ch === "[") inBracket = true;
+        else if (ch === "]") inBracket = false;
+        if (!inBracket && /\s/.test(ch)) {
+          if (cur) {
+            tokens.push(cur);
+            cur = "";
+          }
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur) tokens.push(cur);
+      if (!tokens.length) return false;
+      if (!this._matchesSimple(tokens[tokens.length - 1])) return false;
+      let ancestor = this.parentElement;
+      for (let i = tokens.length - 2; i >= 0; i -= 1) {
+        while (ancestor && !ancestor._matchesSimple(tokens[i])) {
+          ancestor = ancestor.parentElement;
+        }
+        if (!ancestor) return false;
+        ancestor = ancestor.parentElement;
       }
       return true;
     });
@@ -90,6 +124,7 @@ class Element {
     if (event.type === "paste") this.label = event.clipboardData.text;
   }
   focus() {}
+  scrollIntoView() {}
 }
 
 function setup() {
@@ -127,11 +162,13 @@ function setup() {
   });
   vm.runInContext(gateSource, context);
   vm.runInContext(flowSource, context);
+  const reports = [];
   return {
     body,
+    reports,
     ...context.flows,
     bridge: {
-      async report() {},
+      async report(state, message) { reports.push({ state, message }); },
       async getFile() { return { parts: [] }; },
       async waitFor(query) {
         return typeof query === "string" ? document.querySelector(query) : query();
@@ -421,4 +458,285 @@ test("TikTok errors when Kaydet exists only in another dialog", async () => {
   await assert.rejects(tiktokFlow(bridge, data), /Kaydet/);
   assert.equal(cover.files.length, 1);
   assert.equal(save.clicks, 0);
+});
+
+function buildYoutubeDom(body, { includeCover = true } = {}) {
+  const uploadIcon = new Element("button", { id: "upload-icon", "aria-label": "Video yükle" });
+  const uploadsDialog = new Element("ytcp-uploads-dialog");
+  const fileInput = new Element("input", { type: "file", name: "Filedata", accept: "" });
+  fileInput.hidden = true;
+  uploadsDialog.append(fileInput);
+
+  const titleWrap = new Element("div", { id: "title-textarea" });
+  const titleBox = new Element("div", { id: "textbox", contenteditable: "true" }, "29-deneme.mp4");
+  titleWrap.append(titleBox);
+
+  const descWrap = new Element("div", { id: "description-textarea" });
+  const descBox = new Element("div", { id: "textbox", contenteditable: "true" });
+  descWrap.append(descBox);
+
+  const coverInput = includeCover
+    ? new Element("input", { id: "file-loader", type: "file", accept: "image/jpeg,image/png" })
+    : null;
+  if (coverInput) coverInput.hidden = true;
+
+  const notForKids = new Element(
+    "tp-yt-paper-radio-button",
+    { name: "VIDEO_MADE_FOR_KIDS_NOT_MFK", "aria-checked": "false" },
+    "Hayır, çocuklara özel değil",
+  );
+  notForKids.onClick = () => {
+    notForKids.attrs["aria-checked"] = "true";
+  };
+
+  const nextBtn = new Element("button", { id: "next-button" }, "İleri");
+  const stepBadge3 = new Element("div", { id: "step-badge-3" }, "Görünürlük");
+  stepBadge3.hidden = true;
+  const doneBtn = new Element("button", { id: "done-button" }, "Kaydet");
+  doneBtn.hidden = true;
+  const privateRadio = new Element(
+    "tp-yt-paper-radio-button",
+    { name: "PRIVATE" },
+    "Gizli",
+  );
+  privateRadio.hidden = true;
+
+  uploadIcon.onClick = () => body.append(uploadsDialog);
+  fileInput.onChange = () => {
+    uploadsDialog.append(titleWrap, descWrap, notForKids, nextBtn, stepBadge3, doneBtn, privateRadio);
+    if (coverInput) uploadsDialog.append(coverInput);
+  };
+  nextBtn.onClick = () => {
+    if (nextBtn.clicks === 3) {
+      nextBtn.hidden = true;
+      stepBadge3.hidden = false;
+      doneBtn.hidden = false;
+      privateRadio.hidden = false;
+    }
+  };
+
+  body.append(uploadIcon);
+  return {
+    uploadIcon,
+    uploadsDialog,
+    fileInput,
+    titleBox,
+    descBox,
+    coverInput,
+    notForKids,
+    nextBtn,
+    stepBadge3,
+    doneBtn,
+    privateRadio,
+  };
+}
+
+test("YouTube full flow fills details, cover, radio, clicks Next 3x and stops before #done-button", async () => {
+  const { body, bridge, youtubeFlow } = setup();
+  const dom = buildYoutubeDom(body, { includeCover: true });
+  const ytData = {
+    slug: "29-deneme",
+    title: "Kömür Yeni Başlık",
+    text: "Açıklama metni #shorts",
+  };
+
+  const doneMsg = await youtubeFlow(bridge, ytData);
+
+  assert.equal(doneMsg, "");
+  assert.equal(dom.uploadIcon.clicks, 1);
+  assert.equal(dom.fileInput.files.length, 1);
+  assert.equal(dom.titleBox.label, ytData.title);
+  assert.equal(dom.descBox.label, ytData.text);
+  assert.equal(dom.coverInput.files.length, 1);
+  assert.equal(dom.notForKids.clicks, 1);
+  assert.equal(dom.notForKids.getAttribute("aria-checked"), "true");
+  assert.equal(dom.nextBtn.clicks, 3);
+  assert.equal(dom.doneBtn.clicks, 0);
+  assert.equal(dom.privateRadio.clicks, 0);
+});
+
+test("YouTube guard blocks #done-button, #schedule-button and any publish id on self or ancestor", () => {
+  const { body, youtubeSafeClick } = setup();
+
+  const doneBtn = new Element("button", { id: "done-button" }, "Kaydet");
+  const innerSafe = new Element("span", {}, "İleri");
+  doneBtn.append(innerSafe);
+
+  const scheduleBtn = new Element("button", { id: "schedule-button" }, "Planla");
+  const publishBtn = new Element("button", { id: "video-publish-btn" }, "İleri");
+  const publishWrap = new Element("div", { id: "publish-container" });
+  const childBtn = new Element("button", {}, "İleri");
+  publishWrap.append(childBtn);
+
+  body.append(doneBtn, scheduleBtn, publishBtn, publishWrap);
+
+  for (const target of [doneBtn, innerSafe, scheduleBtn, publishBtn, childBtn]) {
+    assert.throws(() => youtubeSafeClick(target), /güvenlik nedeniyle engellendi/);
+  }
+  assert.equal(doneBtn.clicks, 0);
+  assert.equal(scheduleBtn.clicks, 0);
+  assert.equal(publishBtn.clicks, 0);
+  assert.equal(childBtn.clicks, 0);
+});
+
+test("YouTube flow continues and appends cover note when cover input is absent", async () => {
+  const { body, bridge, reports, youtubeFlow } = setup();
+  const dom = buildYoutubeDom(body, { includeCover: false });
+  const ytData = {
+    slug: "29-kapaksiz",
+    title: "Kapaksız Başlık",
+    text: "Açıklama",
+  };
+
+  const doneMsg = await youtubeFlow(bridge, ytData);
+
+  assert.match(doneMsg, /\(kapak elle seçilmeli\)/);
+  assert.ok(
+    reports.some(
+      (r) => r.state === "working" && r.message === "YouTube: kapak bu kanalda yüklenemiyor, atlandı",
+    ),
+  );
+  assert.equal(dom.nextBtn.clicks, 3);
+  assert.equal(dom.doneBtn.clicks, 0);
+  assert.equal(dom.privateRadio.clicks, 0);
+});
+
+const contentSource = readScript("content");
+
+function setupYoutubeBoot({
+  hostname = "studio.youtube.com",
+  pathname = "/",
+  search = "",
+  hash = "",
+  readyState = "loading",
+  initialStorage = {},
+} = {}) {
+  const storage = new Map(Object.entries(initialStorage));
+  const sessionStorage = {
+    getItem: (key) => (storage.has(key) ? storage.get(key) : null),
+    setItem: (key, val) => storage.set(key, String(val)),
+    removeItem: (key) => storage.delete(key),
+  };
+  const location = { hostname, pathname, search, hash };
+  const replaceCalls = [];
+  const history = {
+    state: { from: "studio" },
+    replaceState(state, title, url) {
+      replaceCalls.push({ state, title, url });
+      location.hash = "";
+    },
+  };
+  const docListeners = new Map();
+  const document = {
+    readyState,
+    addEventListener(type, fn) {
+      if (!docListeners.has(type)) docListeners.set(type, []);
+      docListeners.get(type).push(fn);
+    },
+  };
+  const windowListeners = new Map();
+  const window = {
+    addEventListener(type, fn) {
+      if (!windowListeners.has(type)) windowListeners.set(type, []);
+      windowListeners.get(type).push(fn);
+    },
+  };
+  const messages = [];
+  const chrome = {
+    runtime: {
+      lastError: null,
+      sendMessage(msg, cb) {
+        messages.push(msg);
+        cb({ ok: false, error: "stub" });
+      },
+    },
+  };
+  const context = vm.createContext({
+    document,
+    window,
+    location,
+    history,
+    sessionStorage,
+    chrome,
+    console,
+    setTimeout: (fn) => queueMicrotask(fn),
+  });
+  vm.runInContext(gateSource, context);
+  vm.runInContext(contentSource, context);
+  return {
+    location,
+    storage,
+    replaceCalls,
+    messages,
+    fireDomReady() {
+      document.readyState = "interactive";
+      for (const fn of docListeners.get("DOMContentLoaded") || []) fn();
+    },
+  };
+}
+
+async function flushMicrotasks(rounds = 8) {
+  for (let i = 0; i < rounds; i += 1) {
+    await new Promise((resolve) => queueMicrotask(resolve));
+  }
+}
+
+test("YouTube Studio document_start clears hash immediately and persists token to sessionStorage", async () => {
+  const token = "AbCdEfGhIjKlMnOpQrStUvWx";
+  const env = setupYoutubeBoot({
+    pathname: "/",
+    search: "?foo=1",
+    hash: `#komur=${token}`,
+    readyState: "loading",
+  });
+
+  assert.equal(env.location.hash, "");
+  assert.equal(env.replaceCalls.length, 1);
+  assert.equal(env.replaceCalls[0].url, "/?foo=1");
+
+  const storedRaw = env.storage.get("komur-share-token");
+  assert.ok(storedRaw, "token must be persisted to sessionStorage at document_start");
+  const stored = JSON.parse(storedRaw);
+  assert.equal(stored.token, token);
+  assert.equal(typeof stored.at, "number");
+  assert.equal(env.messages.length, 0, "flow must wait for DOMContentLoaded");
+
+  env.location.pathname = "/channel/UC12345";
+  env.fireDomReady();
+  await flushMicrotasks();
+
+  assert.equal(env.storage.has("komur-share-token"), false, "sessionStorage entry must be cleared when flow starts");
+  assert.ok(env.messages.some((m) => m.type === "report" && m.token === token && m.state === "working"));
+});
+
+test("YouTube Studio without hash consumes fresh (<120s) sessionStorage token once and deletes it", async () => {
+  const token = "ZyXwVuTsRqPoNmLkJiHgFeDc";
+  const env = setupYoutubeBoot({
+    pathname: "/channel/UC99999",
+    hash: "",
+    readyState: "interactive",
+    initialStorage: {
+      "komur-share-token": JSON.stringify({ token, at: Date.now() - 30 * 1000 }),
+    },
+  });
+
+  assert.equal(env.storage.has("komur-share-token"), false, "fresh token must be removed immediately (single-use)");
+  await flushMicrotasks();
+
+  assert.ok(env.messages.some((m) => m.type === "report" && m.token === token && m.state === "working"));
+});
+
+test("YouTube Studio without hash ignores expired (>120s) sessionStorage token", async () => {
+  const token = "ExpiredToken123456789012";
+  const env = setupYoutubeBoot({
+    pathname: "/channel/UC99999",
+    hash: "",
+    readyState: "interactive",
+    initialStorage: {
+      "komur-share-token": JSON.stringify({ token, at: Date.now() - 121 * 1000 }),
+    },
+  });
+
+  await flushMicrotasks();
+  assert.equal(env.messages.length, 0, "expired token must not start flow");
 });

@@ -1,8 +1,8 @@
-"""TikTok ve Instagram taslak paylaşım eşgüdümü (Chrome eklentisi + yerel sunucu).
+"""TikTok, Instagram ve YouTube taslak paylaşım eşgüdümü (Chrome eklentisi + yerel sunucu).
 
 KESİN KURAL: Bu modül ve Kömür Chrome eklentisi hiçbir koşulda platformun son
-paylaşım tuşuna basmaz. Taslak (video, kapak, açıklama) normal Chrome'da yeni
-sekmede doldurulur ve durulur; kullanıcı kontrol edip Paylaş tuşuna kendisi basar.
+paylaşım/yayınlama/kaydetme tuşuna basmaz. Taslak (video, kapak, açıklama) normal
+Chrome'da yeni sekmede doldurulur ve durulur; kullanıcı kontrol edip son tuşa kendisi basar.
 """
 from __future__ import annotations
 
@@ -42,24 +42,30 @@ SECTION_HEADERS = {
     "INSTAGRAM REELS": "instagram",
 }
 
+YOUTUBE_TITLE_LIMIT = 100
+
 CHAR_LIMITS = {
     "tiktok": 4000,
     "instagram": 2200,
+    "youtube": 5000,
 }
 
 PLATFORM_LABELS = {
     "tiktok": "TikTok",
     "instagram": "Instagram",
+    "youtube": "YouTube",
 }
 
 READY_MESSAGES = {
     "tiktok": "TikTok taslağı hazır: Chrome'da kontrol edip Paylaş'a sen bas.",
     "instagram": "Instagram taslağı hazır: Kömür hesabında olduğunu kontrol edip Paylaş'a sen bas.",
+    "youtube": "YouTube taslağı hazır: Kömür kanalında olduğunu kontrol et, görünürlüğü seçip Kaydet'e sen bas.",
 }
 
 UPLOAD_URLS = {
     "tiktok": "https://www.tiktok.com/tiktokstudio/upload",
     "instagram": "https://www.instagram.com/",
+    "youtube": "https://studio.youtube.com/",
 }
 
 EXTENSION_TIMEOUT_MESSAGE = (
@@ -93,6 +99,28 @@ def parse_description(text: str) -> dict[str, str]:
         if body:
             result[key] = body
     return result
+
+
+def split_youtube_section(text: str) -> tuple[str, str]:
+    """YouTube bölümünü (başlık, açıklama) olarak ayırır.
+
+    İlk boş olmayan satır başlık, kalan satırlar (baştaki boş satırlar kırpılmış)
+    açıklama olur.
+    """
+    lines = text.splitlines()
+    title = ""
+    rest_start = len(lines)
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped:
+            title = stripped
+            rest_start = i + 1
+            break
+    rest = lines[rest_start:]
+    while rest and not rest[0].strip():
+        rest.pop(0)
+    description = "\n".join(rest).rstrip()
+    return title, description
 
 
 def _valid_slug(slug: str) -> bool:
@@ -146,7 +174,7 @@ def _open_in_chrome(url: str) -> None:
 
 
 class Sharer:
-    """TikTok ve Instagram taslak paylaşım oturumlarını ve eklenti durumunu yönetir."""
+    """TikTok, Instagram ve YouTube taslak paylaşım oturumlarını ve eklenti durumunu yönetir."""
 
     def __init__(self, root: Path, out_dir_fn, *, clock=time.monotonic) -> None:
         self.root = Path(root)
@@ -156,6 +184,7 @@ class Sharer:
         self._state: dict[str, dict[str, str]] = {
             "tiktok": {"state": "idle", "message": "", "slug": ""},
             "instagram": {"state": "idle", "message": "", "slug": ""},
+            "youtube": {"state": "idle", "message": "", "slug": ""},
         }
         self._tokens: dict[str, dict] = {}
 
@@ -211,8 +240,8 @@ class Sharer:
         return {"ok": True, "text": text}
 
     def start(self, platform: str, slug: str) -> dict:
-        if platform not in ("tiktok", "instagram"):
-            return {"ok": False, "message": "Geçersiz platform. 'tiktok' veya 'instagram' olmalı."}
+        if platform not in ("tiktok", "instagram", "youtube"):
+            return {"ok": False, "message": "Geçersiz platform. 'tiktok', 'instagram' veya 'youtube' olmalı."}
         if not _valid_slug(slug):
             return {"ok": False, "message": "Geçersiz video adı (slug)."}
 
@@ -234,6 +263,19 @@ class Sharer:
         if not text:
             return {"ok": False, "message": f"Açıklama dosyasında {label} bölümü bulunamadı."}
 
+        title: str | None = None
+        if platform == "youtube":
+            title, text = split_youtube_section(text)
+            if not title:
+                return {"ok": False, "message": "Açıklama dosyasında YouTube başlığı bulunamadı."}
+            if "<" in title or ">" in title:
+                return {"ok": False, "message": "YouTube başlığı '<' veya '>' karakteri içeremez."}
+            if len(title) > YOUTUBE_TITLE_LIMIT:
+                return {
+                    "ok": False,
+                    "message": f"{label} başlığı {YOUTUBE_TITLE_LIMIT} karakter sınırını aşıyor ({len(title)} karakter).",
+                }
+
         limit = CHAR_LIMITS[platform]
         if len(text) > limit:
             return {
@@ -253,6 +295,8 @@ class Sharer:
             "last_seen": None,
             "origin": None,
         }
+        if title is not None:
+            entry["title"] = title
 
         with self._lock:
             self._sweep_locked(now)
@@ -305,13 +349,16 @@ class Sharer:
                 return {"ok": False}
             entry["last_seen"] = now
             platform = entry["platform"]
-            return {
+            res = {
                 "ok": True,
                 "platform": platform,
                 "slug": entry["slug"],
                 "text": entry["text"],
                 "label": PLATFORM_LABELS[platform],
             }
+            if platform == "youtube":
+                res["title"] = entry["title"]
+            return res
 
     def file_path(self, token: str, kind: str) -> Path | None:
         if kind not in ("video", "cover") or not isinstance(token, str) or not token:

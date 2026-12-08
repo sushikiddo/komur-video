@@ -19,7 +19,7 @@ Onur için Türkçe, dikey (1080x1920) anlatım videoları. Maskot Kömür (kara
 
 - Doğal anlatım (paket 1–3): ayrıntılar docs/dogal-anlatim.md. Telaffuz kökte pronunciations, sahnede 1 tabanlı mphasis ve pause_after; kalıcı okumalar .voice-cache/ (git dışı), seçili okuma taslakta oice_take. Önizleme ve render aynı kaydı paylaşır. Ağız son konuşmanın ses enerjisini izler; altyazı anlamlı söz öbeklerine bölünür. Yeni alternatif yalnız kullanıcı isteğiyle üretilir. Gemini model ayarlarını değiştirme.
 
-- Paylaşım (2026-12-08): TikTok/Instagram föy tuşları normal Chrome'da yeni sekme açar, `tools/komur-chrome-extension/` eklentisi video/kapak/açıklamayı doldurup durur (**Paylaş'a asla basılmaz**); tek seferlik kurulum: `chrome://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle → `tools/komur-chrome-extension`.
+- Paylaşım (2026-12-08): TikTok/Instagram/YouTube föy tuşları normal Chrome'da yeni sekme açar, `tools/komur-chrome-extension/` eklentisi video/kapak/başlık/açıklamayı doldurup son adımda durur (**Paylaş/Yayınla/Kaydet'e asla basılmaz**); tek seferlik kurulum: `chrome://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle → `tools/komur-chrome-extension`.
 
 # HyperFrames Composition Project
 

@@ -1,8 +1,8 @@
-/* Kömür Paylaşım içerik betiği (TikTok ve Instagram).
+/* Kömür Paylaşım içerik betiği (TikTok, Instagram ve YouTube).
  *
  * KESİN KURAL: Tüm tıklamalar yalnızca safeClick üzerinden geçer ve
- * KomurGate.canClick izni olmadan hiçbir öğe tetiklenmez. Son Paylaş tuşuna
- * asla basılmaz; taslak doldurulur ve durulur.
+ * KomurGate.canClick izni olmadan hiçbir öğe tetiklenmez. Son Paylaş /
+ * Yayınla / Kaydet / Planla tuşuna asla basılmaz; taslak doldurulur ve durulur.
  */
 (() => {
   "use strict";
@@ -19,6 +19,8 @@
   const COVER_INPUT_SELECTOR = 'input[type="file"][accept*="image"]';
   const CAPTION_SELECTOR = 'div[contenteditable="true"]';
   const CROP_SELECTOR = 'svg[aria-label="Kırpmayı seç" i]';
+  const YT_READY_COVER_SKIPPED =
+    "YouTube taslağı hazır: Kömür kanalında olduğunu kontrol et, görünürlüğü seçip Kaydet'e sen bas. (kapak elle seçilmeli)";
 
   const seenTokens = new Set();
   let activeRun = false;
@@ -57,6 +59,38 @@
       throw new Error("Yasaklı veya okunamayan tuşa tıklama güvenlik nedeniyle engellendi.");
     }
     target.click();
+  }
+
+  function isForbiddenYoutubeNode(node) {
+    if (!node || typeof node !== "object") {
+      return false;
+    }
+    const rawId =
+      (typeof node.id === "string" && node.id) ||
+      (typeof node.getAttribute === "function" && node.getAttribute("id")) ||
+      "";
+    const id = rawId.trim().toLowerCase();
+    return id === "done-button" || id === "schedule-button" || id.includes("publish");
+  }
+
+  function assertYoutubeSafeTarget(el) {
+    if (!el) {
+      throw new Error("Tıklanacak öğe bulunamadı.");
+    }
+    for (const start of [el, clickableTarget(el)]) {
+      for (let node = start; node; node = node.parentElement) {
+        if (isForbiddenYoutubeNode(node)) {
+          throw new Error(
+            "YouTube yayınlama/kaydetme/planlama tuşuna tıklama güvenlik nedeniyle engellendi.",
+          );
+        }
+      }
+    }
+  }
+
+  function youtubeSafeClick(el) {
+    assertYoutubeSafeTarget(el);
+    safeClick(el);
   }
 
   function isVisible(el) {
@@ -709,11 +743,148 @@
     // DUR: Instagram'da "Paylaş" sağ üsttedir ve asla tıklanmaz.
   }
 
+  async function youtubeFlow(bridge, data) {
+    await bridge.report("working", "YouTube: yükleme penceresi açılıyor…");
+    const uploadIcon = await bridge.waitFor(
+      () => findVisibleEnabled(document, "#upload-icon"),
+      20000,
+    );
+    if (!uploadIcon) {
+      throw new Error("YouTube yükleme düğmesi (#upload-icon) bulunamadı (oturum açık mı?).");
+    }
+    youtubeSafeClick(uploadIcon);
+
+    const findFileInput = () => {
+      const dlg = document.querySelector("ytcp-uploads-dialog");
+      if (!dlg) return null;
+      const inp = dlg.querySelector('input[type="file"][name="Filedata"]');
+      if (!inp || !isEnabled(inp) || inp.matches(":disabled")) return null;
+      return { dialog: dlg, input: inp };
+    };
+    const upload = await bridge.waitFor(findFileInput, 15000);
+    if (!upload) {
+      throw new Error("YouTube video yükleme alanı bulunamadı.");
+    }
+
+    await bridge.report("working", "YouTube: video dosyası alınıyor…");
+    const videoRaw = await bridge.getFile("video");
+    const videoFile = makeFile(videoRaw.parts, data.slug, "video", videoRaw.contentType);
+
+    await bridge.report("working", "YouTube: video yükleniyor…");
+    setInputFile(upload.input, videoFile);
+
+    await bridge.report("working", "YouTube: ayrıntılar alanı bekleniyor…");
+    const titleBox = await bridge.waitFor(
+      () => findVisibleEnabled(document, "ytcp-uploads-dialog #title-textarea #textbox"),
+      60000,
+    );
+    if (!titleBox) {
+      throw new Error("YouTube başlık alanı bulunamadı.");
+    }
+    // YouTube başlığa dosya adını kendisi yazar; yerleşmesini bekle.
+    await sleep(3000);
+
+    await bridge.report("working", "YouTube: başlık yazılıyor…");
+    await fillCaption(titleBox, data.title);
+
+    const descBox = await bridge.waitFor(
+      () => findVisibleEnabled(document, "ytcp-uploads-dialog #description-textarea #textbox"),
+      15000,
+    );
+    if (!descBox) {
+      throw new Error("YouTube açıklama alanı bulunamadı.");
+    }
+    if (data.text) {
+      await bridge.report("working", "YouTube: açıklama yazılıyor…");
+      await fillCaption(descBox, data.text);
+    }
+
+    let coverSkipped = false;
+    const dialog = document.querySelector("ytcp-uploads-dialog") || upload.dialog;
+    const coverInput = dialog
+      ? Array.from(dialog.querySelectorAll('input#file-loader[accept*="image"]')).find(
+          (inp) => isEnabled(inp) && !inp.matches(":disabled"),
+        ) || null
+      : null;
+
+    if (coverInput) {
+      await bridge.report("working", "YouTube: kapak yükleniyor…");
+      const coverRaw = await bridge.getFile("cover");
+      const coverFile = makeFile(coverRaw.parts, data.slug, "cover", coverRaw.contentType);
+      setInputFile(coverInput, coverFile);
+      await sleep(2000);
+    } else {
+      coverSkipped = true;
+      await bridge.report("working", "YouTube: kapak bu kanalda yüklenemiyor, atlandı");
+    }
+
+    await bridge.report("working", "YouTube: çocuklara özel ayarı seçiliyor…");
+    const notForKids = await bridge.waitFor(
+      () =>
+        findVisibleEnabled(
+          document,
+          'ytcp-uploads-dialog tp-yt-paper-radio-button[name="VIDEO_MADE_FOR_KIDS_NOT_MFK"]',
+        ) ||
+        findVisibleEnabled(
+          document,
+          'tp-yt-paper-radio-button[name="VIDEO_MADE_FOR_KIDS_NOT_MFK"]',
+        ),
+      15000,
+    );
+    if (!notForKids) {
+      throw new Error("YouTube 'Hayır, çocuklara özel değil' seçeneği bulunamadı.");
+    }
+    if (typeof notForKids.scrollIntoView === "function") {
+      notForKids.scrollIntoView({ block: "center" });
+    }
+    youtubeSafeClick(notForKids);
+    await sleep(500);
+    const isChecked =
+      notForKids.getAttribute("aria-checked") === "true" ||
+      notForKids.hasAttribute("checked") ||
+      notForKids.checked === true;
+    if (!isChecked) {
+      throw new Error("YouTube 'Hayır, çocuklara özel değil' seçeneği işaretlenemedi.");
+    }
+
+    for (let step = 1; step <= 3; step += 1) {
+      await bridge.report("working", `YouTube: İleri adımına geçiliyor (${step}/3)…`);
+      const nextBtn = await bridge.waitFor(
+        () =>
+          findVisibleEnabled(document, "ytcp-uploads-dialog #next-button") ||
+          findVisibleEnabled(document, "#next-button"),
+        30000,
+      );
+      if (!nextBtn) {
+        throw new Error(`YouTube 'İleri' düğmesi (${step}/3) bulunamadı veya etkinleşmedi.`);
+      }
+      youtubeSafeClick(nextBtn);
+      await sleep(2500);
+    }
+
+    const atVisibility = await bridge.waitFor(() => {
+      const badge = document.querySelector("#step-badge-3");
+      if (!badge || !isVisible(badge)) return null;
+      const nextStill = document.querySelector("#next-button");
+      const doneBtn = document.querySelector("#done-button");
+      const nextHidden = !nextStill || !isVisible(nextStill);
+      const doneVisible = Boolean(doneBtn && isVisible(doneBtn));
+      return nextHidden || doneVisible ? badge : null;
+    }, 15000);
+    if (!atVisibility) {
+      throw new Error("YouTube Görünürlük adımına geçilemedi.");
+    }
+
+    // DUR: Görünürlük seçeneklerine (PRIVATE/UNLISTED/PUBLIC) ve #done-button'a ASLA dokunulmaz.
+    return coverSkipped ? YT_READY_COVER_SKIPPED : "";
+  }
+
   async function run(tok) {
     const bridge = createBridge(tok);
     try {
       await bridge.report("working", "Eklenti bağlandı, bilgiler alınıyor…");
       const data = await bridge.getPayload();
+      let doneMessage = "";
       if (data.platform === "tiktok" && location.hostname.includes("tiktok.com")) {
         await tiktokFlow(bridge, data);
       } else if (
@@ -721,10 +892,15 @@
         location.hostname.includes("instagram.com")
       ) {
         await instagramFlow(bridge, data);
+      } else if (
+        data.platform === "youtube" &&
+        location.hostname === "studio.youtube.com"
+      ) {
+        doneMessage = (await youtubeFlow(bridge, data)) || "";
       } else {
         throw new Error("Açılan sayfa seçilen platformla eşleşmiyor.");
       }
-      await bridge.report("done", "");
+      await bridge.report("done", doneMessage);
     } catch (err) {
       const message =
         (err && err.message) || String(err) || "Beklenmeyen bir hata oluştu.";
@@ -732,15 +908,84 @@
     }
   }
 
-  function handleHash() {
-    const token = gate.readToken(location.hash);
-    if (!token) {
+  const YT_STUDIO_HOST = "studio.youtube.com";
+  const YT_TOKEN_STORAGE_KEY = "komur-share-token";
+  const YT_TOKEN_TTL_MS = 120 * 1000;
+  const YT_CHANNEL_WAIT_MS = 10 * 1000;
+  const YT_CHANNEL_POLL_MS = 200;
+
+  let initialLoad = true;
+
+  function isYoutubeStudio() {
+    return location.hostname === YT_STUDIO_HOST;
+  }
+
+  function saveYoutubeToken(token) {
+    try {
+      sessionStorage.setItem(
+        YT_TOKEN_STORAGE_KEY,
+        JSON.stringify({ token, at: Date.now() }),
+      );
+    } catch (_) {
+      // sessionStorage erişimi yoksa sessiz geç.
+    }
+  }
+
+  function clearYoutubeToken() {
+    try {
+      sessionStorage.removeItem(YT_TOKEN_STORAGE_KEY);
+    } catch (_) {
+      // sessionStorage erişimi yoksa sessiz geç.
+    }
+  }
+
+  function consumeYoutubeToken() {
+    try {
+      const raw = sessionStorage.getItem(YT_TOKEN_STORAGE_KEY);
+      if (!raw) {
+        return null;
+      }
+      const parsed = JSON.parse(raw);
+      const token =
+        parsed && typeof parsed.token === "string"
+          ? gate.readToken(`#komur=${parsed.token}`)
+          : null;
+      const at = parsed && typeof parsed.at === "number" ? parsed.at : NaN;
+      if (token && Number.isFinite(at) && Date.now() - at <= YT_TOKEN_TTL_MS) {
+        clearYoutubeToken();
+        return token;
+      }
+      clearYoutubeToken();
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function waitForDomReady() {
+    if (document.readyState !== "loading") {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      document.addEventListener("DOMContentLoaded", () => resolve(), { once: true });
+    });
+  }
+
+  async function waitForYoutubeChannelPath(timeoutMs = YT_CHANNEL_WAIT_MS) {
+    if (location.pathname.startsWith("/channel/")) {
       return;
     }
+    const deadline = Date.now() + timeoutMs;
+    const maxPolls = Math.ceil(timeoutMs / YT_CHANNEL_POLL_MS);
+    for (let i = 0; i < maxPolls && Date.now() < deadline; i += 1) {
+      await sleep(YT_CHANNEL_POLL_MS);
+      if (location.pathname.startsWith("/channel/")) {
+        return;
+      }
+    }
+  }
 
-    // Anahtarı adres çubuğundan hemen temizle (history.state korunur).
-    history.replaceState(history.state, "", location.pathname + location.search);
-
+  function startFlow(token) {
     if (seenTokens.has(token)) {
       return;
     }
@@ -753,9 +998,43 @@
 
     seenTokens.add(token);
     activeRun = true;
-    run(token).finally(() => {
+
+    const launch = async () => {
+      if (isYoutubeStudio()) {
+        await waitForDomReady();
+        await waitForYoutubeChannelPath();
+        clearYoutubeToken();
+      }
+      await run(token);
+    };
+
+    launch().finally(() => {
       activeRun = false;
     });
+  }
+
+  function handleHash() {
+    const isInitial = initialLoad;
+    initialLoad = false;
+
+    const youtubeStudio = isYoutubeStudio();
+    const token = gate.readToken(location.hash);
+    if (token) {
+      // Anahtarı adres çubuğundan hemen temizle (history.state korunur).
+      history.replaceState(history.state, "", location.pathname + location.search);
+      if (youtubeStudio) {
+        saveYoutubeToken(token);
+      }
+      startFlow(token);
+      return;
+    }
+
+    if (youtubeStudio && isInitial) {
+      const storedToken = consumeYoutubeToken();
+      if (storedToken) {
+        startFlow(storedToken);
+      }
+    }
   }
 
   window.addEventListener("hashchange", handleHash);

@@ -1,6 +1,6 @@
 # Kömür Paylaşım (Chrome Eklentisi)
 
-Kömür Video üretim föyündeki **"TikTok'a hazırla"** ve **"Instagram'a hazırla"** tuşları normal Chrome pencerende yeni bir sekme açar; bu eklenti o sekmede video, kapak görseli ve ilgili platform açıklamasını otomatik doldurur.
+Kömür Video üretim föyündeki **"TikTok'a hazırla"**, **"Instagram'a hazırla"** ve **"YouTube'a hazırla"** tuşları normal Chrome pencerende yeni bir sekme açar; bu eklenti o sekmede video, kapak görseli ve ilgili platform başlık/açıklamasını otomatik doldurur.
 
 ## Kurulum (bir kez)
 
@@ -10,16 +10,17 @@ Kömür Video üretim föyündeki **"TikTok'a hazırla"** ve **"Instagram'a haz�
 
 ## Ne yapar?
 
-- Yalnızca Kömür sunucusunun açtığı `#komur=<anahtar>` adresli sekmede çalışır; normal TikTok/Instagram gezinmesine dokunmaz.
+- Yalnızca Kömür sunucusunun açtığı `#komur=<anahtar>` adresli sekmede çalışır; normal TikTok/Instagram/YouTube gezinmesine dokunmaz.
 - Anahtarı adres çubuğundan hemen siler, yerel Kömür sunucusundan (`http://127.0.0.1:8765`) tek kullanımlık video, kapak ve açıklama verisini alır.
-- TikTok Studio veya Instagram oluşturma penceresinde alanları doldurur ve föye adım adım durum bildirir.
+- TikTok Studio, Instagram veya YouTube Studio yükleme penceresinde alanları doldurur (YouTube'da Görünürlük adımında durur) ve föye adım adım durum bildirir.
 
 ## İzinler
 
-Eklenti hiçbir genel izin istemez; yalnızca şu üç adresle sınırlı `host_permissions` tanımlar:
+Eklenti hiçbir genel izin istemez; yalnızca şu dört adresle sınırlı `host_permissions` tanımlar:
 
 - `https://www.tiktok.com/*`
 - `https://www.instagram.com/*`
+- `https://studio.youtube.com/*`
 - `http://127.0.0.1:8765/*`
 
 Uzak kod yüklenmez, başka hiçbir sunucuya istek gönderilmez.

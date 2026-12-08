@@ -7,25 +7,37 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXT_DIR = path.resolve(__dirname, "../../tools/komur-chrome-extension");
 
-test("manifest restricts host_permissions to exactly the three allowed origins", () => {
+test("manifest restricts host_permissions to exactly the four allowed origins", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, "manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "Kömür Paylaşım");
-  assert.equal(manifest.version, "1.0.0");
+  assert.equal(manifest.version, "1.1.1");
 
   const expectedHosts = [
     "https://www.tiktok.com/*",
     "https://www.instagram.com/*",
+    "https://studio.youtube.com/*",
     "http://127.0.0.1:8765/*",
   ];
   assert.deepEqual([...manifest.host_permissions].sort(), [...expectedHosts].sort());
-  assert.equal(manifest.host_permissions.length, 3);
+  assert.equal(manifest.host_permissions.length, 4);
   assert.ok(!manifest.permissions || manifest.permissions.length === 0);
 
   assert.equal(manifest.background?.service_worker, "background.js");
-  assert.equal(manifest.content_scripts?.length, 1);
-  assert.deepEqual(manifest.content_scripts[0].js, ["gate.js", "content.js"]);
-  assert.equal(manifest.content_scripts[0].run_at, "document_idle");
+  assert.equal(manifest.content_scripts?.length, 2);
+
+  const idleEntry = manifest.content_scripts.find((entry) => entry.run_at === "document_idle");
+  const startEntry = manifest.content_scripts.find((entry) => entry.run_at === "document_start");
+  assert.ok(idleEntry, "document_idle content_scripts entry must exist");
+  assert.deepEqual(
+    [...idleEntry.matches].sort(),
+    ["https://www.instagram.com/*", "https://www.tiktok.com/*"],
+  );
+  assert.deepEqual(idleEntry.js, ["gate.js", "content.js"]);
+
+  assert.ok(startEntry, "document_start content_scripts entry must exist");
+  assert.deepEqual(startEntry.matches, ["https://studio.youtube.com/*"]);
+  assert.deepEqual(startEntry.js, ["gate.js", "content.js"]);
 });
 
 test("content.js never dispatches Enter keyboard events", () => {

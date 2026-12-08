@@ -20,6 +20,7 @@
   let shareState = {
     tiktok: { state: "idle", message: "", slug: "" },
     instagram: { state: "idle", message: "", slug: "" },
+    youtube: { state: "idle", message: "", slug: "" },
   };
   let shareTimer = null;
   let sharePollInFlight = false;
@@ -324,7 +325,10 @@
 
   function scheduleSharePoll() {
     clearShareTimer();
-    const active = shareState.tiktok?.state === "working" || shareState.instagram?.state === "working";
+    const active =
+      shareState.tiktok?.state === "working" ||
+      shareState.instagram?.state === "working" ||
+      shareState.youtube?.state === "working";
     if (active) {
       shareTimer = setTimeout(pollShare, 2000);
     }
@@ -349,7 +353,7 @@
   }
 
   async function startShare(platform, slug) {
-    const label = platform === "tiktok" ? "TikTok" : "Instagram";
+    const label = platform === "tiktok" ? "TikTok" : platform === "instagram" ? "Instagram" : "YouTube";
     if (!slug) {
       shareState[platform] = { state: "error", message: "Video adı (slug) bulunamadı.", slug: "" };
       if (lastStatus) renderActions(lastStatus, lastStatus.auto || {});
@@ -508,6 +512,7 @@
       for (const [platform, btnLabel, name] of [
         ["tiktok", "TikTok'a hazırla", "TikTok"],
         ["instagram", "Instagram'a hazırla", "Instagram"],
+        ["youtube", "YouTube'a hazırla", "YouTube"],
       ]) {
         const ps = shareState[platform] || { state: "idle", message: "", slug: "" };
         const isWorking = ps.state === "working";
