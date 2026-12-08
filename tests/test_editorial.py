@@ -136,3 +136,51 @@ def test_review_checks_hook_mechanisms_when_hooks_present():
     repeated = {'scenes': [{'id': 'ilk', 'text': 'Dosya açık.'}],
                 'hooks': [base_hooks[0], {**base_hooks[1], 'mechanism': 'ters-hukum'}, base_hooks[2]]}
     assert {c['id']: c['state'] for c in editorial.review(repeated)['checks']}['hook_mechanisms'] == 'warn'
+
+
+def test_review_flags_ending_closure_question_and_hook_repetition():
+    import editorial
+    question = {
+        'scenes': [
+            {'id': 'ilk', 'text': 'Pompeii fırınında taşlaşmış bir somun bulundu.'},
+            {'id': 'son', 'text': '[curious] Fırın mühürlendi. Peki bu ekmek neden bozulmadı?'},
+        ],
+    }
+    res_q = editorial.review(question)
+    checks_q = {c['id']: c['state'] for c in res_q['checks']}
+    assert checks_q['ending_closure'] == 'warn'
+    assert any(n['scene'] == 'son' and n['kind'] == 'ending_closure' for n in res_q['notes'])
+
+    repeated_hook = {
+        'hook_index': 1,
+        'hooks': [
+            {'label': 'A', 'mechanism': 'ters-hukum', 'text': 'Bambaşka bir giriş.'},
+            {'label': 'B', 'mechanism': 'merak-boslugu', 'text': 'Pompeii fırınındaki ekmek iki bin yıl bozulmadan kaldı.'},
+        ],
+        'scenes': [
+            {'id': 'ilk', 'text': 'Açılış cümlesi farklı.'},
+            {'id': 'son', 'text': 'Fırın açıldı. Pompeii fırınındaki ekmek bozulmadan kaldı.'},
+        ],
+    }
+    res_rep = editorial.review(repeated_hook)
+    checks_rep = {c['id']: c['state'] for c in res_rep['checks']}
+    assert checks_rep['ending_closure'] == 'warn'
+    assert any(n['scene'] == 'son' and n['kind'] == 'ending_closure' for n in res_rep['notes'])
+
+
+def test_review_passes_short_fresh_ending_closure_and_skips_without_scenes():
+    import editorial
+    good = {
+        'scenes': [
+            {'id': 'ilk', 'text': 'Pompeii fırınında iki bin yıllık taşlaşmış ekmek bulundu.'},
+            {'id': 'son', 'text': '[calm] Fırın küle gömüldü. Bugün o ekmek, bir uyarı olarak anılıyor.'},
+        ],
+    }
+    res_good = editorial.review(good)
+    checks_good = {c['id']: c['state'] for c in res_good['checks']}
+    assert checks_good['ending_closure'] == 'pass'
+    assert not any(n['kind'] == 'ending_closure' for n in res_good['notes'])
+
+    for empty in ({}, {'scenes': []}):
+        res_empty = editorial.review(empty)
+        assert 'ending_closure' not in {c['id'] for c in res_empty['checks']}

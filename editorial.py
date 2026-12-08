@@ -135,6 +135,34 @@ def review(cfg) -> dict:
             note(None, 'hook_mechanisms',
                  'Açılış alternatiflerinin her birinde geçerli ve birbirinden farklı bir kanca mekanizması kullanmayı gözden geçir.')
 
+    if scenes:
+        last_clean = tones.strip_tags(texts[-1]).strip()
+        sentences = [part.strip() for part in re.findall(r'[^.!?…]+[.!?…]*', last_clean) if part.strip()]
+        last_sentence = sentences[-1] if sentences else ''
+        last_lower = narration.lower(last_sentence)
+        open_ended = (
+            last_lower.rstrip(' \t\n\r"\'“”‘’').endswith('?')
+            or bool(re.match(r'^(?:ama|fakat|peki)\b', last_lower.lstrip(' \t\n\r"\'“”‘’')))
+        )
+        too_long = len(narration.words(last_sentence)) > 12
+        hook_text = ''
+        if isinstance(raw_hooks, list) and raw_hooks:
+            hook_idx = cfg.get('hook_index', 0)
+            if type(hook_idx) is int and 0 <= hook_idx < len(raw_hooks):
+                chosen = raw_hooks[hook_idx]
+                if isinstance(chosen, dict) and isinstance(chosen.get('text'), str) and chosen['text'].strip():
+                    hook_text = chosen['text']
+        if not hook_text and len(scenes) > 1:
+            hook_text = texts[0]
+        end_words = set(re.findall(r'[^\W\d_]{4,}', last_lower))
+        hook_words = set(re.findall(r'[^\W\d_]{4,}', narration.lower(tones.strip_tags(hook_text)))) if hook_text else set()
+        repeats_hook = bool(end_words and hook_words and len(end_words & hook_words) / len(end_words) >= 0.6)
+        ending_warn = open_ended or too_long or repeats_hook
+        check('ending_closure', 'Kapanış tamamlanıyor', ending_warn)
+        if ending_warn:
+            note(sid(len(scenes) - 1), 'ending_closure',
+                 'Kapanış yarım kalmış gibi: önce akıbeti (sonunda ne oldu) söyle, en son kısa ve tam bir yankı cümlesi kur; kancadaki cevabı tekrarlama, yeni soru açma.')
+
     note(None, 'estimate', 'Süre tahmini 150 kelime/dakika varsayar; dinlenmiş veya ölçülmüş ses değildir. Hazırlık kontrolleri doğallık, mizah ya da izlenme başarısı puanlamaz.')
     word_count = sum(counts)
     return {'checks': checks, 'notes': notes, 'word_count': word_count,
