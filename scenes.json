@@ -11,89 +11,84 @@
   "hooks": [
     {
       "head": [
-        "40 YILDIR DURMAYAN",
-        "TEK BİR VIZILTI"
+        "4000 KİŞİYİ",
+        "KARARTAN EKMEK"
       ],
-      "label": "1982'den beri durmayan mekanik radyo vızıltısı",
-      "mechanism": "merak-boslugu",
-      "text": "Şu an açıp dinleyebileceğin bir radyo frekansı, 1982'den beri aynı mekanik vızıltıyı çalıyor. Neredeyse hiç kesilmeden."
+      "label": "Bulaşıcı sanılan hastalığın ekmekten çıkması",
+      "mechanism": "hikaye-girisi",
+      "text": "1955'te Güneydoğu'da çoğu çocuk yaklaşık 4000 kişinin derisi koyulaştı. Bulaşıcı bir hastalık sanıldı. Suçlu ekmekti."
     },
     {
       "head": [
-        "4625 KHZ",
-        "24 SAAT VIZILTI"
+        "KARA YARA",
+        "BULAŞICI DEĞİLDİ"
       ],
-      "label": "4625 kHz frekansındaki 24 saatlik yayın",
-      "mechanism": "odunc-kanit",
-      "text": "1982'den beri 4625 kHz kısa dalgada günün 24 saati aynı ses dönüyor. Peki kesildiğinde ne duyuluyor?"
-    },
-    {
-      "head": [
-        "BOZUK RADYO DEĞİL",
-        "40 YILLIK SİNYAL"
-      ],
-      "label": "Bozuk sanılan sinyalin bilerek yayında tutulması",
+      "label": "Bulaşıcı sanılan tablonun tohumluk buğdaya çıkması",
       "mechanism": "ters-hukum",
-      "text": "İlk duyduğunda bozuk bir radyo sanıyorsun. Oysa bu mekanik vızıltı, 40 yılı aşkın süredir bilerek yayında tutuluyor."
+      "text": "Bölgede kara yara denen bu hastalık ne kalıtsaldı ne de bulaşıcı. Bütün izler, tarlaya ekilmesi gereken tohumluk buğdaya çıkıyordu."
+    },
+    {
+      "head": [
+        "1955 GÜNEYDOĞU",
+        "4000 KİŞİ"
+      ],
+      "label": "4000 kişilik vakayı Dr. Cihat Cam'ın çözmesi",
+      "mechanism": "odunc-kanit",
+      "text": "1955 ile 1959 arasında yaklaşık 4000 kişinin derisinde güneşle yaralar açıldı. Türk hekim Doktor Cihat Cam, nedenini ekmekte buldu."
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "mysterious ambient underscore"
+    "mood": "mysterious documentary ambient underscore"
   },
   "post": {
-    "description": "1982'den beri 4625 kHz kısa dalga frekansında günün 24 saati aynı mekanik vızıltıyı yayınlayan UVB-76 istasyonu, nadir anlarda kesilip Rusça isimler ve rakam dizileri okuyor. Rusya'dan geldiği bilinse de istasyonun ne için kurulduğu ve mesajların kime gittiği hâlâ resmen açıklanmadı.\n\nBu videodaki sahne görselleri anlatım için üretilmiş gerçekçi canlandırmalardır.",
+    "description": "1955 ile 1959 arasında Güneydoğu Anadolu'da yaklaşık 4000 kişinin derisini karartan ve bölgede kara yara olarak bilinen tablo, başta bulaşıcı ya da kalıtsal sanıldı. Diyarbakır'da görev yapan Türk hekim Dr. Cihat Cam, açlık nedeniyle yıkanıp ekmek yapılan HCB kaplı tohumluk buğdayın bu tabloya yol açtığını ortaya çıkardı.\n\nBu videodaki sahne görselleri anlatım için üretilmiş gerçekçi canlandırmalardır.",
     "tags": {
       "instagram": [
-        "#uvb76",
-        "#thebuzzer",
-        "#gizem",
-        "#radyo",
-        "#kisadalga",
+        "#karayara",
+        "#anadolutarihi",
+        "#tipgizemi",
+        "#diyarbakir",
+        "#cihatcam",
         "#tarih",
-        "#bilinmeyen",
-        "#ilgincbilgiler",
+        "#bilim",
         "#komur",
-        "#reels",
-        "#shortwave"
+        "#reels"
       ],
       "tiktok": [
-        "#uvb76",
-        "#thebuzzer",
+        "#karayara",
         "#gizem",
-        "#kisadalga",
-        "#ilgincbilgiler",
+        "#tarih",
+        "#tiptarihi",
         "#komur"
       ],
       "youtube": [
-        "#UVB76",
-        "#TheBuzzer",
-        "#Gizem",
-        "#Radyo",
+        "#KaraYara",
+        "#TipTarihi",
+        "#Anadolu",
         "#Shorts"
       ]
     },
-    "title": "40 Yıldır Durmayan Gizemli Radyo Sinyali: UVB-76"
+    "title": "1955'te Anadolu'da 4000 Kişiyi Karartan Gizemli Ekmek"
   },
   "pronunciations": {
-    "UVB-76": "u ve be yetmiş altı",
-    "kHz": "kilohertz"
+    "HCB": "he ce be"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
       "emphasis": [
-        8,
-        12
+        6,
+        15
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "40 YILDIR DURMAYAN",
-        "TEK BİR VIZILTI"
+        "4000 KİŞİYİ",
+        "KARARTAN EKMEK"
       ],
       "id": "hook",
       "komur": "kose",
@@ -101,292 +96,301 @@
       "pause_after": [
         13
       ],
-      "say": "Şu an açıp dinleyebileceğin bir radyo frekansı, 1982'den beri aynı mekanik vızıltıyı çalıyor. Neredeyse hiç kesilmeden.",
+      "say": "1955'te Güneydoğu'da çoğu çocuk yaklaşık 4000 kişinin derisi koyulaştı. Bulaşıcı bir hastalık sanıldı. Suçlu ekmekti.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 cinematic shot of a vintage Soviet-era shortwave radio receiver on a dark wooden desk, glowing warm amber analog frequency dial in a dimly lit room, atmospheric dust in warm tungsten light, 35mm film grain, no readable text.",
-        "generation_key": "54190f642daa7bc689d5f0dd74e1cd109ea96912595d7d17f12a475158fc3501",
+        "alt": "Vertical 9:16 cinematic reconstruction of a rustic 1950s Anatolian wooden kitchen table at dawn, a round crusty village bread loaf beside a small clay bowl in warm dusty morning light, subtle 35mm film grain, no text.",
+        "generation_key": "0d236b24a9f3ab4639372a128206fb847413ac38bd5abb40d70e7345a718c077",
         "at_word": 1,
-        "reveal_word": 11,
+        "reveal_word": 14,
         "kind": "image",
-        "src": "assets/support/1fd8b90d19224862997394a1c4d1741e.png",
-        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
-        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "src": "assets/support/5a67bf7c208b471292a6d93cfa939d70.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Şu an açıp dinleyebileceğin bir radyo frekansı, 1982'den beri aynı mekanik vızıltıyı çalıyor. Neredeyse hiç kesilmeden.",
+      "text": "1955'te Güneydoğu'da çoğu çocuk yaklaşık 4000 kişinin derisi koyulaştı. Bulaşıcı bir hastalık sanıldı. Suçlu ekmekti.",
       "tone": "merakli",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 cinematic shot of a vintage Soviet-era shortwave radio receiver on a dark wooden desk, glowing warm amber analog frequency dial in a dimly lit room, atmospheric dust in warm tungsten light, 35mm film grain, no readable text.",
-        "reveal_word": 11
+        "prompt": "Vertical 9:16 cinematic reconstruction of a rustic 1950s Anatolian wooden kitchen table at dawn, a round crusty village bread loaf beside a small clay bowl in warm dusty morning light, subtle 35mm film grain, no text.",
+        "reveal_word": 14
       }
     },
     {
       "beat": "question",
       "blocking": "goster",
       "emphasis": [
-        1,
-        7
+        7,
+        17
       ],
       "fx": [
         "kayma"
       ],
       "head": [
-        "4625 KHZ",
-        "THE BUZZER"
+        "KARA YARA",
+        "GİZEMİ"
       ],
-      "id": "frekans",
+      "id": "belirtiler",
       "komur": "sol",
       "layout": "kart",
       "number": {
-        "label": "Kısa dalga frekansı",
-        "unit": "kHz",
-        "value": 4625
+        "label": "Diyarbakır, Urfa, Mardin",
+        "unit": "kişi",
+        "value": 4000
       },
       "pause_after": [
-        7,
-        12
+        9,
+        14
       ],
-      "say": "4625 kHz kısa dalgadaki bu istasyon UVB-76. Dinleyiciler ona The Buzzer diyor. Ama yayın her zaman böyle sürmüyor.",
+      "say": "Diyarbakır, Urfa ve Mardin çevresinde yaklaşık 4000 kişi etkilendi. Güneş gören deride yaralar açılıyordu. Bölgede buna kara yara dendi.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 close-up of a glowing analog shortwave radio tuning scale and brass knob in a dark monitoring room, warm amber backlight, shallow depth of field, no readable text.",
-        "generation_key": "c8db8a4b72e0a220831634c72b681c7fdfd95ff6697cea8710b6fd0810daeb07",
+        "alt": "Vertical 9:16 documentary shot of weathered stone courtyard houses in 1950s Southeastern Anatolia under harsh midday sunlight, deep shadows and dry earth, 35mm film grain, no text.",
+        "generation_key": "73cbc357d294170fe0598c894bd82154d33b01a5dd19b15dd2cbe115ec190df6",
         "at_word": 1,
-        "reveal_word": 1,
+        "reveal_word": 7,
         "kind": "image",
-        "src": "assets/support/60431540ac88499a8daaeb323ed2267e.png",
-        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
-        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "src": "assets/support/25812ae52cc54524839de8d37fe7c932.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "4625 kHz kısa dalgadaki bu istasyon UVB-76. Dinleyiciler ona The Buzzer diyor. Ama yayın her zaman böyle sürmüyor.",
+      "text": "Diyarbakır, Urfa ve Mardin çevresinde yaklaşık 4000 kişi etkilendi. Güneş gören deride yaralar açılıyordu. Bölgede buna kara yara dendi.",
       "tone": "ciddi",
       "visual": "number",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 close-up of a glowing analog shortwave radio tuning scale and brass knob in a dark monitoring room, warm amber backlight, shallow depth of field, no readable text.",
-        "reveal_word": 1
+        "prompt": "Vertical 9:16 documentary shot of weathered stone courtyard houses in 1950s Southeastern Anatolia under harsh midday sunlight, deep shadows and dry earth, 35mm film grain, no text.",
+        "reveal_word": 7
       }
     },
     {
+      "a": {
+        "label": "SANILAN",
+        "photo": {
+          "prompt": "Vertical dark moody 1950s rural clinic desk with an open vintage medical ledger and glass medicine bottle in dim tungsten light, 35mm grain, no text."
+        },
+        "text": "Kalıtsal veya bulaşıcı hastalık"
+      },
+      "b": {
+        "label": "GERÇEK",
+        "photo": {
+          "prompt": "Vertical close-up of coarse burlap sack filled with treated wheat seeds on a dusty stone floor, natural side light, 35mm grain, no text."
+        },
+        "text": "Tohumluk buğdaydaki mantar ilacı"
+      },
       "beat": "tension",
       "blocking": "yaklas",
+      "card_media": [
+        "assets/support/65de57aeaab04b89997581e19b26eec0.jpg",
+        "assets/support/97f83146b91e4a698482b022763235c5.jpg"
+      ],
       "emphasis": [
         10,
-        17
+        14
       ],
       "fx": [
         "vurgu"
       ],
       "head": [
-        "VIZILTI BİR ANDA",
-        "KESİLDİĞİNDE"
+        "KALITSAL DEĞİL",
+        "KİMYASAL İZ"
       ],
-      "id": "kesinti",
-      "komur": "orta",
-      "layout": "yakin",
+      "id": "yanilgi",
+      "komur": "sag",
+      "layout": "ust",
       "pause_after": [
-        10,
-        14
+        8,
+        11
       ],
-      "say": "Günün 24 saati süren bu vızıltı, çok nadir anlarda kesiliyor. Kısa bir sessizlik oluyor. Ardından bir ses konuşmaya başlıyor.",
+      "say": "Başta bunun kalıtsal ya da bulaşıcı olduğu düşünüldü. Ama gerçek başkaydı. Diyarbakır'da Doktor Cihat Cam iz sürdü.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 close-up of a vintage analog VU meter needle dropping toward zero on a dark metal shortwave radio panel, warm amber dial light fading into shadow, moody 35mm documentary style, no text.",
-        "generation_key": "d65ede5cc831d1ed5fae5c6d7f178e6853e7e4c06d3c5f58b074994a08a72145",
+        "alt": "Vertical 9:16 cinematic reconstruction of a 1950s physician's wooden desk in Diyarbakir with handwritten case notes, brass microscope, and warm window light, 35mm film grain, no readable text.",
+        "generation_key": "d1b4254a6acc29f8ac0cdc93ec12aa8d832c19da4d1f3aac910a1fae4a04f1d9",
         "at_word": 1,
-        "reveal_word": 10,
+        "reveal_word": 13,
         "kind": "image",
-        "src": "assets/support/056073e9cf934cf19ca04036078ecc41.png",
-        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
-        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "src": "assets/support/30c299132a644fd39caa3bbfc4809c29.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Günün 24 saati süren bu vızıltı, çok nadir anlarda kesiliyor. Kısa bir sessizlik oluyor. Ardından bir ses konuşmaya başlıyor.",
+      "text": "Başta bunun kalıtsal ya da bulaşıcı olduğu düşünüldü. Ama gerçek başkaydı. Diyarbakır'da Doktor Cihat Cam iz sürdü.",
       "tone": "gizemli",
-      "visual": "none",
+      "visual": "vs",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 close-up of a vintage analog VU meter needle dropping toward zero on a dark metal shortwave radio panel, warm amber dial light fading into shadow, moody 35mm documentary style, no text.",
-        "reveal_word": 10
+        "prompt": "Vertical 9:16 cinematic reconstruction of a 1950s physician's wooden desk in Diyarbakir with handwritten case notes, brass microscope, and warm window light, 35mm film grain, no readable text.",
+        "reveal_word": 13
       }
     },
     {
       "beat": "reveal",
       "blocking": "tepki",
       "emphasis": [
-        3,
-        6
+        5,
+        9
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "RUSÇA İSİMLER VE",
-        "RAKAM DİZİLERİ"
+        "EKİLECEK TOHUM",
+        "UN YAPILDI"
       ],
-      "id": "mesajlar",
+      "id": "kesif",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        8,
-        16
+        7,
+        13
       ],
-      "say": "O ses, Rusça isimler ve rakam dizileri okuyor. Sonra hiçbir şey olmamış gibi yine vızıltı başlıyor. Kim dinliyor?",
+      "say": "Köylülere tarlaya ekmeleri için tohumluk buğday dağıtılmıştı. Üzeri HCB adlı mantar ilacıyla kaplıydı. Açlık yüzünden o buğday yıkandı.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 cinematic shot of an old reel-to-reel magnetic tape recorder spinning beside a shortwave radio receiver in a dark concrete room, warm tungsten desk lamp, 35mm film grain, no text.",
-        "generation_key": "c6785c1fe0b5100e9e0ca7fb352affcb7955f6d6e303d2137a367c958be4c0a9",
-        "focus": {
-          "scale": 1.2,
-          "x": 50,
-          "y": 52
-        },
+        "alt": "Vertical 9:16 cinematic close-up of open burlap sacks of seed wheat beside a metal scoop in a dim stone storeroom, warm dusty sunbeam, 35mm documentary film grain, no text.",
+        "generation_key": "41999a4552acfd3b6fa4efe462d7032b6c4f27e864b1dc8f389ef5ecfbb64ee6",
         "at_word": 1,
-        "reveal_word": 6,
+        "reveal_word": 9,
         "kind": "image",
-        "src": "assets/support/f471e39741b54bfb80c30ad62a4d0bea.png",
+        "src": "assets/support/2db0d63fca6a41afb9478aca58ab3916.png",
         "source": "ChatGPT image generation (Codex); bu proje için üretildi",
         "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
-        "license": "Bu proje için üretilmiş görsel."
+        "license": "Bu proje için üretilmiş görsel.",
+        "second_src": "assets/support/6f174d6e2f284ad09e5dea8a0f51af6a.png"
       },
-      "text": "O ses, Rusça isimler ve rakam dizileri okuyor. Sonra hiçbir şey olmamış gibi yine vızıltı başlıyor. Kim dinliyor?",
-      "tone": "saskin",
+      "text": "Köylülere tarlaya ekmeleri için tohumluk buğday dağıtılmıştı. Üzeri HCB adlı mantar ilacıyla kaplıydı. Açlık yüzünden o buğday yıkandı.",
+      "tone": "ciddi",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
-        "focus": {
-          "scale": 1.2,
-          "x": 50,
-          "y": 52
-        },
         "mode": "realistic",
-        "prompt": "Vertical 9:16 cinematic shot of an old reel-to-reel magnetic tape recorder spinning beside a shortwave radio receiver in a dark concrete room, warm tungsten desk lamp, 35mm film grain, no text.",
-        "reveal_word": 6,
-        "second_prompt": "Vertical 9:16 close-up of a handwritten radio logbook page and a pencil resting next to a black Bakelite microphone on a dark wooden desk, warm amber lamp glow, shallow depth of field, no readable text."
+        "prompt": "Vertical 9:16 cinematic close-up of open burlap sacks of seed wheat beside a metal scoop in a dim stone storeroom, warm dusty sunbeam, 35mm documentary film grain, no text.",
+        "reveal_word": 9,
+        "second_prompt": "Vertical 9:16 close-up of wheat grains being rinsed in a hammered copper basin with clear water, dark stone kitchen background, moody natural light, 35mm grain, no text."
       }
     },
     {
       "beat": "proof",
       "blocking": "goster",
       "cues": [
-        "Rusya'dan",
-        "mesajların",
-        "yanıt"
+        "öğütüldü",
+        "ekmek",
+        "vurdu"
       ],
       "emphasis": [
-        2,
-        15
+        5,
+        8
       ],
       "fx": [
         "parcacik"
       ],
       "head": [
-        "KAYNAK RUSYA",
-        "AMAÇ HÂLÂ SIR"
+        "YIKANSA DA",
+        "ZEHİR KALDI"
       ],
-      "id": "kaynak",
+      "id": "zincir",
       "komur": "sag",
-      "layout": "ust",
+      "layout": "kart",
       "pause_after": [
-        4,
-        15
+        6,
+        10
       ],
-      "say": "Sinyalin Rusya'dan geldiği biliniyor. Ama istasyonun ne için kurulduğu ve mesajların kime gittiği hâlâ açıklanmadı. Resmî bir yanıt yok.",
+      "say": "Buğday yıkanıp öğütüldü ama zehir gitmedi. Yıllarca ekmek yapımında kullanıldı. Hastalık en çok çocukları vurdu.",
       "steps": [
-        "Sinyal Rusya'dan gelir",
-        "Mesajlar okunup susar",
-        "Amacı hâlâ açıklanmaz"
+        "Tohumluk ilaçla kaplandı",
+        "Açlıkla yıkanıp öğütüldü",
+        "Yıllarca ekmekle yendi"
       ],
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 documentary shot of tall steel shortwave radio antenna towers rising against a cold overcast twilight sky, muted slate blue tones, crisp 35mm photography, no text.",
-        "generation_key": "46e15cd3003776dabe544c389c4fb0350773fe60d65ee39dce162d1cb0add575",
+        "alt": "Vertical 9:16 documentary shot of a traditional stone hand mill grinding wheat flour on a wooden cloth in warm natural light, subtle 35mm film grain, no text.",
+        "generation_key": "032e2073b866147e65cd71b6f70c740db25259338124f1c249a1e46ebaa4f105",
         "at_word": 1,
-        "reveal_word": 15,
+        "reveal_word": 5,
         "kind": "image",
-        "src": "assets/support/3aac8847bdea4d3f9eb66ec755bee2f2.png",
-        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
-        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "src": "assets/support/cb31b9c366764ab48ef0889c5a31d09c.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Sinyalin Rusya'dan geldiği biliniyor. Ama istasyonun ne için kurulduğu ve mesajların kime gittiği hâlâ açıklanmadı. Resmî bir yanıt yok.",
+      "text": "Buğday yıkanıp öğütüldü ama zehir gitmedi. Yıllarca ekmek yapımında kullanıldı. Hastalık en çok çocukları vurdu.",
       "tone": "ciddi",
       "visual": "chain",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 documentary shot of tall steel shortwave radio antenna towers rising against a cold overcast twilight sky, muted slate blue tones, crisp 35mm photography, no text.",
-        "reveal_word": 15
+        "prompt": "Vertical 9:16 documentary shot of a traditional stone hand mill grinding wheat flour on a wooden cloth in warm natural light, subtle 35mm film grain, no text.",
+        "reveal_word": 5
       }
     },
     {
       "beat": "payoff",
       "blocking": "anlat",
       "emphasis": [
-        1,
-        17
+        7,
+        19
       ],
       "fx": [],
       "head": [
-        "40 YILDIR AÇIK",
-        "TEK BİR FREKANS"
+        "BULAŞICI DEĞİL",
+        "SOFRADAKİ TOHUM"
       ],
       "id": "payoff",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        10,
-        18
+        9,
+        14
       ],
-      "say": "40 yılı aşkın süredir dönen bu sinyal, bugün bile yayında. 4625 kHz frekansını şimdi açsan, aynı vızıltıyı duyarsın. Cevap hâlâ bekliyor.",
+      "say": "Doktor Cihat Cam bu bağı kanıtlayınca gerçek ortaya çıktı. Ortada bulaşıcı bir hastalık yoktu. Mesele, açlıkla sofraya giren tohumdu.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 quiet atmospheric shot of a glowing vintage shortwave radio sitting alone on a dark desk at night, warm amber dial reflecting on wood, soft 35mm film grain, no text.",
-        "generation_key": "1f54c7c30b4dab038a8a20ad0290219b7807f50669f39ae77b36b97ae0d604d5",
+        "alt": "Vertical 9:16 quiet atmospheric shot of a rustic wooden table with a loaf of bread and a few scattered wheat grains in soft evening window light, calm 35mm documentary style, no text.",
+        "generation_key": "717160f088a466ea1781973f2ebda164f5ade7f7f885cb73751f0b13fc383135",
         "at_word": 1,
-        "reveal_word": 17,
+        "reveal_word": 19,
         "kind": "image",
-        "src": "assets/support/1ffbb4cf30524fe38b973db08c49cba2.png",
-        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
-        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "src": "assets/support/2ec783a135c94158a62b2a9c0cfcd397.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "40 yılı aşkın süredir dönen bu sinyal, bugün bile yayında. 4625 kHz frekansını şimdi açsan, aynı vızıltıyı duyarsın. Cevap hâlâ bekliyor.",
+      "text": "Doktor Cihat Cam bu bağı kanıtlayınca gerçek ortaya çıktı. Ortada bulaşıcı bir hastalık yoktu. Mesele, açlıkla sofraya giren tohumdu.",
       "tone": "sakin",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 quiet atmospheric shot of a glowing vintage shortwave radio sitting alone on a dark desk at night, warm amber dial reflecting on wood, soft 35mm film grain, no text.",
-        "reveal_word": 17
+        "prompt": "Vertical 9:16 quiet atmospheric shot of a rustic wooden table with a loaf of bread and a few scattered wheat grains in soft evening window light, calm 35mm documentary style, no text.",
+        "reveal_word": 19
       }
     }
   ],
-  "slug": "28-uvb-76-radyo-sinyali",
+  "slug": "29-kara-yara-gizemli-ekmek",
   "sound_design": {
     "enabled": true
   },
   "story": {
     "payoff_scene": "payoff",
-    "promise": "1982'den beri 4625 kHz'de vızıltı yayınlayan UVB-76 istasyonunun kesildiğinde ne yayınladığını ve amacının neden hâlâ açıklanmadığını anlatır.",
+    "promise": "1955'te Güneydoğu'da yaklaşık 4000 kişinin derisini karartan kara yara hastalığının bulaşıcı değil, HCB kaplı tohumluk buğdaydan yapılan ekmekten çıktığını anlatır.",
     "series": "perde-arkasi",
-    "takeaway": "1982'den beri 4625 kHz kısa dalgada günün 24 saati vızıltı yayınlayan UVB-76 istasyonu, nadir anlarda Rusça isim ve rakam dizileri okusa da amacı hâlâ açıklanmadı."
+    "takeaway": "1955–1959 arasında Güneydoğu'da görülen kara yara vakaları bulaşıcı değil, açlık nedeniyle yıkanıp ekmek yapılan HCB kaplı tohumluk buğdaydan kaynaklanıyordu."
   },
-  "style": "hikaye",
-  "title": "40 Yıldır Durmayan Gizemli Radyo Sinyali: UVB-76",
-  "visual_bible": "Dark Cold War shortwave radio room aesthetic, warm amber vacuum-tube dial glow against deep slate shadows, crisp 35mm documentary photography with subtle film grain.",
+  "style": "mit-gercek",
+  "title": "1955'te Anadolu'da 4000 Kişiyi Karartan Gizemli Ekmek",
+  "visual_bible": "Muted 1950s Anatolian documentary aesthetic, warm dusty ochre and deep charcoal shadows, soft natural window light, crisp 35mm film grain with restrained archival realism.",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.35
   },
-  "world": "gece",
-  "voice_take": "3712f4b61a4f4f568c3eb3b4d21f5a4c"
+  "world": "muze",
+  "voice_take": "0c341513ea1f4b2cb38b2f798082d658"
 }
