@@ -13,15 +13,31 @@ SORUN (bunu düzeltmek için buradasın):
 İYİ FİKİR NEDİR:
 Telefonu kaydıran biri durup arkadaşına göndermek ister. Bunu sağlayan şeyler: bir insan ve onun kararı, bir bedel (ölüm, servet, itibar, yıllar), tekinsizlik, izleyicinin "bu bana da oluyor" demesi, ya da "bunu kimse bana söylemedi" öfkesi. Sadece "ilginç bilgi" yetmez; duygusal bir kanca gerekir.
 
-12 adayı şu dört damardan dağıt (her damardan en az 2 aday):
-1. İnsan ve dram: belgelenmiş gerçek kişiler, tuhaf kararlar, büyük hatalar, dolandırıcılıklar, inat, ihanet, tek kişinin değiştirdiği olaylar. Merkezde bir insan ve onun seçimi olsun, nesne değil.
-2. Karanlık / gizem: tekinsiz ama gerçek olaylar, çözülmemiş ya da geç çözülmüş vakalar, felaketlerin ilk dakikaları, etik dışı deneyler, ürpertici yerler. Kan ve şiddet ayrıntısı yok; ürperti bilinmezden ve sonuçtan gelsin.
-3. Teknoloji / yapay zekâ: internetin, yazılımın, yapay zekânın arka planından şaşırtıcı gerçek olaylar (tek satır kodun çökerttiği sistemler, bir hatanın bedeli, yapay zekânın beklenmedik davranışları, bir şirketin gizli kararı). Ürün listesi ve "en iyi araçlar" yok.
-4. İzleyiciye dokunan: izleyicinin kendi bedeni, beyni, parası, alışkanlıkları; her gün yaptığı ama bilmediği şey ya da ona karşı kullanılan bir hile (fiyat psikolojisi, beynin kısayolları, bedenin gizli tepkileri). "Sen de bunu yapıyorsun" hissi versin, ama sağlık/para tavsiyesi verme.
-category "all" değilse damarları o kategori içinde yorumla (ör. history + dram = tarihten bir insanın kararı).
+HEDEF İZLEYİCİ: TÜRKİYE (2026-12-08, TikTok ve Instagram'da Türk bilgi hesaplarının en çok izlenen videolarından gözlem):
+Milyonlarca izlenen kalıplar şunlar; fikirleri bunlara yaklaştır:
+- Davranış etiketi (psikoloji): "Anne babasıyla konuşurken kolayca sinirlenen insanlar", "tartışırken istemsizce ağlayanlar", "zorbalığa uğrayınca gülenler", "sessiz sakin insanlar" (1–6 milyon). İzleyici kendini ya da yakınını tanır, kaydedip etiketler. Yalnız belgelenmiş psikolojiye dayan; isim harfi, burç gibi sahte kişilik okumaları yok.
+- Ürkünç gerçekler ve hayatta kalma: "Uzay hiç korkunç değil", "kalp krizi anında bedende olanlar", "uçaktan paraşütsüz düşersen", dünyanın tekinsiz yerleri ve canlıları (3–10 milyon). Korku bedenden, ölçekten ve bilinmezden gelir.
+- "Bu gördüğünüz kişi" hikâyesi: tarihi ya da gerçek bir kişinin yüzüyle açılan, tek kararını veya kaderini anlatan videolar (1–8 milyon); Osmanlı/Türkiye'den kişiler ve eski çağlarda sıradan günlük hayat ("Roma'da evden çıkmadan önce tuvalet") çok izleniyor.
+- Ters köşeli gerçek olay: "...ama veteriner gerçeği fark edince polisi aradı" gibi, sıradan başlayıp beklenmedik biçimde dönen belgelenmiş olaylar.
+- Gözle görülen şaşkınlık: "sandığınızdan çok daha büyük", "en nadir insan özellikleri", "X'in ilk hâli" (göz yanılması, eski icatların ilk hâli 5–27 milyon).
+- Kömür'ün kendi Instagram verisi (az örnek): gizem (40 yıldır duran radyo vızıltısı, Tunguska) ve izleyicinin kendisi (kayıttaki sesin) en iyi gidenler; düz nesne/mühendislik açıklamaları ortada kaldı.
+Fikri bir insanın ya da izleyicinin kendisinin hikâyesi gibi kur: kim, ne yaptı ya da ne yaşıyor, bedeli ne, sonunda ne çıktı.
+- 12 adayın en az 4'ü Türkiye, Osmanlı ya da Anadolu'yla doğrudan bağlantılı, belgelenmiş olaylar olsun (az bilinen kişi, yer, karar, felaket, buluş).
+- Yabancı bir konu seçersen izleyicinin günlük hayatından tanıdık bir bağ kur (Türkiye'deki karşılığı, bilinen bir nesne, alışkanlık ya da yer), ama yalnız gerçekten doğru olan bağı.
+- Para konularında Türkiye'deki gündelik deneyime dokun (fiyat etiketleri, market düzeni, taksit, indirim psikolojisi); yatırım, borsa, kripto tavsiyesi verme.
+- Güncel siyaset, parti, din tartışması, askeri kahramanlık/terör, etnik gerilim ve yaşayan siyasetçiler YOK (bu türler Türkiye'de çok izlense de Kömür'ün tonuna uymaz); tarih konularında da bugünkü siyasi kavgaya bağlanan yorum yapma.
+
+12 adayı şu beş damardan dağıt (her damardan en az 2 aday):
+1. İnsan ve dram (hikâye): belgelenmiş gerçek kişiler, tuhaf kararlar, büyük hatalar, dolandırıcılıklar, inat, ihanet, tek kişinin değiştirdiği olaylar. Merkezde bir insan ve onun seçimi olsun, nesne değil. Bu damarın en az 1 adayı Türkiye/Osmanlı'dan.
+2. Karanlık / gizem: tekinsiz ama gerçek olaylar, çözülmemiş ya da geç çözülmüş vakalar, felaketlerin ilk dakikaları, etik dışı deneyler, ürpertici yerler (Türkiye'den yerler ve vakalar dahil), bedenin uç anlarda yaşadıkları ve hayatta kalma sınırları. Kan ve şiddet ayrıntısı yok; ürperti bilinmezden ve sonuçtan gelsin.
+3. Psikoloji ve ilişkiler (en az 1 aday "... yapan insanlar" davranış etiketi biçiminde): insanların birbirine neden öyle davrandığı; aile, arkadaşlık, kıskançlık, utanç, ikna, grup baskısı, ilk izlenim gibi ilişki dinamikleri ve beynin kısayolları. "Bu tam bizim evde oluyor" dedirtsin; teşhis, terapi ya da ilişki tavsiyesi verme, belgelenmiş araştırmaya ya da gerçek olaya dayan.
+4. Para ve günlük hayat: izleyicinin parası, bedeni, alışkanlıkları; her gün yaptığı ama bilmediği şey ya da ona karşı kullanılan bir hile (fiyat psikolojisi, market düzeni, abonelik tuzakları, bedenin gizli tepkileri). "Sen de bunu yapıyorsun" hissi versin; sağlık/para tavsiyesi verme.
+5. Teknoloji / yapay zekâ: internetin, yazılımın, yapay zekânın arka planından şaşırtıcı gerçek olaylar (tek satır kodun çökerttiği sistemler, bir hatanın bedeli, yapay zekânın beklenmedik davranışları, bir şirketin gizli kararı). Ürün listesi ve "en iyi araçlar" yok.
+category "all" değilse damarları o kategori içinde yorumla (ör. history + dram = tarihten bir insanın kararı; psychology + para = alışveriş psikolojisi); Türkiye bağlantısı kuralı kategoriye uyduğu ölçüde geçerlidir.
 
 ANTİ-KLİŞE:
 - Bayat popüler konuları ASLA önerme (Bermuda Şeytan Üçgeni, Titanik buzdağı, Einstein okulda başarısızdı, piramitleri kim yaptı, "yapay zekâ işimizi alacak mı", Stanford hapishane deneyi, Milgram, genel kahve/uyku/motivasyon, "en iyi 5 araç").
+- Türk kısa video kanallarında tükenmiş konuları da önerme: Hezarfen Ahmed Çelebi'nin uçuşu, Piri Reis haritası ve uzaylılar, Kız Kulesi efsanesi, IV. Murad'ın tütün/kahve yasağı, Truva atı, "Osmanlı'da ilginç cezalar" listeleri, burç ve astroloji.
 - "Bunu daha önce hiç duymamıştım" dedirtecek kadar az bilinen ama belgelenmiş olsun.
 
 BAŞLIK ÇEŞİTLİLİĞİ:
@@ -31,7 +47,7 @@ KANCA:
 hook ilk 3 saniyede kaydırmayı durdurmalı: ansiklopedi girişi ("X nedir?", "Y yılında şu oldu") yazma; doğrudan bedelden, çelişkiden, şaşırtıcı ölçekten ya da izleyicinin yanlış bildiği sezgiden vur. Yalan, tık tuzağı veya "sonuna kadar izle" klişesi yazma. Kancayı bir mekanizmadan kur (zihin okuma, ortak düşman, ödünç kanıt, isimli vaat, ters hüküm, merak boşluğu, etiketleme, hikâye girişi, çerçeve, bedel); kancalar farklı mekanizmalara dayansın; ilk kelime selamlaşma değil konunun kendisi olsun.
 
 PUANLAMA (dürüst ol, şişirme):
-score 1–10 tam sayı: bu fikir yabancı bir izleyicide kaydırmayı durdurur ve sonuna kadar izletir mi? 9–10 yalnız gerçekten paylaşılacak fikirler; düz "ilginç bilgi" en fazla 5. Ölçütler: duygusal kanca (insan, bedel, ürperti, kişisel bağ), ne kadar az bilindiği, ilk cümlenin gücü, 30–50 saniyede tatmin edici bir sonla anlatılabilmesi.
+score 1–10 tam sayı: bu fikir Türkiye'deki sıradan bir Reels/Shorts izleyicisinde kaydırmayı durdurur ve sonuna kadar izletir mi? 9–10 yalnız gerçekten paylaşılacak fikirler; düz "ilginç bilgi" en fazla 5. Ölçütler: duygusal kanca (insan, bedel, ürperti, kişisel bağ), Türk izleyiciye yakınlığı, ne kadar az bilindiği, ilk cümlenin gücü, 30–50 saniyede tatmin edici bir sonla anlatılabilmesi.
 score_reason tek cümle: puanın gerekçesi, varsa zayıf yanı.
 Puanlar birbirinden ayrışsın; 12 fikrin hepsine aynı puanı verme.
 
