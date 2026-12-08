@@ -570,8 +570,12 @@
 
     await bridge.report("working", "Instagram: Yeni Gönderi açılıyor…");
     const createIcon = await bridge.waitFor(() => {
-      for (const name of ["Yeni gönderi", "Oluştur"]) {
-        const el = findVisibleEnabled(document, `svg[aria-label="${name}" i]`);
+      for (const selector of [
+        'svg[aria-label="Yeni gönderi" i]',
+        'svg[aria-label="Oluştur" i]',
+        'svg[aria-label="Gönderi"]',
+      ]) {
+        const el = findVisibleEnabled(document, selector);
         if (el) return el;
       }
       return null;
@@ -581,27 +585,7 @@
     }
 
     const existingContainers = new Set(document.querySelectorAll(POST_CONTAINER_SELECTOR));
-    safeClick(createIcon);
-
-    const postMenu = await bridge.waitFor(() => {
-      for (const scope of newVisibleContainers(POST_CONTAINER_SELECTOR, existingContainers)) {
-        const item = findByExactText(scope, "Gönderi", { ownerSelector: POST_CONTAINER_SELECTOR });
-        if (item) return item;
-      }
-      return null;
-    }, 3000);
-    if (!postMenu) {
-      throw new Error("Instagram 'Gönderi' menü öğesi bulunamadı.");
-    }
-    safeClick(postMenu);
-    await sleep(2000);
-
-    await bridge.report("working", "Instagram: video dosyası alınıyor…");
-    const videoRaw = await bridge.getFile("video");
-    const videoFile = makeFile(videoRaw.parts, data.slug, "video", videoRaw.contentType);
-
-    await bridge.report("working", "Instagram: video yükleniyor…");
-    const upload = await bridge.waitFor(() => {
+    const findUpload = () => {
       for (const dialog of newVisibleContainers(DIALOG_SELECTOR, existingContainers)) {
         const input = findDialogInput(dialog, 'input[type="file"]', (file) => {
           const accept = (file.getAttribute("accept") || "").toLowerCase();
@@ -611,7 +595,32 @@
         if (input) return { dialog, input };
       }
       return null;
-    }, 15000);
+    };
+    safeClick(createIcon);
+
+    const afterCreate = await bridge.waitFor(() => {
+      const directUpload = findUpload();
+      if (directUpload) return { directUpload };
+      for (const scope of newVisibleContainers(POST_CONTAINER_SELECTOR, existingContainers)) {
+        const item = findByExactText(scope, "Gönderi", { ownerSelector: POST_CONTAINER_SELECTOR });
+        if (item) return { postMenu: item };
+      }
+      return null;
+    }, 10000);
+    if (!afterCreate) {
+      throw new Error("Instagram yükleme penceresi açılamadı.");
+    }
+    if (afterCreate.postMenu) {
+      safeClick(afterCreate.postMenu);
+      await sleep(2000);
+    }
+
+    await bridge.report("working", "Instagram: video dosyası alınıyor…");
+    const videoRaw = await bridge.getFile("video");
+    const videoFile = makeFile(videoRaw.parts, data.slug, "video", videoRaw.contentType);
+
+    await bridge.report("working", "Instagram: video yükleniyor…");
+    const upload = await bridge.waitFor(findUpload, 15000);
     if (!upload) {
       throw new Error("Instagram video yükleme alanı bulunamadı.");
     }

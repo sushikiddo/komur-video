@@ -171,12 +171,48 @@ for (const [container, attrs] of [["menu", { role: "menu" }], ["popover", { popo
     create.onClick = () => existingMenu.append(button("Gönderi"));
     body.append(create, existingMenu, unrelated);
 
-    await assert.rejects(instagramFlow(bridge, data), /Gönderi/);
+    await assert.rejects(instagramFlow(bridge, data), /yükleme penceresi açılamadı/);
     assert.equal(create.clicks, 1);
     assert.equal(oldPost.clicks, 0);
     assert.equal(unrelatedInput.files, undefined);
   });
 }
+
+test("Instagram proceeds directly to file input when Yeni Gönderi opens a new dialog without an intermediate menu", async () => {
+  const { body, bridge, instagramFlow } = setup();
+  const create = icon("Yeni Gönderi");
+  const own = dialog();
+  const video = input("video/*");
+  own.append(video);
+  create.onClick = () => body.append(own);
+  body.append(create);
+
+  await assert.rejects(instagramFlow(bridge, data), (err) => {
+    assert.doesNotMatch(err.message, /yükleme penceresi/);
+    return true;
+  });
+  assert.equal(create.clicks, 1);
+  assert.equal(video.files?.length, 1);
+});
+
+test("Instagram opens the upload dialog via exact svg[aria-label=\"Gönderi\"] inside a link", async () => {
+  const { body, bridge, instagramFlow } = setup();
+  const link = new Element("a", { role: "link", href: "#" });
+  const create = icon("Gönderi");
+  link.append(create);
+  const own = dialog();
+  const video = input("video/*");
+  own.append(video);
+  link.onClick = () => body.append(own);
+  body.append(link);
+
+  await assert.rejects(instagramFlow(bridge, data), (err) => {
+    assert.doesNotMatch(err.message, /yükleme penceresi/);
+    return true;
+  });
+  assert.equal(link.clicks, 1);
+  assert.equal(video.files?.length, 1);
+});
 
 test("Instagram requires the crop icon inside the dialog that received the video", async () => {
   const { body, bridge, instagramFlow } = setup();
