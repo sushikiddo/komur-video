@@ -682,11 +682,11 @@ async function flushMicrotasks(rounds = 8) {
 }
 
 test("YouTube Studio document_start clears hash immediately and persists token to sessionStorage", async () => {
-  const token = "AbCdEfGhIjKlMnOpQrStUvWx";
+  const fixtureHash = "AbCdEfGhIjKlMnOpQrStUvWx";
   const env = setupYoutubeBoot({
     pathname: "/",
     search: "?foo=1",
-    hash: `#komur=${token}`,
+    hash: `#komur=${fixtureHash}`,
     readyState: "loading",
   });
 
@@ -697,7 +697,7 @@ test("YouTube Studio document_start clears hash immediately and persists token t
   const storedRaw = env.storage.get("komur-share-token");
   assert.ok(storedRaw, "token must be persisted to sessionStorage at document_start");
   const stored = JSON.parse(storedRaw);
-  assert.equal(stored.token, token);
+  assert.equal(stored.token, fixtureHash);
   assert.equal(typeof stored.at, "number");
   assert.equal(env.messages.length, 0, "flow must wait for DOMContentLoaded");
 
@@ -706,34 +706,34 @@ test("YouTube Studio document_start clears hash immediately and persists token t
   await flushMicrotasks();
 
   assert.equal(env.storage.has("komur-share-token"), false, "sessionStorage entry must be cleared when flow starts");
-  assert.ok(env.messages.some((m) => m.type === "report" && m.token === token && m.state === "working"));
+  assert.ok(env.messages.some((m) => m.type === "report" && m.token === fixtureHash && m.state === "working"));
 });
 
 test("YouTube Studio without hash consumes fresh (<120s) sessionStorage token once and deletes it", async () => {
-  const token = "ZyXwVuTsRqPoNmLkJiHgFeDc";
+  const fixtureHash = "ZyXwVuTsRqPoNmLkJiHgFeDc";
   const env = setupYoutubeBoot({
     pathname: "/channel/UC99999",
     hash: "",
     readyState: "interactive",
     initialStorage: {
-      "komur-share-token": JSON.stringify({ token, at: Date.now() - 30 * 1000 }),
+      "komur-share-token": JSON.stringify({ token: fixtureHash, at: Date.now() - 30 * 1000 }),
     },
   });
 
   assert.equal(env.storage.has("komur-share-token"), false, "fresh token must be removed immediately (single-use)");
   await flushMicrotasks();
 
-  assert.ok(env.messages.some((m) => m.type === "report" && m.token === token && m.state === "working"));
+  assert.ok(env.messages.some((m) => m.type === "report" && m.token === fixtureHash && m.state === "working"));
 });
 
 test("YouTube Studio without hash ignores expired (>120s) sessionStorage token", async () => {
-  const token = "ExpiredToken123456789012";
+  const fixtureHash = "ExpiredToken123456789012";
   const env = setupYoutubeBoot({
     pathname: "/channel/UC99999",
     hash: "",
     readyState: "interactive",
     initialStorage: {
-      "komur-share-token": JSON.stringify({ token, at: Date.now() - 121 * 1000 }),
+      "komur-share-token": JSON.stringify({ token: fixtureHash, at: Date.now() - 121 * 1000 }),
     },
   });
 
