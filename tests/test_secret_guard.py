@@ -1,5 +1,6 @@
 """The guard must reject credentials without revealing them in diagnostics."""
 import contextlib
+import hashlib
 import json
 import os
 import shutil
@@ -168,6 +169,81 @@ class SecretGuardTests(unittest.TestCase):
                 self.skipTest("Windows sandbox blocks Git's sh signal pipe; CI exercises the installed hook")
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("Secret guard", result.stdout + result.stderr)
+            self.assertNotIn(secret, result.stdout + result.stderr)
+
+    def test_allowlist_skips_matching_path_and_hash(self):
+        with temporary_repo() as folder:
+            repo = Path(folder)
+            self.git(repo, "init", "-q")
+            self.git(repo, "config", "user.name", "Guard test")
+            self.git(repo, "config", "user.email", "test@example.invalid")
+            value = "FakeAllowlistedTestToken01"
+            digest = hashlib.sha256(value.encode()).hexdigest()
+            (repo / ".secret-guard-allow").write_text(
+                "# Verified dummy test value\n"
+                f"tests/sample.mjs {digest}\n",
+                encoding="utf-8",
+            )
+            (repo / "tests").mkdir()
+            (repo / "tests" / "sample.mjs").write_text(f'const token = "{value}";\n')
+            self.git(repo, "add", ".")
+            staged = self.run_guard(repo, "--staged")
+            self.assertEqual(staged.returncode, 0, staged.stdout + staged.stderr)
+            self.git(repo, "commit", "-qm", "add dummy test token")
+            history = self.run_guard(repo, "--history")
+            self.assertEqual(history.returncode, 0, history.stdout + history.stderr)
+
+    def test_allowlist_does_not_skip_same_value_in_other_path(self):
+        with temporary_repo() as folder:
+            repo = Path(folder)
+            self.git(repo, "init", "-q")
+            value = "FakeAllowlistedTestToken01"
+            digest = hashlib.sha256(value.encode()).hexdigest()
+            (repo / ".secret-guard-allow").write_text(
+                f"tests/sample.mjs {digest}\n",
+                encoding="utf-8",
+            )
+            (repo / "src").mkdir()
+            (repo / "src" / "other.mjs").write_text(f'const token = "{value}";\n')
+            self.git(repo, "add", ".")
+            result = self.run_guard(repo, "--staged")
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("src/other.mjs:1", result.stdout)
+            self.assertNotIn(value, result.stdout + result.stderr)
+
+    def test_missing_allowlist_preserves_finding(self):
+        with temporary_repo() as folder:
+            repo = Path(folder)
+            self.git(repo, "init", "-q")
+            value = "FakeAllowlistedTestToken01"
+            (repo / "tests").mkdir()
+            (repo / "tests" / "sample.mjs").write_text(f'const token = "{value}";\n')
+            self.git(repo, "add", ".")
+            result = self.run_guard(repo, "--staged")
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("tests/sample.mjs:1", result.stdout)
+            self.assertIn("credential assignment", result.stdout)
+            self.assertNotIn(value, result.stdout + result.stderr)
+
+    def test_allowlist_never_skips_pattern_finding(self):
+        with temporary_repo() as folder:
+            repo = Path(folder)
+            self.git(repo, "init", "-q")
+            secret = "ghp_" + "aB3cD4eF5gH6iJ7kL8mN9pQ0rS1tU2vW3xY4"
+            digest = hashlib.sha256(secret.encode()).hexdigest()
+            (repo / ".secret-guard-allow").write_text(
+                f"tests/sample.mjs {digest}\n",
+                encoding="utf-8",
+            )
+            (repo / "tests").mkdir()
+            name = "tok" + "en"
+            (repo / "tests" / "sample.mjs").write_text(
+                "const " + name + ' = "' + secret + '";\n'
+            )
+            self.git(repo, "add", ".")
+            result = self.run_guard(repo, "--staged")
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("tests/sample.mjs:1: GitHub token", result.stdout)
             self.assertNotIn(secret, result.stdout + result.stderr)
 
 

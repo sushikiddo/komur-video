@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -39,6 +40,9 @@ PLACEHOLDERS = {
 }
 
 
+ALLOWLIST_FILE = ".secret-guard-allow"
+
+
 @dataclass(frozen=True)
 class Finding:
     path: str
@@ -59,7 +63,26 @@ def private_env(path: str) -> bool:
         ".env.example", ".env.sample", ".env.template"}
 
 
-def scan_bytes(path: str, data: bytes, revision: str = "") -> list[Finding]:
+def load_allowlist(path: Path = Path(ALLOWLIST_FILE)) -> frozenset[tuple[str, str]]:
+    if not path.is_file():
+        return frozenset()
+    entries: set[tuple[str, str]] = set()
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.rsplit(None, 1)
+        if len(parts) == 2 and re.fullmatch(r"[0-9a-fA-F]{64}", parts[1]):
+            entries.add((parts[0], parts[1].lower()))
+    return frozenset(entries)
+
+
+def scan_bytes(
+    path: str,
+    data: bytes,
+    revision: str = "",
+    allowlist: frozenset[tuple[str, str]] = frozenset(),
+) -> list[Finding]:
     found = []
     if private_env(path):
         found.append(Finding(path, 1, "environment file must remain untracked", revision))
@@ -80,6 +103,9 @@ def scan_bytes(path: str, data: bytes, revision: str = "") -> list[Finding]:
                 continue
             if len(value) >= 8 and not placeholder(value):
                 if literal or re.fullmatch(r"[A-Za-z0-9_+/-]{16,}={0,2}", value):
+                    digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
+                    if (path, digest) in allowlist:
+                        continue
                     kinds.add("credential assignment")
         found.extend(Finding(path, number, kind, revision) for kind in sorted(kinds))
     return found
@@ -96,15 +122,15 @@ def paths(data: bytes) -> list[str]:
     return [p.decode("utf-8", errors="surrogateescape") for p in data.split(b"\0") if p]
 
 
-def scan_staged() -> tuple[list[Finding], int]:
+def scan_staged(allowlist: frozenset[tuple[str, str]] = frozenset()) -> tuple[list[Finding], int]:
     found = []
     changed = paths(git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"))
     for path in changed:
-        found.extend(scan_bytes(path, git("show", ":" + path)))
+        found.extend(scan_bytes(path, git("show", ":" + path), allowlist=allowlist))
     return found, len(changed)
 
 
-def scan_tree() -> tuple[list[Finding], int]:
+def scan_tree(allowlist: frozenset[tuple[str, str]] = frozenset()) -> tuple[list[Finding], int]:
     found = []
     names = sorted(set(paths(git("ls-files", "-c", "-o", "--exclude-standard", "-z"))))
     count = 0
@@ -116,12 +142,12 @@ def scan_tree() -> tuple[list[Finding], int]:
             raise RuntimeError("Submodule/directory requires a separate scan")
         # Never follow a symlink into an ignored secret file or outside this checkout.
         data = os.readlink(path).encode() if path.is_symlink() else path.read_bytes()
-        found.extend(scan_bytes(name, data))
+        found.extend(scan_bytes(name, data, allowlist=allowlist))
         count += 1
     return found, count
 
 
-def scan_history() -> tuple[list[Finding], int]:
+def scan_history(allowlist: frozenset[tuple[str, str]] = frozenset()) -> tuple[list[Finding], int]:
     found = []
     count = 0
     # Blob IDs are shared across filenames. Check names independently so an empty
@@ -153,7 +179,7 @@ def scan_history() -> tuple[list[Finding], int]:
             if header[1] != b"blob":
                 continue
             path = raw_path.decode("utf-8", errors="replace") or "(unnamed blob)"
-            findings = scan_bytes(path, data)
+            findings = scan_bytes(path, data, allowlist=allowlist)
             count += 1
             if findings:
                 revisions = git("log", "--all", "--format=%H", "--find-object=" + oid.decode()).decode().splitlines()
@@ -180,7 +206,12 @@ def main() -> int:
         os.chdir(root)
         if args.history and git("rev-parse", "--is-shallow-repository").strip() == b"true":
             raise RuntimeError("Full history required")
-        found, count = (scan_staged() if args.staged else scan_history() if args.history else scan_tree())
+        allowlist = load_allowlist()
+        found, count = (
+            scan_staged(allowlist) if args.staged
+            else scan_history(allowlist) if args.history
+            else scan_tree(allowlist)
+        )
         for finding in sorted(set(found), key=lambda f: (f.path, f.line, f.kind, f.revision)):
             revision = " [commit " + finding.revision + "]" if finding.revision else ""
             # Escape control characters to prevent forged multiline diagnostics.
