@@ -11,279 +11,283 @@
   "hooks": [
     {
       "head": [
-        "4000 KİŞİYİ",
-        "KARARTAN EKMEK"
+        "TEK 200 LİRA",
+        "NEDEN ERİR?"
       ],
-      "label": "Bulaşıcı sanılan hastalığın ekmekten çıkması",
-      "mechanism": "hikaye-girisi",
-      "text": "1955'te Güneydoğu'da çoğu çocuk yaklaşık 4000 kişinin derisi koyulaştı. Bulaşıcı bir hastalık sanıldı. Suçlu ekmekti."
+      "label": "Cüzdandaki bütün parayı bozdurma anı",
+      "mechanism": "zihin-okuma",
+      "text": "Cüzdanındaki tek 200 lirayı harcamaya kıyamıyorsun. Ama bozdurunca bir anda eriyip gidiyor. Neden?"
     },
     {
       "head": [
-        "KARA YARA",
-        "BULAŞICI DEĞİLDİ"
+        "BÜTÜN PARAYI",
+        "BOZDURMA"
       ],
-      "label": "Bulaşıcı sanılan tablonun tohumluk buğdaya çıkması",
-      "mechanism": "ters-hukum",
-      "text": "Bölgede kara yara denen bu hastalık ne kalıtsaldı ne de bulaşıcı. Bütün izler, tarlaya ekilmesi gereken tohumluk buğdaya çıkıyordu."
+      "label": "Bütün parayı bozdurma sözünün ardındaki gerçek",
+      "mechanism": "ortak-dusman",
+      "text": "Bütün parayı bozdurma, hemen erir sözü boş bir batıl inanç değil. Beynin küçük parayı harcanabilir sayıyor. Bu tuzağı fark ettin mi?"
     },
     {
       "head": [
-        "1955 GÜNEYDOĞU",
-        "4000 KİŞİ"
+        "2009 DENEYİ",
+        "BANKNOT ETKİSİ"
       ],
-      "label": "4000 kişilik vakayı Dr. Cihat Cam'ın çözmesi",
+      "label": "2009 Küçük Banknot Etkisi deneyleriyle açılış",
       "mechanism": "odunc-kanit",
-      "text": "1955 ile 1959 arasında yaklaşık 4000 kişinin derisinde güneşle yaralar açıldı. Türk hekim Doktor Cihat Cam, nedenini ekmekte buldu."
+      "text": "2009'daki deneylerde aynı tutar iki ayrı biçimde verildi. Küçük banknot alanlar parayı çok daha hızlı harcadı. Neden?"
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "mysterious documentary ambient underscore"
+    "mood": "curious playful lofi underscore"
   },
   "post": {
-    "description": "1955 ile 1959 arasında Güneydoğu Anadolu'da yaklaşık 4000 kişinin derisini karartan ve bölgede kara yara olarak bilinen tablo, başta bulaşıcı ya da kalıtsal sanıldı. Diyarbakır'da görev yapan Türk hekim Dr. Cihat Cam, açlık nedeniyle yıkanıp ekmek yapılan HCB kaplı tohumluk buğdayın bu tabloya yol açtığını ortaya çıkardı.\n\nBu videodaki sahne görselleri anlatım için üretilmiş gerçekçi canlandırmalardır.",
+    "description": "Cüzdanındaki tek 200 lirayı harcamaya kıyamazken bozdurunca neden bir anda eriyip gider? Araştırmacılar Priya Raghubir ve Joydeep Srivastava'nın 2009'da yayımladığı Küçük Banknot Etkisi deneyleri, büyük banknotun psikolojik bir koruma kalkanı gibi çalıştığını gösterdi.\n\nBu videodaki sahne görselleri anlatım için üretilmiş gerçekçi canlandırmalardır.",
     "tags": {
       "instagram": [
-        "#karayara",
-        "#anadolutarihi",
-        "#tipgizemi",
-        "#diyarbakir",
-        "#cihatcam",
-        "#tarih",
+        "#kucukbanknotetkisi",
+        "#denominationeffect",
+        "#psikoloji",
+        "#parayonetimi",
+        "#davranissalekonomi",
         "#bilim",
+        "#ekonomi",
+        "#gunlukhayat",
         "#komur",
         "#reels"
       ],
       "tiktok": [
-        "#karayara",
-        "#gizem",
-        "#tarih",
-        "#tiptarihi",
+        "#kucukbanknotetkisi",
+        "#psikoloji",
+        "#parayonetimi",
+        "#davranissalekonomi",
         "#komur"
       ],
       "youtube": [
-        "#KaraYara",
-        "#TipTarihi",
-        "#Anadolu",
+        "#KüçükBanknotEtkisi",
+        "#Psikoloji",
+        "#ParaYönetimi",
+        "#DavranışsalEkonomi",
         "#Shorts"
       ]
     },
-    "title": "1955'te Anadolu'da 4000 Kişiyi Karartan Gizemli Ekmek"
+    "title": "200 Lirayı Bozdurduğun An Neden Su Gibi Gider?"
   },
   "pronunciations": {
-    "HCB": "he ce be"
+    "Raghubir": "ragubir",
+    "Srivastava": "srivastava"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
       "emphasis": [
-        6,
-        15
+        3,
+        8
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "4000 KİŞİYİ",
-        "KARARTAN EKMEK"
+        "TEK 200 LİRA",
+        "NEDEN ERİR?"
       ],
       "id": "hook",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        13
+        6,
+        12
       ],
-      "say": "1955'te Güneydoğu'da çoğu çocuk yaklaşık 4000 kişinin derisi koyulaştı. Bulaşıcı bir hastalık sanıldı. Suçlu ekmekti.",
+      "say": "Cüzdanındaki tek 200 lirayı harcamaya kıyamıyorsun. Ama bozdurunca bir anda eriyip gidiyor. Neden?",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 cinematic reconstruction of a rustic 1950s Anatolian wooden kitchen table at dawn, a round crusty village bread loaf beside a small clay bowl in warm dusty morning light, subtle 35mm film grain, no text.",
-        "generation_key": "0d236b24a9f3ab4639372a128206fb847413ac38bd5abb40d70e7345a718c077",
+        "alt": "Vertical 9:16 close-up shot of a person holding an open dark leather wallet showing a single crisp 200 Turkish lira banknote inside, warm indoor tungsten light, shallow depth of field, 35mm film grain, no text.",
+        "generation_key": "e8aca3eafc5cc13a032bb7d7f02249575b033446a675e3703c4e78064c7f08b1",
         "at_word": 1,
-        "reveal_word": 14,
+        "reveal_word": 8,
         "kind": "image",
-        "src": "assets/support/5a67bf7c208b471292a6d93cfa939d70.jpg",
+        "src": "assets/support/d92f8888b997426680987123a3cc193f.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "1955'te Güneydoğu'da çoğu çocuk yaklaşık 4000 kişinin derisi koyulaştı. Bulaşıcı bir hastalık sanıldı. Suçlu ekmekti.",
+      "text": "Cüzdanındaki tek 200 lirayı harcamaya kıyamıyorsun. Ama bozdurunca bir anda eriyip gidiyor. Neden?",
       "tone": "merakli",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 cinematic reconstruction of a rustic 1950s Anatolian wooden kitchen table at dawn, a round crusty village bread loaf beside a small clay bowl in warm dusty morning light, subtle 35mm film grain, no text.",
-        "reveal_word": 14
+        "prompt": "Vertical 9:16 close-up shot of a person holding an open dark leather wallet showing a single crisp 200 Turkish lira banknote inside, warm indoor tungsten light, shallow depth of field, 35mm film grain, no text.",
+        "reveal_word": 8
       }
     },
     {
+      "a": {
+        "label": "TEK BÜYÜK",
+        "photo": {
+          "prompt": "Vertical 9:16 close-up of a single crisp high-denomination banknote resting inside a dark leather wallet, warm studio light, shallow depth of field, no text."
+        },
+        "text": "Harcamaya isteksiz"
+      },
+      "b": {
+        "label": "KÜÇÜK PARALAR",
+        "photo": {
+          "prompt": "Vertical 9:16 close-up of several crumpled small banknotes and loose coins scattered on a wooden cafe table, warm natural light, no text."
+        },
+        "text": "Hızla harcanıyor"
+      },
       "beat": "question",
       "blocking": "goster",
+      "card_media": [
+        "assets/support/2ad17e5098ce45ec98cdc6b9e9412278.jpg",
+        "assets/support/efddada3cde34939b96b00efc67a13a0.jpg"
+      ],
       "emphasis": [
-        7,
-        17
+        2,
+        16
       ],
       "fx": [
         "kayma"
       ],
       "head": [
-        "KARA YARA",
-        "GİZEMİ"
+        "KÜÇÜK BANKNOT",
+        "ETKİSİ"
       ],
-      "id": "belirtiler",
+      "id": "deney",
       "komur": "sol",
       "layout": "kart",
-      "number": {
-        "label": "Diyarbakır, Urfa, Mardin",
-        "unit": "kişi",
-        "value": 4000
-      },
       "pause_after": [
-        9,
-        14
+        5,
+        15
       ],
-      "say": "Diyarbakır, Urfa ve Mardin çevresinde yaklaşık 4000 kişi etkilendi. Güneş gören deride yaralar açılıyordu. Bölgede buna kara yara dendi.",
+      "say": "Buna Küçük Banknot Etkisi deniyor. Araştırmacılar Priya Raghubir ve Joydeep Srivastava 2009'da bunu test etti. Büyük banknotu taşıyanlar harcamaktan çekiniyordu.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 documentary shot of weathered stone courtyard houses in 1950s Southeastern Anatolia under harsh midday sunlight, deep shadows and dry earth, 35mm film grain, no text.",
-        "generation_key": "73cbc357d294170fe0598c894bd82154d33b01a5dd19b15dd2cbe115ec190df6",
+        "alt": "Vertical 9:16 overhead shot of a clean wooden desk with two separate stacks of paper money side by side, one single large banknote and one pile of small bills, warm study lamp light, 35mm film grain, no text.",
+        "generation_key": "8bfd5c53d17d4b560e63313d2fec2a87a10fe132b96cefe24ef85b0599e4c483",
         "at_word": 1,
-        "reveal_word": 7,
+        "reveal_word": 16,
         "kind": "image",
-        "src": "assets/support/25812ae52cc54524839de8d37fe7c932.jpg",
+        "src": "assets/support/49a1af25f9a5493c91b749e310a3bd7c.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Diyarbakır, Urfa ve Mardin çevresinde yaklaşık 4000 kişi etkilendi. Güneş gören deride yaralar açılıyordu. Bölgede buna kara yara dendi.",
+      "text": "Buna Küçük Banknot Etkisi deniyor. Araştırmacılar Priya Raghubir ve Joydeep Srivastava 2009'da bunu test etti. Büyük banknotu taşıyanlar harcamaktan çekiniyordu.",
       "tone": "ciddi",
-      "visual": "number",
-      "visual_plan": {
-        "at_word": 1,
-        "mode": "realistic",
-        "prompt": "Vertical 9:16 documentary shot of weathered stone courtyard houses in 1950s Southeastern Anatolia under harsh midday sunlight, deep shadows and dry earth, 35mm film grain, no text.",
-        "reveal_word": 7
-      }
-    },
-    {
-      "a": {
-        "label": "SANILAN",
-        "photo": {
-          "prompt": "Vertical dark moody 1950s rural clinic desk with an open vintage medical ledger and glass medicine bottle in dim tungsten light, 35mm grain, no text."
-        },
-        "text": "Kalıtsal veya bulaşıcı hastalık"
-      },
-      "b": {
-        "label": "GERÇEK",
-        "photo": {
-          "prompt": "Vertical close-up of coarse burlap sack filled with treated wheat seeds on a dusty stone floor, natural side light, 35mm grain, no text."
-        },
-        "text": "Tohumluk buğdaydaki mantar ilacı"
-      },
-      "beat": "tension",
-      "blocking": "yaklas",
-      "card_media": [
-        "assets/support/65de57aeaab04b89997581e19b26eec0.jpg",
-        "assets/support/97f83146b91e4a698482b022763235c5.jpg"
-      ],
-      "emphasis": [
-        10,
-        14
-      ],
-      "fx": [
-        "vurgu"
-      ],
-      "head": [
-        "KALITSAL DEĞİL",
-        "KİMYASAL İZ"
-      ],
-      "id": "yanilgi",
-      "komur": "sag",
-      "layout": "ust",
-      "pause_after": [
-        8,
-        11
-      ],
-      "say": "Başta bunun kalıtsal ya da bulaşıcı olduğu düşünüldü. Ama gerçek başkaydı. Diyarbakır'da Doktor Cihat Cam iz sürdü.",
-      "support": {
-        "presentation": "scene",
-        "alt": "Vertical 9:16 cinematic reconstruction of a 1950s physician's wooden desk in Diyarbakir with handwritten case notes, brass microscope, and warm window light, 35mm film grain, no readable text.",
-        "generation_key": "d1b4254a6acc29f8ac0cdc93ec12aa8d832c19da4d1f3aac910a1fae4a04f1d9",
-        "at_word": 1,
-        "reveal_word": 13,
-        "kind": "image",
-        "src": "assets/support/30c299132a644fd39caa3bbfc4809c29.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel."
-      },
-      "text": "Başta bunun kalıtsal ya da bulaşıcı olduğu düşünüldü. Ama gerçek başkaydı. Diyarbakır'da Doktor Cihat Cam iz sürdü.",
-      "tone": "gizemli",
       "visual": "vs",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 cinematic reconstruction of a 1950s physician's wooden desk in Diyarbakir with handwritten case notes, brass microscope, and warm window light, 35mm film grain, no readable text.",
-        "reveal_word": 13
+        "prompt": "Vertical 9:16 overhead shot of a clean wooden desk with two separate stacks of paper money side by side, one single large banknote and one pile of small bills, warm study lamp light, 35mm film grain, no text.",
+        "reveal_word": 16
       }
     },
     {
-      "beat": "reveal",
-      "blocking": "tepki",
+      "beat": "tension",
+      "blocking": "yaklas",
       "emphasis": [
-        5,
-        9
+        10,
+        18
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "EKİLECEK TOHUM",
-        "UN YAPILDI"
+        "PSİKOLOJİK",
+        "FREN KALKAR"
       ],
-      "id": "kesif",
+      "id": "kalkan",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        7,
+        4,
         13
       ],
-      "say": "Köylülere tarlaya ekmeleri için tohumluk buğday dağıtılmıştı. Üzeri HCB adlı mantar ilacıyla kaplıydı. Açlık yüzünden o buğday yıkandı.",
+      "say": "Peki bozdurunca ne değişiyor? Beyin tek büyük banknotu bir koruma kalkanı gibi görüyor. Onu bozduğun an o fren kalkıyor.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 cinematic close-up of open burlap sacks of seed wheat beside a metal scoop in a dim stone storeroom, warm dusty sunbeam, 35mm documentary film grain, no text.",
-        "generation_key": "41999a4552acfd3b6fa4efe462d7032b6c4f27e864b1dc8f389ef5ecfbb64ee6",
+        "alt": "Vertical 9:16 cinematic close-up of a hand holding a single large banknote over a wooden shop counter, hesitant pause before paying, warm tungsten light, shallow depth of field, 35mm film grain, no text.",
+        "generation_key": "5cfb4f462c06c8365cc33dfb310f7fe71833c976a17ff2f2a82ec5ad0c06958c",
         "at_word": 1,
-        "reveal_word": 9,
+        "reveal_word": 14,
         "kind": "image",
-        "src": "assets/support/2db0d63fca6a41afb9478aca58ab3916.png",
-        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
-        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "src": "assets/support/c63e01aa572b4015b17c716330379da9.jpg",
+        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
+        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel.",
-        "second_src": "assets/support/6f174d6e2f284ad09e5dea8a0f51af6a.png"
+        "second_src": "assets/support/101b62a8ecd549bfba14124aa48f08de.png"
       },
-      "text": "Köylülere tarlaya ekmeleri için tohumluk buğday dağıtılmıştı. Üzeri HCB adlı mantar ilacıyla kaplıydı. Açlık yüzünden o buğday yıkandı.",
-      "tone": "ciddi",
+      "text": "Peki bozdurunca ne değişiyor? Beyin tek büyük banknotu bir koruma kalkanı gibi görüyor. Onu bozduğun an o fren kalkıyor.",
+      "tone": "gizemli",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 cinematic close-up of open burlap sacks of seed wheat beside a metal scoop in a dim stone storeroom, warm dusty sunbeam, 35mm documentary film grain, no text.",
-        "reveal_word": 9,
-        "second_prompt": "Vertical 9:16 close-up of wheat grains being rinsed in a hammered copper basin with clear water, dark stone kitchen background, moody natural light, 35mm grain, no text."
+        "prompt": "Vertical 9:16 cinematic close-up of a hand holding a single large banknote over a wooden shop counter, hesitant pause before paying, warm tungsten light, shallow depth of field, 35mm film grain, no text.",
+        "reveal_word": 14,
+        "second_prompt": "Vertical 9:16 close-up of a hand receiving a handful of small crumpled bills and metal coins as change on the same wooden counter, warm indoor light, 35mm film grain, no text."
+      }
+    },
+    {
+      "beat": "reveal",
+      "blocking": "tepki",
+      "cues": [
+        "Bozuk",
+        "harcama",
+        "erir"
+      ],
+      "emphasis": [
+        4,
+        10
+      ],
+      "fx": [
+        "vurgu"
+      ],
+      "head": [
+        "GÖZE BATMAYAN",
+        "HARCAMALAR"
+      ],
+      "id": "zincir",
+      "komur": "sag",
+      "layout": "kart",
+      "pause_after": [
+        5,
+        11
+      ],
+      "say": "Bozuk paralar cüzdanda küçük görünür. Her küçük harcama da önemsiz gelir. Sonunda aynı tutar hızla erir.",
+      "steps": [
+        "Büyük banknot bozulur",
+        "Psikolojik fren kalkar",
+        "Küçük harcama büyür"
+      ],
+      "support": {
+        "presentation": "scene",
+        "alt": "Vertical 9:16 close-up of a takeaway coffee cup, a small pastry bag, and loose small bills on a sunlit wooden table, everyday urban realism, 35mm film grain, no text.",
+        "generation_key": "648fe64493d9ee878b5ce25ee2d9cbc4d8bbc5559a08af14cc33e1184b5a7b62",
+        "at_word": 1,
+        "reveal_word": 12,
+        "kind": "image",
+        "src": "assets/support/b508ad9271be452abc344a020e65b2bb.png",
+        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "license": "Bu proje için üretilmiş görsel."
+      },
+      "text": "Bozuk paralar cüzdanda küçük görünür. Her küçük harcama da önemsiz gelir. Sonunda aynı tutar hızla erir.",
+      "tone": "saskin",
+      "visual": "chain",
+      "visual_plan": {
+        "at_word": 1,
+        "mode": "realistic",
+        "prompt": "Vertical 9:16 close-up of a takeaway coffee cup, a small pastry bag, and loose small bills on a sunlit wooden table, everyday urban realism, 35mm film grain, no text.",
+        "reveal_word": 12
       }
     },
     {
       "beat": "proof",
-      "blocking": "goster",
-      "cues": [
-        "öğütüldü",
-        "ekmek",
-        "vurdu"
-      ],
+      "blocking": "gec",
       "emphasis": [
         5,
         8
@@ -292,105 +296,99 @@
         "parcacik"
       ],
       "head": [
-        "YIKANSA DA",
-        "ZEHİR KALDI"
+        "BÜTÜN TUTMAK",
+        "İŞE YARAR"
       ],
-      "id": "zincir",
-      "komur": "sag",
-      "layout": "kart",
+      "id": "onlem",
+      "komur": "buyuk",
+      "layout": "yakin",
       "pause_after": [
-        6,
-        10
+        5
       ],
-      "say": "Buğday yıkanıp öğütüldü ama zehir gitmedi. Yıllarca ekmek yapımında kullanıldı. Hastalık en çok çocukları vurdu.",
-      "steps": [
-        "Tohumluk ilaçla kaplandı",
-        "Açlıkla yıkanıp öğütüldü",
-        "Yıllarca ekmekle yendi"
-      ],
+      "say": "Yani mesele matematik değil, algı. Büyük banknotu bütün tuttuğunda beyin harcamadan önce bir kez daha durup düşünür.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 documentary shot of a traditional stone hand mill grinding wheat flour on a wooden cloth in warm natural light, subtle 35mm film grain, no text.",
-        "generation_key": "032e2073b866147e65cd71b6f70c740db25259338124f1c249a1e46ebaa4f105",
+        "alt": "Vertical 9:16 calm wide shot of a neatly closed leather wallet resting beside a notebook and pen on a quiet wooden desk, warm evening lamp light, 35mm film grain, no text.",
+        "generation_key": "1b5fd86d0140db8144fc4ef42c7549d3b3c5a32cbc45a736411f7dfc9f9153c4",
         "at_word": 1,
-        "reveal_word": 5,
+        "reveal_word": 6,
         "kind": "image",
-        "src": "assets/support/cb31b9c366764ab48ef0889c5a31d09c.jpg",
+        "src": "assets/support/2c822383bf324317b2b4d2ca4f07a2a0.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Buğday yıkanıp öğütüldü ama zehir gitmedi. Yıllarca ekmek yapımında kullanıldı. Hastalık en çok çocukları vurdu.",
-      "tone": "ciddi",
-      "visual": "chain",
+      "text": "Yani mesele matematik değil, algı. Büyük banknotu bütün tuttuğunda beyin harcamadan önce bir kez daha durup düşünür.",
+      "tone": "merakli",
+      "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 documentary shot of a traditional stone hand mill grinding wheat flour on a wooden cloth in warm natural light, subtle 35mm film grain, no text.",
-        "reveal_word": 5
+        "prompt": "Vertical 9:16 calm wide shot of a neatly closed leather wallet resting beside a notebook and pen on a quiet wooden desk, warm evening lamp light, 35mm film grain, no text.",
+        "reveal_word": 6
       }
     },
     {
       "beat": "payoff",
       "blocking": "anlat",
       "emphasis": [
-        7,
-        19
+        4,
+        18
       ],
       "fx": [],
       "head": [
-        "BULAŞICI DEĞİL",
-        "SOFRADAKİ TOHUM"
+        "KALKANINI",
+        "İNDİRME"
       ],
       "id": "payoff",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        9,
-        14
+        5,
+        12
       ],
-      "say": "Doktor Cihat Cam bu bağı kanıtlayınca gerçek ortaya çıktı. Ortada bulaşıcı bir hastalık yoktu. Mesele, açlıkla sofraya giren tohumdu.",
+      "say": "Paranı mümkün olduğunca bütün taşı. Küçük harcamalar artık o kadar kolay akmaz. 200 lirayı bozdurduğun an, kendi kalkanını indiriyorsun.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 quiet atmospheric shot of a rustic wooden table with a loaf of bread and a few scattered wheat grains in soft evening window light, calm 35mm documentary style, no text.",
-        "generation_key": "717160f088a466ea1781973f2ebda164f5ade7f7f885cb73751f0b13fc383135",
+        "alt": "Vertical 9:16 balanced shot of an open leather wallet on a wooden table with a single 200 Turkish lira banknote tucked neatly inside, soft warm indoor light, 35mm film grain, no text.",
+        "generation_key": "b7bdaab788b7530895145b609278ec5b957bdc26daebf4045d303e79ae1a8256",
         "at_word": 1,
-        "reveal_word": 19,
+        "reveal_word": 13,
         "kind": "image",
-        "src": "assets/support/2ec783a135c94158a62b2a9c0cfcd397.jpg",
+        "src": "assets/support/d3f5b883c28e4eb69fcae59acd395f31.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Doktor Cihat Cam bu bağı kanıtlayınca gerçek ortaya çıktı. Ortada bulaşıcı bir hastalık yoktu. Mesele, açlıkla sofraya giren tohumdu.",
+      "text": "Paranı mümkün olduğunca bütün taşı. Küçük harcamalar artık o kadar kolay akmaz. 200 lirayı bozdurduğun an, kendi kalkanını indiriyorsun.",
       "tone": "sakin",
       "visual": "none",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 quiet atmospheric shot of a rustic wooden table with a loaf of bread and a few scattered wheat grains in soft evening window light, calm 35mm documentary style, no text.",
-        "reveal_word": 19
+        "prompt": "Vertical 9:16 balanced shot of an open leather wallet on a wooden table with a single 200 Turkish lira banknote tucked neatly inside, soft warm indoor light, 35mm film grain, no text.",
+        "reveal_word": 13
       }
     }
   ],
-  "slug": "29-kara-yara-gizemli-ekmek",
+  "slug": "30-bozdurulan-200-lira",
   "sound_design": {
     "enabled": true
   },
   "story": {
     "payoff_scene": "payoff",
-    "promise": "1955'te Güneydoğu'da yaklaşık 4000 kişinin derisini karartan kara yara hastalığının bulaşıcı değil, HCB kaplı tohumluk buğdaydan yapılan ekmekten çıktığını anlatır.",
-    "series": "perde-arkasi",
-    "takeaway": "1955–1959 arasında Güneydoğu'da görülen kara yara vakaları bulaşıcı değil, açlık nedeniyle yıkanıp ekmek yapılan HCB kaplı tohumluk buğdaydan kaynaklanıyordu."
+    "promise": "Tek büyük banknotu harcamaya kıyamazken bozdurulan paranın neden hızla eridiğini ve arkasındaki Küçük Banknot Etkisi'ni anlatır.",
+    "series": "bir-soru",
+    "takeaway": "Beyin bütün banknotu bir koruma kalkanı gibi görür; para küçük parçalara bölününce bu psikolojik fren kalkar ve küçük harcamalar göze batmaz."
   },
-  "style": "mit-gercek",
-  "title": "1955'te Anadolu'da 4000 Kişiyi Karartan Gizemli Ekmek",
-  "visual_bible": "Muted 1950s Anatolian documentary aesthetic, warm dusty ochre and deep charcoal shadows, soft natural window light, crisp 35mm film grain with restrained archival realism.",
+  "style": "klasik",
+  "title": "200 Lirayı Bozdurduğun An Neden Su Gibi Gider?",
+  "visual_bible": "Intimate 35mm documentary aesthetic, warm indoor tungsten light with crisp natural shadows, shallow depth of field, restrained everyday realism.",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.35
   },
-  "world": "muze",
-  "voice_take": "0c341513ea1f4b2cb38b2f798082d658"
+  "world": "gece",
+  "voice_take": "97f260497c7b4030b9109ae57333a993"
 }
