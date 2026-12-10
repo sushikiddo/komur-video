@@ -5,13 +5,17 @@
 from __future__ import annotations
 
 import json
+import math
 import mimetypes
+import os
 import re
+import threading
 import time
 import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from time import monotonic
 import build
 import composition_preview
 import delivery
@@ -44,9 +48,73 @@ def _media_file(out_dir: Path, raw_name: str) -> Path | None:
     return path
 
 
+def _idle_timeout() -> float:
+    default_minutes = 15
+    try:
+        seconds = float(os.environ.get("KOMUR_IDLE_MINUTES", default_minutes)) * 60
+    except ValueError:
+        return default_minutes * 60
+    return seconds if math.isfinite(seconds) and seconds >= 0 else default_minutes * 60
+
+
 class QuietServer(ThreadingHTTPServer):
     """Tarayıcının kestiği bağlantı (yenileme, sekme kapama) hata dökümü basmasın."""
     DROPPED = (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)
+
+    def __init__(self, address, handler, *, has_active_work):
+        super().__init__(address, handler)
+        self._has_active_work = has_active_work
+        self._idle_seconds = _idle_timeout()
+        self._last_request = monotonic()
+        self._next_idle_check = self._last_request + self._idle_seconds
+        self._request_lock = threading.Lock()
+        self._active_requests = 0
+        self._closing = False
+
+    def process_request(self, request, client_address) -> None:
+        if self._closing:
+            self.shutdown_request(request)
+            return
+        self._last_request = monotonic()
+        with self._request_lock:
+            self._active_requests += 1
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            with self._request_lock:
+                self._active_requests -= 1
+            raise
+
+    def process_request_thread(self, request, client_address) -> None:
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            with self._request_lock:
+                self._active_requests -= 1
+
+    def service_actions(self) -> None:
+        if not self._idle_seconds or self._closing:
+            return
+        now = monotonic()
+        if now < max(self._next_idle_check, self._last_request + self._idle_seconds):
+            return
+        self._next_idle_check = now + min(60, self._idle_seconds)
+
+        # This runs on the same loop that dispatches requests. A handler can
+        # finish during the check, but a new one cannot start.
+        with self._request_lock:
+            if self._active_requests:
+                return
+        try:
+            if self._has_active_work():
+                return
+        except Exception:
+            return  # Keep serving when a work probe cannot confirm it is safe to stop.
+
+        self._closing = True
+        print("Kömür Video boşta kaldığı için kapanıyor.", flush=True)
+        # shutdown() has to run outside the serve_forever thread.
+        threading.Thread(target=self.shutdown, daemon=True).start()
 
     def handle_error(self, request, client_address) -> None:
         import sys
@@ -59,6 +127,11 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
     from app.share import Sharer
 
     sharer = Sharer(getattr(pipeline, "root", Path(__file__).resolve().parent.parent), lambda: pipeline.out_dir())
+
+    def has_active_work() -> bool:
+        return pipeline.has_active_work() or any(
+            session["state"] == "working" for session in sharer.status().values()
+        )
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args) -> None:  # konsolu sessiz tut
@@ -404,7 +477,7 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                         return  # tarayıcı ileri sarınca bağlantıyı keser
                     remaining -= len(chunk)
 
-    srv = QuietServer(("127.0.0.1", port), Handler)
+    srv = QuietServer(("127.0.0.1", port), Handler, has_active_work=has_active_work)
     srv.sharer = sharer
     return srv
 
@@ -413,11 +486,11 @@ def main() -> None:
     from app.pipeline import Pipeline
 
     root = Path(__file__).resolve().parent.parent
-    srv = make_server(Pipeline(root))
-    url = f"http://127.0.0.1:{PORT}"
-    print(f"Kömür Video çalışıyor: {url}  (kapatmak için bu pencereyi kapat)")
-    webbrowser.open(url)
-    srv.serve_forever()
+    with make_server(Pipeline(root)) as srv:
+        url = f"http://127.0.0.1:{PORT}"
+        print(f"Kömür Video çalışıyor: {url}  (kapatmak için bu pencereyi kapat)")
+        webbrowser.open(url)
+        srv.serve_forever()
 
 
 if __name__ == "__main__":

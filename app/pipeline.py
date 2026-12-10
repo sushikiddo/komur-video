@@ -39,7 +39,7 @@ import draft_queue
 import edge_preview
 import visuals
 from app import studio
-from app.auto import AutoFlow
+from app.auto import AutoFlow, MIDWAY_STATES
 from app.ideas import StudioAssistant
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
@@ -230,6 +230,18 @@ class Pipeline:
         if titles:
             self._titles_cache[nn] = titles
         return titles
+
+    def has_active_work(self) -> bool:
+        """Check worker state without building the studio status or reading its snapshots."""
+        return (
+            self.lock.locked()
+            or self._status["preview"]["state"] == "running"
+            or self.helpers.job["state"] == "running"
+            or self.helpers.assistant["state"] == "running"
+            or self.auto._state["state"] in MIDWAY_STATES
+            or production.busy(self.root)
+            or procs.gemini_busy()
+        )
 
     def status(self) -> dict:
         st = copy.deepcopy(self._status)  # iş parçacığı listeleri değiştirirken güvenli kopya
