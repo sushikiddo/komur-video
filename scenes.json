@@ -11,384 +11,394 @@
   "hooks": [
     {
       "head": [
-        "TEK 200 LİRA",
-        "NEDEN ERİR?"
+        "DAĞA OYULAN",
+        "DEV ÖLÜM YÜZÜ"
       ],
-      "label": "Cüzdandaki bütün parayı bozdurma anı",
-      "mechanism": "zihin-okuma",
-      "text": "Cüzdanındaki tek 200 lirayı harcamaya kıyamıyorsun. Ama bozdurunca bir anda eriyip gidiyor. Neden?"
+      "label": "Yarım bırakılan dev taş yüz gizemi",
+      "mechanism": "merak-boslugu",
+      "text": "Hatay'da dağa oyulmuş 4 metrelik ölüm yüzü, 2.100 yıldır şehre bakıyor. Ustalar işi bitirmeden gitmiş. Neden?"
     },
     {
       "head": [
-        "BÜTÜN PARAYI",
-        "BOZDURMA"
+        "VEBAYA KARŞI",
+        "TAŞ KABARTMA"
       ],
-      "label": "Bütün parayı bozdurma sözünün ardındaki gerçek",
-      "mechanism": "ortak-dusman",
-      "text": "Bütün parayı bozdurma, hemen erir sözü boş bir batıl inanç değil. Beynin küçük parayı harcanabilir sayıyor. Bu tuzağı fark ettin mi?"
+      "label": "M.Ö. 2. yüzyıldaki veba salgını sahnesi",
+      "mechanism": "hikaye-girisi",
+      "text": "Milattan önce ikinci yüzyılda Antakya'da veba çıkınca dağa dev büst oyulmaya başlandı. Ama yarım kaldı. Neden?"
     },
     {
       "head": [
-        "2009 DENEYİ",
-        "BANKNOT ETKİSİ"
+        "2100 YILLIK",
+        "YARIM KALAN YÜZ"
       ],
-      "label": "2009 Küçük Banknot Etkisi deneyleriyle açılış",
+      "label": "Tarihçi Malalas'ın aktardığı 2.100 yıllık kayıt",
       "mechanism": "odunc-kanit",
-      "text": "2009'daki deneylerde aynı tutar iki ayrı biçimde verildi. Küçük banknot alanlar parayı çok daha hızlı harcadı. Neden?"
+      "text": "Tarihçi Malalas, Antakya'daki 4 metrelik bu taş yüzün aniden yarım bırakıldığını yazar. İşçiler neden birden durdu?"
     }
   ],
   "max_pause": 0.65,
   "model": "eleven_v4",
   "music": {
-    "mood": "curious playful lofi underscore"
+    "mood": "mysterious ancient ambient underscore"
   },
   "post": {
-    "description": "Cüzdanındaki tek 200 lirayı harcamaya kıyamazken bozdurunca neden bir anda eriyip gider? Araştırmacılar Priya Raghubir ve Joydeep Srivastava'nın 2009'da yayımladığı Küçük Banknot Etkisi deneyleri, büyük banknotun psikolojik bir koruma kalkanı gibi çalıştığını gösterdi.\n\nBu videodaki sahne görselleri anlatım için üretilmiş gerçekçi canlandırmalardır.",
+    "description": "Hatay'da dağın yamacına oyulmuş 4 metreden büyük dev taş yüz neden tamamlanamadı? M.Ö. 2. yüzyılda Antakya'daki veba salgını sırasında kâhin Leios'un tavsiyesiyle oyulmaya başlanan ve Kharon'la özdeşleştirilen kabartma, tarihçi Malalas'ın aktardığına göre salgın aniden dinince yarım bırakıldı.\n\nBu videodaki sahne görselleri gerçek arşiv fotoğrafları veya anlatım için üretilmiş gerçekçi canlandırmalardır.",
     "tags": {
       "instagram": [
-        "#kucukbanknotetkisi",
-        "#denominationeffect",
-        "#psikoloji",
-        "#parayonetimi",
-        "#davranissalekonomi",
-        "#bilim",
-        "#ekonomi",
-        "#gunlukhayat",
+        "#antakya",
+        "#hatay",
+        "#kharon",
+        "#charonion",
+        "#tarih",
+        "#arkeoloji",
+        "#anadolu",
+        "#gizem",
+        "#tarihselbilgi",
         "#komur",
         "#reels"
       ],
       "tiktok": [
-        "#kucukbanknotetkisi",
-        "#psikoloji",
-        "#parayonetimi",
-        "#davranissalekonomi",
+        "#antakya",
+        "#hatay",
+        "#tarih",
+        "#gizem",
+        "#arkeoloji",
         "#komur"
       ],
       "youtube": [
-        "#KüçükBanknotEtkisi",
-        "#Psikoloji",
-        "#ParaYönetimi",
-        "#DavranışsalEkonomi",
+        "#Antakya",
+        "#Hatay",
+        "#Kharon",
+        "#Tarih",
         "#Shorts"
       ]
     },
-    "title": "200 Lirayı Bozdurduğun An Neden Su Gibi Gider?"
+    "title": "Antakya'daki 2100 Yıllık Dev Ölüm Yüzü Neden Yarım Kaldı?"
   },
   "pronunciations": {
-    "Raghubir": "ragubir",
-    "Srivastava": "srivastava"
+    "Kharon": "karon",
+    "Leios": "leyos",
+    "Malalas": "malalas"
   },
   "scenes": [
     {
       "beat": "hook",
       "blocking": "sor",
       "emphasis": [
-        3,
-        8
+        6,
+        14
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "TEK 200 LİRA",
-        "NEDEN ERİR?"
+        "DAĞA OYULAN",
+        "DEV ÖLÜM YÜZÜ"
       ],
       "id": "hook",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        6,
-        12
+        11,
+        15
       ],
-      "say": "Cüzdanındaki tek 200 lirayı harcamaya kıyamıyorsun. Ama bozdurunca bir anda eriyip gidiyor. Neden?",
+      "say": "Hatay'da dağa oyulmuş 4 metrelik ölüm yüzü, 2.100 yıldır şehre bakıyor. Ustalar işi bitirmeden gitmiş. Neden?",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 close-up shot of a person holding an open dark leather wallet showing a single crisp 200 Turkish lira banknote inside, warm indoor tungsten light, shallow depth of field, 35mm film grain, no text.",
-        "generation_key": "e8aca3eafc5cc13a032bb7d7f02249575b033446a675e3703c4e78064c7f08b1",
+        "alt": "Vertical 9:16 cinematic wide shot of the massive unfinished ancient stone bust carved into a steep limestone mountainside overlooking Antakya, warm late afternoon Mediterranean sunlight casting deep shadows across the rough rock face, 35mm ",
+        "generation_key": "f15b9d2de92ed57706689dfb11c9d824647b21309fa4d4d0e62acd92f91133c0",
         "at_word": 1,
-        "reveal_word": 8,
+        "reveal_word": 6,
         "kind": "image",
-        "src": "assets/support/d92f8888b997426680987123a3cc193f.jpg",
+        "src": "assets/support/be2a84f355d748e7a9350360fa48ad58.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Cüzdanındaki tek 200 lirayı harcamaya kıyamıyorsun. Ama bozdurunca bir anda eriyip gidiyor. Neden?",
+      "text": "Hatay'da dağa oyulmuş 4 metrelik ölüm yüzü, 2.100 yıldır şehre bakıyor. Ustalar işi bitirmeden gitmiş. Neden?",
       "tone": "merakli",
       "visual": "none",
       "visual_plan": {
+        "archive": "Charonion relief Antakya cliff",
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 close-up shot of a person holding an open dark leather wallet showing a single crisp 200 Turkish lira banknote inside, warm indoor tungsten light, shallow depth of field, 35mm film grain, no text.",
-        "reveal_word": 8
+        "prompt": "Vertical 9:16 cinematic wide shot of the massive unfinished ancient stone bust carved into a steep limestone mountainside overlooking Antakya, warm late afternoon Mediterranean sunlight casting deep shadows across the rough rock face, 35mm film grain, no text.",
+        "reveal_word": 6
       }
     },
     {
-      "a": {
-        "label": "TEK BÜYÜK",
-        "photo": {
-          "prompt": "Vertical 9:16 close-up of a single crisp high-denomination banknote resting inside a dark leather wallet, warm studio light, shallow depth of field, no text."
-        },
-        "text": "Harcamaya isteksiz"
-      },
-      "b": {
-        "label": "KÜÇÜK PARALAR",
-        "photo": {
-          "prompt": "Vertical 9:16 close-up of several crumpled small banknotes and loose coins scattered on a wooden cafe table, warm natural light, no text."
-        },
-        "text": "Hızla harcanıyor"
-      },
       "beat": "question",
       "blocking": "goster",
-      "card_media": [
-        "assets/support/2ad17e5098ce45ec98cdc6b9e9412278.jpg",
-        "assets/support/efddada3cde34939b96b00efc67a13a0.jpg"
-      ],
       "emphasis": [
-        2,
-        16
+        8,
+        18
       ],
       "fx": [
         "kayma"
       ],
       "head": [
-        "KÜÇÜK BANKNOT",
-        "ETKİSİ"
+        "VEBA SALGINI",
+        "VE DEV BÜST"
       ],
-      "id": "deney",
+      "id": "salgin",
       "komur": "sol",
       "layout": "kart",
+      "number": {
+        "label": "Kayalığa oyulan dev büst",
+        "unit": "metre+",
+        "value": 4
+      },
       "pause_after": [
-        5,
+        10,
         15
       ],
-      "say": "Buna Küçük Banknot Etkisi deniyor. Araştırmacılar Priya Raghubir ve Joydeep Srivastava 2009'da bunu test etti. Büyük banknotu taşıyanlar harcamaktan çekiniyordu.",
+      "say": "Milattan önce ikinci yüzyılda Antakya'yı ağır bir veba salgını sardı. Kâhin Leios bir çare önerdi. Sarp kayalığa 4 metreden büyük dev bir büst oyulacaktı.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 overhead shot of a clean wooden desk with two separate stacks of paper money side by side, one single large banknote and one pile of small bills, warm study lamp light, 35mm film grain, no text.",
-        "generation_key": "8bfd5c53d17d4b560e63313d2fec2a87a10fe132b96cefe24ef85b0599e4c483",
+        "alt": "Vertical 9:16 historical reconstruction of an ancient Hellenistic city street in Antioch at dusk, anonymous stonecutters and citizens in simple tunics looking up toward a steep rocky cliff in the distance, warm torchlight and dusty air, 35m",
+        "generation_key": "10d66e8d0b865c11e7c32bc8f5f2cc1c7326af8a375c4119542b4ca967c23e70",
         "at_word": 1,
-        "reveal_word": 16,
+        "reveal_word": 18,
         "kind": "image",
-        "src": "assets/support/49a1af25f9a5493c91b749e310a3bd7c.jpg",
+        "src": "assets/support/cbc9c395081b40ab800534a438cb372c.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Buna Küçük Banknot Etkisi deniyor. Araştırmacılar Priya Raghubir ve Joydeep Srivastava 2009'da bunu test etti. Büyük banknotu taşıyanlar harcamaktan çekiniyordu.",
+      "text": "Milattan önce ikinci yüzyılda Antakya'yı ağır bir veba salgını sardı. Kâhin Leios bir çare önerdi. Sarp kayalığa 4 metreden büyük dev bir büst oyulacaktı.",
       "tone": "ciddi",
-      "visual": "vs",
+      "visual": "number",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 overhead shot of a clean wooden desk with two separate stacks of paper money side by side, one single large banknote and one pile of small bills, warm study lamp light, 35mm film grain, no text.",
-        "reveal_word": 16
+        "prompt": "Vertical 9:16 historical reconstruction of an ancient Hellenistic city street in Antioch at dusk, anonymous stonecutters and citizens in simple tunics looking up toward a steep rocky cliff in the distance, warm torchlight and dusty air, 35mm film grain, no text.",
+        "reveal_word": 18
       }
     },
     {
       "beat": "tension",
       "blocking": "yaklas",
       "emphasis": [
-        10,
-        18
+        6,
+        16
       ],
       "fx": [
         "itis"
       ],
       "head": [
-        "PSİKOLOJİK",
-        "FREN KALKAR"
+        "KHARON VE",
+        "ÖRTÜLÜ FİGÜR"
       ],
-      "id": "kalkan",
+      "id": "kharon",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        4,
+        7,
         13
       ],
-      "say": "Peki bozdurunca ne değişiyor? Beyin tek büyük banknotu bir koruma kalkanı gibi görüyor. Onu bozduğun an o fren kalkıyor.",
+      "say": "Bu dev yüz, cehennem kayıkçısı Kharon'la özdeşleştirildi. Omzuna örtülü küçük bir figür eklendi. Ama iş yarım kaldı.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 cinematic close-up of a hand holding a single large banknote over a wooden shop counter, hesitant pause before paying, warm tungsten light, shallow depth of field, 35mm film grain, no text.",
-        "generation_key": "5cfb4f462c06c8365cc33dfb310f7fe71833c976a17ff2f2a82ec5ad0c06958c",
+        "alt": "Vertical 9:16 close-up of the monumental ancient limestone relief head of Charon carved into the rocky slope of Mount Silpius in Antakya, weathered stone eyes and heavy brow in dramatic side sunlight, 35mm film grain, no text.",
+        "generation_key": "be5175059bbefc1be41781cf45e9cfbb767cf9493ee67f0f713230cd008782f5",
         "at_word": 1,
-        "reveal_word": 14,
+        "reveal_word": 10,
         "kind": "image",
-        "src": "assets/support/c63e01aa572b4015b17c716330379da9.jpg",
+        "src": "assets/support/24faf7bd7f8448de9569afe6262f7204.jpg",
         "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
         "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
-        "license": "Bu proje için üretilmiş görsel.",
-        "second_src": "assets/support/101b62a8ecd549bfba14124aa48f08de.png"
+        "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Peki bozdurunca ne değişiyor? Beyin tek büyük banknotu bir koruma kalkanı gibi görüyor. Onu bozduğun an o fren kalkıyor.",
+      "text": "Bu dev yüz, cehennem kayıkçısı Kharon'la özdeşleştirildi. Omzuna örtülü küçük bir figür eklendi. Ama iş yarım kaldı.",
       "tone": "gizemli",
       "visual": "none",
       "visual_plan": {
+        "archive": "Charonion Antakya sculpture",
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 cinematic close-up of a hand holding a single large banknote over a wooden shop counter, hesitant pause before paying, warm tungsten light, shallow depth of field, 35mm film grain, no text.",
-        "reveal_word": 14,
-        "second_prompt": "Vertical 9:16 close-up of a hand receiving a handful of small crumpled bills and metal coins as change on the same wooden counter, warm indoor light, 35mm film grain, no text."
+        "prompt": "Vertical 9:16 close-up of the monumental ancient limestone relief head of Charon carved into the rocky slope of Mount Silpius in Antakya, weathered stone eyes and heavy brow in dramatic side sunlight, 35mm film grain, no text.",
+        "reveal_word": 10,
+        "second_prompt": "Vertical 9:16 detail shot of the smaller veiled stone figure carved right on the shoulder of the giant Charonion rock relief in Antakya, rough unfinished chisel texture around the lower rock, warm sunlight, 35mm film grain, no text."
       }
     },
     {
-      "beat": "reveal",
-      "blocking": "tepki",
-      "cues": [
-        "Bozuk",
-        "harcama",
-        "erir"
+      "beat": "proof",
+      "blocking": "goster",
+      "card_media": [
+        "assets/support/e4fb2d0951da46909e4c8b8fc00222b1.png",
+        "assets/support/f30c7e9716bd473898a1e8fe314df20c.png",
+        "assets/support/3e28fb630638455283e851c3e51eb35b.png",
+        "assets/support/39db7f04f09d4667903fdf121d5f1c11.png"
       ],
       "emphasis": [
-        4,
-        10
+        6,
+        13
       ],
       "fx": [
         "vurgu"
       ],
       "head": [
-        "GÖZE BATMAYAN",
-        "HARCAMALAR"
+        "SALGIN DİNİNCE",
+        "İŞÇİLER GİTTİ"
       ],
       "id": "zincir",
       "komur": "sag",
-      "layout": "kart",
+      "layout": "ust",
       "pause_after": [
-        5,
-        11
+        7,
+        15
       ],
-      "say": "Bozuk paralar cüzdanda küçük görünür. Her küçük harcama da önemsiz gelir. Sonunda aynı tutar hızla erir.",
+      "photos": [
+        {
+          "prompt": "Vertical 9:16 atmospheric shot of an empty ancient Hellenistic stone courtyard in Antioch under hazy afternoon light, quiet limestone columns, 35mm film grain, no text."
+        },
+        {
+          "prompt": "Vertical 9:16 moody shot of an ancient seer's bronze brazier with rising incense smoke against a dark stone wall, warm chiaroscuro light, 35mm film grain, no text."
+        },
+        {
+          "prompt": "Vertical 9:16 close-up of iron chisels and a wooden mallet resting beside freshly carved limestone blocks on a steep rocky ledge, warm sunlight, 35mm film grain, no text."
+        },
+        {
+          "archive": "Charonion Antioch rock relief",
+          "prompt": "Vertical 9:16 view of the unfinished rock-cut relief standing quiet on the mountainside above Antakya, clear daylight over the stone face, 35mm film grain, no text."
+        }
+      ],
+      "say": "Tarihçi Malalas'ın aktardığına göre salgın aniden dindi. Hastalık kesilince işçiler de oymayı yarıda bırakıp gitti. Artık gerek kalmamıştı.",
       "steps": [
-        "Büyük banknot bozulur",
-        "Psikolojik fren kalkar",
-        "Küçük harcama büyür"
+        "Veba şehri sardı",
+        "Kâhin dev büst önerdi",
+        "Salgın aniden dindi",
+        "İşçiler oymayı bıraktı"
       ],
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 close-up of a takeaway coffee cup, a small pastry bag, and loose small bills on a sunlit wooden table, everyday urban realism, 35mm film grain, no text.",
-        "generation_key": "648fe64493d9ee878b5ce25ee2d9cbc4d8bbc5559a08af14cc33e1184b5a7b62",
+        "alt": "Vertical 9:16 historical reconstruction of anonymous ancient stonecutters packing iron chisels into leather satchels on a steep limestone cliff ledge and walking down a mountain path above Antioch, warm Mediterranean afternoon light, 35mm f",
+        "generation_key": "a92316e1285a83e401cee72ce6b6d6a87502b789e20988344702ffc551c515eb",
         "at_word": 1,
-        "reveal_word": 12,
+        "reveal_word": 13,
         "kind": "image",
-        "src": "assets/support/b508ad9271be452abc344a020e65b2bb.png",
+        "src": "assets/support/7717dadc6eb5475888922286187ea5c0.png",
         "source": "ChatGPT image generation (Codex); bu proje için üretildi",
         "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Bozuk paralar cüzdanda küçük görünür. Her küçük harcama da önemsiz gelir. Sonunda aynı tutar hızla erir.",
-      "tone": "saskin",
+      "text": "Tarihçi Malalas'ın aktardığına göre salgın aniden dindi. Hastalık kesilince işçiler de oymayı yarıda bırakıp gitti. Artık gerek kalmamıştı.",
+      "tone": "merakli",
       "visual": "chain",
       "visual_plan": {
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 close-up of a takeaway coffee cup, a small pastry bag, and loose small bills on a sunlit wooden table, everyday urban realism, 35mm film grain, no text.",
-        "reveal_word": 12
+        "prompt": "Vertical 9:16 historical reconstruction of anonymous ancient stonecutters packing iron chisels into leather satchels on a steep limestone cliff ledge and walking down a mountain path above Antioch, warm Mediterranean afternoon light, 35mm film grain, no text.",
+        "reveal_word": 13
       }
     },
     {
-      "beat": "proof",
-      "blocking": "gec",
+      "beat": "reveal",
+      "blocking": "tepki",
       "emphasis": [
-        5,
-        8
+        3,
+        10
       ],
       "fx": [
         "parcacik"
       ],
       "head": [
-        "BÜTÜN TUTMAK",
-        "İŞE YARAR"
+        "HAM KAYA",
+        "OYULMADAN KALDI"
       ],
-      "id": "onlem",
+      "id": "yarim",
       "komur": "buyuk",
       "layout": "yakin",
       "pause_after": [
-        5
+        4,
+        11
       ],
-      "say": "Yani mesele matematik değil, algı. Büyük banknotu bütün tuttuğunda beyin harcamadan önce bir kez daha durup düşünür.",
+      "say": "Taş yüz tamamlanmadan kaldı. Ustalar bir daha dönüp oymaya devam etmedi. Kayalık dağın yamacında öylece durdu.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 calm wide shot of a neatly closed leather wallet resting beside a notebook and pen on a quiet wooden desk, warm evening lamp light, 35mm film grain, no text.",
-        "generation_key": "1b5fd86d0140db8144fc4ef42c7549d3b3c5a32cbc45a736411f7dfc9f9153c4",
+        "alt": "Vertical 9:16 shot of the lower unfinished portion of the Charonion stone bust merging directly into raw uncarved limestone bedrock on the mountainside in Hatay, natural daylight, 35mm film grain, no text.",
+        "generation_key": "1783d2fc7cfee5c9c86b6958f526ceb03bdff95f0d300d6ec05b5b7d9cb73bdb",
         "at_word": 1,
-        "reveal_word": 6,
+        "reveal_word": 3,
         "kind": "image",
-        "src": "assets/support/2c822383bf324317b2b4d2ca4f07a2a0.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "src": "assets/support/8d865687eaa345ddbabd4c4c3020f558.png",
+        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Yani mesele matematik değil, algı. Büyük banknotu bütün tuttuğunda beyin harcamadan önce bir kez daha durup düşünür.",
-      "tone": "merakli",
+      "text": "Taş yüz tamamlanmadan kaldı. Ustalar bir daha dönüp oymaya devam etmedi. Kayalık dağın yamacında öylece durdu.",
+      "tone": "sakin",
       "visual": "none",
       "visual_plan": {
+        "archive": "Charon relief Hatay",
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 calm wide shot of a neatly closed leather wallet resting beside a notebook and pen on a quiet wooden desk, warm evening lamp light, 35mm film grain, no text.",
-        "reveal_word": 6
+        "prompt": "Vertical 9:16 shot of the lower unfinished portion of the Charonion stone bust merging directly into raw uncarved limestone bedrock on the mountainside in Hatay, natural daylight, 35mm film grain, no text.",
+        "reveal_word": 3
       }
     },
     {
       "beat": "payoff",
       "blocking": "anlat",
       "emphasis": [
-        4,
-        18
+        1,
+        15
       ],
       "fx": [],
       "head": [
-        "KALKANINI",
-        "İNDİRME"
+        "YARIM KALMASI",
+        "SALGININ İZİ"
       ],
       "id": "payoff",
       "komur": "kose",
       "layout": "sinema",
       "pause_after": [
-        5,
-        12
+        10
       ],
-      "say": "Paranı mümkün olduğunca bütün taşı. Küçük harcamalar artık o kadar kolay akmaz. 200 lirayı bozdurduğun an, kendi kalkanını indiriyorsun.",
+      "say": "Tamamlanmamış o taş yüz, 2.100 yıldır Hatay'da şehre yukarıdan bakıyor. Yarım kalması, salgının bittiğinin izi.",
       "support": {
         "presentation": "scene",
-        "alt": "Vertical 9:16 balanced shot of an open leather wallet on a wooden table with a single 200 Turkish lira banknote tucked neatly inside, soft warm indoor light, 35mm film grain, no text.",
-        "generation_key": "b7bdaab788b7530895145b609278ec5b957bdc26daebf4045d303e79ae1a8256",
+        "alt": "Vertical 9:16 dramatic golden-hour shot of the ancient unfinished Charonion rock relief high on the cliffside looking out over modern Antakya in Hatay below, warm sunset light on the stone face, 35mm film grain, no text.",
+        "generation_key": "3216fbde7cb9a233de814b31cdbfd27901a7accce7e1721b9168529f287a0930",
         "at_word": 1,
-        "reveal_word": 13,
+        "reveal_word": 11,
         "kind": "image",
-        "src": "assets/support/d3f5b883c28e4eb69fcae59acd395f31.jpg",
-        "source": "Gemini image generation (Antigravity); bu proje için üretilmiştir.",
-        "credit": "Kömür Video için üretilmiş gerçekçi canlandırma; gerçek arşiv kaydı değildir.",
+        "src": "assets/support/3e590fc380944937a3953ba80f8b7d8f.png",
+        "source": "ChatGPT image generation (Codex); bu proje için üretildi",
+        "credit": "ChatGPT image generation (Codex); bu proje için üretildi",
         "license": "Bu proje için üretilmiş görsel."
       },
-      "text": "Paranı mümkün olduğunca bütün taşı. Küçük harcamalar artık o kadar kolay akmaz. 200 lirayı bozdurduğun an, kendi kalkanını indiriyorsun.",
+      "text": "Tamamlanmamış o taş yüz, 2.100 yıldır Hatay'da şehre yukarıdan bakıyor. Yarım kalması, salgının bittiğinin izi.",
       "tone": "sakin",
       "visual": "none",
       "visual_plan": {
+        "archive": "Charonion Antakya panorama",
         "at_word": 1,
         "mode": "realistic",
-        "prompt": "Vertical 9:16 balanced shot of an open leather wallet on a wooden table with a single 200 Turkish lira banknote tucked neatly inside, soft warm indoor light, 35mm film grain, no text.",
-        "reveal_word": 13
+        "prompt": "Vertical 9:16 dramatic golden-hour shot of the ancient unfinished Charonion rock relief high on the cliffside looking out over modern Antakya in Hatay below, warm sunset light on the stone face, 35mm film grain, no text.",
+        "reveal_word": 11
       }
     }
   ],
-  "slug": "30-bozdurulan-200-lira",
+  "slug": "31-antakya-dev-olum-yuzu",
   "sound_design": {
     "enabled": true
   },
   "story": {
     "payoff_scene": "payoff",
-    "promise": "Tek büyük banknotu harcamaya kıyamazken bozdurulan paranın neden hızla eridiğini ve arkasındaki Küçük Banknot Etkisi'ni anlatır.",
+    "promise": "Hatay'da dağa oyulmuş 2.100 yıllık dev ölüm yüzünün neden yapıldığını ve ustaların oymayı neden yarıda bıraktığını açıklar.",
     "series": "bir-soru",
-    "takeaway": "Beyin bütün banknotu bir koruma kalkanı gibi görür; para küçük parçalara bölününce bu psikolojik fren kalkar ve küçük harcamalar göze batmaz."
+    "takeaway": "M.Ö. 2. yüzyılda vebayı durdurmak için kayalığa oyulmaya başlanan dev Kharon kabartması, salgın aniden dinince tamamlanmadan bırakıldı ve 2.100 yıldır şehre bakıyor."
   },
-  "style": "klasik",
-  "title": "200 Lirayı Bozdurduğun An Neden Su Gibi Gider?",
-  "visual_bible": "Intimate 35mm documentary aesthetic, warm indoor tungsten light with crisp natural shadows, shallow depth of field, restrained everyday realism.",
+  "style": "soru-cevap",
+  "title": "Antakya'daki 2100 Yıllık Dev Ölüm Yüzü Neden Yarım Kaldı?",
+  "visual_bible": "Cinematic 35mm documentary aesthetic, dramatic warm Mediterranean sunlight and deep shadows across weathered limestone cliffs in Hatay, ancient Hellenistic stone texture, shallow depth of field, restrained realism.",
   "voice": "QKYtglm8EuIgEe3ZmvUj",
   "voice_settings": {
     "similarity_boost": 0.75,
     "stability": 0.35
   },
-  "world": "gece",
-  "voice_take": "97f260497c7b4030b9109ae57333a993"
+  "world": "papirus",
+  "voice_take": "f2fe2397f54a4e649443eef3ae6e9da4"
 }
