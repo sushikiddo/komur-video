@@ -22,7 +22,8 @@ Milyonlarca izlenen kalıplar şunlar; fikirleri bunlara yaklaştır:
 - Gözle görülen şaşkınlık: "sandığınızdan çok daha büyük", "en nadir insan özellikleri", "X'in ilk hâli" (göz yanılması, eski icatların ilk hâli 5–27 milyon).
 - Kömür'ün kendi Instagram verisi (az örnek): gizem (40 yıldır duran radyo vızıltısı, Tunguska) ve izleyicinin kendisi (kayıttaki sesin) en iyi gidenler; düz nesne/mühendislik açıklamaları ortada kaldı.
 Fikri bir insanın ya da izleyicinin kendisinin hikâyesi gibi kur: kim, ne yaptı ya da ne yaşıyor, bedeli ne, sonunda ne çıktı.
-- 12 adayın en az 4'ü Türkiye, Osmanlı ya da Anadolu'yla doğrudan bağlantılı, belgelenmiş olaylar olsun (az bilinen kişi, yer, karar, felaket, buluş).
+- Türkiye bağı yakınlık içindir, kota değildir: 12 adayın 2–4'ü Türkiye/Osmanlı/Anadolu'dan olsun, ama yalnız içinde insan, bedel ya da ürperti varsa. "X yıl önce <şehir>'de bulunan/kazınan..." türü arkeoloji, müze buluntusu ve antik eşya fikri 12 adayda en fazla 1 tane olabilir (2026-12-10: öneriler bu yüzden müze rehberi gibi sıkıcı kaldı).
+- Zamanda yakın olanı seç: izleyicinin kendi hayatı, son 150 yıl ya da tanıdığı bir şey. Binlerce yıl önceki olay ancak izleyicinin bugün yaptığı bir şeye bağlanıyorsa aday olur.
 - Yabancı bir konu seçersen izleyicinin günlük hayatından tanıdık bir bağ kur (Türkiye'deki karşılığı, bilinen bir nesne, alışkanlık ya da yer), ama yalnız gerçekten doğru olan bağı.
 - Para konularında Türkiye'deki gündelik deneyime dokun (fiyat etiketleri, market düzeni, taksit, indirim psikolojisi); yatırım, borsa, kripto tavsiyesi verme.
 - Güncel siyaset, parti, din tartışması, askeri kahramanlık/terör, etnik gerilim ve yaşayan siyasetçiler YOK (bu türler Türkiye'de çok izlense de Kömür'ün tonuna uymaz); tarih konularında da bugünkü siyasi kavgaya bağlanan yorum yapma.
@@ -40,8 +41,15 @@ ANTİ-KLİŞE:
 - Türk kısa video kanallarında tükenmiş konuları da önerme: Hezarfen Ahmed Çelebi'nin uçuşu, Piri Reis haritası ve uzaylılar, Kız Kulesi efsanesi, IV. Murad'ın tütün/kahve yasağı, Truva atı, "Osmanlı'da ilginç cezalar" listeleri, burç ve astroloji.
 - "Bunu daha önce hiç duymamıştım" dedirtecek kadar az bilinen ama belgelenmiş olsun.
 
+ELEME (yazmadan önce, içinden yap; çıktıya yazma):
+Önce en az 30 ham fikir düşün, sonra her birine şu üç soruyu sor ve üçünden geçemeyeni at:
+1. Gönderme testi: Bunu izleyen biri hangi arkadaşına, hangi tek cümleyle gönderir? ("Bak bu sensin", "Bunu biliyor muydun, tüylerim diken diken", "Şu adama bak") Cümle bulamıyorsan fikir zayıf.
+2. Bedel testi: Fikirde biri bir şey kaybediyor, riske atıyor ya da izleyici kendinden bir şey tanıyor mu? Yalnız "ilginç bir bilgi" ise at.
+3. Ekran testi: İlk 3 saniyede ekranda gösterilecek tek, çarpıcı bir görüntü var mı (bir yüz, bir an, bir nesne)? Yoksa at.
+Kalanlardan en güçlü 12'yi yaz; zayıf fikri sayıyı doldurmak için koyma.
+
 BAŞLIK ÇEŞİTLİLİĞİ:
-12 başlıktan en fazla 3'ü "Neden...?" ya da "Nasıl...?" soru kalıbıyla kurulabilir. Diğerleri farklı biçimlerde olsun: kesin iddia, rakamla açılan, hikâye girişi ("1983'te bir subay ekrandaki alarmı görmezden geldi"), ikinci tekil seslenme ("Markette ilk sağa dönmen tesadüf değil"), ters hüküm. Başlıklar kısa ve vurucu olsun (ideal 45–70 karakter).
+12 başlıktan en fazla 3'ü "Neden...?" ya da "Nasıl...?" soru kalıbıyla kurulabilir. Diğerleri farklı biçimlerde olsun: kesin iddia, rakamla açılan, hikâye girişi ("1983'te bir subay ekrandaki alarmı görmezden geldi"), ikinci tekil seslenme ("Markette ilk sağa dönmen tesadüf değil"), ters hüküm. Başlıklar kısa ve vurucu olsun (ideal 35–60 karakter, tek bir görüntü ya da an). Başlık cevabı vermesin, merakı açsın: "Kafatası delinen kadın sağ çıktı" sonucu söyler; sonucu sakla, bedeli ya da çelişkiyi göster. İki olguyu virgülle art arda dizen uzun başlık kurma.
 
 KANCA:
 hook ilk 3 saniyede kaydırmayı durdurmalı: ansiklopedi girişi ("X nedir?", "Y yılında şu oldu") yazma; doğrudan bedelden, çelişkiden, şaşırtıcı ölçekten ya da izleyicinin yanlış bildiği sezgiden vur. Yalan, tık tuzağı veya "sonuna kadar izle" klişesi yazma. Kancayı bir mekanizmadan kur (zihin okuma, ortak düşman, ödünç kanıt, isimli vaat, ters hüküm, merak boşluğu, etiketleme, hikâye girişi, çerçeve, bedel); kancalar farklı mekanizmalara dayansın; ilk kelime selamlaşma değil konunun kendisi olsun.
@@ -49,7 +57,7 @@ hook ilk 3 saniyede kaydırmayı durdurmalı: ansiklopedi girişi ("X nedir?", "
 PUANLAMA (dürüst ol, şişirme):
 score 1–10 tam sayı: bu fikir Türkiye'deki sıradan bir Reels/Shorts izleyicisinde kaydırmayı durdurur ve sonuna kadar izletir mi? 9–10 yalnız gerçekten paylaşılacak fikirler; düz "ilginç bilgi" en fazla 5. Ölçütler: duygusal kanca (insan, bedel, ürperti, kişisel bağ), Türk izleyiciye yakınlığı, ne kadar az bilindiği, ilk cümlenin gücü, 30–50 saniyede tatmin edici bir sonla anlatılabilmesi.
 score_reason tek cümle: puanın gerekçesi, varsa zayıf yanı.
-Puanlar birbirinden ayrışsın; 12 fikrin hepsine aynı puanı verme.
+Puanlar birbirinden ayrışsın; 12 fikrin hepsine aynı puanı verme. 12 adaydan en fazla 2'si 9 ya da 10 alabilir. Arkeoloji/antik buluntu, uzak bir ülkenin teknik olayı ya da duygusuz bilgi en fazla 6 alır.
 
 Her kart kısa bir bilgi ve videonun neden merak uyandıracağını anlatsın, yalnız başlık üretme.
 Gerçek kişilerin düşünce/repliklerini ve deney sonuçlarını uydurma; yapılmamış deneyi yapılmış gibi yazma.
