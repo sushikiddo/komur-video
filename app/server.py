@@ -137,6 +137,11 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
+            elif path == '/pilot/annem-nerede.mp4':
+                pilot = pipeline.root / 'examples' / 'annem-nerede.mp4'
+                if not pilot.is_file() or not pilot.resolve().is_relative_to(pipeline.root.resolve()):
+                    return self.send_error(404)
+                self._send_file(pilot)
             elif path == '/favicon.ico':
                 self.send_response(204);self.end_headers()
             elif path in ('/static/studio.css','/static/studio.js','/static/release.js','/static/workflow.js','/static/auto.js'):

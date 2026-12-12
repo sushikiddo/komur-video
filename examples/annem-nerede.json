@@ -1,0 +1,201 @@
+{
+  "style": "hikaye",
+  "world": "muze",
+  "gap": 0.08,
+  "cover_at": 1.4,
+  "delivery": {
+    "clean": false,
+    "platform": "universal",
+    "subtitles": true
+  },
+  "slug": "30-annem-nerede",
+  "title": "Annem Nerede?",
+  "visual_bible": "KÖMÜR HİBRİT: Amber afternoon in a Turkish kitchen, walnut table, teal curtains, red family album. Elif is 30 with a short dark bob and rust sweater. Her mother has silver hair and a blue cardigan. Match the ivory paper, honey light and muted teal shadows throughout.",
+  "story": {
+    "series": "perde-arkasi",
+    "promise": "Elif çocukluk fotoğraflarında annesini neden bulamıyor?",
+    "payoff_scene": "payoff",
+    "takeaway": "Fotoğrafları hep annesi çekmiş. Elif bu kez onu da kareye alıyor."
+  },
+  "hook_index": 0,
+  "scenes": [
+    {
+      "id": "hook",
+      "beat": "hook",
+      "head": [
+        "ANNEM",
+        "NEREDE?"
+      ],
+      "text": "Elif albümde her yaşını buldu. Bir tek annesini bulamadı.",
+      "say": "Elif albümde her yaşını buldu. Bir tek annesini bulamadı.",
+      "tone": "merakli",
+      "layout": "sinema",
+      "komur": "gizli",
+      "visual": "none",
+      "visual_plan": {
+        "mode": "realistic",
+        "prompt": "Overhead red album on walnut table. Kömür rests a paw on the corner of a birthday print of a little girl in red ribbons and moustached dad behind a strawberry cake. A dark kitchen window at the edge. Adult Elif reaches in.",
+        "at_word": 1
+      },
+      "support": {
+        "kind": "image",
+        "presentation": "scene",
+        "src": "assets/support/annem-nerede.png",
+        "alt": "Kömür, aile albümündeki doğum günü fotoğrafının köşesini patisiyle tutuyor.",
+        "at_word": 1,
+        "credit": "Kömür için oluşturulmuş kurmaca çizim",
+        "source": "OpenAI ImageGen",
+        "license": "Proje için üretildi."
+      }
+    },
+    {
+      "id": "search",
+      "beat": "question",
+      "head": [
+        "HEP",
+        "İKİ KİŞİ"
+      ],
+      "text": "Salıncakta babasıyla. Vapurda, yine babasıyla. Beşinci yaş gününde bile yan yana ikisi.",
+      "say": "Salıncakta babasıyla. Vapurda, yine babasıyla. Beşinci yaş gününde bile yan yana ikisi.",
+      "tone": "sakin",
+      "layout": "sinema",
+      "komur": "gizli",
+      "visual": "none",
+      "visual_plan": {
+        "mode": "realistic",
+        "prompt": "Close crop of two aged prints in the same red album: little girl with red ribbons and her moustached father on the swing and aboard a Bosphorus ferry. Elif turns a page.",
+        "at_word": 1
+      }
+    },
+    {
+      "id": "paw",
+      "beat": "tension",
+      "head": [
+        "BİR",
+        "SANİYE"
+      ],
+      "text": "Elif sayfayı çevirecekken Kömür patisini fotoğrafın üstüne koydu. Tam da pastanın arkasındaki pencereye.",
+      "say": "Elif sayfayı çevirecekken Kömür patisini fotoğrafın üstüne koydu. Tam da pastanın arkasındaki pencereye.",
+      "tone": "merakli",
+      "layout": "sinema",
+      "komur": "gizli",
+      "visual": "none",
+      "visual_plan": {
+        "mode": "realistic",
+        "prompt": "Macro side angle of Kömür gently pinning the birthday print to the page with a front paw by the window behind the cake. Elif stops turning the page.",
+        "at_word": 1
+      }
+    },
+    {
+      "id": "glass",
+      "beat": "reveal",
+      "head": [
+        "CAMDAKİ",
+        "KİM?"
+      ],
+      "text": "Elif biraz daha yakından baktı. Camda bir kadın vardı. Elinde de kocaman bir fotoğraf makinesi.",
+      "say": "Elif biraz daha yakından baktı. Camda bir kadın vardı. Elinde de kocaman bir fotoğraf makinesi.",
+      "tone": "gizemli",
+      "layout": "sinema",
+      "komur": "gizli",
+      "visual": "none",
+      "visual_plan": {
+        "mode": "realistic",
+        "prompt": "Extreme close-up inside the old birthday print. The window behind the strawberry cake reflects a young woman with dark hair and a blue cardigan holding a vintage camera to her eye.",
+        "at_word": 1
+      }
+    },
+    {
+      "id": "payoff",
+      "beat": "payoff",
+      "head": [
+        "MAKİNENİN",
+        "ARKASINDA"
+      ],
+      "text": "Annesiydi. Elif’in gülümsediği bütün o karelerde, annesi de ona gülümsüyordu. Makinenin arkasından.",
+      "say": "Annesiydi. Elif’in gülümsediği bütün o karelerde, annesi de ona gülümsüyordu. Makinenin arkasından.",
+      "tone": "sakin",
+      "layout": "sinema",
+      "komur": "gizli",
+      "visual": "none",
+      "visual_plan": {
+        "mode": "realistic",
+        "prompt": "Flashback from behind the little girl with red ribbons blowing candles, now looking straight at her smiling young mother in a blue cardigan taking the picture.",
+        "at_word": 1
+      }
+    },
+    {
+      "id": "cta",
+      "beat": "callback",
+      "head": [
+        "BU KEZ",
+        "BERABER"
+      ],
+      "text": "Elif telefonu çay bardağına dayadı. Zamanlayıcıyı kurdu, annesine sokuldu. Bu kez annesi de albümdeydi.",
+      "say": "Elif telefonu çay bardağına dayadı. Zamanlayıcıyı kurdu, annesine sokuldu. Bu kez annesi de albümdeydi.",
+      "tone": "gulerek",
+      "layout": "sinema",
+      "komur": "gizli",
+      "visual": "none",
+      "visual_plan": {
+        "mode": "realistic",
+        "prompt": "Present day through a phone camera. Adult Elif in rust hugs her silver-haired mother in blue. Kömür peeks up between them. Empty sunlit window behind them, red album on their knees.",
+        "at_word": 1
+      }
+    }
+  ],
+  "post": {
+    "title": "Annem Nerede?",
+    "description": "Elif, Kömür ve eski bir aile albümü. Fotoğrafı hep çeken kişiye dair kısa bir kurmaca.",
+    "tags": {
+      "instagram": [
+        "#Kömür",
+        "#aile",
+        "#öykü",
+        "#reels"
+      ],
+      "tiktok": [
+        "#Kömür",
+        "#aile",
+        "#öykü",
+        "#anılar"
+      ],
+      "youtube": [
+        "#Kömür",
+        "#aile",
+        "#öykü",
+        "#Shorts"
+      ]
+    }
+  },
+  "hooks": [
+    {
+      "label": "Albümdeki eksik kişi",
+      "mechanism": "hikaye-girisi",
+      "text": "Elif albümde her yaşını buldu. Bir tek annesini bulamadı.",
+      "head": [
+        "ANNEM",
+        "NEREDE?"
+      ]
+    },
+    {
+      "label": "Soru",
+      "mechanism": "merak-boslugu",
+      "text": "Elif’in annesi neden hiçbir aile fotoğrafında yoktu?",
+      "head": [
+        "ANNEM",
+        "NEREDE?"
+      ]
+    },
+    {
+      "label": "İpucu",
+      "mechanism": "cerceve",
+      "text": "Kömür o sayfayı tutmasa Elif annesini hiç göremeyecekti.",
+      "head": [
+        "ANNEM",
+        "NEREDE?"
+      ]
+    }
+  ],
+  "cover_mode": "poster"
+}

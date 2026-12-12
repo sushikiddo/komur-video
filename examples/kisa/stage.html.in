@@ -1,0 +1,83 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><script src="gsap-3.15.0.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ffedce}
+#root{width:1080px;height:1920px;overflow:hidden;position:relative}
+#root>svg{position:absolute;inset:0;stroke:#422f2d;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#captions{position:absolute;top:1010px;left:175px;width:624px;text-align:center;font:60px/1.19 Georgia,serif;color:#291e20;letter-spacing:-1px}
+.caption{position:absolute;top:0;width:100%;visibility:hidden;text-wrap:balance}
+.caption span{background:#fff1d8f7;box-shadow:0 0 26px 12px #fff1d8ed;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.caption.important{font-weight:bold;font-style:italic;color:#7a301e}
+</style></head><body>
+<div id="root" data-composition-id="EPISODE" data-width="1080" data-height="1920" data-start="0" data-duration="LENGTH">
+<audio id="sound" src="sound.wav" data-start="0" data-track-index="1" data-duration="LENGTH"></audio>
+<svg viewBox="0 0 540 960" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="paper" x2=".28" y2="1"><stop stop-color="#fcf1d6"/><stop offset="1" stop-color="#e6ba87"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7b9295"/><stop offset=".63" stop-color="#ffe0ad"/><stop offset="1" stop-color="#eba173"/></linearGradient>
+<linearGradient id="night" x2=".1" y2="1"><stop stop-color="#173348"/><stop offset="1" stop-color="#977276"/></linearGradient>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(27)"><path d="M1 0V6" stroke="#502811" opacity=".18" stroke-width=".8"/></pattern>
+<radialGradient id="sun"><stop stop-color="#fff5cb"/><stop offset="1" stop-color="#fff4ce" stop-opacity="0"/></radialGradient>
+</defs><g id="world"></g>
+</svg><div id="captions"></div></div>
+<script>
+const W=ALIGNMENT,end=LENGTH,T=n=>n===0?0:n===W.length?end:W[n].s+.16;
+const tl=gsap.timeline({paused:true});window.__timelines=window.__timelines||{};window.__timelines.EPISODE=tl;
+const ink='#422f2d',skin='#f1bc8c',red='#ba5939',blue='#3e6969',cream='#ffefce';
+const group=(x,y,s,content,id='')=>`<g transform="translate(${x} ${y}) scale(${s})"><g ${id?'id="'+id+'"':''}>${content}</g></g>`;
+const path=(d,f='none',c=ink,w=2)=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}"/>`;
+const box=(x,y,w,h,f,r=0,c=ink)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}" stroke="${c}"/>`;
+const oval=(x,y,r,h,f,c=ink)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${f}" stroke="${c}"/>`;
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const text=(x,y,s,label,color=ink)=>`<text x="${x}" y="${y}" fill="${color}" stroke="none" text-anchor="middle" font-family="Georgia" font-weight="bold" font-size="${s}">${label}</text>`;
+const bg=f=>box(-5,-5,550,970,f,0,'none');
+function shot(id,start,stop,stuff){
+ document.querySelector('#world').insertAdjacentHTML('beforeend',`<g id="${id}" visibility="hidden">${stuff}</g>`);
+ tl.set('#'+id,{attr:{visibility:'visible'}},T(start)).set('#'+id,{attr:{visibility:'hidden'}},T(stop))
+}
+function captions(indices,em){
+ for(let j=0;j<indices.length;j++){
+ const i=indices[j],k=indices[j+1]??W.length;
+ const cue=n=>T(n)+('EPISODE'==='mesai'?({4:.14,26:.13,42:-.12,45:.025,48:.49}[n]||0):('EPISODE'==='ses'&&n===44?.19:0));
+ const c=document.createElement('div');c.className='caption'+(em.includes(i)?' important':'');
+ const span=document.createElement('span');span.textContent=W.slice(i,k).map(w=>w.w).join(' ');c.append(span);
+ if('EPISODE'==='mesai'&&i===7)c.style.width='550px';
+ document.getElementById('captions').append(c);if(c.offsetHeight>151)c.style.fontSize='51px';
+ tl.set(c,{visibility:'visible'},cue(i)).set(c,{visibility:'hidden'},k===W.length?end-.27:cue(k));
+ }}
+function face(id,style='boy',mood='smile'){
+ const old=['mom','boss'].includes(style),long=style==='girl',hair=old?'#aaa098':long?'#834731':'#442f2b';
+ const eyes=repeat(2,i=>`<g transform="translate(${i?34:-34} 0)">`+
+ path(mood==='sad'?(i?'M-14 -22L14 -11':'M-14 -11L14 -22'):'M-15 -14Q0 -23 14 -15','none',ink,4)+
+ oval(0,4,5.2,8,ink,'none').replace('<ellipse','<ellipse class="blink"')+oval(1,1,1.6,2,cream,'none')+
+ (old?path('M-12 16L-3 19M-10 21L-4 23','#c28266','#ac6949',1.3):'')+'</g>');
+ return group(0,0,1,(long?path('M-90 122Q-122 -88 -44 -102Q81 -143 92 -19L110 113Z',hair):'')+
+ (style==='mom'?oval(-57,-86,42,41,hair):'')+oval(-76,13,16,23,skin)+oval(76,13,16,23,skin)+
+ path('M-77 -22C-80 -126 80 -126 78 -22L73 29Q66 70 20 86Q-5 99 -31 81Q-79 60 -77 -22Z',skin)+
+ path('M-77 13Q-115 -43 -68 -90Q-42 -114 11 -103Q89 -108 85 -14L77 13L62 -33Q34 -46 19 -74Q-9 -45 -68 -34L-70 16Z',hair)+
+ path('M-69 -56Q-18 -70 -6 -89M32 -75Q49 -51 69 -49','none','#ffdeae',1.2)+
+ (style==='boy'?path('M-81 -44Q-115 -74 -71 -82Q-76 -120 -38 -105Q-12 -137 18 -105Q61 -122 64 -87L39 -65L-42 -49Z',hair,hair):'')+
+ eyes+oval(-48,31,16,8,'#db8266','none')+oval(48,31,16,8,'#db8266','none')+
+ path('M4 7L-3 25L6 27','none','#9d5846')+
+ path(mood==='smile'?'M-18 46Q2 64 21 42':mood==='sad'?'M-14 54Q1 44 18 53':'M-13 49L15 47','none',ink,3)+
+ (style==='boss'||style==='mom'?oval(-34,9,29,24,'none')+oval(34,9,29,24,'none')+path('M-5 5Q0 2 5 5M-64 4L-78 -1M64 4L78 -1'):'')+
+ (style==='boss'?path('M-33 45Q-17 27 0 36Q15 27 36 45Q16 54 1 43Q-18 54 -33 45',hair):'')+
+ (style==='mom'||long?oval(-81,34,6,7,'#eec15a')+oval(81,34,6,7,'#eec15a'):''),
+ id)
+}
+function portrait(id,x,y,s,style,coat,mood){
+ return group(x,y,s,path('M-152 402L-130 167Q-115 106 -28 108H28Q114 107 133 167L153 402Z',coat)+
+ path('M-27 71V118Q0 159 27 118V71',skin)+path('M-82 192L-93 402H-148L-131 173Z','url(#hatch)','none')+
+ path('M-56 114Q0 190 56 114M-66 122Q0 207 66 122','none',cream,3)+face(id,style,mood))
+}
+function room(){
+ return bg('url(#paper)')+box(42,58,455,486,'#a07751')+box(54,71,432,460,'url(#sky)')+oval(373,244,61,61,'#fff2b0','none')+
+ path('M54 533V406L161 294L242 376L306 351L485 419V532Z','#b97952','none')+
+ path('M272 71V535M54 226H486','none','#74503d',14)+
+ path('M-4 6H134Q122 259 78 364L139 573H-4M546 6H420Q435 238 466 345L407 570H546','#77958a')+
+ path('M63 15Q55 272 37 370L66 569M481 13L502 335L468 567','none','#547570',9)+path('M2 357L85 365M464 343L539 335','none','#e5b354',21)
+}
+const desk=box(-4,653,548,315,'#ad6948')+path('M0 722H540M0 815H540M101 868H340M56 781H245','none','#82472e',2);
+SCRIPT_HERE
+for(let i=0;i<Math.ceil(end/3);i++)tl.to('.blink',{scaleY:.06,transformOrigin:'50% 50%',duration:.092,repeat:1,yoyo:true},1.18+3*i);
+tl.set('#world',{opacity:1},end);
+</script></body></html>

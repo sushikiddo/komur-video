@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="UTF-8"><script src="gsap-3.15.0.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#211e1a}
+#root,.stage,.shot,.rain,.shade{position:absolute;inset:0;overflow:hidden}
+#root{width:1080px;height:1920px}
+.shot{visibility:hidden;background-size:200% 200%}
+
+.shade{background:linear-gradient(to bottom,transparent 37%,rgba(16,13,9,.18) 47%,rgba(15,11,7,.71) 67%,rgba(10,15,15,.2) 91%)}
+.caption{position:absolute;top:1070px;left:184px;width:608px;color:#fff8e6;font:normal bold 64px/1.15 Georgia,serif;text-align:center;letter-spacing:-1px;text-shadow:0 3px 8px #1f140c,0 1px 2px #120f0a;visibility:hidden;text-wrap:balance}
+.caption.em{color:#ffe1a1;font-style:italic}
+.rain{visibility:hidden}.rain i{position:absolute;width:2px;height:63px;background:#d7edfe;opacity:.21}
+#draft{position:absolute;top:845px;left:162px;width:681px;padding:28px 38px;background:#18262a;color:white;font:46px/1.2 'Segoe UI',sans-serif;border-radius:50px;border:2px solid #a19775;visibility:hidden}
+#draft b{font-weight:400;color:#ffd17b}
+</style></head>
+<body><div id="root" data-composition-id="story@NAME@" data-width="1080" data-height="1920" data-start="0" data-duration="@LEN@">
+<audio id="mix" src="mix.wav" data-start="0" data-duration="@LEN@" data-track-index="1"></audio>
+<div class="stage"></div><div class="rain"></div><div class="shade"></div><div id="draft"><span></span><b>│</b></div>
+</div>
+<script>
+const hybrid='@NAME@'==='C',a='@NAME@'==='A',words=@WORDS@,end=@LEN@;
+const root=document.getElementById('root'),tl=gsap.timeline({paused:true});
+window.__timelines=window.__timelines||{};window.__timelines['story@NAME@']=tl;
+const t=i=>i===0?0:words[i].s+.16;
+const shots=hybrid?[
+[0,8,1.22,1.045,38,36],[7,8,1.55,1.7,68,82],[11,9,1.035,1.2,49,34],
+[15,7,1.33,1.05,46,46],[19,4,1.13,1.045,48,41],[26,5,1.18,1.45,38,60],
+[30,4,1.46,1.24,47,32],[35,4,1.48,1.64,41,32],[38,6,1.07,1.2,55,43],
+[41,9,1.22,1.04,46,35],[45,8,1.24,1.06,53,37],[50,10,1.36,1.045,49,39],
+[53,11,1.09,1.21,51,36],[57,4,1.25,1.05,40,34],[60,6,1.15,1.045,45,33]
+]:a?[
+[0,0,1.63,1.08,69,48],[10,1,1.05,1.25,51,42],[17,2,1.13,1.49,28,33],
+[27,0,1.14,1.51,63,46],[36,1,1.33,1.04,53,43],[41,2,1.43,1.11,32,38],
+[53,0,1.28,1.62,67,47],[56,1,1.08,1.2,48,42],[60,3,1.29,1.045,41,32]
+]:[
+[0,6,1.25,1.045,51,30],[6,4,1.08,1.3,42,29],[12,5,1.47,1.12,46,54],
+[17,4,1.17,1.045,44,41],[23,4,1.73,1.43,42,75],[27,4,1.49,1.2,42,30],
+[31,5,1.13,1.35,48,41],[35,6,1.09,1.18,49,40],[38,7,1.92,1.72,13,11],
+[46,7,1.62,1.86,40,11],[53,7,1.39,1.025,71,61]
+];
+shots.forEach(([index,number,from,to,x,y],i)=>{
+ const el=document.createElement('div');
+ el.className='shot';el.style.backgroundImage=number>=8?'url(sabah.png)':number<4?'url(vapur.png)':'url(canta.png)';
+ el.style.backgroundPosition=(number%2?'100%':'0')+' '+(number%4>=2?'100%':'0');
+ root.querySelector('.stage').append(el);
+ const at=t(index),until=i+1<shots.length?t(shots[i+1][0]):end;
+ tl.set(el,{visibility:'visible',transformOrigin:x+'% '+y+'%',scale:from},at);
+ tl.to(el,{scale:to,duration:until-at,ease:'sine.inOut'},at);
+ if(i+1<shots.length)tl.set(el,{visibility:'hidden'},until);
+});
+const starts=hybrid?[0,3,7,11,13,15,19,22,26,30,33,35,38,41,43,45,47,50,53,57,60]:a?[0,3,6,10,11,14,17,22,24,27,30,34,36,41,44,47,51,53,56,60,63]:[0,3,6,8,10,12,14,17,19,23,25,27,29,31,35,38,41,43,46,49,51,53,56];
+starts.forEach((i,j)=>{
+ const stop=starts[j+1]||words.length;
+ if(a&&i===47)return;
+ const c=document.createElement('div');
+ c.className='caption'+((hybrid?[3,13,15,38,45,53,60]:a?[30,34,51,63]:[0,3,14,46,51,56]).includes(i)?' em':'');
+ c.textContent=words.slice(i,stop).map(w=>w.w).join(' ');
+ if(!hybrid&&!a&&i===35)c.innerHTML='çantayı kucağına<br>alırdı.';
+ root.append(c);
+ const cue=k=>t(k)+(hybrid?({11:-.09,22:.15,33:-.18,35:.20,47:-.07}[k]||0):a?({6:.16,41:-.09,44:.108}[k]||0):k===56?.46:0);
+ if(hybrid)c.style.width="568px";
+ const b=cue(i),e=stop===words.length?end-.45:cue(stop);
+ tl.set(c,{visibility:'visible'},b).fromTo(c,{opacity:0,y:8},{opacity:1,y:0,duration:.11},b)
+ .set(c,{visibility:'hidden'},e);
+});
+if(a){
+ const field=document.querySelector('#draft span'),line='Nerelerdesin be oğlum?';
+ tl.set('#draft',{visibility:'visible'},t(47)-.27);
+ for(let i=0;i<=line.length;i++)tl.set(field,{textContent:line.slice(0,i)},t(47)-.2+i*(t(50)-t(47))/line.length);
+ for(let i=line.length;i>=0;i--)tl.set(field,{textContent:line.slice(0,i)},t(52)-.12+(line.length-i)*.018);
+ tl.set('#draft',{visibility:'hidden'},t(53)-.08);
+ for(let i=0;i<46;i++){
+  const drop=document.createElement('i');drop.style.left=(i*377%1080)+'px';drop.style.top='-80px';
+  document.querySelector('.rain').append(drop);
+  tl.to(drop,{y:2090,x:-39,ease:'none',duration:1.21+(i%8)*.12,repeat:24},i*.047)
+ }
+
+ for(const [lo,hi] of [[17,27],[41,53]])tl.set('.rain',{visibility:'visible'},t(lo)).set('.rain',{visibility:'hidden'},t(hi))
+}
+</script></body></html>

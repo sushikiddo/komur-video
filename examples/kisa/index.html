@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kömür • Üç kısa hikâye</title>
+<style>
+body{margin:0;background:#f7f0df;color:#362921;font:16px/1.4 system-ui}
+main{max-width:1020px;margin:auto;padding:38px 6vw}
+header{display:flex;align-items:baseline;gap:22px;border-bottom:1px solid #bfab94;padding-bottom:20px;margin-bottom:30px}
+b{letter-spacing:.16em;font-size:14px;color:#9b3d24}h1,h2{font-family:Georgia,serif;font-weight:normal;margin:0}
+h1{font-size:clamp(25px,4vw,38px)}section{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+video{display:block;width:100%;background:#332725;aspect-ratio:9/16;border-radius:8px}
+h2{font-size:26px;margin:10px 0 0}small{display:block;font-size:14px;color:#72563f;margin:8px 0}
+@media(max-width:700px){section{grid-template-columns:1fr}main{padding:24px 8vw}article{max-width:40vh;margin:auto}header{gap:12px}}
+</style></head>
+<body><main><header><b>KÖMÜR</b><h1>Üç kısa hikâye</h1></header><section>
+<article><video controls playsinline preload="metadata" poster="ses.jpg" src="ses.mp4" aria-label="Eski ayıcık"></video><h2>Eski Ayıcık</h2><small>Aile · 26 saniye</small></article>
+<article><video controls playsinline preload="metadata" poster="mesai.jpg" src="mesai.mp4" aria-label="On dakika"></video><h2>On Dakika</h2><small>İş hayatı · 24 saniye</small></article>
+<article><video controls playsinline preload="metadata" poster="yol.jpg" src="yol.mp4" aria-label="Aynı sokak"></video><h2>Aynı Sokak</h2><small>İlk buluşma · 23 saniye</small></article>
+</section></main>
+<script>
+const videos=document.querySelectorAll('video');
+for(const video of videos)video.addEventListener('play',()=>{for(const other of videos)if(video!==other)other.pause()});
+</script></body></html>

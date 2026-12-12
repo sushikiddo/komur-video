@@ -71,16 +71,35 @@ def previous_videos(out_dir: Path | None, git_log: str) -> list[str]:
 
 def apply_fixed(draft: dict, committed: dict) -> dict:
     """
-    FIXED_KEYS değerlerini committed'dan kopyalar.
+    Kanal ayarlarını uygular. Eleven v4 sesi son bölümden bağımsızdır.
     """
     result = dict(draft)
     for key in FIXED_KEYS:
         if key in committed:
             result[key] = committed[key]
+    # The studio's approved channel preset supersedes the last episode's voice.
+    if committed.get("engine") == "elevenlabs" and committed.get("model") == "eleven_v4":
+        result["voice"] = "cjVigY5qzO86Huf0OWal"  # Eric
+        result["voice_settings"] = {"stability": 0.35, "similarity_boost": 0.78, "speed": 0.96}
+        if draft.get("voice") != result["voice"]:
+            result.pop("voice_take", None)
     for key in ("max_pause", "voice_settings", "pronunciations"):
         if key not in result and key in committed:
             result[key] = committed[key]
     return result
+
+
+def prepare_story(draft: dict, committed: dict, idea: str) -> dict:
+    """Preserve explicit studio direction across writer, repair and audit."""
+    result = apply_fixed(draft, committed)
+    if idea.startswith("[Hareketli Kömür]"):
+        import visuals
+        bible = result.get("visual_bible")
+        if not visuals.is_hybrid(result):
+            description = bible if isinstance(bible, str) else ""
+            result["visual_bible"] = (visuals.HYBRID_PREFIX + " " + description)[:320]
+        result.update(cat_motion=True, cover_mode="poster")
+    return sync_say(result)
 
 
 def sync_say(draft: dict) -> dict:

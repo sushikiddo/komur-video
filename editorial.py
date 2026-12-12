@@ -99,6 +99,18 @@ def review(cfg) -> dict:
     if visible_warn and not missing:
         note(None, 'visible_action', 'Açıklayıcı destek veya nesneyle eylem görünmüyor. Eski taslak geçerlidir; önemli değişimi ses kapalıyken de anlaşılır kılmayı kontrol et.')
 
+    import visuals
+    if visuals.is_hybrid(cfg) and scenes:
+        opening = re.split(r'[.!?…]', tones.strip_tags(texts[0]), maxsplit=1)[0]
+        long_opening = len(narration.words(opening)) > 12
+        check('hybrid_opening', 'İlk cümle yaklaşık beş saniye içinde', long_opening)
+        if long_opening:
+            note(sid(0), 'hybrid_opening', 'İlk cümle 12 kelimeyi geçiyor. Önce kapaktaki olayı göster, açıklamayı sonraya taşı.')
+        absent = visuals.missing_images(cfg)
+        check('hybrid_frames', 'Tam ekran çizimler hazır', bool(absent))
+        for key in absent:
+            note(key, 'hybrid_frames', 'Çizim eksik. Render öncesi görseli yeniden üret veya yerel görsel seç.')
+
     claims = []
     for i, text in enumerate(lowered):
         if _CLAIMS.search(text):

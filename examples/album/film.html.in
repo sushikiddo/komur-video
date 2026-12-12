@@ -1,0 +1,118 @@
+<!doctype html><html lang="tr"><head><meta charset="UTF-8">
+<script src="gsap-3.15.0.min.js"></script>
+<style>
+@font-face{font-family:N;src:url(nunito-latin.woff2)}
+@font-face{font-family:N;src:url(nunito-latin-ext.woff2);unicode-range:U+0100-024F}
+*{box-sizing:border-box}body{margin:0;background:#251927}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+svg{display:block}#subs{position:absolute;left:174px;right:184px;bottom:635px;text-align:center;font:900 56px/1.17 N,sans-serif;color:#fff8e9;text-shadow:0 3px 4px #24131b}
+#subs span{background:#22141bf0;border-radius:18px;padding:4px 22px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+</style></head><body>
+<div id="root" data-composition-id="album" data-width="1080" data-height="1920" data-duration="DURATION" data-start="0">
+<audio id="voice" src="mix.wav" data-start="0" data-duration="DURATION" data-track-index="1"></audio>
+<svg width="1080" height="1920" viewBox="0 0 720 1280" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="light" x2=".3" y2="1"><stop stop-color="#fff1b5"/><stop offset="1" stop-color="#d88c54"/></linearGradient>
+ CAT_FUR
+ <linearGradient id="wood" x2=".3" y2="1"><stop stop-color="#b96939"/><stop offset="1" stop-color="#643227"/></linearGradient>
+ <radialGradient id="skin" cx=".55" cy=".32" r=".72"><stop stop-color="#ffe2b1"/><stop offset="1" stop-color="#de8759"/></radialGradient>
+ <radialGradient id="v"><stop offset=".48" stop-color="#421522" stop-opacity="0"/><stop offset="1" stop-color="#3d1a27" stop-opacity=".27"/></radialGradient>
+ <image id="print" width="941" height="1672" href="annem-nerede.png"/>
+ <g id="kitchen">
+ <rect width="720" height="1280" fill="url(#light)"/>
+ <circle cx="462" cy="319" r="131" fill="#fff4c7"/>
+ <path fill="#c18a65" d="M0 600V430L160 305 300 475 600 360 720 399V600Z"/>
+ <path fill="#b06341" d="M0 710V509L208 428 440 564 620 465 720 520V710Z"/>
+ <path stroke="#693f31" stroke-width="26" fill="none" d="M136 0V690H614V0M365 0V690M136 222H614"/>
+ <path fill="#55847b" d="M0 0H228Q233 220 122 484L205 755H0ZM720 0H530Q559 314 642 450L540 770H720Z"/>
+ <path fill="none" stroke="#275866" stroke-width="28" d="M95 0Q105 263 60 462L90 755M652 0Q631 195 692 460L642 763"/>
+ <path d="M0 450L146 468M625 438L720 413" stroke="#dfae62" stroke-width="32"/>
+ <path d="M0 686H720V1280H0Z" fill="#ce7c4f"/><path d="M0 684H720" stroke="#88472f" stroke-width="28"/>
+ <path d="M0 715L720 250V386L0 890" fill="#fff2b9" opacity=".2"/></g>
+ <g id="table"><rect y="820" width="720" height="470" fill="url(#wood)"/><path d="M-20 918L750 873M-20 1101L750 1026M0 1230L730 1150" stroke="#5e312b" opacity=".5" stroke-width="5"/><path d="M0 820H720L550 1280H-40Z" fill="#ffcb70" opacity=".19"/></g>
+ <g id="lens"><rect x="-108" y="-66" width="216" height="134" rx="14" fill="#262132" stroke="#523733" stroke-width="7"/><path d="M-104 -43H104V-61H46L27 -86H-29L-46 -61H-104Z" fill="#e2c190"/><circle r="62" fill="#302d39" stroke="#c79269" stroke-width="6"/><circle r="44" fill="#101828" stroke="#6a6161" stroke-width="8"/><ellipse cx="-11" cy="-14" rx="19" ry="12" fill="#77aca8" opacity=".7"/><circle cx="19" cy="14" r="6" fill="#d1f0d2"/></g>
+</defs>
+<use href="#kitchen"/>
+CAT_BODY<use href="#table"/>
+<g transform="translate(347 1000) rotate(-7)"><rect x="-320" y="-141" width="640" height="390" rx="30" fill="#691f27"/><rect x="-309" y="-151" width="618" height="364" rx="23" fill="#edc18d"/><svg x="-274" y="-129" width="548" height="319" viewBox="271 717 495 477" preserveAspectRatio="xMidYMid slice" overflow="hidden"><use href="#print"/></svg></g>
+CAT_PAW<g id="prints"></g>
+<g id="people"><use href="#kitchen"/><g id="cast"></g><use href="#table"/>
+<g id="phone"><ellipse cx="339" cy="1050" rx="250" ry="31" fill="#492127" opacity=".45"/><ellipse cx="498" cy="1008" rx="132" ry="36" fill="#ffdda5"/><path d="M425 756Q463 850 435 918Q393 1032 536 1007Q586 986 552 908Q521 844 569 756Z" fill="#ffe5c3" stroke="#fffade" stroke-width="9"/><path d="M448 817H545Q528 870 554 943Q563 1001 498 995Q427 998 447 933Q463 874 448 817" fill="#942d1b"/><path d="M455 952L469 909" stroke="#ffb976" stroke-width="11"/>
+<g id="mobile"><rect x="184" y="604" width="229" height="445" rx="36" fill="#243743" stroke="#7b9d97" stroke-width="8"/><rect x="198" y="621" width="107" height="105" rx="26" fill="#415561"/><circle cx="232" cy="653" r="24" fill="#102134" stroke="#617982" stroke-width="4"/><circle cx="269" cy="693" r="22" fill="#102134"/><circle id="timer" cx="275" cy="650" r="10" fill="#fff1a6"/></g></g></g>
+<rect width="720" height="1280" fill="url(#v)"/>
+<path id="rim" fill="#ffedce" fill-rule="evenodd" d="M0 0H720V1280H0Z M32 131V1125H688V131Z"/><g id="dust"></g>
+<rect id="flash" width="720" height="1280" fill="#fff4d4" opacity="0"/>
+</svg><div id="subs"></div></div><script>
+const words=WORDS, cuts=CUTS, end=DURATION;
+const add=(id,s)=>document.getElementById(id).insertAdjacentHTML('beforeend',s);
+function woman(id,x,y,size,hair,coat,elder=false){
+const bob=id==='elif';
+add('cast',`<g transform="translate(${x} ${y}) scale(${size})"><g id="${id}">
+<path fill="${coat}" stroke="#673835" stroke-width="5" d="M-238 500L-215 265Q-208 145 0 138Q180 140 211 260L234 500Z"/>
+<path fill="#fee3be" d="M-96 159L9 400L94 158Z"/>
+<path fill="#c27a56" d="M-52 84V181Q0 241 55 175V81Z"/>
+<path d="M-110 167L-43 231L-85 238L8 405L94 238L49 229L106 164" fill="none" stroke="#412935" stroke-width="6" opacity=".55"/>
+<path d="M-174 287L-201 500M159 315L181 500" fill="none" stroke="#352739" opacity=".27" stroke-width="6"/>
+<g id="${id}Face"><path d="M-144 110Q-202 -124 -91 -173Q-19 -232 86 -160Q178 -139 149 126L121 166L80 118L-85 123L-140 161Z" fill="${hair}" stroke="#57333a" stroke-width="6"/>
+<ellipse cx="-134" cy="21" rx="24" ry="40" fill="#df9466"/><ellipse cx="133" cy="21" rx="23" ry="39" fill="#df9466"/>
+<path d="M-135 -58Q-143 -169 0 -172Q158 -163 133 -46Q139 94 35 144Q0 162 -34 144Q-142 92 -135 -58" fill="url(#skin)" stroke="#874c3f" stroke-width="4"/>
+<path fill="${hair}" d="M-145 38Q-115 -1 -114 -56Q-45 -62 25 -134Q58 -67 113 -60L146 52Q182 -193 1 -184Q-171 -182 -145 38Z"/>
+<path fill="none" stroke="#fff4ce" stroke-width="6" opacity=".31" stroke-linecap="round" d="M-130 -95Q-88 -172 -13 -164M-124 -71Q-82 -90 -57 -120M54 -139Q77 -102 112 -86"/>
+<path d="M-95 -30Q-62 -54 -33 -34M30 -34Q67 -55 92 -28" fill="none" stroke="#673c37" stroke-linecap="round" stroke-width="9"/>
+${[-1,1].map(sign=>`<g transform="scale(${sign} 1)"><ellipse cx="83" cy="52" rx="31" ry="17" fill="#d96a4f" opacity=".29"/>
+<g class="humanEye"><path d="M34 8Q57 -16 85 6Q65 26 34 8" fill="#fff7d9"/><ellipse cx="58" cy="6" rx="12" ry="15" fill="#3f2b34"/><circle cx="54" cy="1" r="4" fill="white"/><path d="M34 7Q55 -16 90 3" stroke="#4c2931" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+${elder?'<path d="M88 16L103 21M78 30L94 37M60 66Q74 75 73 91" stroke="#ab624f" stroke-width="3" fill="none"/>':''}
+<circle cx="138" cy="57" r="10" fill="#ffe7ac"/></g>`).join('')}
+<path d="M0 9L-11 41Q-4 49 12 44" fill="none" stroke="#b8694b" stroke-width="5" stroke-linecap="round"/>
+<path d="M-43 73Q-4 90 46 67Q15 120 -28 94Z" fill="#9d4140"/><path fill="#fff5d9" d="M-37 76Q0 90 40 71Q7 99 -37 76"/>
+</g></g></g>`)}
+woman('young',360,478,1.32,'#553331','#326672');
+woman('mother',503,511,.92,'#b5a8a0','#345c6e',true);
+woman('elif',211,535,.93,'#492732','#b14b2e');
+add('cast',`<g id="camera"><use href="#lens" transform="translate(364 510) scale(1.7)"/>
+${[1,-1].map(k=>`<g transform="translate(360 510) scale(${k} 1)"><path d="M293 520L185 76" stroke="#2c5060" stroke-width="128" stroke-linecap="round"/><path d="M188 129Q246 86 229 -12Q231 -51 199 -60L150 -76Q94 -76 129 -42Q106 -35 125 -7Q98 16 137 44L146 99Z" fill="url(#skin)" stroke="#8b483a" stroke-width="5"/><path d="M127 -39L179 -23M130 -6L176 10M139 43L174 49" fill="none" stroke="#b26e50" stroke-width="5" stroke-linecap="round"/></g>`).join('')}</g>`);
+const tl=gsap.timeline({paused:true});window.__timelines=window.__timelines||{};window.__timelines.album=tl;
+const T=i=>words[i].s, hide=(q,a,b)=>{tl.set(q,{visibility:'hidden'},0).set(q,{visibility:'visible'},a).set(q,{visibility:'hidden'},b)};
+const photo=(n,box,a,b,z=1.08,rot=0)=>{
+ add('prints',`<g id="p${n}"><rect width="720" height="1280" fill="#602b22"/><svg width="720" height="1280" viewBox="${box}" preserveAspectRatio="xMidYMid slice"><use href="#print"/></svg></g>`);
+ hide('#p'+n,a,b);tl.fromTo('#p'+n,{scale:1.05,rotation:rot,svgOrigin:"360 640"},{scale:z,rotation:0,svgOrigin:'360 640',duration:b-a,ease:'sine.inOut'},a)
+};
+photo(1,'0 604 286 509',T(9),T(11),1.17,1);
+photo(2,'364 1037 346 614',T(11),T(14),1.12,-1);
+photo(3,'342 619 386 686',T(14),T(21),1.17);
+photo(4,'295 525 530 942',T(31),T(39),1.24);
+photo(5,'546 682 255 454',T(39),T(43),1.37);
+photo(6,'606 745 175 312',T(43),T(49),1.17);
+tl.fromTo('#head',{rotation:5},{rotation:-9,svgOrigin:'360 627',duration:1.4,ease:'sine.inOut'},.18)
+.to('#head',{rotation:1,y:22,duration:1.35},T(5))
+.to('#head',{rotation:9,y:38,duration:.7},T(21))
+.to('#head',{rotation:-5,y:7,duration:.8},T(28));
+tl.to('.pupil',{x:-13,y:11,duration:.22},.4).to('.pupil',{x:12,duration:.19},T(5)).to('.pupil',{x:0,y:14,duration:.17},T(23));
+tl.fromTo('#arm',{rotation:25},{rotation:18,svgOrigin:'185 707',duration:.5},T(23))
+.to('#arm',{rotation:-49,duration:.45,ease:'power2.inOut'},T(24))
+.to('#arm',{rotation:-42,duration:.38},T(25))
+.fromTo('#wrist',{rotation:-24},{rotation:9,svgOrigin:'187 850',duration:.55,ease:'back.out(1.25)'},T(24))
+.to('#arm',{y:18,scaleY:.97,duration:.18,yoyo:true,repeat:1},T(28));
+for(const t of [1.61,3.42,11.4,14.9])tl.to('.eye',{scaleY:.035,transformOrigin:'50% 50%',duration:.095,yoyo:true,repeat:1},t);
+hide('#people',T(49),end+.1);
+hide('#young',T(49),T(61));hide('#camera',T(49),T(61));
+hide('#mother',T(61),end+.1);hide('#elif',T(61),end+.1);hide('#phone',T(61),T(68));
+tl.to('#camera',{y:260,rotation:-6,svgOrigin:'360 630',duration:1.02,ease:'power2.out'},T(49)+.12)
+.to('#youngFace',{rotation:7,svgOrigin:'0 145',duration:1.15},T(51))
+.to('#camera',{y:0,rotation:0,duration:1,ease:'sine.inOut'},T(58));
+for(const t of [24.33,26.12,30.8,32.8])tl.to('.humanEye',{scaleY:.04,transformOrigin:'50% 50%',duration:.12,yoyo:true,repeat:1},t);
+tl.fromTo('#mobile',{x:-441,y:-126,rotation:-12},{x:0,y:0,rotation:0,duration:.94,ease:'power3.out'},T(62))
+.to('#timer',{opacity:.08,repeat:5,yoyo:true,duration:.18},T(66))
+.fromTo('#elif',{x:-500},{x:35,duration:1.05,ease:'power3.out'},T(67))
+.to('#elifFace',{rotation:14,svgOrigin:'0 132',duration:.77},T(68))
+.to('#motherFace',{rotation:-12,svgOrigin:'0 132',duration:.77},T(68));
+hide('#rim',34.33,end+.12);
+tl.to('#flash',{opacity:1,duration:.06},T(61)+cuts[5][1]*.71).to('#flash',{opacity:0,duration:.52},T(61)+cuts[5][1]*.71+.06);
+for(let j=0;j<25;j++){add('dust',`<circle id="d${j}" cx="${(117*j)%720}" cy="${(j*277)%1280}" r="${1+j%4}" opacity=".48" fill="#fff8ce"/>`);
+tl.to('#d'+j,{y:-200-j*9,x:100*Math.sin(j),duration:end,ease:'none'},0)}
+const starts=[0,2,5,7,9,11,14,17,21,24,26,29,32,34,36,39,43,46,49,50,52,55,57,59,61,63,66,68,70,72];
+for(let i=0;i<starts.length;i++){
+const a=starts[i],b=starts[i+1]||words.length;
+add('subs',`<div id="sub${a}" style="position:absolute;bottom:0;width:100%"><span>${words.slice(a,b).map(x=>x.w).join(' ')}</span></div>`);
+const cue=k=>T(k)+(k===17?.16:k===32?.18:0);hide('#sub'+a,cue(a),b===words.length?end-.28:cue(b)-.01)}
+</script></body></html>

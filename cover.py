@@ -89,6 +89,20 @@ def build_cover_html(cfg: dict) -> str:
           for s in ("neutral", "smile", "serious", "smirk")],
     ])
 
+    # The illustration already contains the character.
+    import visuals
+    hybrid_css = ""
+    if hero and hero.get("kind") == "image" and visuals.is_hybrid(cfg):
+        komur = expr_set = ""
+        hybrid_css = """
+        .cover-media { inset: 0; height: auto; border: none; border-radius: 0; }
+        .cover-head { z-index: 1; top: 305px; left: 170px; right: auto; max-width: 720px;
+                      text-align: left; align-items: flex-start; }
+        .cover-badge { display: none; }
+        .cover-l1, .cover-l2 { font: 900 82px/1.04 'Arial Black', sans-serif;
+                               letter-spacing: -3px; color: #fff6de; text-shadow: 0 4px 12px #291109; }
+        """
+
     return f"""<!doctype html>
 <html lang="tr">
   <head>
@@ -119,11 +133,12 @@ def build_cover_html(cfg: dict) -> str:
       .cover-l2 {{ font-family: var(--font-display); font-weight: 400; font-size: 112px; line-height: 1.04; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; text-shadow: 0 10px 0 rgba(0,0,0,0.46); }}
       .cover-badge {{ display: inline-block; align-self: center; padding: 10px 28px; border-radius: 999px; background: var(--accent); color: var(--accent-ink, #141720); font: 800 30px/1 var(--font-body); letter-spacing: 3px; margin-bottom: 10px; }}
       #komur {{ position: absolute; left: 50%; bottom: -24px; width: 470px; margin-left: -235px; z-index: 6; overflow: visible; filter: drop-shadow(0 20px 36px rgba(0,0,0,0.45)); }}
+      {hybrid_css}
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="cover" data-start="0" data-duration="1" data-width="1080" data-height="1920">
-      <div class="dots"></div>{world.decor}
+    <div id="root" data-composition-id="cover" data-start="0" data-duration="{2 if hybrid_css else 1}" data-width="1080" data-height="1920">
+      <div class="dots"></div>{'' if hybrid_css else world.decor}
       <div class="cover-head">
         <span class="cover-badge">KÖMÜR</span>
         <div class="cover-l1">{html_lib.escape(line1)}</div>

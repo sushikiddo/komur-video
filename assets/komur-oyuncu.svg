@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280"><defs><linearGradient id="fur" x2=".6" y2="1"><stop stop-color="#503638"/><stop offset=".4" stop-color="#292230"/><stop offset="1" stop-color="#121424"/></linearGradient></defs><g id="cat"><path fill="url(#fur)" d="M83 913Q95 514 344 506Q617 482 628 893Z"/><path fill="#f5dfbb" d="M226 610L374 835L500 592Z"/>
+<g id="head">
+<path fill="url(#fur)" stroke="#392331" stroke-width="6" d="M157 399Q111 245 152 161Q213 177 283 266Q364 240 436 263Q519 168 572 160Q612 268 559 400C622 553 502 680 361 684C190 679 95 557 157 399Z"/>
+<path d="M181 326L172 211L253 288M469 286L554 210L539 334" fill="#ac6251"/>
+<path fill="#263650" stroke="#191a33" stroke-width="6" d="M144 315Q353 251 580 314L570 371Q348 320 150 373Z"/>
+<path fill="#fff3cf" d="M359 265L371 296L404 299L378 321L387 353L359 335L331 353L339 321L314 299L347 296Z"/>
+<g class="eye"><ellipse cx="256" cy="463" rx="73" ry="77" fill="#161423"/><ellipse cx="256" cy="463" rx="62" ry="66" fill="#e4b34b"/><g class="pupil"><ellipse cx="256" cy="463" rx="36" ry="51" fill="#191928"/><circle cx="238" cy="439" r="13" fill="#fffceb"/><circle cx="271" cy="482" r="6" fill="#ffe2a5"/></g></g><g class="eye"><ellipse cx="464" cy="463" rx="73" ry="77" fill="#161423"/><ellipse cx="464" cy="463" rx="62" ry="66" fill="#e4b34b"/><g class="pupil"><ellipse cx="464" cy="463" rx="36" ry="51" fill="#191928"/><circle cx="446" cy="439" r="13" fill="#fffceb"/><circle cx="479" cy="482" r="6" fill="#ffe2a5"/></g></g>
+<path d="M337 539Q360 530 383 539Q361 574 337 539" fill="#d68976"/>
+<path stroke="#dba37a" stroke-width="4" fill="none" stroke-linecap="round" d="M360 551Q361 583 334 574M360 551Q363 580 387 574M255 544L66 511M253 562L45 583M463 542L657 508M467 564L676 578"/>
+</g>
+<path fill="#241e2c" d="M492 715Q601 663 612 802L621 873Q563 927 482 867Z"/>
+</g>
+<g id="arm"><path d="M185 707Q133 748 156 811L188 865" fill="none" stroke="#28212e" stroke-width="105" stroke-linecap="round"/>
+<g id="wrist"><path d="M187 850Q188 914 242 928" stroke="#211d2b" stroke-width="100" fill="none" stroke-linecap="round"/><ellipse cx="254" cy="939" rx="74" ry="55" fill="#201c29"/><path stroke="#625052" d="M255 984Q245 966 250 954M292 979Q283 961 284 953" fill="none" stroke-width="5" stroke-linecap="round"/></g></g>
+</svg>

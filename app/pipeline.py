@@ -651,8 +651,7 @@ class Pipeline:
             self._status["message"] = f"Taslak geçerli bir JSON değil: {e}"
             return
 
-        draft_data = core.apply_fixed(draft_data, committed)
-        draft_data = core.sync_say(draft_data)
+        draft_data = core.prepare_story(draft_data, committed, idea)
         draft_path.write_text(json.dumps(draft_data, ensure_ascii=False, indent=2), encoding="utf-8")
         self._status["draft"] = draft_data
 
@@ -700,8 +699,7 @@ class Pipeline:
                 self._status["message"] = f"Onarılan taslak geçerli bir JSON değil: {e}"
                 return
 
-            draft_data = core.apply_fixed(draft_data, committed)
-            draft_data = core.sync_say(draft_data)
+            draft_data = core.prepare_story(draft_data, committed, idea)
             draft_path.write_text(json.dumps(draft_data, ensure_ascii=False, indent=2), encoding="utf-8")
             self._status["draft"] = draft_data
 
@@ -766,8 +764,7 @@ class Pipeline:
             self._status["message"] = f"Denetlenen taslak geçerli bir JSON değil: {e}"
             return
 
-        after_audit_data = core.apply_fixed(after_audit_data, committed)
-        after_audit_data = core.sync_say(after_audit_data)
+        after_audit_data = core.prepare_story(after_audit_data, committed, idea)
         draft_path.write_text(json.dumps(after_audit_data, ensure_ascii=False, indent=2), encoding="utf-8")
         self._status["draft"] = after_audit_data
 

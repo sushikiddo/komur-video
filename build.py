@@ -1156,6 +1156,11 @@ def build_html(cfg, total, *, output_root=None, include_captions=True):
     sc = cfg["scenes"]
     scenes = "".join(scene_html(s, world) for s in sc)
     scene_anims = "\n      ".join(scene_js(s, world, last=i == len(sc) - 1) for i, s in enumerate(sc))
+    if cfg.get("cat_motion") is True and sc:
+        from cat_motion import entrance
+        actor, acting = entrance(sc[0])
+        scenes += actor
+        scene_anims += acting
     if any({"itis", "kayma"} & set(layouts.fx_of(s)) for s in sc):  # kamera sarmalayıcısı (Kömür ve altyazı dışında)
         scenes = f'<div id="cam">{scenes}\n    </div>'
         scene_anims = 'tl.set("#cam", {transformOrigin: "50% 45%"}, 0);\n      ' + scene_anims

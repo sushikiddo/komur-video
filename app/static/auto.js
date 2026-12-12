@@ -143,7 +143,7 @@
       if (!confirm("Kaydedilmemiş düzenlemeler kaybolacak. Devam edilsin mi?")) return;
     }
     byId("foyIdleStatus").textContent = "Akış başlatılıyor…";
-    const res = await postJson("/api/auto/start", { idea });
+    const res = await postJson("/api/auto/start", { idea: byId("foyMotion")?.checked ? "[Hareketli Kömür] "+idea : idea });
     if (!res.ok) {
       byId("foyIdleStatus").textContent = res.message || "Akış başlatılamadı.";
       return;

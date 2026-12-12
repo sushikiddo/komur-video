@@ -689,7 +689,7 @@ $("btnWrite").onclick = async () => {
   const idea = $("idea").value.trim();
   if (!idea) { $("idea").focus(); return; }
   if (draft && edited && !confirm("Kaydedilmemiş düzenlemeler kaybolacak. Devam edilsin mi?")) return;
-  const res = await api("/api/write", {idea});
+  const res = await api("/api/write", {idea: $("studioMotion")?.checked ? "[Hareketli Kömür] "+idea : idea});
   if (res.ok) {edited=false;forget();draftKey='';reviewKey='';setArea('story');} else notify(res.message);
   poll();
 };
