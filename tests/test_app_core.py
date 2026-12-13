@@ -213,3 +213,15 @@ def test_writer_prompt_lists_allowed_worlds():
 def test_recent_worlds_treats_non_string_world_as_gece():
     from app import core
     assert core.recent_worlds([("Video 03: x", '{"world": ["neon"]}')]) == ["gece"]
+
+
+def test_eric_preset_survives_repair_and_save_without_old_take():
+    from app.core import apply_fixed, prepare_story
+    committed = dict(engine="elevenlabs", model="eleven_v4", voice="older", voice_settings={"speed": 1.1})
+    draft = dict(scenes=[], voice="older", voice_take="old-take")
+    story = prepare_story(draft, committed, "Bir mesaj")
+    assert story["voice"] == "cjVigY5qzO86Huf0OWal"
+    assert story["voice_settings"] == dict(speed=.96, stability=.35, similarity_boost=.78)
+    assert "voice_take" not in story
+    assert apply_fixed(story, committed) == story
+    assert draft["voice_take"] == "old-take"

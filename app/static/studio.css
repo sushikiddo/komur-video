@@ -121,6 +121,10 @@ dialog.tools-drawer{margin:0 0 0 auto;padding:0;border:0;border-left:1px solid v
 .foy-msg{color:var(--muted);font-size:13px;margin:0 0 18px;min-height:20px;overflow-wrap:anywhere}
 .foy-msg.is-err{color:var(--red)}
 .foy-msg.is-ok{color:var(--green)}
+.motion-choice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0 16px}
+.motion-choice label,.motion-choice a{display:inline-flex;gap:9px;min-height:44px;align-items:center;margin:0;font-size:15px;font-weight:700;cursor:pointer}
+.motion-choice input{width:19px;height:19px;margin:0;accent-color:var(--yellow)}
+.motion-choice a{color:inherit;text-underline-offset:4px}
 .foy-act{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
 .foy-btn{background:var(--yellow);color:#141414;border:0;border-radius:6px;min-height:44px;padding:11px 20px;font-weight:600;font-size:14px}
 .foy-btn:hover:not(:disabled){background:#f0c65e}

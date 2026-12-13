@@ -21,6 +21,7 @@
 </a>
 <span class="foy-sp"></span>
 <span id="foyQuota" class="foy-credit" aria-live="polite">ElevenLabs kredisi kontrol ediliyor…</span>
+<a href="/pilot/annem-nerede.mp4" class="foy-bar-link" target="_blank" rel="noopener">Pilotu izle ↗</a>
 <a href="#studio" class="foy-bar-link">Stüdyo</a>
 </header>
 <div class="foy-wrap">
@@ -28,7 +29,11 @@
 <p class="foy-kick">Yeni video</p>
 <h1 class="foy-serif foy-idle-title">Bugün ne anlatalım?</h1>
 <p class="foy-idle-sub">Fikrini yaz veya Gemini ile yeni fikir bul. Seçince senaryo, görseller ve sessiz prova kendiliğinden hazırlanır; seslendirme senin onayını bekler.</p>
-<label class="sr-only" for="foyIdea">Video fikri</label>
+<div class="motion-choice">
+<label><input id="foyMotion" type="checkbox"> Hareketli Kömür</label>
+
+</div>
+<label for="foyIdea" class="sr-only">Video fikri</label>
 <textarea id="foyIdea" class="foy-textarea" rows="3" placeholder="Örn. Kayıttaki sesin neden gerçek sesin değil?"></textarea>
 <div class="foy-act">
 <button id="foyStart" type="button" class="foy-btn">Videoyu başlat</button>
@@ -190,7 +195,11 @@
 <button id="btnIdeaDiscovery" type="button" role="tab" data-idea-mode="discover" aria-selected="false" aria-controls="ideaDiscovery">Fikir bul</button>
 </div>
 <div id="ideaManual" role="tabpanel" aria-labelledby="btnIdeaManual">
-<label for="idea">Video fikri</label>
+<div class="motion-choice">
+<label><input id="studioMotion" type="checkbox"> Hareketli Kömür</label>
+<a href="/pilot/annem-nerede.mp4" target="_blank" rel="noopener">Pilotu izle ↗</a>
+</div>
+<label for="idea" class="sr-only">Video fikri</label>
 <textarea id="idea" rows="6" placeholder="Örn. Uçak pencerelerinin dibindeki minik delik neden var? Veya bir tarih/bilim gizemi yaz.">
 </textarea>
 <details class="section">

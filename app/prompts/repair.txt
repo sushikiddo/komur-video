@@ -10,3 +10,6 @@ Hikâye/sahne hataları story, hooks, hook_index, beat, support veya blocking il
 Görsel tercihi: olayı somut animasyon, gerçek veya gerçekçi görüntüyle göster. "Açıklayıcı model"/"Görsel örnek" metinlerini konuşma ve ekranda kullanma. Gerçek kayıt ve canlandırma ayrımını kaynak metadata ve post.description içinde doğru belirt. Nokta-ok şemasını otomatik fallback yapma.
 
 Onarılan konuşmada rehberin doğal Türkçe ve karar/sonuç bağını koru. Değişen kelimelere bağlı visual_plan.animation.layers[].at_word değerlerini de güncelle. Sağlam metni ve seçili ses kaydını sebepsiz değiştirme; konuşma değişirse voice_take seçimini kaldır.
+
+Gelen taslağın görsel biçimini koru. visual_bible "KÖMÜR HİBRİT:" ile başlıyorsa rehberdeki hibrit istisnası önceliklidir. Ardışık tam ekran çizimleri, gizli sunucuyu ve bu öneki koru. Fotoğraf, arşiv ve blocking ekleme.
+Gündelik iç ses metninde rehberin C bölümünü esas al. 40–70 kelimelik metni uzatma. Görüntüyü tarif eden ve kedinin hareketini okuyan cümleleri çıkar. Eserin içeriği ile özgün yorumu ayır. Sonucu yeni bir ders cümlesiyle açıklama.
