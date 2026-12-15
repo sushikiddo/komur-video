@@ -24,6 +24,10 @@ Onur için Türkçe, dikey (1080x1920) anlatım videoları. Maskot Kömür (kara
 
 - Paylaşım (2026-12-08): TikTok/Instagram/YouTube föy tuşları normal Chrome'da yeni sekme açar, `tools/komur-chrome-extension/` eklentisi video/kapak/başlık/açıklamayı doldurup son adımda durur (**Paylaş/Yayınla/Kaydet'e asla basılmaz**); tek seferlik kurulum: `chrome://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle → `tools/komur-chrome-extension`.
 
+## Seylori biçimi
+
+Üretim föyünde [Seylori](docs/seylori-uretim-rehberi.md) seçilince akış hikâyeyi yazar, doğrular, karakter kartını ve planları üretir, **ses onayında durur**. Plan görselleri önce ChatGPT ile (`codex -i kart.png`), kota dolunca aynı karakter kartıyla Gemini ile çizilir (`seylori/gorsel.py`; kota kaydı `.build/chatgpt-quota.json`). İsteğe bağlı HeyGen hareketi alınamazsa görsel efektleri kullanır. Onayda kota kontrol edilir, ardından müzik, seslendirme, render ve numaralı teslim gelir. Durum `GET /api/seylori/status`, işlemler `POST /api/seylori/{start,approve-voice,cancel,retry}`, plan dosyaları `GET /seylori-file/<slug>/<dosya>` üzerinden sunulur. Çalışma alanı `app/draft/seylori/`, üç teslim dosyasının hedefi `KOMUR_OUT` veya `out/` klasörüdür.
+
 # HyperFrames Composition Project
 
 This folder is a [HyperFrames](https://hyperframes.heygen.com) video: HTML, CSS and seekable

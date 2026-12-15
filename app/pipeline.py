@@ -40,6 +40,7 @@ import edge_preview
 import visuals
 from app import studio
 from app.auto import AutoFlow, MIDWAY_STATES
+from app.seylori_flow import SeyloriFlow
 from app.ideas import StudioAssistant
 
 SHORT_PROMPT = "app/draft/task.md dosyasındaki görevi yap. Yalnızca app/draft/ altına yaz."
@@ -92,6 +93,7 @@ class Pipeline:
         }
         self.helpers=StudioAssistant(self)
         self.auto = AutoFlow(self)
+        self.seylori = SeyloriFlow(self)
 
     @property
     def draft_dir(self) -> Path:

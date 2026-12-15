@@ -48,6 +48,20 @@ def _media_file(out_dir: Path, raw_name: str) -> Path | None:
     return path
 
 
+def _seylori_file(draft: Path, path: str) -> Path | None:
+    match = re.fullmatch(r"/seylori-file/([a-z0-9]+(?:-[a-z0-9]+)*)/((?:gorsel/)?[A-Za-z0-9_-]+\.(?:png|jpg|mp4))",
+                         urllib.parse.unquote(path))
+    if not match:
+        return None
+    file = draft.resolve() / "seylori" / match[1] / match[2]
+    try:
+        if file.resolve() == file and file.is_file():
+            return file
+    except (OSError, RuntimeError):
+        pass
+    return None
+
+
 def _idle_timeout() -> float:
     default_minutes = 15
     try:
@@ -229,6 +243,13 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self._json(pipeline.status())
             elif path == "/api/auto/quota":
                 self._json(production.quota(_read_eleven_key()))
+            elif path == "/api/seylori/status":
+                self._json(pipeline.seylori.snapshot())
+            elif path.startswith("/seylori-file/"):
+                file = _seylori_file(pipeline.draft_dir, path)
+                if file is None:
+                    return self.send_error(404)
+                self._send_file(file)
             elif path == "/api/share/status":
                 self._json(sharer.status())
             elif path == "/api/share/payload":
@@ -365,16 +386,21 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                     return self._json({"ok": False, "message": "Fikir boş."}, 400)
                 res = pipeline.auto.start(idea)
                 return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
-            if path == "/api/auto/approve-voice":
+            if path == "/api/seylori/start":
+                idea, hareket = data.get("idea", ""), data.get("hareket", False)
+                if not isinstance(idea, str) or not isinstance(hareket, bool):
+                    return self._json({"ok": False, "message": "Fikir veya hareket seçimi geçersiz."}, 400)
+                res = pipeline.seylori.start(idea, hareket)
+                return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
+            if path in ("/api/auto/approve-voice", "/api/seylori/approve-voice"):
                 q = production.quota(_read_eleven_key())
                 remaining = q.get("remaining") if isinstance(q, dict) and q.get("state") == "known" else None
-                res = pipeline.auto.approve_voice(remaining)
+                flow = pipeline.seylori if path.startswith("/api/seylori/") else pipeline.auto
+                res = flow.approve_voice(remaining)
                 return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
-            if path == "/api/auto/cancel":
-                res = pipeline.auto.cancel()
-                return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
-            if path == "/api/auto/retry":
-                res = pipeline.auto.retry()
+            if path in ("/api/auto/cancel", "/api/auto/retry", "/api/seylori/cancel", "/api/seylori/retry"):
+                flow = pipeline.seylori if path.startswith("/api/seylori/") else pipeline.auto
+                res = flow.cancel() if path.endswith("/cancel") else flow.retry()
                 return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
             if path == "/api/share/start":
                 res = sharer.start(str(data.get("platform", "")), str(data.get("slug", "")))

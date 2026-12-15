@@ -84,8 +84,12 @@ def _source_path(relative):
             'package.json', 'package-lock.json', 'requirements.txt', 'LICENSE', 'meta.json', 'Video Yap.bat'}
     if relative in {'app/config.json', 'app/prompts/writer.txt',
                     'app/prompts/auditor.txt', 'app/prompts/repair.txt',
-                    'app/prompts/ideas.txt', 'app/prompts/assistant.txt'}:
+                    'app/prompts/ideas.txt', 'app/prompts/assistant.txt',
+                    'app/prompts/seylori-yazar.txt', 'seylori/muzik-katalog.json'}:
         return True
+    if p.parts[0] == 'seylori':
+        return (len(p.parts) == 2 and p.suffix == '.py' or
+                len(p.parts) == 3 and p.parts[1] == 'fonts' and p.suffix in {'.ttf', '.txt'})
     if p.parts[0] == 'tools':
         return p.suffix.lower() in {'.py', '.mjs'}
     if p.parts[0] == 'worlds':
@@ -324,7 +328,7 @@ def _collect(root, out, draft_path):
         contents[name] = _encoded(_source_config(raw)) if name == 'source/app/config.json' else raw
     # Walk only bounded known trees; never descend into caches, jobs or secrets.
     paths = [p for p in root.iterdir() if p.is_file() and not _linked(p)]
-    for folder in ('app', 'docs', 'tests', 'scripts', 'tools', 'worlds', 'windows', 'compositions', 'assets'):
+    for folder in ('app', 'docs', 'tests', 'scripts', 'tools', 'worlds', 'windows', 'compositions', 'assets', 'seylori'):
         paths.extend(_walk(root/folder))
     for path in paths:
         relative = path.relative_to(root).as_posix()

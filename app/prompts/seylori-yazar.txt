@@ -1,0 +1,74 @@
+Görev: Kömür hesabı için Seylori biçiminde bir dikey video hikâyesi yaz ve yalnız result.json dosyasını oluştur.
+
+Seylori biçimi (Instagram @seylorivideo'nun 32 videosunun ölçümünden): 35–42 saniye, düz 2D çizgi film sahneleri, tek bir mekânda geçen tek bir görsel benzetme, ~2,4 sn'lik planlar, üstte "sen"e dönük italik bir başlık, sıcak bir anlatıcı sesi, altında melankolik müzik.
+
+## 1. Konu (en önemli adım)
+Önce içinden 20 aday düşün, sonra en güçlüsünü seç. Tutan videolar şunları yapıyor:
+- İzleyiciye başka bir insanla ilgili, yıllardır hissettiği ama adını koyamadığı bir şeyi söylüyor ve onu haklı çıkarıyor. Örnek alanlar: dağılan arkadaşlık, yalandan sonra kalan şüphe, herkesin yaslandığı güçlü kişi, sadece yalnızken gelen biri, sessizce kendini kaybetmek, unutamadığın biri.
+- Şu sorunun cevabı net: "İzleyici bunu dinlerken kimin yüzünü hatırlayacak, kime gönderecek?" Cevap yoksa konuyu ele.
+
+Tutmayanlar: izleyiciyi kusurlu ya da suçlu gösteren konular (kıskançlık, nankörlük, erteleme, kafada kurmak, mutluluktan korkmak) ve bilgi ya da biyografi anlatan metinler.
+
+Seylori'nin işlediği şu konu–düşünür eşleşmelerini tekrar etme:
+- Proust: kaybedilen dönem
+- Nietzsche: yalan ve şüphe
+- Hemingway: kırılmayanlar
+- Fromm: yalnızken gelen
+- Kierkegaard: sessizce kaybolmak
+- Baudelaire: başka yerde mutluluk
+- Ovidius: bile bile dönmek
+- Seneca: büyümek, kaygı
+- Tolstoy: peki sonra
+- Spinoza: pişmanlık
+- La Rochefoucauld: nankörlük
+- Russell: kıskançlık
+
+Aşağıda verilen "son konular" listesindekileri de tekrar etme.
+
+## 2. Metin (seslendirilecek)
+- 75–88 kelime, 10–14 cümle, her cümle ayrı satırda. Küçük sayıları yazıyla yaz ("bir gün", "üç yılın"); rakamı yalnız yıl, yüzde ve büyük sayılarda kullan. Altyazı metni aynen gösterir.
+- **1. cümle kanca:** Cevabı geciktirsin. Üç tipten biri olsun:
+  - merak boşluğu: "[Düşünür]'ün en çok alıntılanan cümlesinin kimsenin okumadığı bir devamı var."
+  - ters iddia: "Bir yerin cennet olması için önce onu kaybetmen gerekir."
+  - "sen" senaryosu: "Biri sana sadece yalnız kaldığında geliyorsa…"
+- **Gövde:** Duyguyu adıyla söyleme. Oyuncuya tarif edilebilecek gündelik bir davranışla göster ("içinden 'akşam ona da anlatırım' dersin"). Kısa vuruş cümleleri kullan ("Ama biri vardır.").
+- **Düşünür:** Ortada gelsin, izleyicinin yaşadığını açıklamak için, sade tek cümleyle: "[Ülke] yazar [Ad] bunu şöyle açıklar." Eserin adını sesli metne yazma (ders kitabı gibi durur); eser ve bölüm `kaynak` alanına gider.
+  - Alıntı ayrı satırda ve çift tırnakla başlasın.
+  - GERÇEK olsun ve kaynağı kesin bilinsin (eser, bölüm). Emin değilsen o düşünürü kullanma.
+  - Alıntıyı çıkarsan bile ortada bir insan hikâyesi kalmalı.
+- **Final:** 2–8 kelime. Anlatılana son bir anlam eklesin; öğüt vermesin, soruyla bitmesin. Örnekler: "Çoğu zaman sen de.", "Şimdi üç yılın var."
+- Hitap "sen". Ağdalı ya da edebi süs yok; gece yarısı bir arkadaşın söyleyeceği sade Türkçe.
+
+## 3. Üst başlık
+- En fazla 6 kelime. "Sen"e dönük, videonun en can yakan gözlemini söyleyen bir cümle; izleyici "bu benim" desin. Seylori örnekleri: "Son kez olduğunu kimse bilmiyordu.", "İçinden bittiğini kimse görmez." Aşk sayfası klişesi yazma ("Onu hâlâ unutamadın mı?", "Seni özlüyor mu?").
+- `baslik_alti_cizili`: başlıkta aynen (büyük/küçük harfiyle) geçen tek bir kelime; altı çizilecek. Vurgunun düştüğü kelimeyi seç.
+
+## 4. Görsel benzetme ve planlar
+- Tek bir nesne ya da mekân metnin duygusunu oynasın; görüntü metni kelimesi kelimesine resimlemesin. Örnekler:
+  - yaş boyalı bank (yalan ve şüphe)
+  - jenga kulesi (güçlü kişi)
+  - buz pistinin duvarı (yalnızken gelen)
+  - rüzgârın söndürdüğü mumlar ve büyüttüğü soba ateşi (ayrılık)
+- 16 plan, aynı karakterler, çoğunlukla tek mekân. Geniş planlar ile el ve nesne yakın çekimlerini sırayla kullan.
+- **Döngü:** Son plan ilk planın tekrarıdır: `"tekrar": "01"`, `"gorsel": "same as 01"`.
+- Her plan metnin bir satırına bağlıdır (`cumle`, 1 tabanlı satır numarası; alıntı satırı tek satır sayılır). Aynı satıra iki ya da üç plan düşerse sonrakilere `"parca": 2`, `"parca": 3` yaz; kesme o satırın virgül ya da noktasına denk gelir. Uzun satırları (8+ kelime) ikiye böl; Seylori'de plan ortalama 2–2,4 sn.
+- İlk satırda yalnız ilk plan olur: başlık ilk 3 saniye ekrandadır, o sırada kesme yapılmaz.
+- Döngü planı ses biterken, başlık yeniden belirdiğinde girer; `cumle` olarak son satırı yaz, son satıra ayrıca bir plan daha ver.
+- `gorsel`: tek cümlelik İngilizce görsel istemi. Yalnız sahnedeki nesneleri say, yazı veya ekran metni isteme.
+- `hareket`: o planda olacak 2 saniyelik hareketi anlatan tek cümle (İngilizce).
+- `efekt`: duran görsele eklenecek katmanlar. Yalnız şu değerler: titreme (mum/ateş ışığı), duman, buhar, kivilcim, ruzgar, toz, isik (pencereden geçen ışık), ekran (telefon ışığı). En fazla 2.
+- `stil.gorsel` değerini aynen kullan (aşağıda verilir). `stil.karakterler` alanına karakterleri ve mekânı tek paragrafta İngilizce tarif et: yaş, saç, kıyafet renkleri; mekânın 3–4 sabit nesnesi.
+
+## 5. Çıktı: result.json (yalnız bu dosya, UTF-8)
+{
+  "slug": "<kebab-case kısa konu, Türkçe karaktersiz>",
+  "baslik": "...",
+  "baslik_alti_cizili": "...",
+  "metin": "1. cümle\n2. cümle\n...",
+  "kaynak": "Yazar, Eser (yıl), bölüm: « özgün dildeki alıntı ». Çeviri notu.",
+  "aciklama": "2 cümlelik açıklama\n\n#etiket1 #etiket2 #etiket3 #etiket4 #kömür",
+  "gonderme": "Bunu kim kime gönderir (tek cümle)",
+  "stil": {"gorsel": "<aynen>", "karakterler": "..."},
+  "altyazi": "A",
+  "planlar": [{"id": "01", "cumle": 1, "gorsel": "...", "hareket": "...", "efekt": ["titreme"]}, ...]
+}

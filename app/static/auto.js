@@ -588,24 +588,29 @@
     byId("foyKick").textContent = stText ? `${numLabel} · ${stText}` : numLabel;
     byId("foyTitle").textContent = st?.draft?.title || auto.idea || "Yeni video";
 
-    const list = byId("foySteps");
+    const rows = buildStepRows(auto);
+    const live = st?.step && st.state !== "ready" && st.state !== "idle" ? st.step : "";
+    for (const row of rows) {
+      if (row.status === "now" && !row.note) row.note = live;
+    }
+    renderStepRows(byId("foySteps"), rows);
+    renderMedia(st, auto);
+    renderActions(st, auto);
+  }
+
+  function renderStepRows(list, rows) {
     list.replaceChildren();
-    for (const row of buildStepRows(auto)) {
+    for (const row of rows) {
       const li = el("li", undefined, row.status === "now" ? "now" : row.status === "later" ? "later" : row.status === "err" ? "err" : "");
+      if (row.status === "now") li.setAttribute("aria-current", "step");
       const sym = row.status === "done" ? "✓" : row.status === "now" ? "●" : row.status === "err" ? "✕" : "○";
       li.append(el("span", sym, "foy-d"));
       const mid = el("span", row.title);
-      // Uzun süren adımda (ör. ChatGPT görselleri) sunucunun anlık adımı görünsün: "… (4/6)".
-      const live = row.status === "now" && st?.step && st.state !== "ready" && st.state !== "idle" ? st.step : "";
-      const note = row.note || live;
-      if (note) mid.append(el("small", note));
+      if (row.note) mid.append(el("small", row.note));
       li.append(mid);
       li.append(el("span", row.at || "", "foy-t foy-num"));
       list.append(li);
     }
-
-    renderMedia(st, auto);
-    renderActions(st, auto);
   }
 
   async function pollAuto() {
@@ -646,10 +651,200 @@
   byId("foyPlayPreview")?.addEventListener("click", () => sendFoyPreview("play"));
   byId("foyPausePreview")?.addEventListener("click", () => sendFoyPreview("pause"));
 
-  window.addEventListener("hashchange", syncRoute);
+  const seyloriSteps = [
+    ["writing", "Hikâye yazımı"],
+    ["visuals", "Plan görselleri"],
+    ["awaiting_voice", "Ses onayı"],
+    ["rendering", "Seslendirme ve render"],
+    ["done", "Teslim"],
+  ];
+  const seyloriStopped = ["blocked", "error", "cancelled"];
+  const seyloriFormat = byId("foyFormatSeylori");
+  let seyloriState = null;
+  let seyloriStateKey = "";
+  let seyloriPoll = null;
+  let seyloriPending = false;
+  let seyloriNew = false;
+  let seyloriFeedback = null;
+  let seyloriPollFailed = false;
+
+  function renderSeyloriControls() {
+    const state = seyloriState?.state;
+    const showForm = !!state && (seyloriNew || state === "idle");
+    byId("seyloriForm").classList.toggle("hidden", !showForm);
+    byId("seyloriSheet").classList.toggle("hidden", !state || showForm);
+    const controls = [
+      ["seyloriStart", showForm],
+      ["seyloriApprove", state === "awaiting_voice"],
+      ["seyloriCancel", ["writing", "visuals", "awaiting_voice", "rendering"].includes(state)],
+      ["seyloriRetry", seyloriStopped.includes(state)],
+      ["seyloriFolder", state === "done"],
+      ["seyloriNew", state === "done" || seyloriStopped.includes(state)],
+    ];
+    for (const [id, visible] of controls) {
+      const button = byId(id);
+      button.classList.toggle("hidden", !visible);
+      button.disabled = seyloriPending || (seyloriPollFailed && id !== "seyloriFolder");
+    }
+    const msg = byId("seyloriStatus");
+    const connectionError = seyloriPollFailed ? "Sunucuya ulaşılamıyor. Yeniden deneniyor…" : "";
+    const message = connectionError || seyloriFeedback?.message ||
+      (!state ? "Durum okunuyor…" : (seyloriNew ? "" : seyloriState.message || ""));
+    if (msg.textContent !== message) msg.textContent = message;
+    msg.classList.toggle("is-err", !!(connectionError || seyloriFeedback?.error || (!showForm && ["blocked", "error"].includes(state))));
+  }
+
+  function renderSeylori(st) {
+    const stopped = seyloriStopped.includes(st.state);
+    const current = seyloriSteps.findIndex(([key]) => key === (stopped ? st.step || "writing" : st.state));
+    renderStepRows(byId("seyloriSteps"), seyloriSteps.map(([key, title], i) => {
+      const hit = historyEntry(st.history, key);
+      const status = st.state === "done" || i < current ? "done"
+        : i > current ? "later" : stopped ? "err" : "now";
+      return { status, title, note: hit?.note, at: hit?.at };
+    }));
+
+    byId("seyloriTitle").textContent = st.baslik || st.idea || "Seylori videosu";
+    byId("seyloriReview").classList.toggle("hidden", st.state !== "awaiting_voice");
+    if (st.state === "awaiting_voice") {
+      byId("seyloriText").textContent = st.metin || "";
+      byId("seyloriSource").textContent = st.kaynak ? "Kaynak · " + st.kaynak : "";
+      byId("seyloriApprove").textContent = `Sesi onayla (${fmtNum(st.characters)} karakter)`;
+      byId("seyloriShots").replaceChildren(...(st.gorseller || []).map((url, i) => {
+        const item = el("li");
+        const link = el("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        const img = el("img");
+        img.src = url;
+        img.alt = `Plan ${i + 1}`;
+        link.append(img);
+        item.append(link);
+        return item;
+      }));
+    } else {
+      byId("seyloriShots").replaceChildren();
+    }
+
+    const url = st.state === "done" ? st.video_url || videoUrlFrom(st) : "";
+    const video = byId("seyloriVideo");
+    byId("seyloriPlayer").classList.toggle("hidden", !url);
+    if (url && video.getAttribute("src") !== url) {
+      video.src = url;
+    } else if (!url && video.hasAttribute("src")) {
+      video.removeAttribute("src");
+      video.load();
+    }
+  }
+
+  function pollSeylori() {
+    if (!seyloriFormat.checked || location.hash === "#studio") return;
+    if (seyloriPoll) return seyloriPoll;
+    seyloriPoll = (async () => {
+      try {
+        const r = await fetch("/api/seylori/status", { cache: "no-store" });
+        if (!r.ok) throw new Error("Durum okunamadı.");
+        const next = await r.json();
+        const key = JSON.stringify(next);
+        if (key !== seyloriStateKey) {
+          if (next.state !== seyloriState?.state) {
+            seyloriFeedback = null;
+            seyloriNew = false;
+          }
+          seyloriState = next;
+          seyloriStateKey = key;
+          renderSeylori(next);
+        }
+        seyloriPollFailed = false;
+      } catch (_) {
+        seyloriPollFailed = true;
+      } finally {
+        seyloriPoll = null;
+        renderSeyloriControls();
+      }
+    })();
+    return seyloriPoll;
+  }
+
+  async function seyloriAction(path, body) {
+    if (seyloriPending) return;
+    seyloriPending = true;
+    seyloriFeedback = null;
+    renderSeyloriControls();
+    try {
+      const res = await postJson(path, body);
+      await seyloriPoll;
+      await pollSeylori();
+      if (!res.ok || res.message) {
+        seyloriFeedback = { error: !res.ok, message: res.message || "İstek tamamlanamadı." };
+      }
+      if (res.ok && path === "/api/seylori/start") {
+        seyloriNew = false;
+      }
+    } catch (_) {
+      seyloriFeedback = { error: true, message: "Sunucuya ulaşılamadı." };
+    } finally {
+      seyloriPending = false;
+      renderSeyloriControls();
+    }
+  }
+
+  function renderFormat() {
+    const selected = seyloriFormat.checked;
+    byId("foyKomur").classList.toggle("hidden", selected);
+    byId("foySeylori").classList.toggle("hidden", !selected);
+    if (selected) {
+      byId("foyVideo").pause();
+      sendFoyPreview("pause");
+      pollSeylori();
+    } else {
+      byId("seyloriVideo").pause();
+    }
+  }
+
+  const komurFormat = byId("foyFormatKomur");
+  function selectFormat() {
+    try {
+      localStorage.setItem("komur-foy-format", seyloriFormat.checked ? "seylori" : "komur");
+    } catch (_) {}
+    renderFormat();
+  }
+  komurFormat.addEventListener("change", selectFormat);
+  seyloriFormat.addEventListener("change", selectFormat);
+  try {
+    if (localStorage.getItem("komur-foy-format") === "seylori") seyloriFormat.checked = true;
+  } catch (_) {}
+
+  byId("seyloriForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    seyloriAction("/api/seylori/start", {
+      idea: byId("seyloriIdea").value.trim(),
+      hareket: byId("seyloriMotion").checked,
+    });
+  });
+  byId("seyloriApprove").addEventListener("click", () => seyloriAction("/api/seylori/approve-voice"));
+  byId("seyloriCancel").addEventListener("click", () => seyloriAction("/api/seylori/cancel"));
+  byId("seyloriRetry").addEventListener("click", () => seyloriAction("/api/seylori/retry"));
+  byId("seyloriFolder").addEventListener("click", () => seyloriAction("/api/open-folder"));
+  byId("seyloriNew").addEventListener("click", () => {
+    seyloriNew = true;
+    seyloriFeedback = null;
+    byId("seyloriVideo").pause();
+    byId("seyloriIdea").value = "";
+    renderSeyloriControls();
+    byId("seyloriIdea").focus();
+  });
+
+  window.addEventListener("hashchange", () => {
+    syncRoute();
+    pollSeylori();
+  });
   syncRoute();
+  renderFormat();
   fetchQuota();
   pollShare();
   pollAuto();
   setInterval(pollAuto, 2000);
+  setInterval(pollSeylori, 2000);
 })();

@@ -1,0 +1,195 @@
+{
+  "slug": "18-ayrilik",
+  "baslik": "Hâlâ ilk ona anlatmak istersin.",
+  "baslik_alti_cizili": "ilk",
+  "metin": "Ayrılıktan sonra en zor an, ağladığın an değildir.\nGün içinde komik bir şey olur.\nDaha gülerken içinden, \"Akşam ona da anlatırım\" dersin.\nSonra hatırlarsın.\nÇoğu insanı unutmak için onu görmemek yeter.\nBir zamanlar sesini duymadan uyuyamadığın biri, bir gün sadece eski bir isim olur.\nAma biri vardır.\nFransız yazar La Rochefoucauld bunu şöyle açıklar.\n\"Ayrılık küçük sevgileri söndürür, büyükleri büyütür. Tıpkı rüzgârın mumu söndürüp ateşi harlaması gibi.\"\nAyrıldığınız ilk akşam, ona anlatamadığın bir günün vardı.\nŞimdi üç yılın var.",
+  "kaynak": "François de La Rochefoucauld, Réflexions ou sentences et maximes morales (1678), 276: « L'absence diminue les médiocres passions, et augmente les grandes, comme le vent éteint les bougies et allume le feu. » Fransızcadan serbest çeviri.",
+  "aciklama": "Bazı insanlar uzaklaşınca geçer. Bazıları uzaklaştıkça büyür.\n\n#ayrılık #özlem #larochefoucauld #felsefe #kömür",
+  "stil": {
+    "gorsel": "Flat 2D vector cartoon in the style of a modern cut-out (puppet) animation drawn in Adobe Illustrator: bold, even, dark-brown outlines of the same thick weight around every shape, limb and prop; flat colour fills with only subtle soft gradient shading and a few hard-edged darker shadow shapes on clothes; warm muted palette of sand, beige, cream, ochre, mustard, terracotta and rust with occasional dusty petrol-teal or muted plum accents; medium-low contrast, a soft warm atmospheric haze and gentle soft-focus glow in the background. Adult characters with realistic slender proportions and long limbs; simple, quiet, slightly melancholic faces: small round dark irises with visible whites, a thin upper-lid line and a faint lower-lid line, thin single-stroke eyebrows, the nose drawn as one simple line, a short flat line for the mouth; NO anime or manga features, no big shiny eyes, no eye highlights, no blush, no cute proportions. Hair as solid dark shapes with a few lighter strand lines. Clothes in flat colours without knit or fabric texture. Simple flat backgrounds with ONLY the props named in the scene, plain walls or soft gradient skies, no clutter, no decorations, no plants, no city skyline, no painterly brushwork, no dramatic lighting; night scenes stay soft and readable in muted grey-blue and beige. Subtle paper grain. Vertical 9:16; compose so the upper fifth of the frame is calm, empty wall, ceiling or sky that continues seamlessly from the rest of the scene, with no border, band, panel edge or frame line anywhere. Absolutely no text, letters, numbers, subtitles or logos.",
+    "karakterler": "SEN: young woman about 26, long straight dark-brown hair past the shoulders, plain rust-orange cardigan over a cream turtleneck, grey-beige trousers. O: young man about 27, short dark wavy hair, navy blue jacket over a white t-shirt (only in memory shots). THE ROOM: a sparse small apartment living room: one tall window with thin cream curtains, a plain wooden table with a few white candles, a small black wood-burning stove in a corner, bare cream walls."
+  },
+  "planlar": [
+    {
+      "id": "01",
+      "cumle": 1,
+      "gorsel": "Close-up on the wooden table by the window: SEN's hand gently turns a small framed photo face-down among several lit white candles; thin curtains behind.",
+      "hareket": "Her fingers lay the frame face-down; candle flames tremble as the curtains drift.",
+      "efekt": [
+        "titreme",
+        "toz"
+      ]
+    },
+    {
+      "id": "02",
+      "cumle": 2,
+      "gorsel": "Daytime on a sunny Istanbul tram: SEN sits by the window laughing at something she sees outside, hand near her mouth.",
+      "hareket": "She laughs and leans toward the window as the street light passes over her.",
+      "efekt": [
+        "toz",
+        "isik"
+      ]
+    },
+    {
+      "id": "03",
+      "cumle": 3,
+      "gorsel": "Medium shot on the tram in daylight: SEN laughs to herself at something funny she just saw, and her hand is already sliding into her cardigan pocket for her phone.",
+      "hareket": "She laughs and pulls the phone halfway out of her pocket.",
+      "efekt": [
+        "isik"
+      ]
+    },
+    {
+      "id": "04",
+      "cumle": 3,
+      "parca": 2,
+      "gorsel": "Close-up over her shoulder on the tram: SEN's thumb hovers above her phone; the screen shows a chat with a small round profile photo of O at the top and a few empty grey message bubbles with no readable text.",
+      "hareket": "Her thumb hovers above the screen, then slowly lowers without typing.",
+      "efekt": [
+        "ekran"
+      ]
+    },
+    {
+      "id": "05",
+      "cumle": 4,
+      "gorsel": "Close-up of SEN's face against the tram window, her smile fading, city lights reflected on the glass.",
+      "hareket": "Her smile slowly fades and her eyes lower.",
+      "efekt": [
+        "isik"
+      ]
+    },
+    {
+      "id": "06",
+      "cumle": 5,
+      "gorsel": "Wide shot of the small living room at dusk: SEN stands on tiptoe placing a cardboard box with a navy scarf sticking out onto a high shelf; the window is half open.",
+      "hareket": "She pushes the box onto the shelf and lowers her arms; curtains billow softly.",
+      "efekt": [
+        "toz"
+      ]
+    },
+    {
+      "id": "07",
+      "cumle": 5,
+      "gorsel": "Close-up of one small white candle on the table as a breeze from the window bends its flame; a thin wisp of smoke begins.",
+      "hareket": "The flame leans, flickers and goes out, leaving a curling thread of smoke.",
+      "efekt": [
+        "titreme",
+        "duman"
+      ],
+      "parca": 2
+    },
+    {
+      "id": "08",
+      "cumle": 6,
+      "gorsel": "Night, wide: SEN lying in bed in a dim bedroom, face lit by her phone screen as she scrolls a long list (no readable text), calm expression.",
+      "hareket": "Her thumb scrolls slowly; the screen light flickers on her face.",
+      "efekt": [
+        "ekran"
+      ]
+    },
+    {
+      "id": "09",
+      "cumle": 6,
+      "gorsel": "Extreme close-up of a second candle on the table: its flame shrinking to a tiny blue glow in a draft.",
+      "hareket": "The tiny flame fades out and a soft smoke ribbon rises.",
+      "efekt": [
+        "duman"
+      ],
+      "parca": 2
+    },
+    {
+      "id": "10",
+      "cumle": 7,
+      "gorsel": "Wide shot of the corner of the dark living room: the small black wood-burning stove glows warmly while the candles on the table are out; SEN is not in the room.",
+      "hareket": "The stove fire brightens and sparks drift up behind its little glass door.",
+      "efekt": [
+        "kivilcim",
+        "titreme"
+      ]
+    },
+    {
+      "id": "11",
+      "cumle": 8,
+      "gorsel": "Evening, wide: back home SEN opens the tall window; wind rushes in, curtains lift, the candles on the table and the stove in the corner are both visible.",
+      "hareket": "She pushes the window open and the curtains rise in a gust.",
+      "efekt": [
+        "ruzgar"
+      ]
+    },
+    {
+      "id": "12",
+      "cumle": 9,
+      "gorsel": "Close-up: a row of five white candles on the table being blown out one after another by the wind, smoke trails streaming sideways.",
+      "hareket": "The flames go out one by one from left to right, smoke streaming sideways.",
+      "efekt": [
+        "duman",
+        "ruzgar"
+      ]
+    },
+    {
+      "id": "13",
+      "cumle": 9,
+      "gorsel": "Close-up of the wood-burning stove: the gust makes the fire behind its glass door flare up bright orange, embers swirling.",
+      "hareket": "The fire roars brighter and embers swirl upward.",
+      "efekt": [
+        "kivilcim",
+        "titreme"
+      ],
+      "parca": 2
+    },
+    {
+      "id": "14",
+      "cumle": 9,
+      "parca": 3,
+      "gorsel": "Wide shot of THE ROOM at night: the window wide open, the curtains blown inward by the wind, every candle on the table blown out with thin smoke, while the small black wood-burning stove in the corner blazes brighter than ever; SEN stands small in the middle of the room looking at the fire.",
+      "hareket": "The wind pushes the curtains and the smoke while the fire swells in the stove.",
+      "efekt": [
+        "ruzgar",
+        "kivilcim"
+      ]
+    },
+    {
+      "id": "15",
+      "cumle": 10,
+      "gorsel": "Warm golden memory, wide: SEN and O sitting at the same wooden table with all candles lit, SEN animatedly telling him about her day with her hands, O listening with a soft smile.",
+      "hareket": "SEN gestures while talking and O laughs quietly, leaning closer.",
+      "efekt": [
+        "titreme",
+        "toz"
+      ]
+    },
+    {
+      "id": "16",
+      "cumle": 10,
+      "gorsel": "Close-up of the same table now: one cup of tea between SEN's hands, the chair opposite empty, all candles out.",
+      "hareket": "Steam rises from the cup as her fingers tighten around it.",
+      "efekt": [
+        "buhar"
+      ],
+      "parca": 2
+    },
+    {
+      "id": "17",
+      "cumle": 11,
+      "gorsel": "Wide, night: SEN sits alone on the floor by the glowing stove wrapped in a blanket, the open window behind her with drifting curtains, the candles on the table all out.",
+      "hareket": "The firelight flickers on her face; she pulls the blanket closer.",
+      "efekt": [
+        "kivilcim",
+        "titreme"
+      ]
+    },
+    {
+      "id": "18",
+      "cumle": 11,
+      "tekrar": "01",
+      "gorsel": "same as 01",
+      "hareket": "same as 01",
+      "efekt": [
+        "titreme",
+        "toz"
+      ]
+    }
+  ],
+  "altyazi": "A",
+  "gonderme": "Ayrılığın üstünden yıllar geçtiği hâlde gününü hâlâ ilk ona anlatmak isteyen arkadaşına gönderir."
+}
