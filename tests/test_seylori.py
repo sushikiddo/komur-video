@@ -136,15 +136,15 @@ def test_music_rotation_and_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(muzik, "CACHE_DIR", tmp_path / "cache")
     monkeypatch.setattr(muzik, "urlopen", download)
     folder = tmp_path / "work"
-    assert muzik.sec(folder, [])["id"] == "fading-signal"
+    assert muzik.sec(folder, [])["id"] == "postrock-build"
     for _ in range(2):
-        meta = muzik.sec(folder, ["fading-signal"])
-        assert meta["id"] == "postrock-build" and meta["baslangic"] == 5
+        meta = muzik.sec(folder, ["postrock-build"])
+        assert meta["id"] == "fading-signal" and meta["baslangic"] == 27
         assert read(folder / "muzik.json") == meta
         assert (folder / "muzik.mp3").read_bytes() == b"mp3"
-    assert len(downloads) == 2 and downloads[1].endswith("audio_64030d6c99.mp3")
+    assert len(downloads) == 2 and downloads[1].endswith("audio_a1bf4731c8.mp3")
     # Katalogdaki her parça son 2 videoda çaldıysa en uzun süredir çalmayan seçilir.
-    assert muzik.sec(folder, ["postrock-build", "fading-signal"])["id"] == "postrock-build"
+    assert muzik.sec(folder, ["fading-signal", "postrock-build"])["id"] == "fading-signal"
 
 
 @pytest.fixture

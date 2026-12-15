@@ -52,7 +52,7 @@
     {
       "id": "05",
       "cumle": 4,
-      "gorsel": "Close-up of SEN's face against the tram window, her smile fading, city lights reflected on the glass.",
+      "gorsel": "Close-up of SEN seated by the tram window in the same soft daylight as the other tram shots, the sea blurred outside: her smile slowly fades as she remembers, her faint reflection in the glass.",
       "hareket": "Her smile slowly fades and her eyes lower.",
       "efekt": [
         "isik"
@@ -69,17 +69,6 @@
     },
     {
       "id": "07",
-      "cumle": 5,
-      "gorsel": "Close-up of one small white candle on the table as a breeze from the window bends its flame; a thin wisp of smoke begins.",
-      "hareket": "The flame leans, flickers and goes out, leaving a curling thread of smoke.",
-      "efekt": [
-        "titreme",
-        "duman"
-      ],
-      "parca": 2
-    },
-    {
-      "id": "08",
       "cumle": 6,
       "gorsel": "Night, wide: SEN lying in bed in a dim bedroom, face lit by her phone screen as she scrolls a long list (no readable text), calm expression.",
       "hareket": "Her thumb scrolls slowly; the screen light flickers on her face.",
@@ -88,7 +77,7 @@
       ]
     },
     {
-      "id": "09",
+      "id": "08",
       "cumle": 6,
       "gorsel": "Extreme close-up of a second candle on the table: its flame shrinking to a tiny blue glow in a draft.",
       "hareket": "The tiny flame fades out and a soft smoke ribbon rises.",
@@ -98,7 +87,7 @@
       "parca": 2
     },
     {
-      "id": "10",
+      "id": "09",
       "cumle": 7,
       "gorsel": "Wide shot of the corner of the dark living room: the small black wood-burning stove glows warmly while the candles on the table are out; SEN is not in the room.",
       "hareket": "The stove fire brightens and sparks drift up behind its little glass door.",
@@ -108,7 +97,7 @@
       ]
     },
     {
-      "id": "11",
+      "id": "10",
       "cumle": 8,
       "gorsel": "Evening, wide: back home SEN opens the tall window; wind rushes in, curtains lift, the candles on the table and the stove in the corner are both visible.",
       "hareket": "She pushes the window open and the curtains rise in a gust.",
@@ -117,7 +106,7 @@
       ]
     },
     {
-      "id": "12",
+      "id": "11",
       "cumle": 9,
       "gorsel": "Close-up: a row of five white candles on the table being blown out one after another by the wind, smoke trails streaming sideways.",
       "hareket": "The flames go out one by one from left to right, smoke streaming sideways.",
@@ -127,7 +116,7 @@
       ]
     },
     {
-      "id": "13",
+      "id": "12",
       "cumle": 9,
       "gorsel": "Close-up of the wood-burning stove: the gust makes the fire behind its glass door flare up bright orange, embers swirling.",
       "hareket": "The fire roars brighter and embers swirl upward.",
@@ -138,7 +127,7 @@
       "parca": 2
     },
     {
-      "id": "14",
+      "id": "13",
       "cumle": 9,
       "parca": 3,
       "gorsel": "Wide shot of THE ROOM at night: the window wide open, the curtains blown inward by the wind, every candle on the table blown out with thin smoke, while the small black wood-burning stove in the corner blazes brighter than ever; SEN stands small in the middle of the room looking at the fire.",
@@ -149,7 +138,7 @@
       ]
     },
     {
-      "id": "15",
+      "id": "14",
       "cumle": 10,
       "gorsel": "Warm golden memory, wide: SEN and O sitting at the same wooden table with all candles lit, SEN animatedly telling him about her day with her hands, O listening with a soft smile.",
       "hareket": "SEN gestures while talking and O laughs quietly, leaning closer.",
@@ -159,7 +148,7 @@
       ]
     },
     {
-      "id": "16",
+      "id": "15",
       "cumle": 10,
       "gorsel": "Close-up of the same table now: one cup of tea between SEN's hands, the chair opposite empty, all candles out.",
       "hareket": "Steam rises from the cup as her fingers tighten around it.",
@@ -169,7 +158,7 @@
       "parca": 2
     },
     {
-      "id": "17",
+      "id": "16",
       "cumle": 11,
       "gorsel": "Wide, night: SEN sits alone on the floor by the glowing stove wrapped in a blanket, the open window behind her with drifting curtains, the candles on the table all out.",
       "hareket": "The firelight flickers on her face; she pulls the blanket closer.",
@@ -179,7 +168,7 @@
       ]
     },
     {
-      "id": "18",
+      "id": "17",
       "cumle": 11,
       "tekrar": "01",
       "gorsel": "same as 01",

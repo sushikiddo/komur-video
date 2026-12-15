@@ -26,7 +26,7 @@ FONTS = Path(__file__).resolve().parent / 'fonts'
 FPS = 30
 TAIL = 2.2              # ses bittikten sonra müzikle kalan süre
 TITLE_END = 2.4         # başlığın ekranda kaldığı süre (Seylori: 1,6–2,2 sn)
-LOOP_SHOT = 0.8         # döngü planı (ilk planın tekrarı) videonun son anı; başlıkla birlikte (Seylori: 0,45–0,9 sn)
+LOOP_SHOT = 1.2         # döngü planı (ilk planın tekrarı) videonun son anı, başlıkla birlikte; başlık okunsun diye Seylori'nin 0,45–0,9 sn'sinden biraz uzun
 SATURATION = 0.86       # üretilen çizimler Seylori'den turuncu; hafif soldurma
 FIRST_SHOT = 2.0        # ilk plan başlık yazılırken değişmez (Seylori'de açılış planı başlıkla birlikte kalır)
 YELLOW = (248, 188, 60)  # Seylori karelerinden ölçüldü
@@ -185,7 +185,7 @@ class Shot:
         parts = {}
         if 'toz' in self.effects:
             parts['toz'] = [(r.random() * W, r.random() * H, r.uniform(1.2, 3.2) * W / 1080, r.uniform(-6, 6),
-                             r.uniform(-14, -4), r.uniform(0.15, 0.4), r.random() * 6.28) for _ in range(46)]
+                             r.uniform(-14, -4), r.uniform(0.10, 0.25), r.random() * 6.28) for _ in range(24)]
         if 'kivilcim' in self.effects:
             parts['kivilcim'] = [(r.uniform(0.2, 0.8) * W, r.uniform(0.45, 1.0) * H, r.uniform(1.5, 3.5) * W / 1080,
                                   r.uniform(-18, 18), r.uniform(-120, -50), r.uniform(0.5, 0.95), r.random() * 6.28)
@@ -333,7 +333,7 @@ def draw_caption_a(frame: Image.Image, words: list[dict], chunk: list[int], t: f
         d.text((x, pad * 0.2), p, font=font, fill=col, stroke_width=int(9 * s), stroke_fill=STROKE)
         x += w + gap
     bw = int(box.width * 0.9)
-    maxw = int(W * 0.9)
+    maxw = int(W * 0.86)
     if bw > maxw:
         k = maxw / bw
         box = box.resize((maxw, int(box.height * k)), Image.LANCZOS)
@@ -421,6 +421,13 @@ def render(folder: Path, draft: bool = False) -> dict:
         w['d'] = d
     shots = [Shot(folder, p, W, H, seed=i * 7 + 3) for i, p in enumerate(plans)]
     caps = chunks(words)
+    # Öbek, kısa eslerde (<0,6 sn) bir sonraki öbek gelene kadar ekranda kalır (yoksa birkaç kare boş kalıp göz kırpar);
+    # uzun eslerde ekrandan kalkar.
+    cap_spans = []
+    for j, c in enumerate(caps):
+        a, e = words[c[0]]['s'] - 0.04, words[c[-1]]['e']
+        nxt = words[caps[j + 1][0]]['s'] - 0.04 if j + 1 < len(caps) else None
+        cap_spans.append((a, nxt if nxt is not None and nxt - e < 0.6 else e + 0.25, c))
     style = h.get('altyazi', 'A')
     sents = sentence_starts(words)
     sent_text = []
@@ -456,8 +463,8 @@ def render(folder: Path, draft: bool = False) -> dict:
             if cur:
                 frame = draw_caption_b(frame, cur[-1][2], W, H)
         else:
-            cur = [c for c in caps if words[c[0]]['s'] - 0.04 <= t < words[c[-1]]['e'] + 0.2]
-            if cur and t <= voice_end + 0.2:
+            cur = [c for a, b, c in cap_spans if a <= t < b]
+            if cur:
                 frame = draw_caption_a(frame, words, cur[-1], t, W, H)
         if cover is None and t >= cover_at:
             cover = frame.copy()
