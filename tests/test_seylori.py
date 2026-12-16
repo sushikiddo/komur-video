@@ -14,7 +14,7 @@ import pytest
 from app import procs, server
 from app.pipeline import Pipeline
 from app.seylori_flow import SeyloriFlow
-from seylori import STIL_GORSEL, muzik, ses, uretim, yazar
+from seylori import STIL_GORSEL, ses, uretim, yazar
 
 PILOT = Path(__file__).resolve().parents[1] / "examples/seylori/18-ayrilik"
 
@@ -128,27 +128,6 @@ def test_writer_keeps_the_fixed_visual_style(tmp_path, story, monkeypatch):
     assert yazar.yaz("", tmp_path, [])["stil"]["gorsel"] == STIL_GORSEL
 
 
-def test_music_rotation_and_cache(tmp_path, monkeypatch):
-    downloads = []
-
-    def download(url, timeout):
-        downloads.append(url)
-        return BytesIO(b"mp3")
-
-    monkeypatch.setattr(muzik, "CACHE_DIR", tmp_path / "cache")
-    monkeypatch.setattr(muzik, "urlopen", download)
-    folder = tmp_path / "work"
-    assert muzik.sec(folder, [])["id"] == "postrock-build"
-    for _ in range(2):
-        meta = muzik.sec(folder, ["postrock-build"])
-        assert meta["id"] == "fading-signal" and meta["baslangic"] == 27
-        assert read(folder / "muzik.json") == meta
-        assert (folder / "muzik.mp3").read_bytes() == b"mp3"
-    assert len(downloads) == 2 and downloads[1].endswith("audio_a1bf4731c8.mp3")
-    # Katalogdaki her parça son 2 videoda çaldıysa en uzun süredir çalmayan seçilir.
-    assert muzik.sec(folder, ["fading-signal", "postrock-build"])["id"] == "fading-signal"
-
-
 @pytest.fixture
 def flow(tmp_path, monkeypatch, story):
     monkeypatch.setattr(procs, "DRAFT", tmp_path / "app/draft")
@@ -167,10 +146,6 @@ def flow(tmp_path, monkeypatch, story):
             (folder / "gorsel" / (p["id"] + ".png")).write_bytes(b"png")
         return "hareket: duran görsel + efekt"
 
-    def music(folder, recent):
-        calls.append(("music", recent))
-        return {"id": "rain-streetlights"}
-
     def deliver(folder, out):
         calls.append(("deliver", out))
         out.mkdir(exist_ok=True)
@@ -180,7 +155,6 @@ def flow(tmp_path, monkeypatch, story):
 
     monkeypatch.setattr(uretim, "yaz", write)
     monkeypatch.setattr(uretim, "gorseller", visuals)
-    monkeypatch.setattr(muzik, "sec", music)
     monkeypatch.setattr(uretim, "ses", lambda folder: calls.append(("voice",)))
     monkeypatch.setattr(uretim, "render", lambda folder: calls.append(("render",)))
     monkeypatch.setattr(uretim, "teslim", deliver)
@@ -190,7 +164,7 @@ def flow(tmp_path, monkeypatch, story):
 def test_happy_path_and_history(flow, story):
     f, calls = flow
     f.root.mkdir(parents=True)
-    past = [{"baslik": str(i), "dusunur": "Ad", "muzik": str(i)} for i in range(11)]
+    past = [{"baslik": str(i), "dusunur": "Ad"} for i in range(11)]
     history = f.root / "gecmis.json"
     history.write_text(json.dumps(past), encoding="utf-8")
     assert f.start("", True)["ok"]
@@ -208,7 +182,7 @@ def test_happy_path_and_history(flow, story):
     result = f.snapshot()
     assert result["state"] == "done" and result["video"] in result["message"]
     assert result["video_url"] == "/video/31-ayrilik.mp4"
-    assert calls[2:] == [("music", ["9", "10"]), ("voice",), ("render",), ("deliver", f.pipe.out_dir())]
+    assert calls[2:] == [("voice",), ("render",), ("deliver", f.pipe.out_dir())]
     assert len(read(history)) == 10 and read(history)[-1]["dusunur"] == "François de La Rochefoucauld"
     assert not f.approve_voice(None)["ok"]
     assert f.start("Başka")["ok"] and f.snapshot()["slug"] != s["slug"]
@@ -256,9 +230,11 @@ def test_cancel_during_voice_requires_new_approval(flow, monkeypatch):
     f.start("Fikir")
     monkeypatch.setattr(uretim, "ses", lambda folder: f.cancel())
     f.approve_voice(None)
-    assert f.snapshot()["state"] == "cancelled" and calls[-1][0] == "music"
+    assert f.snapshot()["state"] == "cancelled"
+    before = list(calls)
+    # Ses adımında durdurulan iş yeniden denenince ses onayına döner; yazım ve görseller tekrar çalışmaz.
     assert f.retry()["ok"] and f.snapshot()["state"] == "awaiting_voice"
-    assert calls[-1][0] == "music"
+    assert calls == before
 
 
 def test_server_routes_and_files(flow, monkeypatch, tmp_path):
@@ -412,7 +388,7 @@ def test_source_backup_contains_seylori_runtime(tmp_path):
     import zipfile
 
     root = tmp_path / "project"
-    files = ["app/prompts/seylori-yazar.txt", "seylori/muzik-katalog.json", "seylori/uretim.py",
+    files = ["app/prompts/seylori-yazar.txt", "seylori/uretim.py",
              "seylori/fonts/Baloo2.ttf", "seylori/fonts/OFL-baloo2.txt"]
     for name in files + ["app/draft/seylori/state.json", "seylori/unknown.json"]:
         path = root / name

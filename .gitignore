@@ -16,7 +16,6 @@ app/draft/
 
 __pycache__/
 assets/music/
-assets/seylori-muzik/
 assets/bg/
 .voice-cache/
 .pytest_cache/

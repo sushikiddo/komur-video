@@ -82,12 +82,11 @@ Kod `seylori/` klasöründe, örnek pilot `examples/seylori/18-ayrilik/` klasör
 - **Es düzeltme:** `seylori/ses.py` kelime aralarını gerçek sessizlik ölçümüyle hedef süreye çeker: cümle sonu 0,30–0,38 sn, alıntı öncesi 0,62 sn, son cümleden önce 0,55 sn.
 - **Müzik (Seylori):** Sözsüz, melankolik ambient, post-rock ya da indie-folk; yankılı temiz gitar, piyano, yaylı ya da ped. Nietzsche videosunda davul hiç yok; Proust'ta çok yumuşak ve boğuk. Konuşmanın 8–10 dB altında çalar, metnin kırılma anında yükselir, ses bitince 1,5–2,5 sn sürer. Ses efekti yok.
 - **Belirgin davul (kick-snare) olmaz:** Neon karşılaştırması: beat videoyu kafe/motivasyon Reels'ine çeviriyor.
-- **Bizim müzik:** Content ID kaydı olmayan Pixabay parçaları, `seylori/muzik-katalog.json`.
-  - Katalogda yalnız davulsuz 41 sn'lik aralığı olan parçalar ve o aralığın başı durur: "Fading Signal" 27. sn (müzik videonun 25. saniyesinde, alıntıyla açılıyor) ve "Acoustic Post-Rock Build" 5. sn (davul 55. sn'de giriyor).
-  - "Rain on Streetlights" ve "Notes I Never Sent" çıkarıldı: ikisinde de kesintisiz 41 sn davulsuz bölüm yok.
-  - Yeni parça eklerken önce saniye saniye davul haritası çıkarılır.
-  - Instagram'da paylaşırken istenirse uygulama içi müzikle değiştirilebilir.
-- **Miks:** Sese hafif sıcaklık (+1,5 dB, 160 Hz) ve kompresör; müzik 0.40 kazançla 1 sn'lik açılışla girer, sesle birlikte kısılır (ducking); sonuç −14 LUFS'a ayarlanır.
+- **Bizim müzik (2026-12-16):** Videoya müzik gömülmez. Seylori gibi müzik paylaşırken Instagram uygulamasının kütüphanesinden seçilir.
+  - Instagram web yükleme ekranında müzik seçeneği yok (2026-12-16 denendi: yalnız kapak, kırpma, ses kapatma, açıklama). Bu yüzden eklenti müzik seçemez; müzik telefondan eklenir.
+  - TikTok ve YouTube videoları da müziksiz çıkar; müziği o platformların uygulamasında eklemek gerekir.
+  - `render.py` klasörde `muzik.mp3` bulursa hâlâ karıştırır (eski pilotlar için); üretim akışı bu dosyaları silip müziksiz render eder.
+- **Miks:** Sese hafif sıcaklık (+1,5 dB, 160 Hz) ve kompresör; sonuç −14 LUFS'a ayarlanır. Ses bitince 2,2 sn görüntü sürer, müzik orada Instagram'dan gelir.
 
 ## 6. Hat
 

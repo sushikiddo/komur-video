@@ -85,7 +85,7 @@ def _source_path(relative):
     if relative in {'app/config.json', 'app/prompts/writer.txt',
                     'app/prompts/auditor.txt', 'app/prompts/repair.txt',
                     'app/prompts/ideas.txt', 'app/prompts/assistant.txt',
-                    'app/prompts/seylori-yazar.txt', 'seylori/muzik-katalog.json'}:
+                    'app/prompts/seylori-yazar.txt'}:
         return True
     if p.parts[0] == 'seylori':
         return (len(p.parts) == 2 and p.suffix == '.py' or

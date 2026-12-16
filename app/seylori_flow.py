@@ -194,13 +194,13 @@ class SeyloriFlow:
                          characters=len(ses.spoken(story["metin"])))
 
     def _render(self):
-        from seylori import muzik, uretim
+        from seylori import uretim
 
         folder = self._folder()
         previous = self._recent()
-        track = muzik.sec(folder, [x["muzik"] for x in previous[-2:]])
-        if self._cancelled():
-            return
+        # Müzik gömülmez: Seylori gibi müzik Instagram uygulamasında seçilir. Eski işten kalan parça da girmesin.
+        for name in ("muzik.mp3", "muzik.json"):
+            (folder / name).unlink(missing_ok=True)
         uretim.ses(folder)
         if self._cancelled():
             return
@@ -210,8 +210,7 @@ class SeyloriFlow:
             if self._cancelled():
                 return
             video = str(uretim.teslim(folder, self.pipe.out_dir())["video"])
-            previous.append({"baslik": self._state["baslik"], "dusunur": self._state["kaynak"].split(",")[0].strip(),
-                             "muzik": track["id"]})
+            previous.append({"baslik": self._state["baslik"], "dusunur": self._state["kaynak"].split(",")[0].strip()})
             _save(self._history, previous[-10:])
             self._update("done", f"Video hazır. {video}", video=video, video_url=f"/video/{Path(video).name}")
 
