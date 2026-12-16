@@ -182,6 +182,7 @@ def test_happy_path_and_history(flow, story):
     result = f.snapshot()
     assert result["state"] == "done" and result["video"] in result["message"]
     assert result["video_url"] == "/video/31-ayrilik.mp4"
+    assert len(result["muzik_onerileri"]) == 3 and all(m["ad"] and m["sanatci"] for m in result["muzik_onerileri"])
     assert calls[2:] == [("voice",), ("render",), ("deliver", f.pipe.out_dir())]
     assert len(read(history)) == 10 and read(history)[-1]["dusunur"] == "François de La Rochefoucauld"
     assert not f.approve_voice(None)["ok"]
@@ -503,3 +504,13 @@ def test_description_has_share_sections():
     assert body.endswith("#ayrılık #kömür #shorts") and "Kaynak: La Rochefoucauld" in body
     assert sections["instagram"].endswith("#ayrılık #kömür")
     assert "#keşfet" in sections["tiktok"]
+
+
+def test_music_suggestions_rotate():
+    from seylori import muzik_oneri
+
+    first = [o["ad"] for o in muzik_oneri.sec([])]
+    second = [o["ad"] for o in muzik_oneri.sec([first])]
+    assert len(first) == len(second) == 3 and not set(first) & set(second)
+    every = [[o["ad"] for o in muzik_oneri.ONERILER]]
+    assert [o["ad"] for o in muzik_oneri.sec(every)] == every[0][:3]

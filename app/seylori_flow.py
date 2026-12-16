@@ -194,7 +194,7 @@ class SeyloriFlow:
                          characters=len(ses.spoken(story["metin"])))
 
     def _render(self):
-        from seylori import uretim
+        from seylori import muzik_oneri, uretim
 
         folder = self._folder()
         previous = self._recent()
@@ -210,9 +210,12 @@ class SeyloriFlow:
             if self._cancelled():
                 return
             video = str(uretim.teslim(folder, self.pipe.out_dir())["video"])
-            previous.append({"baslik": self._state["baslik"], "dusunur": self._state["kaynak"].split(",")[0].strip()})
+            oneriler = muzik_oneri.sec([x.get("muzik_onerileri", []) for x in previous[-3:]])
+            previous.append({"baslik": self._state["baslik"], "dusunur": self._state["kaynak"].split(",")[0].strip(),
+                             "muzik_onerileri": [o["ad"] for o in oneriler]})
             _save(self._history, previous[-10:])
-            self._update("done", f"Video hazır. {video}", video=video, video_url=f"/video/{Path(video).name}")
+            self._update("done", f"Video hazır. {video}", video=video, video_url=f"/video/{Path(video).name}",
+                         muzik_onerileri=oneriler)
 
     def _cancelled(self) -> bool:
         if not self._cancel.is_set():

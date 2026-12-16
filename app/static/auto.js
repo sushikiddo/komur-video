@@ -760,6 +760,14 @@
       byId("seyloriShots").replaceChildren();
     }
 
+    const music = st.state === "done" ? st.muzik_onerileri || [] : [];
+    byId("seyloriMusic").classList.toggle("hidden", !music.length);
+    byId("seyloriMusicList").replaceChildren(...music.map((m) => {
+      const item = el("li");
+      item.append(el("strong", `${m.ad} · ${m.sanatci}`), document.createTextNode(` · ${m.not}`));
+      return item;
+    }));
+
     const url = st.state === "done" ? st.video_url || videoUrlFrom(st) : "";
     const video = byId("seyloriVideo");
     byId("seyloriPlayer").classList.toggle("hidden", !url);
