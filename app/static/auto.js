@@ -343,6 +343,7 @@
       if (r.ok) {
         shareState = await r.json();
         if (lastStatus) renderActions(lastStatus, lastStatus.auto || {});
+        renderSeyloriShare();
       }
     } catch (_) {
       // geçici ağ hatası; çalışır durumdaysa bir sonraki yoklamada tekrar denenir
@@ -679,6 +680,9 @@
       ["seyloriCancel", ["writing", "visuals", "awaiting_voice", "rendering"].includes(state)],
       ["seyloriRetry", seyloriStopped.includes(state)],
       ["seyloriFolder", state === "done"],
+      ["seyloriShareTiktok", state === "done"],
+      ["seyloriShareInstagram", state === "done"],
+      ["seyloriShareYoutube", state === "done"],
       ["seyloriNew", state === "done" || seyloriStopped.includes(state)],
     ];
     for (const [id, visible] of controls) {
@@ -692,6 +696,35 @@
       (!state ? "Durum okunuyor…" : (seyloriNew ? "" : seyloriState.message || ""));
     if (msg.textContent !== message) msg.textContent = message;
     msg.classList.toggle("is-err", !!(connectionError || seyloriFeedback?.error || (!showForm && ["blocked", "error"].includes(state))));
+
+    renderSeyloriShare();
+  }
+
+  const seyloriShareIds = ["seyloriShareTiktok", "seyloriShareInstagram", "seyloriShareYoutube"];
+
+  function seyloriSlug() {
+    const name = String(seyloriState?.video || "").split(/[\\/]/).pop();
+    return name.endsWith(".mp4") ? name.slice(0, -4) : "";
+  }
+
+  function renderSeyloriShare() {
+    const note = byId("seyloriShareNote");
+    if (!note) return;
+    const slug = seyloriState?.state === "done" ? seyloriSlug() : "";
+    const parts = [];
+    let cls = "foy-msg";
+    for (const id of seyloriShareIds) {
+      const button = byId(id);
+      const ps = shareState[button.dataset.platform] || {};
+      if (ps.state === "working") button.disabled = true;
+      if (!slug || ps.slug !== slug || !ps.state || ps.state === "idle") continue;
+      parts.push(ps.state === "working" ? `${button.textContent.split("'")[0]} hazırlanıyor…` : ps.message || "");
+      if (ps.state === "error") cls = "foy-msg is-err";
+      else if (ps.state === "ready" && cls === "foy-msg") cls = "foy-msg is-ok";
+    }
+    const text = parts.filter(Boolean).join(" · ");
+    note.textContent = text;
+    note.className = cls + (text ? "" : " hidden");
   }
 
   function renderSeylori(st) {
@@ -826,6 +859,13 @@
   byId("seyloriApprove").addEventListener("click", () => seyloriAction("/api/seylori/approve-voice"));
   byId("seyloriCancel").addEventListener("click", () => seyloriAction("/api/seylori/cancel"));
   byId("seyloriRetry").addEventListener("click", () => seyloriAction("/api/seylori/retry"));
+  for (const id of seyloriShareIds) {
+    byId(id)?.addEventListener("click", async (event) => {
+      const slug = seyloriSlug();
+      await startShare(event.currentTarget.dataset.platform, slug);
+      renderSeyloriShare();
+    });
+  }
   byId("seyloriFolder").addEventListener("click", () => seyloriAction("/api/open-folder"));
   byId("seyloriNew").addEventListener("click", () => {
     seyloriNew = true;

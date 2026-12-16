@@ -4,6 +4,8 @@ from __future__ import annotations
 from http.client import HTTPConnection
 from io import BytesIO
 import json
+
+import output_layout
 from pathlib import Path
 import threading
 
@@ -397,8 +399,10 @@ def test_delivery_follows_project_numbering(tmp_path, story, monkeypatch):
         (tmp_path / name).write_text(name, encoding="utf-8")
     result = uretim.teslim(tmp_path, out)
     assert result["slug"] == "32-ayrilik"
-    assert {p.name for p in out.iterdir()} == {"29-eski.mp4", "32-ayrilik.mp4", "32-ayrilik-kapak.png",
-                                             "32-ayrilik-aciklama.txt"}
+    assert {p.name for p in out.iterdir()} == {"29-eski.mp4", "32-ayrilik.mp4", "32-ayrilik-kapak.png"}
+    # Açıklama Kömür'deki gibi kaynak klasörüne gider; paylaşım tuşları oradan okur.
+    assert Path(result["aciklama"]) == output_layout.sources(out) / "32-ayrilik-aciklama.txt"
+    assert Path(result["aciklama"]).read_text(encoding="utf-8") == "aciklama.txt"
     assert uretim.teslim(tmp_path, out)["slug"] == "33-ayrilik"
     assert Path(result["video"]).read_bytes() == b"video.mp4"
 
@@ -508,3 +512,18 @@ def test_captions_show_digits_not_spoken_numbers(story):
     fake = [{"w": x} for x in "Tam iki bin yüz yıl, üç gün önce.".split()]
     assert display_words("Tam 2100 yıl, 3 gün önce.", fake) == ["Tam", "2100", "", "", "yıl,", "3", "gün", "önce."]
     assert display_words("Bir.", words) is None
+
+
+def test_description_has_share_sections():
+    from app.share import parse_description, split_youtube_section
+    from seylori.render import post_text
+
+    text = post_text("Hâlâ ilk ona anlatmak istersin.", "Bazıları uzaklaştıkça büyür.\n\n#ayrılık #kömür",
+                     "La Rochefoucauld", "\n\nMüzik: Parça (Pixabay)")
+    sections = parse_description(text)
+    assert set(sections) == {"youtube", "tiktok", "instagram"}
+    title, body = split_youtube_section(sections["youtube"])
+    assert title == "Hâlâ ilk ona anlatmak istersin."
+    assert body.endswith("#ayrılık #kömür #shorts") and "Kaynak: La Rochefoucauld" in body
+    assert sections["instagram"].endswith("#ayrılık #kömür")
+    assert "#keşfet" in sections["tiktok"]

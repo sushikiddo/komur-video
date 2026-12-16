@@ -10,6 +10,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from app import core
+import output_layout
 from seylori import gorsel, hareket as hareket_adimi, ses as ses_adimi, yazar
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -103,10 +104,11 @@ def teslim(work_dir: Path, out_dir: Path) -> dict:
             raise RuntimeError(f"Seylori teslim dosyası eksik ({filename}).")
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    output_layout.sources(out_dir).mkdir(parents=True, exist_ok=True)
     nn = _next_number(out_dir)
     while True:
         output_slug = f"{nn:02d}-{topic}"
-        targets = {role: out_dir / (output_slug + suffix) for role, (_, suffix) in _OUTPUTS.items()}
+        targets = {role: output_layout.destination(out_dir, output_slug + suffix) for role, (_, suffix) in _OUTPUTS.items()}
         if not any(path.exists() or path.is_symlink() for path in targets.values()):
             break
         nn += 1

@@ -480,9 +480,21 @@ def render(folder: Path, draft: bool = False) -> dict:
             m = json.loads((folder / 'muzik.json').read_text(encoding='utf-8'))
             who = f" — {m['sanatci']}" if m.get('sanatci') else ''
             music = f"\n\nMüzik: {m.get('ad', '')}{who} (Pixabay)"
-        (folder / 'aciklama.txt').write_text(h['baslik'] + '\n\n' + h.get('aciklama', '') +
-                                             (f'\n\nKaynak: {src}' if src else '') + music + '\n', encoding='utf-8')
+        (folder / 'aciklama.txt').write_text(post_text(h['baslik'], h.get('aciklama', ''), src, music), encoding='utf-8')
     return {'video': str(out), 'sure': total, 'plan': len(shots), 'rc': ff.returncode}
+
+
+PLATFORMS = (('YOUTUBE SHORTS', '#shorts'), ('TIKTOK', '#keşfet'), ('INSTAGRAM REELS', ''))
+
+
+def post_text(baslik, aciklama, kaynak='', music=''):
+    """Kömür'ün paylaşım tuşlarının okuduğu biçim: platform başlığı, başlık, açıklama, etiketler."""
+    lines = aciklama.strip().splitlines()
+    tags = lines.pop().strip() if lines and lines[-1].lstrip().startswith('#') else ''
+    body = '\n'.join(lines).strip() + (f'\n\nKaynak: {kaynak}' if kaynak else '') + music
+    blocks = [f"{name}\n{baslik}\n\n{body.strip()}" + (f"\n\n{(tags + ' ' + extra).strip()}" if tags or extra else '')
+              for name, extra in PLATFORMS]
+    return '\n\n\n'.join(blocks) + '\n'
 
 
 if __name__ == '__main__':
