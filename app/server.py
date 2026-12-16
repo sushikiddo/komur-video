@@ -245,6 +245,15 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 self._json(production.quota(_read_eleven_key()))
             elif path == "/api/seylori/status":
                 self._json(pipeline.seylori.snapshot())
+            elif path.startswith("/api/seylori/music-preview/"):
+                from seylori import muzik_oneri
+                try:
+                    file = muzik_oneri.onizleme(path.rsplit("/", 1)[1])
+                except (OSError, ValueError):
+                    file = None
+                if file is None:
+                    return self.send_error(404)
+                self._send_file(file)
             elif path.startswith("/seylori-file/"):
                 file = _seylori_file(pipeline.draft_dir, path)
                 if file is None:

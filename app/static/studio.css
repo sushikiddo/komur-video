@@ -159,3 +159,5 @@ dialog.tools-drawer{margin:0 0 0 auto;padding:0;border:0;border-left:1px solid v
   .foy-stage{max-width:240px}
   .foy-preview-controls{max-width:240px}
 }
+
+.foy-seylori-audio { display: block; width: min(100%, 360px); height: 32px; margin: 6px 0 12px; }

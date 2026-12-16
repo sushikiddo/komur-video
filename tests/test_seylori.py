@@ -506,11 +506,29 @@ def test_description_has_share_sections():
     assert "#keşfet" in sections["tiktok"]
 
 
-def test_music_suggestions_rotate():
+def test_music_suggestions_follow_story_and_rotate(tmp_path, monkeypatch):
+    from io import BytesIO
     from seylori import muzik_oneri
 
-    first = [o["ad"] for o in muzik_oneri.sec([])]
-    second = [o["ad"] for o in muzik_oneri.sec([first])]
-    assert len(first) == len(second) == 3 and not set(first) & set(second)
-    every = [[o["ad"] for o in muzik_oneri.ONERILER]]
-    assert [o["ad"] for o in muzik_oneri.sec(every)] == every[0][:3]
+    ayrilik = {"baslik": "Gitmek", "metin": "Ayrılık zor. Vazgeçmek, bırakmak, gitmek. Ayrıldık."}
+    first = muzik_oneri.sec(ayrilik)
+    assert first[0]["id"] == "duman-kolay-degildir" and len(first) == 3
+    assert first[0]["onizleme"] == "/api/seylori/music-preview/duman-kolay-degildir"
+    again = muzik_oneri.sec(ayrilik, [[o["id"] for o in first]])
+    assert not {o["id"] for o in first} & {o["id"] for o in again}
+    assert muzik_oneri.sec({})[0]["id"] == "jakuzi-koca-bir-sacmalik"
+
+    calls = []
+
+    def fetch(url, timeout):
+        calls.append(url)
+        if "itunes.apple.com/search" in url:
+            return BytesIO(json.dumps({"results": [
+                {"artistName": "Duman", "previewUrl": "https://audio-ssl.itunes.apple.com/x.m4a"}]}).encode())
+        return BytesIO(b"m4a")
+
+    monkeypatch.setattr(muzik_oneri, "CACHE_DIR", tmp_path)
+    assert muzik_oneri.onizleme("../etc/passwd", fetch=fetch) is None and not calls
+    path = muzik_oneri.onizleme("duman-kolay-degildir", fetch=fetch)
+    assert path.read_bytes() == b"m4a" and len(calls) == 2
+    assert muzik_oneri.onizleme("duman-kolay-degildir", fetch=fetch) == path and len(calls) == 2

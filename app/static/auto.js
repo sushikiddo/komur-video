@@ -764,7 +764,18 @@
     byId("seyloriMusic").classList.toggle("hidden", !music.length);
     byId("seyloriMusicList").replaceChildren(...music.map((m) => {
       const item = el("li");
-      item.append(el("strong", `${m.ad} · ${m.sanatci}`), document.createTextNode(` · ${m.not}`));
+      item.append(el("strong", `${m.sanatci} · ${m.ad}`), document.createTextNode(` · ${m.not}`));
+      if (m.onizleme) {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = m.onizleme;
+        audio.className = "foy-seylori-audio";
+        audio.addEventListener("play", () => {
+          for (const other of byId("seyloriMusicList").querySelectorAll("audio")) if (other !== audio) other.pause();
+        });
+        item.append(audio);
+      }
       return item;
     }));
 
