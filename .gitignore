@@ -27,3 +27,6 @@ pytest-cache-files-*/
 Kömür Kaynak Video Bilgileri/
 
 .superpowers/
+
+# Videolar yeniden üretilir (build.py)
+*.mp4
