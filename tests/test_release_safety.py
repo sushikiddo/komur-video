@@ -5,15 +5,16 @@ from types import SimpleNamespace
 import pytest
 
 import build
+from app import local_voice
 import check_scenes
 from test_voice_tones import preview_cfg
 
 
 @pytest.mark.parametrize('ident', [[], {}, 1, None, 'bad" onclick="x', '</script>', 'a b', 'a.b', '1bad'])
-def test_scene_ids_rejected_before_any_paid_voice_call(ident, monkeypatch):
+def test_scene_ids_rejected_before_any_local_voice_call(ident, monkeypatch):
     cfg = preview_cfg()
     cfg['scenes'][0]['id'] = ident
-    monkeypatch.setattr(build, '_eleven_post', lambda *a: pytest.fail('must validate before paid call'))
+    monkeypatch.setattr(local_voice, 'synthesize', lambda *a: pytest.fail('must validate before synthesis'))
     assert check_scenes.validate_scene_ids(cfg['scenes'])
     with pytest.raises(ValueError):
         build.build_preview(cfg)

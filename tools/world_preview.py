@@ -1,4 +1,4 @@
-"""Bir dünyayı deneme videosuyla önizler (ses üretmez, ElevenLabs kullanmaz).
+"""Bir dünyayı deneme videosuyla önizler (ses üretmez).
 
 Kullanım: python tools/world_preview.py <dünya> [deneme]   (deneme: tests/fixtures/<ad>.json, varsayılan demo_timed;
 anlatım motoru için anlatim_demo)

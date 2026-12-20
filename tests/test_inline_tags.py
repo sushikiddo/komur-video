@@ -45,17 +45,9 @@ def test_chunks_ignore_tags():
     assert build.chunks("[sighs] Vay be [gasps] oldu") == ["Vay be oldu"]
 
 
-def test_spoken_keeps_inline_tags_for_eleven_only():
-    cfg = {"scenes": [sc("[sighs] Vay be… [excited] oldu!", say="[sighs] Vay be… [excited] oldu!")]}
-    assert build.spoken_scenes(cfg, eleven=True) == ["[sighs] Vay be… [excited] oldu!"]
-    assert build.spoken_scenes(cfg, eleven=False) == ["Vay be… oldu!"]
-
-
-def test_tone_prefix_skipped_when_text_starts_with_tag():
-    cfg = {"scenes": [sc("[sighs] Eh işte.", tone="heyecanli"), sc("Eh işte.", tone="heyecanli")]}
-    out = build.spoken_scenes(cfg, eleven=True)
-    assert out[0] == "[sighs] Eh işte."
-    assert out[1] == "[excited] Eh işte."
+def test_local_voice_strips_tone_and_inline_tags():
+    cfg = {"scenes": [{"text": "[sighs] Vay be… [excited] oldu!", "tone": "heyecanli"}]}
+    assert build.spoken_scenes(cfg) == ["Vay be… oldu!"]
 
 
 # ---- check_scenes ----

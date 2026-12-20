@@ -1,7 +1,7 @@
 """Sahne duygu tonları: scenes.json sahnesinde isteğe bağlı "tone" (Türkçe kimlik).
 
-ElevenLabs Eleven v4'te duygu, cümleden hemen önce köşeli parantezli İngilizce ses etiketiyle verilir
-(build.py seslendirmeye "[excited] " önekini ekler; etiket ekrana ve altyazıya asla girmez).
+Bugünkü yerel okuma için editoryal yönlendirmelerdir. Eski metinlerdeki
+ses etiketleri arşiv ve doğrulama için tanınmaya devam eder.
 """
 
 from __future__ import annotations
@@ -32,11 +32,6 @@ TONE_DESC = {
     "gizemli": "gizemli, merak uyandıran, ağır ağır",
     "sakin": "sakin, rahatlatıcı; sorunun çözüldüğü an",
 }
-
-# ElevenLabs'te düşük stability = daha duygulu okuma (v4'te yalnız stability ve similarity_boost geçerli).
-# scenes.json kökündeki "voice_settings" bunu ezer.
-DEFAULT_VOICE_SETTINGS = {"stability": 0.35, "similarity_boost": 0.75}
-
 
 def tag(tone_id) -> str | None:
     """Ton kimliği -> ses etiketi (yoksa/bilinmiyorsa None)."""

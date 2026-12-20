@@ -1,30 +1,19 @@
-"""Anlatıcı sesi: ElevenLabs (Seylori'ye en yakın bulunan Türkçe ses) + gerçek sessizlik ölçümüyle es düzeltme.
-
-Seylori ölçümü (Neon, 2026-12-15): ~120 kelime/dk, cümle arası 0,25–0,45 sn, alıntı öncesi 0,55–0,65 sn.
-Kullanım: ELEVENLABS_API_KEY=... python3 -m seylori.ses <hikaye klasörü> [--yeni]
-Çıktı: ses-ham.mp3/json (ElevenLabs'in kendisi), ses.mp3/json (esleri düzeltilmiş, kelime zamanlarıyla).
-"""
+"""Seylori için VoiceStudio okuması ve ölçülen sessizliklerden es düzeltme."""
 from __future__ import annotations
 
-import base64
+import argparse
 import json
-import os
 import re
 import subprocess
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import sayi  # noqa: E402
+import sayi
+from app import local_voice
+from voice_cache import request_key
 
-VOICE = {
-    'voice_id': 'fXhoW006nc5Wf8xkGVSy',   # "Yunus – Soft and Natural" (ElevenLabs kütüphanesi), Astra 9,1/10 benzerlik
-    'model_id': 'eleven_v4',
-    'voice_settings': {'stability': 0.38, 'similarity_boost': 0.8, 'style': 0.18, 'speed': 1.0, 'use_speaker_boost': True},
-}
 SENTENCE_GAP = 0.38   # cümle sonu
 COMMA_GAP = 0.22      # virgül
 QUOTE_GAP = 0.62      # alıntıdan hemen önce
@@ -34,47 +23,10 @@ INNER_GAP = 0.16      # cümle içi boşluk (yalnız gerçekten sessizse kısal�
 SILENCE_DB = -40.0
 
 
-def _key() -> str:
-    """Önce ortam değişkeni; yoksa uygulamanın kullandığı yol (proje kökündeki .env)."""
-    key = os.environ.get('ELEVENLABS_API_KEY', '').strip()
-    if key:
-        return key
-    import build
-    return build._eleven_key()
-
-
 def spoken(text: str) -> str:
     """Ekrandaki metinden seslendirilecek metin: tırnaklar atılır, rakamlar sözcüğe çevrilir."""
     flat = ' '.join(line.strip() for line in text.splitlines() if line.strip())
     return sayi.spoken(re.sub(r'[“”"]', '', flat))
-
-
-def _words(al: dict) -> list[dict]:
-    words, cur = [], None
-    for ch, s, e in zip(al['characters'], al['character_start_times_seconds'], al['character_end_times_seconds']):
-        if ch.isspace():
-            cur = None
-            continue
-        if cur is None:
-            cur = {'w': '', 's': s, 'e': e}
-            words.append(cur)
-        cur['w'] += ch
-        cur['e'] = e
-    return words
-
-
-def synth(text: str, mp3: Path, voice: dict = VOICE) -> list[dict]:
-    body = {'text': text, 'model_id': voice['model_id'], 'language_code': 'tr', 'voice_settings': voice['voice_settings']}
-    req = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{voice['voice_id']}/with-timestamps?output_format=mp3_44100_128",
-        data=json.dumps(body).encode(), headers={'xi-api-key': _key(), 'Content-Type': 'application/json'})
-    try:
-        with urllib.request.urlopen(req, timeout=300) as r:
-            d = json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f'ElevenLabs hatası {e.code}: {e.read()[:300].decode(errors="replace")}')
-    mp3.write_bytes(base64.b64decode(d['audio_base64']))
-    return _words(d['alignment'])
 
 
 def _rms_db(mp3: Path, a: float, b: float) -> float:
@@ -110,7 +62,7 @@ def tighten(raw_mp3: Path, words: list[dict], out_mp3: Path, quote_after: int | 
         mid = a + min(gap, target) / 2
         if gap > target + 0.04 and _rms_db(raw_mp3, a + 0.03, b - 0.03) < SILENCE_DB:
             edits.append((mid, -(gap - target)))
-        elif lo and gap < lo - 0.04:
+        elif lo and .06 <= gap < lo - 0.04 and _rms_db(raw_mp3, a + .01, b - .01) < SILENCE_DB:
             edits.append((a + gap / 2, lo - gap))
     pieces, t, k = [], 0.0, 0
     segs = []
@@ -145,13 +97,20 @@ def tighten(raw_mp3: Path, words: list[dict], out_mp3: Path, quote_after: int | 
     return [{'w': w['w'], 's': round(shift(w['s']), 3), 'e': round(shift(w['e']), 3)} for w in words]
 
 
-def run(folder: Path, fresh: bool = False) -> dict:
+def run(folder: Path, fresh: bool = False, *, voice: str = "Eric") -> dict:
     h = json.loads((folder / 'hikaye.json').read_text(encoding='utf-8'))
     raw_mp3, raw_json = folder / 'ses-ham.mp3', folder / 'ses-ham.json'
-    if fresh or not raw_mp3.exists():
-        words = synth(spoken(h['metin']), raw_mp3)
+    text = spoken(h['metin'])
+    key = request_key(dict(engine='voicestudio', model='omnivoice-q8', voice=voice, text=text))
+    stamp = folder / 'ses-istek.json'
+    if (fresh or not raw_mp3.is_file() or not raw_json.is_file()
+            or not stamp.is_file() or stamp.read_text(encoding='utf8') != json.dumps(key)):
+        stamp.write_text('null', encoding='utf8')
+        words = local_voice.synthesize(voice, text, raw_mp3)
         raw_json.write_text(json.dumps(words, ensure_ascii=False), encoding='utf-8')
-    words = json.loads(raw_json.read_text(encoding='utf-8'))
+        stamp.write_text(json.dumps(key), encoding='utf8')
+    else:
+        words = json.loads(raw_json.read_text(encoding='utf-8'))
     # alıntıdan önceki kelime: metinde tırnakla başlayan satırın bir öncesi
     lines = [l.strip() for l in h['metin'].splitlines() if l.strip()]
     quote_after = None
@@ -171,4 +130,9 @@ def run(folder: Path, fresh: bool = False) -> dict:
 
 
 if __name__ == '__main__':
-    print(run(Path(sys.argv[1]).resolve(), fresh='--yeni' in sys.argv))
+    parser = argparse.ArgumentParser()
+    parser.add_argument('folder', type=Path)
+    parser.add_argument('--yeni', action='store_true')
+    parser.add_argument('--ses', choices=local_voice.VOICES, default='Eric')
+    args = parser.parse_args()
+    print(run(args.folder.resolve(), fresh=args.yeni, voice=args.ses))

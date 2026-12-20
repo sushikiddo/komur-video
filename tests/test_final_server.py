@@ -29,7 +29,6 @@ def served_final(pipeline_env, monkeypatch):
     prepare(pipeline_env)
     (pipeline_env / 'out').mkdir()
     (pipeline_env / '.env').write_text('PRIVATE_FIXTURE=never-serve-this\n', encoding='utf-8')
-    monkeypatch.delenv('ELEVENLABS_API_KEY', raising=False)
     monkeypatch.setattr(youtube_analytics, '_request_json',
                         lambda *a, **k: pytest.fail('External provider network is forbidden'))
     monkeypatch.setattr(youtube_analytics.webbrowser, 'open', lambda *a, **k: False)
@@ -117,9 +116,8 @@ def test_csv_route_uses_dates_mapping_and_deduplicates_real_records(served_final
     assert snapshot(served_final)['engagement']['records'] == records
 
 
-def test_quota_without_key_remains_unknown_and_preflight_has_actual_checks(served_final):
-    code, data = decoded(post(served_final, 'quota'))
-    assert code == 200 and data['quota']['state'] == 'unknown' and data['quota']['remaining'] is None
+def test_preflight_reports_real_checks_without_quota(served_final):
+    assert decoded(post(served_final, 'quota'))[0] == 400
     code, data = decoded(post(served_final, 'preflight'))
     assert code == 200 and data['checks']
     assert any(row['id'] == 'ffmpeg' for row in data['checks'])

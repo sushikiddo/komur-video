@@ -25,7 +25,7 @@ def test_published_files_are_separated_and_still_downloadable(tmp_path):
         assert delivery.resolve(tmp_path,out,record['id'],name).is_file()
     # Supporting artifacts remain resumable even outside both project and video roots.
     project=tmp_path/'project';project.mkdir()
-    with production.Run(project,cfg,out=out,cached=True) as job:
+    with production.Run(project,cfg,out=out) as job:
         job.complete('package',[source/'99-folder.srt'])
         assert job.valid('package')
     target=tmp_path/'restored-project';target.mkdir()

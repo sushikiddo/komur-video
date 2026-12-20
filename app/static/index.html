@@ -20,7 +20,7 @@
 <span class="foy-name">Kömür</span>
 </a>
 <span class="foy-sp"></span>
-<span id="foyQuota" class="foy-credit" aria-live="polite">ElevenLabs kredisi kontrol ediliyor…</span>
+
 <a href="/pilot/annem-nerede.mp4" class="foy-bar-link" target="_blank" rel="noopener">Pilotu izle ↗</a>
 <a href="#studio" class="foy-bar-link">Stüdyo</a>
 </header>
@@ -35,6 +35,7 @@
 <p class="foy-kick">Yeni video</p>
 <h1 class="foy-serif foy-idle-title">Bugün ne anlatalım?</h1>
 <p class="foy-idle-sub">Fikrini yaz veya Gemini ile yeni fikir bul. Seçince senaryo, görseller ve sessiz prova kendiliğinden hazırlanır; seslendirme senin onayını bekler.</p>
+<label for="foyVoiceName">Anlatıcı</label><select id="foyVoiceName"><option>Eric</option></select>
 <div class="motion-choice">
 <label><input id="foyMotion" type="checkbox"> Hareketli Kömür</label>
 
@@ -45,6 +46,7 @@
 <button id="foyStart" type="button" class="foy-btn">Videoyu başlat</button>
 <button id="foyFindIdeas" type="button" class="foy-btn-ghost">Fikir bul</button>
 <a href="#studio" class="foy-lnk">Stüdyoda düzenle</a>
+<a href="#studio/voice" class="foy-lnk">Yerel seslendir</a>
 </div>
 <p id="foyIdleStatus" class="foy-msg" role="status" aria-live="polite"></p>
 <div id="foyIdeaList" class="foy-ideas hidden" aria-label="Önerilen fikirler"></div>
@@ -77,6 +79,7 @@
 <h1 class="foy-serif foy-idle-title">Seylori videosu</h1>
 <label for="seyloriIdea">Video fikri <span class="optional">İsteğe bağlı</span></label>
 <textarea id="seyloriIdea" class="foy-textarea" rows="3" placeholder="Boş bırakırsan yazar konuyu seçer."></textarea>
+<label for="seyloriVoiceName">Anlatıcı</label><select id="seyloriVoiceName"><option>Eric</option></select>
 <div class="motion-choice">
 <label><input id="seyloriMotion" type="checkbox"> Gerçek hareket (HeyGen)</label>
 </div>
@@ -99,7 +102,7 @@
 <video id="seyloriVideo" controls playsinline preload="metadata" aria-label="Seylori videosu"></video>
 </div>
 <div class="foy-act">
-<button id="seyloriApprove" type="button" class="foy-btn hidden">Sesi onayla</button>
+<button id="seyloriApprove" type="button" class="foy-btn hidden">Videoyu hazırla</button>
 <button id="seyloriCancel" type="button" class="foy-btn-ghost hidden">Durdur</button>
 <button id="seyloriRetry" type="button" class="foy-btn hidden">Yeniden dene</button>
 <button id="seyloriShareTiktok" type="button" class="foy-btn hidden" data-platform="tiktok">TikTok'a hazırla</button>
@@ -184,7 +187,7 @@
 <div id="previewEmpty" class="preview-empty">
 <div class="preview-monogram" aria-hidden="true">k.</div>
 <strong>Hikâyeyi hareket halinde gör.</strong>
-<p>Gerçek sahnelerden sessiz önizleme.<br>Ses kredisi kullanılmaz.</p>
+<p>Gerçek sahnelerden sessiz önizleme.</p>
 </div>
 <iframe id="visualFrame" class="hidden" title="Kömür görsel taslak önizlemesi">
 </iframe>
@@ -237,6 +240,7 @@
 <span class="badge">Gemini ile</span>
 </div>
 <p class="intro">Aklındaki konuyu yaz veya birlikte yeni bir fikir bulalım.</p>
+<button type="button" class="ghost" data-go="voice">Yerel seslendir</button>
 <div class="idea-mode-tabs" role="tablist" aria-label="Fikre nasıl başlayalım?">
 <button id="btnIdeaManual" type="button" role="tab" data-idea-mode="manual" aria-selected="true" aria-controls="ideaManual">Fikrim var</button>
 <button id="btnIdeaDiscovery" type="button" role="tab" data-idea-mode="discover" aria-selected="false" aria-controls="ideaDiscovery">Fikir bul</button>
@@ -246,6 +250,7 @@
 <label><input id="studioMotion" type="checkbox"> Hareketli Kömür</label>
 <a href="/pilot/annem-nerede.mp4" target="_blank" rel="noopener">Pilotu izle ↗</a>
 </div>
+<label for="studioIdeaVoiceName">Anlatıcı</label><select id="studioIdeaVoiceName"><option>Eric</option></select>
 <label for="idea" class="sr-only">Video fikri</label>
 <textarea id="idea" rows="6" placeholder="Örn. Uçak pencerelerinin dibindeki minik delik neden var? Veya bir tarih/bilim gizemi yaz.">
 </textarea>
@@ -332,12 +337,41 @@
 <div class="area-heading">
 <div>
 <span class="eyebrow">3 / GÖRÜNÜM VE SES</span>
-<h1>Kömür'ün sesini dinle.</h1>
+<h1>Ses ve okuma</h1>
 </div>
-<span class="badge">Alp · ElevenLabs</span>
+<span class="badge">VoiceStudio</span>
 </div>
 <div class="step-tabs" aria-label="Görünüm ve ses seçenekleri"><button class="ghost" data-go="look">Görünüm</button><button class="ghost" data-go="voice" aria-current="page">Ses ve okuma</button></div>
-<p class="intro">İlk okuma ve yeni okuma üretimi ses kredisi kullanır. Saklanan kaydı tekrar dinlemek ücretsizdir.</p>
+<section class="section" aria-labelledby="localVoiceTitle">
+<h2 id="localVoiceTitle">Yerel seslendirme</h2>
+<p class="sub">VoiceStudio yerel olarak WAV üretir. OmniVoice modeli ticari olmayan kullanım içindir.</p>
+<form id="localVoiceForm">
+<div class="two">
+<div><label for="localVoiceName">Anlatıcı</label><select id="localVoiceName" required disabled></select></div>
+<div><label for="localVoiceSource">Okunacak içerik</label><select id="localVoiceSource">
+<option value="text">Kendi metnim</option>
+<option value="draft">Açık senaryo</option>
+</select></div>
+</div>
+<div id="localVoiceTextBox">
+<label for="localVoiceText">Metin</label>
+<textarea id="localVoiceText" rows="4" maxlength="5000" required></textarea>
+</div>
+<div class="row">
+<button type="submit" id="btnLocalVoice" disabled>Yerel sesi üret</button>
+</div>
+</form>
+<p id="localVoiceStatus" class="sub" role="status" aria-live="polite"></p>
+<div id="localVoiceResult" class="hidden">
+<audio id="localVoiceAudio" controls preload="metadata" aria-label="Yerel ses kaydı"></audio>
+<div class="row"><a id="localVoiceDownload" class="button ghost" download>WAV indir</a></div>
+</div>
+</section>
+<div id="draftVoiceControls" class="section">
+<h2>Video sesi</h2>
+<p class="sub">Seçilen anlatıcı bölüm önizlemesinde ve videoda kullanılır.</p>
+<label for="draftVoiceName">Video anlatıcısı</label>
+<select id="draftVoiceName"><option>Eric</option></select>
 <label for="voiceTake">Videoda kullanılacak okuma</label>
 <select id="voiceTake">
 </select>
@@ -364,11 +398,8 @@
 </select>
 <div class="row">
 <button id="btnPreview">Seçili bölümü hazırla / dinle</button>
-<button id="btnNewTake" class="ghost">Yeni okuma üret · kredi kullanır</button>
-<button id="btnFreePreview" type="button" class="ghost">Ücretsiz taslak sesi dinle (Edge TTS · 0 kredi)</button>
+<button id="btnNewTake" class="ghost">Yeni okuma üret</button>
 </div>
-<div id="freePreviewMsg" class="sub" role="status" aria-live="polite"></div>
-<audio id="freePreviewAudio" class="hidden" controls aria-label="Ücretsiz taslak ses provası"></audio>
 <div id="previewMsg" class="msg" role="status">
 </div>
 <audio id="previewAudio" class="hidden" controls aria-label="Ses önizlemesi">
@@ -378,10 +409,9 @@
 </div>
 <details class="section">
 <summary>Gelişmiş ses ayarları</summary>
-<section class="release-card" aria-labelledby="costTitle"><h2 id="costTitle">Ses isteği ve kullanım</h2><div id="costSummary" class="release-stats"></div>
-<p id="quotaSummary" class="sub">Sağlayıcı kotası henüz sorgulanmadı.</p><button id="btnQuota" class="ghost release-action">Gerçek kotayı sorgula</button></section>
+<section class="release-card" aria-labelledby="voiceCacheTitle"><h2 id="voiceCacheTitle">Saklanan okumalar</h2><div id="costSummary" class="release-stats"></div></section>
 <details class="section"><summary>Kalıcı ses rehberi ve dinleme notları</summary>
-<label for="profileVoice">Alp için ses ve okuma notları</label><textarea id="profileVoice" rows="3" maxlength="2000"></textarea>
+<label for="profileVoice">Anlatım ve okuma notları</label><textarea id="profileVoice" rows="3" maxlength="2000"></textarea>
 <button id="btnVoiceProfile" class="ghost release-action">Ses rehberini kaydet</button>
 <p class="sub">Bir okumayı dinlediğin ve beğendiğin işareti yalnız senin seçiminle kaydedilir. Favori kayıt gelecek metinlere otomatik atanmaz.</p><div id="takeReview"></div></details>
 <details class="section">
@@ -390,6 +420,7 @@
 </div>
 </details>
 </details>
+</div>
 </section>
 <section id="area-look" class="work-area hidden">
 <div class="area-heading">

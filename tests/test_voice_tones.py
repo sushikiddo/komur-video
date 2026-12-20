@@ -1,11 +1,14 @@
-"""build.py: ton etiketi, varsayılan voice_settings, alignment -> kelime zamanı, ses önizleme."""
+"""Yerel okuma, kalıcı önbellek ve render önizlemesi."""
 
 from __future__ import annotations
 
 import json
+import math
+from array import array
 from pathlib import Path
 import sys
 import urllib.request
+import wave
 
 import pytest
 
@@ -13,122 +16,89 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import build  # noqa: E402
-import tones  # noqa: E402
+import build
+import voice_cache
+from app import local_voice
 
 
 def sc(i, text="Merhaba dünya.", **kw):
     return {"id": f"s{i}", "head": ["A"], "text": text, **kw}
 
 
-def test_spoken_scenes_prefix_tag_only_with_tone():
-    cfg = {"scenes": [sc(1, "Merhaba 5.6", tone="heyecanli"), sc(2, "Yine ben."), sc(3, "Bitti", tone="yok")]}
-    out = build.spoken_scenes(cfg, eleven=True)
-    assert out[0].startswith("[excited] Merhaba")
-    assert out[1] == "Yine ben."
-    assert out[2] == "Bitti"  # bilinmeyen ton: etiket yok
+def test_spoken_scenes_strip_performance_tags_and_preserve_pronunciation():
+    cfg = {
+        "scenes": [sc(1, "[excited] API 5.6", tone="heyecanli"), sc(2, "Yine ben.")],
+        "pronunciations": {"API": "ey pi ay"},
+    }
+    assert build.spoken_scenes(cfg) == ["ey pi ay beş nokta altı", "Yine ben."]
 
 
-def test_spoken_scenes_no_tag_for_edge_engine():
-    cfg = {"scenes": [sc(1, "Merhaba", tone="heyecanli", say="Merhaba")]}
-    assert build.spoken_scenes(cfg, eleven=False) == ["Merhaba"]
-
-
-def test_effective_voice_settings_default_and_override():
-    assert build.effective_voice_settings({}) == tones.DEFAULT_VOICE_SETTINGS
-    custom = {"stability": 0.9}
-    assert build.effective_voice_settings({"voice_settings": custom}) == {**tones.DEFAULT_VOICE_SETTINGS, **custom}
-
-
-def _alignment(text):
-    n = len(text)
-    return {"characters": list(text),
-            "character_start_times_seconds": [i * 0.1 for i in range(n)],
-            "character_end_times_seconds": [i * 0.1 + 0.1 for i in range(n)]}
-
-
-def test_alignment_words_skip_bracket_tags():
-    words = build.alignment_words(_alignment("[excited] Merhaba dünya. Tamam"))
-    assert [w["w"] for w in words] == ["Merhaba", "dünya.", "Tamam"]
-    assert words[0]["s"] == pytest.approx(1.0)  # "[excited] " 10 karakter
-
-
-def test_alignment_words_tag_glued_to_word_and_mid_text():
-    words = build.alignment_words(_alignment("[whispers]Sır var [sighs] ama"))
-    assert [w["w"] for w in words] == ["Sır", "var", "ama"]
-
-
-# ---------- ElevenLabs gövdesi ve önizleme ----------
-class FakeResp:
-    def __init__(self, data: bytes):
-        self.data = data
-
-    def read(self):
-        return self.data
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *a):
-        return False
+def test_legacy_draft_requests_the_mapped_local_voice():
+    cfg = preview_cfg()
+    legacy = {**cfg, "engine": "elevenlabs", "model": "eleven_v4", "voice": "QKYtglm8EuIgEe3ZmvUj"}
+    expected = {"engine": "voicestudio", "model": "omnivoice-q8", "voice": "Alp", "text": "Bir. İki. Üç."}
+    assert build.voice_request(legacy) == expected
+    assert build.voice_request({**cfg, "voice": "Alp"}) == expected
 
 
 @pytest.fixture
-def fake_net(tmp_path, monkeypatch):
+def fake_local(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "TMP", tmp_path)
     monkeypatch.setattr(build, "ROOT", tmp_path)
-    monkeypatch.setenv("ELEVENLABS_API_KEY", "test-key")
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **kw: pytest.fail("Ses üretimi ağa çıkmamalı"))
     calls = []
 
-    def fake_urlopen(req, timeout=None):
-        calls.append((req.full_url, json.loads(req.data.decode())))
-        import base64
-        import io
-        import wave
-        from array import array
-        text = json.loads(req.data.decode())["text"]
-        display = tones.strip_tags(text)
-        # Real PCM behind the fake provider: preview/render exercise actual ffmpeg.
-        buf = io.BytesIO()
-        with wave.open(buf, 'wb') as wav:
-            wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(44100)
-            wav.writeframes(array('h', [int(4000 * __import__('math').sin(i*.05)) for i in range(max(44100, len(display)*4410))]).tobytes())
-        return FakeResp(json.dumps({"audio_base64":base64.b64encode(buf.getvalue()).decode(),
-                                   "alignment":_alignment(display)}).encode())
+    def synthesize(voice, text, path):
+        calls.append((voice, text))
+        with wave.open(str(path), "wb") as wav:
+            wav.setparams((1, 2, 44100, 0, "NONE", "not compressed"))
+            wav.writeframes(array("h", (int(4000 * math.sin(i*.05)) for i in range(44100 * 2))).tobytes())
+        return [{"w": token, "s": i * .5, "e": i * .5 + .4} for i, token in enumerate(text.split())]
 
-    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(local_voice, "synthesize", synthesize)
     return calls
 
 
 def preview_cfg():
-    return {"engine": "elevenlabs", "voice": "VOICE1", "model": "eleven_v4",
+    return {"engine": "voicestudio", "voice": "Duru", "model": "omnivoice-q8",
             "scenes": [sc(1, "Bir.", tone="merakli"), sc(2, "İki.", tone="ciddi"), sc(3, "Üç.", tone="sakin")]}
 
 
-def test_preview_uses_first_two_scenes_with_tags(fake_net, tmp_path):
-    path = build.build_preview(preview_cfg())
+def test_preview_sends_whole_script_then_crops_locally(fake_local, tmp_path):
+    path = build.build_preview(preview_cfg(), start_scene=1, end_scene=2)
     assert path.name == "preview.mp3" and path.is_relative_to(tmp_path) and path.stat().st_size > 100
-    url, body = fake_net[0]
-    assert "/text-to-speech/VOICE1" in url and "with-timestamps" in url
-    assert body["text"] == "[curious] Bir. [serious] İki. [calm] Üç."
-    assert body["model_id"] == "eleven_v4" and body["voice_settings"] == tones.DEFAULT_VOICE_SETTINGS
+    assert fake_local == [("Duru", "Bir. İki. Üç.")]
 
 
-def test_preview_is_cached_and_invalidated(fake_net):
+def test_preview_cache_tracks_speech_and_voice_with_fresh_alternatives(fake_local):
     cfg = preview_cfg()
     build.build_preview(cfg)
     build.build_preview(cfg)
-    assert len(fake_net) == 1
     cfg["scenes"][0]["tone"] = "alayci"
     build.build_preview(cfg)
-    assert len(fake_net) == 2
-    cfg["scenes"][2]["text"] = "Değişti."  # whole-script context is shared with final render
+    assert len(fake_local) == 1
+    cfg["scenes"][2]["text"] = "Değişti."
     build.build_preview(cfg)
-    assert len(fake_net) == 3
+    cfg["voice"] = "Selin"
+    build.build_preview(cfg)
+    build.build_preview(cfg, new_take=True)
+    assert fake_local == [
+        ("Duru", "Bir. İki. Üç."), ("Duru", "Bir. İki. Değişti."),
+        ("Selin", "Bir. İki. Değişti."), ("Selin", "Bir. İki. Değişti."),
+    ]
 
 
-def test_preview_rejects_non_eleven_engine(fake_net):
+def test_legacy_recording_is_preserved_and_new_preview_uses_local_voice(fake_local, tmp_path):
     cfg = preview_cfg()
-    cfg["engine"] = "edge"
-    with pytest.raises(SystemExit):
-        build.build_preview(cfg)
+    cfg.update(engine="elevenlabs", model="eleven_v4", voice="QKYtglm8EuIgEe3ZmvUj", voice_take="a" * 32)
+    archive_key = voice_cache.request_key(build.legacy_voice_request(cfg))
+    old_take = tmp_path / ".voice-cache" / archive_key / cfg["voice_take"]
+    old_take.mkdir(parents=True)
+    (old_take / "take.json").write_text(json.dumps({"label": "Eski okuma"}), encoding="utf-8")
+    (old_take / "raw.mp3").write_bytes(b"old-recording")
+    (old_take / "words.json").write_text("[]", encoding="utf-8")
+    report = json.loads(build.build_preview(cfg).with_suffix(".json").read_text(encoding="utf-8"))
+    assert report["take"] != cfg["voice_take"]
+    assert report["request_key"] != archive_key
+    assert (old_take / "raw.mp3").read_bytes() == b"old-recording"
+    assert fake_local == [("Alp", "Bir. İki. Üç.")]

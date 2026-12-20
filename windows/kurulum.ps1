@@ -2,7 +2,6 @@
 # Calistir:  powershell -ExecutionPolicy Bypass -File windows\kurulum.ps1
 $ErrorActionPreference = 'Stop'
 $here   = $PSScriptRoot
-$proje  = Split-Path -Parent $here
 $claude = Join-Path $env:USERPROFILE '.claude'
 $utf8   = New-Object System.Text.UTF8Encoding $false
 New-Item -ItemType Directory -Force -Path $claude | Out-Null
@@ -70,15 +69,12 @@ Yaz "HyperFrames skill'leri kuruluyor"
 & npx --yes hyperframes@0.9.104 skills update
 if ($LASTEXITCODE -ne 0) { Write-Host '   kurulamadi: sonra elle calistir -> npx hyperframes skills update' -ForegroundColor Yellow }
 
-# 5) ElevenLabs anahtari (.env yoksa sorar; bos birakirsan atlar)
-$envf = Join-Path $proje '.env'
-if (-not (Test-Path $envf) -and [Console]::IsInputRedirected) {
-  Write-Host '   .env yok: ElevenLabs anahtarini sen ekle (.env icine ELEVENLABS_API_KEY=...)' -ForegroundColor Yellow
-} elseif (-not (Test-Path $envf)) {
-  $g = Read-Host 'ElevenLabs API anahtari (elevenlabs.io > API Keys; atlamak icin Enter)' -AsSecureString
-  $k = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($g))
-  if ($k) { [IO.File]::WriteAllText($envf, "ELEVENLABS_API_KEY=$k`n", $utf8); Write-Host '   .env yazildi' }
-  else { Write-Host '   atlandi (sonra .env dosyasina ELEVENLABS_API_KEY=... yaz)' }
+# 5) Yerel ses baglantisi
+$voiceStudioWorker = Join-Path $env:USERPROFILE 'KomurSes\studio.py'
+if (Test-Path -LiteralPath $voiceStudioWorker -PathType Leaf) {
+  Write-Host '   VoiceStudio yurutucusu bulundu.'
+} else {
+  Write-Host '   Yerel ses icin KomurSes\studio.py VoiceStudio yurutucusunu hazirlayin. WINDOWS.md dosyasina bakin.' -ForegroundColor Yellow
 }
 
 Yaz 'Bitti.'

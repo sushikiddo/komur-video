@@ -27,7 +27,6 @@ def test_tones_table():
         "sakin": "calm",
     }
     assert set(tones.TONE_DESC) == set(tones.TONES)
-    assert tones.DEFAULT_VOICE_SETTINGS == {"stability": 0.35, "similarity_boost": 0.75}
 
 
 # ---------- check_scenes: ton ----------

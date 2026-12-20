@@ -36,8 +36,8 @@ def gorseller(work_dir: Path, hareket: bool = False, *, cancel=None) -> str:
     return hareket_adimi.run(work_dir, enabled=hareket, cancel=cancel)
 
 
-def ses(work_dir: Path) -> dict:
-    return ses_adimi.run(Path(work_dir))
+def ses(work_dir: Path, *, voice: str = "Eric") -> dict:
+    return ses_adimi.run(Path(work_dir), voice=voice)
 
 
 def render(work_dir: Path) -> dict:

@@ -10,7 +10,6 @@ import re
 import shutil
 import sys
 import time
-import urllib.request
 import uuid
 
 import check_scenes
@@ -60,8 +59,7 @@ def _journal(data):
     if (not isinstance(data,dict) or not _hex(data.get('id'),HEX32)
         or not _hex(data.get('fingerprint'),HEX64) or data.get('state') not in ('running','done','error','cancelled','interrupted')
         or not isinstance(data.get('meta'),dict) or not _finite(data.get('created')) or not _finite(data.get('updated'))
-        or type(data.get('voice_uncertain')) is not bool or type(data.get('cancel_requested')) is not bool
-        or not _hex(data.get('voice_request_key'),HEX64)
+        or type(data.get('cancel_requested')) is not bool
         or ('phase' in data and data['phase'] not in PHASES)):
         raise ValueError('Üretim günlüğünün yapısı geçersiz.')
     steps=data.get('steps')
@@ -82,47 +80,6 @@ def _read(root):
         return _journal(_json(Path(root)/'.studio/job.json'))
     except FileNotFoundError:return {}
     except (OSError,ValueError) as exc:raise ValueError('Üretim günlüğü okunamıyor; otomatik yeni iş başlatılmadı.') from exc
-
-
-def _requests(root):
-    try:
-        data=_json(Path(root)/'.studio/voice-requests.json')
-        if (not isinstance(data,dict) or set(data)!={'version','uncertain'} or type(data['version']) is not int
-            or data['version']!=1 or not isinstance(data['uncertain'],dict)):
-            raise ValueError('Ses istek günlüğü geçersiz.')
-        for key,row in data['uncertain'].items():
-            if (not _hex(key,HEX64) or not isinstance(row,dict) or set(row)!={'job_id','started'}
-                or not _hex(row.get('job_id'),HEX32) or not _finite(row.get('started'))):
-                raise ValueError('Ses istek kaydı geçersiz.')
-        return data
-    except FileNotFoundError:return {'version':1,'uncertain':{}}
-    except (OSError,ValueError) as exc:
-        raise ValueError('Ses istek günlüğü okunamıyor; otomatik ücretli tekrar yapılmadı.') from exc
-
-
-def _valid_cached_take(root,cfg,key):
-    """Check exact-request cache files, rather than trusting a caller's cache hint."""
-    folder=Path(root)/'.voice-cache'/key
-    selected=cfg.get('voice_take')
-    if selected is not None and not _hex(selected,HEX32):return False
-    candidates=[folder/selected] if selected else list(folder.glob('*'))
-    for take in candidates:
-        try:
-            if not _hex(take.name,HEX32) or not take.resolve().is_relative_to(folder.resolve()) or take.is_symlink():continue
-            raw=take/'raw.mp3';words=take/'words.json';meta=take/'take.json'
-            if any(p.is_symlink() for p in (raw,words,meta)) or not raw.is_file() or raw.stat().st_size==0:continue
-            rows=_json(words)
-            if not isinstance(_json(meta),dict) or not isinstance(rows,list) or not rows:continue
-            last=-1.0
-            for row in rows:
-                # voice_cache writes words as {"w","s","e"} rows.
-                if (not isinstance(row,dict) or set(row)!={'w','s','e'} or not isinstance(row['w'],str) or not row['w']
-                    or not _finite(row['s']) or not _finite(row['e']) or row['e']<row['s'] or row['s']<last):
-                    raise ValueError('Geçersiz kelime saatleri.')
-                last=row['s']
-            return True
-        except (OSError,ValueError,TypeError):continue
-    return False
 
 
 def _lock(root):
@@ -213,6 +170,8 @@ class Cancelled(Exception):pass
 
 def _failure_message(phase,error):
     # Persist a useful bounded explanation, never arbitrary provider errors or credentials.
+    if phase=='voice':
+        return 'Yerel ses üretilemedi. VoiceStudio ve Windows bağlantısını kontrol et veya saklanan bir okumayı seç.'
     if phase=='check' and 'text_occluded' in str(error):
         return 'Başlık veya altyazı başka bir öğeyle örtüşüyor. Yerleşimi düzeltip kaldığı yerden sürdürebilirsin; hazırlanan ses korunuyor.'
     label=PHASE_LABELS.get(phase,'Üretim')
@@ -220,31 +179,20 @@ def _failure_message(phase,error):
 
 
 class Run:
-    def __init__(self,root,cfg,*,out,cached=False):
+    def __init__(self,root,cfg,*,out):
         self.root=Path(root).resolve();self.out=Path(out).resolve();self.cfg=copy.deepcopy(cfg)
-        self.key=fingerprint(self.root,cfg);self.cached=cached;self.stream=None;self.data={}
-        import build,voice_cache
-        self.voice_key=voice_cache.request_key(build.voice_request(cfg))
+        self.key=fingerprint(self.root,cfg);self.stream=None;self.data={}
 
     def __enter__(self):
         self.stream=_lock(self.root)
         try:
             old=_read(self.root)
-            self.requests=_requests(self.root)
-            # Migrate the previous single-job uncertainty before another job replaces it.
-            if old.get('voice_uncertain'):
-                self.requests['uncertain'].setdefault(old['voice_request_key'],
-                    {'job_id':old['id'],'started':old['updated']})
-                self._save_requests()
             matching=old.get('fingerprint')==self.key
-            if self.voice_key in self.requests['uncertain']:
-                if not _valid_cached_take(self.root,self.cfg,self.voice_key):
-                    raise ValueError('Önceki ses isteğinin sonucu belirsiz. Mevcut kaydı kontrol et veya açıkça yeni okuma üret; otomatik ücretli tekrar yapılmadı.')
-                del self.requests['uncertain'][self.voice_key]
-                self._save_requests()
             self.data=old if matching else {'id':uuid.uuid4().hex,'slug':self.cfg.get('slug'),'fingerprint':self.key,
-                'steps':{p:{'state':'pending','artifacts':[]} for p in PHASES},'created':time.time(),'meta':{},'voice_request_key':self.voice_key}
-            self.data.update(state='running',message='',cancel_requested=False,voice_uncertain=False)
+                'steps':{p:{'state':'pending','artifacts':[]} for p in PHASES},'created':time.time(),'meta':{}}
+            for field in ('voice_uncertain', 'voice_request_key'):
+                self.data.pop(field, None)
+            self.data.update(state='running',message='',cancel_requested=False)
             self.folder=self.root/'.studio/work'/self.data['id'];self.folder.mkdir(parents=True,exist_ok=True)
             (self.root/'.studio'/('cancel-'+self.data['id'])).unlink(missing_ok=True)
             self._save();return self
@@ -254,19 +202,11 @@ class Run:
     def _save(self):
         self.data['updated']=time.time();atomic_json(self.root/'.studio/job.json',self.data)
 
-    def _save_requests(self):
-        atomic_json(self.root/'.studio/voice-requests.json',self.requests)
-
-    def begin(self,phase,*,spend_possible=False):
+    def begin(self,phase):
         if phase not in PHASES:raise ValueError('Geçersiz üretim adımı.')
         self.check_cancel();self.data['phase']=phase
         self.data['steps'][phase]['state']='running'
         for later in PHASES[PHASES.index(phase)+1:]:self.data['steps'][later]={'state':'pending','artifacts':[]}
-        self.data['voice_uncertain']=phase=='voice' and spend_possible
-        if self.data['voice_uncertain']:
-            # Persist before entering provider code. Interrupted writes fail conservatively.
-            self.requests['uncertain'][self.voice_key]={'job_id':self.data['id'],'started':time.time()}
-            self._save_requests()
         self._save()
 
     def complete(self,phase,paths=(),meta=None):
@@ -283,11 +223,7 @@ class Run:
             raise ValueError('Başarılı ses adımı doğrulanmış dosya gerektirir.')
         self.data['steps'][phase]={'state':'done','artifacts':artifacts}
         if meta:self.data['meta'].update(meta)
-        if phase=='voice':
-            self.data['voice_uncertain']=False
         self._save()
-        if phase=='voice':
-            self.requests['uncertain'].pop(self.voice_key,None);self._save_requests()
         self.check_cancel()
 
     def valid(self,phase):
@@ -330,20 +266,19 @@ class Run:
 
 
 def status(root):
-    try:data=_read(root);requests=_requests(root)
+    try:data=_read(root)
     except ValueError as exc:return {'state':'error','steps':[],'can_resume':False,'message':str(exc)}
     if not data:return {'state':'idle','steps':[],'can_resume':False,'message':''}
     active=busy(root);state=data.get('state','idle')
     if state=='running' and not active:state='interrupted'
     if active and (Path(root)/'.studio'/('cancel-'+str(data.get('id')))).is_file():state='cancel_requested'
-    uncertain=data.get('voice_uncertain',False) or data.get('voice_request_key') in requests['uncertain']
     return {'id':data.get('id'),'slug':data.get('slug'),'state':state,'phase':data.get('phase'),
         # Old journals left a running step behind after failure/process loss. Project
         # terminal state truthfully without mutating their durable checkpoint on read.
         'steps':[{'id':p,'state':state if state in ('error','cancelled','interrupted') and data.get('steps',{}).get(p,{}).get('state')=='running'
                   else data.get('steps',{}).get(p,{}).get('state','pending')} for p in PHASES],
-        'can_resume':not active and state in ('interrupted','cancelled','error') and not uncertain,
-        'message':'Önceki ses isteğinin sonucu belirsiz; otomatik tekrar yapılmayacak.' if uncertain else data.get('message','')}
+        'can_resume':not active and state in ('interrupted','cancelled','error'),
+        'message':data.get('message','')}
 
 
 def cancel(root):
@@ -356,7 +291,6 @@ def cancel(root):
 
 def cost(root,cfg):
     import build,voice_cache
-    quota={'state':'unknown','remaining':None,'limit':None,'used':None,'message':'Kota henüz sorgulanmadı.'}
     if not isinstance(cfg,dict):cfg={}
     try:
         request=build.voice_request(cfg);takes=voice_cache.list_takes(Path(root)/'.voice-cache',request)
@@ -364,21 +298,9 @@ def cost(root,cfg):
         cached=selected in ids if selected else bool(takes)
         return {'characters':len(request.get('text','')),'request_key':voice_cache.request_key(request),
             'cached':cached,'take_count':len(takes),'selected_take':selected,
-            'will_generate':not cached,'quota':quota}
+            'will_generate':not cached}
     except (ValueError,TypeError,KeyError):
-        return {'characters':0,'request_key':None,'cached':False,'take_count':0,'selected_take':None,'will_generate':False,'quota':quota}
-
-
-def quota(key):
-    unknown={'state':'unknown','remaining':None,'limit':None,'used':None,'message':'Sağlayıcı kotası alınamadı.'}
-    if not key:return unknown
-    request=urllib.request.Request('https://api.elevenlabs.io/v1/user/subscription',headers={'xi-api-key':key})
-    try:
-        with urllib.request.urlopen(request,timeout=15) as response:data=json.load(response)
-        used,limit=data.get('character_count'),data.get('character_limit')
-        if type(used) is not int or type(limit) is not int or used<0 or limit<0:return unknown
-        return {'state':'known','used':used,'limit':limit,'remaining':max(0,limit-used),'message':'Sağlayıcının bildirdiği karakter kotası.'}
-    except (OSError,ValueError):return unknown
+        return {'characters':0,'request_key':None,'cached':False,'take_count':0,'selected_take':None,'will_generate':False}
 
 
 def preflight(root,out):
@@ -393,6 +315,7 @@ def preflight(root,out):
             probe=parent/('.komur-check-'+uuid.uuid4().hex);probe.write_bytes(b'');probe.unlink()
             checks.append({'id':name,'label':'Proje klasörü' if name=='project' else 'Çıktı klasörü','state':'pass','message':'Yazılabilir.' if path.exists() else 'Üst klasör yazılabilir; çıktı klasörü üretimde oluşturulur.'})
         except OSError:checks.append({'id':name,'label':name,'state':'fail','message':'Klasöre yazılamıyor.'})
-    env=(Path(root)/'.env').is_file() or bool(os.environ.get('ELEVENLABS_API_KEY'))
-    checks.append({'id':'voice','label':'Ses bağlantısı','state':'pass' if env else 'warn','message':'Yerel anahtar tanımı var; geçerliliği bu denetimde sorgulanmadı.' if env else 'Yerel ses anahtarı yok; saklanan kayıtlar kullanılabilir.'})
+    from app.local_voice import engine_script
+    available = engine_script() is not None
+    checks.append({'id':'voice','label':'VoiceStudio','state':'pass' if available else 'warn','message':'Yerel ses yürütücüsü bulundu.' if available else 'VoiceStudio bağlantısı yok. Saklanan kayıtlar kullanılabilir.'})
     return {'ok':not any(c['state']=='fail' for c in checks),'checks':checks,'checked_at':time.time()}

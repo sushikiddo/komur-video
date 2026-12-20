@@ -9,7 +9,7 @@ def test_studio_reports_real_cache_and_disconnected_youtube_without_network(pipe
     prepare(pipeline_env);pipe=Pipeline(pipeline_env,sync=True)
     studio=pipe.status()['studio']
     assert studio['youtube']['connected'] is False
-    assert studio['cost']['quota']['remaining'] is None
+    assert 'quota' not in studio['cost']
     assert studio['profile']['listened'] is False
     assert studio['preflight']['checks']
 

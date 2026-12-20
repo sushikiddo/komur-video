@@ -1,4 +1,4 @@
-"""Faz 3 tests: zero-credit Edge TTS preview, multi-draft queue, and engagement feedback in ideas."""
+"""Faz 3 tests: multi-draft queue, and engagement feedback in ideas."""
 import copy
 import json
 from pathlib import Path
@@ -8,30 +8,10 @@ import pytest
 from app import ideas, procs
 from app.pipeline import Pipeline
 import draft_queue
-import edge_preview
 import engagement
 from test_app_pipeline import pipeline_env
 from test_composition_preview import config
 from test_studio_ideas import batch
-
-
-def test_edge_preview_strips_tags_speaks_numbers_and_uses_zero_credits(tmp_path):
-    cfg = config()
-    cfg["scenes"][0]["text"] = cfg["scenes"][0]["say"] = "[excited] 1908'de 80 milyon ağaç devrildi!"
-    cfg["pronunciations"] = {"API": "ey pi ay"}
-    spoken = edge_preview.build_spoken_text(cfg)
-    assert "[excited]" not in spoken
-    assert "bin dokuz yüz sekiz" in spoken.lower() or "seksen" in spoken.lower()
-
-    def fake_synth(text, voice, rate, mp3_path):
-        mp3_path.write_bytes(b"ID3fake-mp3-bytes")
-        return [{"w": "bin", "s": 0.0, "e": 0.4}, {"w": "devrildi", "s": 2.1, "e": 2.8}]
-
-    out = tmp_path / "free-preview.mp3"
-    res = edge_preview.synthesize(cfg, out, synthesizer=fake_synth)
-    assert res["ok"] is True and res["credits_used"] == 0
-    assert res["duration"] == 2.8 and out.read_bytes() == b"ID3fake-mp3-bytes"
-    assert not (tmp_path / ".voice-cache").exists()
 
 
 def test_draft_queue_save_list_load_delete_roundtrip(tmp_path):

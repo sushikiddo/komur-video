@@ -1,5 +1,6 @@
 {
   "writer_model": "gemini-4-hydrogen-medium",
   "auditor_model": "gemini-4-neon-medium",
+  "default_voice": "Eric",
   "timeout": 600
 }

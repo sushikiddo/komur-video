@@ -10,6 +10,7 @@ import threading
 import time
 
 import draft_store
+from app.local_voice import VOICES, normalize_voice
 
 MIDWAY = ("writing", "visuals", "rendering")
 STOPPED = ("blocked", "error", "cancelled")
@@ -43,6 +44,7 @@ class SeyloriFlow:
             if not isinstance(data, dict) or data.get("state") not in (*MIDWAY, *STOPPED, "awaiting_voice", "done"):
                 return
             self._state.update(data)
+            self._state["voice"] = normalize_voice(data.get("voice"))
             if data["state"] in MIDWAY:
                 self._update("error", "Sunucu yeniden başladı. İş yarıda kaldı.", step=data["state"])
 
@@ -70,16 +72,18 @@ class SeyloriFlow:
             raise ValueError("Çalışma klasörü geçersiz.")
         return self.root / slug
 
-    def start(self, idea: str = "", hareket: bool = False) -> dict:
-        return self._launch("start", idea=idea.strip(), hareket=hareket)
+    def start(self, idea: str = "", hareket: bool = False, *, voice: str | None = None) -> dict:
+        return self._launch("start", idea=idea.strip(), hareket=hareket, voice=voice)
 
-    def approve_voice(self, quota_remaining: int | None) -> dict:
-        return self._launch("approve", quota_remaining=quota_remaining)
+    def approve_voice(self, voice: str | None = None) -> dict:
+        return self._launch("approve", voice=voice)
 
     def retry(self) -> dict:
         return self._launch("retry")
 
-    def _launch(self, action, *, idea="", hareket=False, quota_remaining=None) -> dict:
+    def _launch(self, action, *, idea="", hareket=False, voice=None) -> dict:
+        if voice is not None and (not isinstance(voice, str) or voice not in VOICES):
+            return _reject("Listeden bir ses seç.")
         if not self.pipe.lock.acquire(blocking=False):
             return _reject("meşgul")
         job = None
@@ -97,7 +101,9 @@ class SeyloriFlow:
                 if action == "start" or (action == "retry" and step == "writing"):
                     if action == "retry":
                         idea, hareket = self._state["idea"], self._state["hareket"]
-                    self._state = {"idea": idea, "hareket": hareket, "history": []}
+                        voice = self._state.get("voice")
+                    chosen = self.pipe.voice_preference() if voice is None else voice
+                    self._state = {"idea": idea, "hareket": hareket, "voice": chosen, "history": []}
                     self._update("writing", "Hikâye yazılıyor.")
                     job = self._write
                 elif not self._unchanged():
@@ -105,16 +111,13 @@ class SeyloriFlow:
                     self._update("blocked", msg, step="writing")
                     return _reject(msg)
                 elif action == "approve":
-                    count = self._state["characters"]
-                    if quota_remaining is not None and quota_remaining < count:
-                        return _reject(f"ElevenLabs kredisi yetmiyor. Kalan {quota_remaining}, gereken {count} karakter.")
-                    self._update("rendering", "Ses ve video hazırlanıyor.")
+                    self._update("rendering", "Ses ve video hazırlanıyor.", voice=normalize_voice(voice or self._state.get("voice")))
                     job = self._render
                 elif step == "visuals":
                     self._update("visuals", "Eksik görseller hazırlanıyor.")
                     job = self._visuals
                 else:
-                    # Yeniden dene tek başına ses kredisi harcayamaz.
+                    # Yeniden denemede mevcut hikâye ve görselleri kullanıcı inceler.
                     self._update("awaiting_voice", "Ses onayı bekleniyor.")
                     return {"ok": True, "message": ""}
         finally:
@@ -125,8 +128,7 @@ class SeyloriFlow:
             try:
                 job()
             except SystemExit:
-                # ses.py sağlayıcının ham yanıtını taşıyabilir.
-                self._update("error", "Ses alınamadı. ElevenLabs anahtarını ve kotayı kontrol et.", step="rendering")
+                self._update("error", "Ses alınamadı. VoiceStudio bağlantısını kontrol et.", step="rendering")
             except Exception as exc:
                 self._update("error", str(exc) or "Üretim başarısız.", step=self._state["step"])
             finally:
@@ -201,7 +203,7 @@ class SeyloriFlow:
         # Müzik gömülmez: Seylori gibi müzik Instagram uygulamasında seçilir. Eski işten kalan parça da girmesin.
         for name in ("muzik.mp3", "muzik.json"):
             (folder / name).unlink(missing_ok=True)
-        uretim.ses(folder)
+        uretim.ses(folder, voice=self._state["voice"])
         if self._cancelled():
             return
         self._update("rendering", "Video birleştiriliyor.")

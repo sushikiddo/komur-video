@@ -11,10 +11,10 @@ from app.pipeline import Pipeline
 from app import procs
 import voice_cache
 from test_app_pipeline import pipeline_env
-from test_voice_tones import fake_net, preview_cfg
+from test_voice_tones import fake_local, preview_cfg
 
 
-def test_preview_crop_reuses_selected_whole_take_in_final_render(fake_net, tmp_path, monkeypatch):
+def test_preview_crop_reuses_selected_whole_take_in_final_render(fake_local, tmp_path, monkeypatch):
     cfg = preview_cfg()
     cfg['pronunciations'] = {'Bir':'Bir tane'}
     original = copy.deepcopy(cfg)
@@ -25,25 +25,25 @@ def test_preview_crop_reuses_selected_whole_take_in_final_render(fake_net, tmp_p
     monkeypatch.setattr(build, 'ASSETS', tmp_path / 'assets')
     build.ASSETS.mkdir()
     build.build_voice_whole(cfg)
-    assert len(fake_net) == 1
+    assert len(fake_local) == 1
     assert cfg['scenes'][0]['wt'][0][0] == 'Bir.'
     assert cfg['scenes'][0]['wt'][0][2] > .6
 
 
-def test_preview_does_not_mutate_source_and_new_take_is_explicit(fake_net, tmp_path):
+def test_preview_does_not_mutate_source_and_new_take_is_explicit(fake_local, tmp_path):
     cfg = preview_cfg()
     original = copy.deepcopy(cfg)
     path = build.build_preview(cfg)
     assert cfg == original
     first = json.loads(path.with_suffix('.json').read_text(encoding='utf-8'))['take']
     build.build_preview(cfg, mode='raw')
-    assert len(fake_net) == 1
+    assert len(fake_local) == 1
     path = build.build_preview(cfg, new_take=True)
     second = json.loads(path.with_suffix('.json').read_text(encoding='utf-8'))['take']
-    assert second != first and len(fake_net) == 2
+    assert second != first and len(fake_local) == 2
     cfg['voice_take'] = first
     build.build_preview(cfg)
-    assert len(fake_net) == 2
+    assert len(fake_local) == 2
 
 
 @pytest.mark.parametrize('options',[{'mode':'bad'}, {'start_scene':True}, {'end_scene':999}, {'new_take':'yes'}, {'path':'../../a'}])
@@ -70,11 +70,11 @@ def test_saved_text_change_invalidates_selected_take_and_preview(pipeline_env):
     assert pipe.status()['preview']['state'] == 'idle'
 
 
-def test_settings_and_pronunciations_are_editable_but_provider_remains_fixed(pipeline_env):
+def test_pause_pronunciation_and_local_voice_are_editable(pipeline_env):
     pipe = Pipeline(pipeline_env, sync=True)
     cfg = preview_cfg()
     cfg.update({'max_pause':1.0, 'voice_settings':{'stability':.5},'pronunciations':{'API':'ey pi ay'}})
     assert pipe.save_draft(cfg)['ok']
     saved = pipe.status()['draft']
-    assert saved['max_pause'] == 1 and saved['voice_settings']['stability'] == .5
-    assert saved['voice'] == 'komur_v2' and saved['pronunciations'] == cfg['pronunciations']
+    assert saved['max_pause'] == 1 and 'voice_settings' not in saved
+    assert saved['voice'] == 'Duru' and saved['pronunciations'] == cfg['pronunciations']

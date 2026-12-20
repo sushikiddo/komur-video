@@ -44,10 +44,15 @@ function syncHook() {
   const first = draft?.scenes?.[0];
   if (hook && first) { hook.text = first.text; hook.head = [...(first.head || ['', ''])]; }
 }
-function speechState(data) {return JSON.stringify([data?.scenes?.map(s=>[s.text,s.say,s.tone]),data?.pronunciations,data?.voice_settings]);}
+function speechState(data) {return JSON.stringify([data?.scenes?.map(s=>[s.text,s.say,s.tone]),data?.pronunciations,data?.voice]);}
+function speechChanged() {
+  return Boolean(draft && st?.draft && speechState(draft) !== speechState(st.draft));
+}
 function dirty() {
-  if(draft&&st?.draft&&speechState(draft)!==speechState(st.draft))delete draft.voice_take;
-  edited = true; updateButtons(); if(st&&draft){renderTakes();renderReadiness();}
+  if (speechChanged()) delete draft.voice_take;
+  edited = true;
+  updateButtons();
+  if (st && draft) { showPreview(); renderReadiness(); }
 }
 function setArea(area) {
   if(!['idea','story','look','voice','publish'].includes(area))area='idea';
@@ -55,7 +60,13 @@ function setArea(area) {
   document.body.dataset.area=area;
   document.querySelectorAll('[data-area]').forEach(b => b.setAttribute('aria-current', b.dataset.area === (area==='voice'?'look':area) ? 'step' : 'false'));
   document.querySelectorAll('.work-area').forEach(el => el.classList.toggle('hidden', el.id !== 'area-' + area));
-  $('noDraft').classList.toggle('hidden', !!draft || area === 'idea');
+  $('noDraft').classList.toggle('hidden', !!draft || area === 'idea' || area === 'voice');
+  $('review').classList.toggle('hidden', !draft && area !== 'voice');
+  $('draftVoiceControls').classList.toggle('hidden', !draft);
+  if (area === 'voice') {
+    refreshLocalVoiceForm();
+    loadLocalVoices();
+  }
   $('btnRender').classList.toggle('hidden',area!=='publish');
   window.updateWorkflowButtons?.();
 }
@@ -261,10 +272,10 @@ function supportFields(s) {
   draw();return details;
 }
 
-// Sahnenin ses tonu: Eleven v4'e giden duygu etiketi (ekranda görünmez)
+// Sahne tonu editör notudur. Yerel motor metindeki oyunculuk etiketlerini okumaz.
 function toneSelect(s) {
   const wrap = document.createElement("div");
-  wrap.innerHTML = `<label>Ses tonu</label>`;
+  wrap.innerHTML = `<label>Ses tonu (editör notu)</label>`;
   const sel = document.createElement("select");
   const known = (st.tones || []).map(t => t.id);
   const opts = [`<option value="">Doğal anlatım (özel ton yönlendirmesi yok)</option>`];
@@ -411,16 +422,13 @@ function renderMusic() {
 
 function renderVoice() {
   const box = $("voiceFields"); box.innerHTML = "";
-  for (const [key, label, fallback, max] of [["stability", "Okuma tutarlılığı", .35, 1], ["similarity_boost", "Ses kimliğini koruma", .75, 1], ["max_pause", "Normal duraklama sınırı (saniye)", .65, 3]]) {
-    const value = key === "max_pause" ? draft[key] : (draft.voice_settings || {})[key];
-    const f = field(label, value ?? fallback, v => {
-      const number = v.trim() ? Number(v) : null;
-      if (key === "max_pause") draft[key] = number;
-      else { draft.voice_settings = draft.voice_settings || {}; draft.voice_settings[key] = number; }
-    });
-    const input = f.querySelector("input"); input.type = "number"; input.step = ".05"; input.min = key === "max_pause" ? ".15" : "0"; input.max = String(max);
-    box.appendChild(f);
-  }
+  if (localVoiceOptions) $("draftVoiceName").value = draft.voice || localVoiceOptions.default_voice;
+  const pause = field("Normal duraklama sınırı (saniye)", draft.max_pause ?? .65, value => {
+    draft.max_pause = value.trim() ? Number(value) : null;
+  });
+  const pauseInput = pause.querySelector("input");
+  Object.assign(pauseInput, {type: "number", step: ".05", min: ".15", max: "3"});
+  box.append(pause);
   lexiconError = "";
   box.appendChild(field("Telaffuz (her satır: yazım = okunuş)", Object.entries(draft.pronunciations || {}).map(([a,b]) => `${a} = ${b}`).join("\n"), v => {
     const entries = {}; lexiconError = "";
@@ -447,7 +455,7 @@ function renderRanges() {
 
 function renderTakes() {
   if (!draft) return;
-  const takes = (st.preview || {}).takes || [];
+  const takes = speechChanged() ? [] : (st.preview || {}).takes || [];
   const select = $("voiceTake");
   const markup = `<option value="">Son uygun okuma / henüz yoksa üret</option>` + takes.map(t => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join("");
   if (select.innerHTML !== markup) select.innerHTML = markup;
@@ -527,7 +535,8 @@ function updateButtons() {
   const pv = (st && st.preview) || {};
   $("btnPreview").disabled = busy || !draft || !["ready","done"].includes(st.state) || pv.state === "running";
   $("btnNewTake").disabled = $("btnPreview").disabled;
-  $("voiceTake").disabled = busy;
+  $("voiceTake").disabled = busy || speechChanged();
+  $("draftVoiceName").disabled = busy || !draft || !localVoiceOptions;
   $('btnMetric').disabled=busy;
   document.querySelectorAll('.hook-choice').forEach(b=>b.disabled=busy);
   $('btnVisualPreview').disabled=busy||!draft;
@@ -544,7 +553,7 @@ function updateButtons() {
 }
 
 function showPreview() {
-  const pv = st.preview || {};
+  const pv = speechChanged() ? {} : st.preview || {};
   $("previewMsg").textContent = pv.state === "running" ? "Ses hazırlanıyor…" : (pv.state === "error" ? pv.message : "");
   $("previewMsg").className = "msg" + (pv.state === "error" ? " err" : "");
   if (pv.state === "ready" && pv.version) {
@@ -689,7 +698,7 @@ $("btnWrite").onclick = async () => {
   const idea = $("idea").value.trim();
   if (!idea) { $("idea").focus(); return; }
   if (draft && edited && !confirm("Kaydedilmemiş düzenlemeler kaybolacak. Devam edilsin mi?")) return;
-  const res = await api("/api/write", {idea: $("studioMotion")?.checked ? "[Hareketli Kömür] "+idea : idea});
+  const res = await api("/api/write", {idea: $("studioMotion")?.checked ? "[Hareketli Kömür] "+idea : idea, voice: $("studioIdeaVoiceName").value});
   if (res.ok) {edited=false;forget();draftKey='';reviewKey='';setArea('story');} else notify(res.message);
   poll();
 };
@@ -713,6 +722,114 @@ async function preview(newTake) {
 }
 $("btnPreview").onclick = () => preview(false);
 $("btnNewTake").onclick = () => preview(true);
+
+let localVoiceOptions = null;
+let localVoiceLoading = false;
+let localVoiceWorking = false;
+let voicePreferenceWrite = Promise.resolve();
+const globalVoiceSelectors = ["localVoiceName", "foyVoiceName", "seyloriVoiceName", "studioIdeaVoiceName"];
+
+function refreshLocalVoiceForm() {
+  const source = $("localVoiceSource");
+  const hasDraft = Boolean(draft?.scenes?.length);
+  source.options[1].disabled = !hasDraft;
+  if (!hasDraft && source.value === "draft") source.value = "text";
+  const usesDraft = source.value === "draft";
+  $("localVoiceTextBox").classList.toggle("hidden", usesDraft);
+  $("localVoiceText").disabled = usesDraft;
+  $("btnLocalVoice").disabled = !localVoiceOptions?.available || localVoiceWorking;
+}
+
+function rememberVoicePreference(voice) {
+  if (!voice) return;
+  if (localVoiceOptions) localVoiceOptions.default_voice = voice;
+  for (const id of globalVoiceSelectors) $(id).value = voice;
+  voicePreferenceWrite = voicePreferenceWrite.then(async () => {
+    const result = await api("/api/local-voice/preference", {voice});
+    if (!result.ok) throw new Error(result.message);
+  }).catch(error => notify(error.message));
+}
+
+async function loadLocalVoices() {
+  if (localVoiceLoading || localVoiceOptions?.available || localVoiceWorking) return;
+  localVoiceLoading = true;
+  const message = $("localVoiceStatus");
+  if (!localVoiceOptions) message.textContent = "VoiceStudio bağlantısı kontrol ediliyor…";
+  try {
+    const options = await api("/api/local-voice");
+    if (options._http !== 200) throw new Error("VoiceStudio durumu okunamadı.");
+    if (!localVoiceOptions) {
+      for (const id of [...globalVoiceSelectors, "draftVoiceName"]) {
+        const select = $(id);
+        select.replaceChildren();
+        for (const [gender, label] of [["male", "Erkek sesleri"], ["female", "Kadın sesleri"]]) {
+          const group = document.createElement("optgroup");
+          group.label = label;
+          for (const voice of options.voices.filter(item => item.gender === gender)) {
+            group.append(new Option(voice.name, voice.name));
+          }
+          select.append(group);
+        }
+        select.value = (id === "draftVoiceName" && draft?.voice) || options.default_voice;
+      }
+    }
+    localVoiceOptions = options;
+    $("localVoiceName").disabled = !options.available;
+    $("localVoiceText").maxLength = options.text_limit;
+    message.textContent = options.available ? "" : "VoiceStudio bağlantısı bekleniyor.";
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    localVoiceLoading = false;
+    refreshLocalVoiceForm();
+    updateButtons();
+  }
+}
+
+for (const id of globalVoiceSelectors) {
+  $(id).onchange = event => rememberVoicePreference(event.target.value);
+}
+$("draftVoiceName").onchange = event => {
+  if (!draft) return;
+  draft.voice = event.target.value;
+  dirty();
+  rememberVoicePreference(draft.voice);
+};
+
+$("localVoiceSource").onchange = refreshLocalVoiceForm;
+$("localVoiceForm").onsubmit = async event => {
+  event.preventDefault();
+  if (localVoiceWorking || !localVoiceOptions?.available) return;
+  const voice = $("localVoiceName").value;
+  const payload = {voice};
+  if ($("localVoiceSource").value === "draft" && draft?.scenes?.length) {
+    payload.draft = {
+      scenes: draft.scenes.map(scene => ({text: scene.text ?? "", say: scene.say ?? ""})),
+      pronunciations: draft.pronunciations ?? {},
+    };
+  } else {
+    payload.text = $("localVoiceText").value;
+  }
+  const message = $("localVoiceStatus");
+  localVoiceWorking = true;
+  refreshLocalVoiceForm();
+  message.textContent = voice + " için ses hazırlanıyor…";
+  try {
+    const result = await api("/api/local-voice", payload);
+    if (!result.ok) throw new Error(result.message);
+    $("localVoiceAudio").src = result.url;
+    $("localVoiceDownload").href = result.url;
+    $("localVoiceDownload").download = "Komur-" + result.voice + ".wav";
+    $("localVoiceResult").classList.remove("hidden");
+    message.textContent = result.voice + " hazır.";
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    localVoiceWorking = false;
+    refreshLocalVoiceForm();
+  }
+};
+
 
 $("btnRender").onclick = async () => {
   if (edited && !(await save())) return;
@@ -797,13 +914,13 @@ function renderHistory(){
 const originalRenderTakes=renderTakes;
 renderTakes=function(){
   originalRenderTakes();if(!draft)return;
-  const takes=st.preview?.takes||[];const voiceEdited=edited && JSON.stringify([draft.scenes.map(x=>[x.text,x.say,x.tone]),draft.pronunciations,draft.voice_settings])!==JSON.stringify([st.draft?.scenes.map(x=>[x.text,x.say,x.tone]),st.draft?.pronunciations,st.draft?.voice_settings]);
+  const takes=st.preview?.takes||[];const voiceEdited=speechChanged();
   const key=JSON.stringify([takes,draft.voice_take,voiceEdited]);if(key===takeKey)return;takeKey=key;
   const box=$('takeCards');box.innerHTML='';
   if(voiceEdited){const p=document.createElement('p');p.className='sub';p.textContent='Güncel metinle eşleşen okumaları görmek için taslağı kaydet.';box.append(p);return;}
-  if(!takes.length){const p=document.createElement('p');p.className='sub';p.textContent='Bu metin için saklanan okuma yok. Bölümü hazırlamak ilk okumayı üretir ve ses kredisi kullanır.';box.append(p);return;}
-  const summary=document.createElement('p');summary.className='sub';summary.textContent=takes.length+' saklanan okuma · yeniden dinlemek ücretsiz';box.append(summary);
-  for(const t of takes){const card=document.createElement('article');card.className='take-card'+(draft.voice_take===t.id?' selected':'');const header=document.createElement('header');const title=document.createElement('strong');title.textContent=t.label||'Saklanan okuma';const b=document.createElement('button');b.className='ghost';b.textContent=draft.voice_take===t.id?'Render için seçili':'Bu okumayı seç';b.onclick=()=>{draft.voice_take=t.id;dirty();renderTakes();};header.append(title,b);const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src='/voice-take/'+encodeURIComponent(t.id)+'.mp3';audio.setAttribute('aria-label',(t.label||'Saklanan okuma')+' · ham kayıt');audio.onplay=()=>document.querySelectorAll('audio').forEach(a=>{if(a!==audio)a.pause();});const hint=document.createElement('p');hint.className='sub';hint.textContent='Ham kayıt · yeniden dinlemek ücretsiz';card.append(header,audio,hint);box.append(card);}
+  if(!takes.length){const p=document.createElement('p');p.className='sub';p.textContent='Bu metin ve anlatıcı için saklanan okuma yok. Önizleme ile yerel kayıt oluşturabilirsin.';box.append(p);return;}
+  const summary=document.createElement('p');summary.className='sub';summary.textContent=takes.length+' saklanan okuma';box.append(summary);
+  for(const t of takes){const card=document.createElement('article');card.className='take-card'+(draft.voice_take===t.id?' selected':'');const header=document.createElement('header');const title=document.createElement('strong');title.textContent=t.label||'Saklanan okuma';const b=document.createElement('button');b.className='ghost';b.textContent=draft.voice_take===t.id?'Render için seçili':'Bu okumayı seç';b.onclick=()=>{draft.voice_take=t.id;dirty();renderTakes();};header.append(title,b);const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src='/voice-take/'+encodeURIComponent(t.id)+'.mp3';audio.setAttribute('aria-label',(t.label||'Saklanan okuma')+' · ham kayıt');audio.onplay=()=>document.querySelectorAll('audio').forEach(a=>{if(a!==audio)a.pause();});const hint=document.createElement('p');hint.className='sub';hint.textContent='Ham kayıt';card.append(header,audio,hint);box.append(card);}
 };
 const originalRenderPost=renderPost;
 renderPost=function(){
@@ -858,7 +975,7 @@ $('btnVisualPreview').onclick=async()=>{
     visualPlaying=false;cancelAnimationFrame(visualTick);$('visualSeek').value='0';$('visualSeek').max=String(res.duration||1);showVisualTime();
     $('visualFrame').src=url.href;$('visualFrame').classList.remove('hidden');$('previewEmpty').classList.add('hidden');
     window.renderStoryboard?.(res.frames || []);
-    $('visualHint').textContent='≈ '+fmt(res.duration||0)+' · Süre ve kelime zamanları tahminidir. Sessiz önizleme; ses kredisi kullanılmadı.';
+    $('visualHint').textContent='≈ '+fmt(res.duration||0)+' · Sessiz önizleme. Süre ve kelime zamanları tahminidir.';
     if(res.warnings?.length)$('visualHint').textContent+=' '+res.warnings.join(' ');
     ['btnPlayVisual','btnPauseVisual','visualSeek'].forEach(id=>$(id).disabled=false);
   }catch(e){notify('Görsel önizleme hazırlanamadı: '+e.message);$('visualHint').textContent='Önizleme oluşturulamadı. Hata giderildikten sonra tekrar deneyebilirsin.';}
@@ -879,4 +996,4 @@ window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCa
 window.addEventListener('unhandledrejection',e=>{notify('İşlem tamamlanamadı: '+(e.reason?.message||e.reason||'Bağlantıyı kontrol et.'));e.preventDefault();});
 // Expose stable entry points for local smoke checks and integration tooling.
 Object.assign(window,{poll,save,preview,setArea});
-poll();setInterval(poll,2000);
+loadLocalVoices();poll();setInterval(poll,2000);

@@ -14,7 +14,7 @@ from app.server import make_server
 class FakeAuto:
     def __init__(self) -> None:
         self.started: list[str] = []
-        self.approved: list[int | None] = []
+        self.approved: list[str | None] = []
         self.cancelled: int = 0
         self.retried: int = 0
 
@@ -24,8 +24,8 @@ class FakeAuto:
         self.started.append(idea)
         return {"ok": True, "message": ""}
 
-    def approve_voice(self, quota_remaining: int | None) -> dict:
-        self.approved.append(quota_remaining)
+    def approve_voice(self, voice: str | None) -> dict:
+        self.approved.append(voice)
         return {"ok": True, "message": ""}
 
     def cancel(self) -> dict:
@@ -51,6 +51,7 @@ class FakeAuto:
 
 class FakePipeline:
     def __init__(self, out: Path, busy: bool = False) -> None:
+        self.root = out.parent
         self._out = out
         self.busy = busy
         self.ideas: list[str] = []
@@ -293,32 +294,33 @@ def test_auto_start_empty_idea_400(served) -> None:
     assert pipe.auto.started == []
 
 
-def test_approve_passes_quota_remaining(served, monkeypatch: pytest.MonkeyPatch) -> None:
-    import build
-    import production
-
+def test_approve_passes_selected_local_voice(served) -> None:
     base, pipe, _ = served
-    monkeypatch.setattr(build, "_eleven_key", lambda: "fake-key")
+    with _post(base + "/api/auto/approve-voice", {"voice": "Duru"}) as response:
+        assert json.load(response)["ok"]
+    assert pipe.auto.approved == ["Duru"]
 
-    monkeypatch.setattr(
-        production,
-        "quota",
-        lambda key: {"state": "known", "remaining": 700, "limit": 1000, "used": 300, "message": ""},
-    )
-    with _post(base + "/api/auto/approve-voice", {}) as r:
-        assert r.status == 200
-        assert json.loads(r.read())["ok"] is True
+    with pytest.raises(urllib.error.HTTPError) as error:
+        urllib.request.urlopen(base + "/api/auto/quota")
+    assert error.value.code == 404
 
-    monkeypatch.setattr(
-        production,
-        "quota",
-        lambda key: {"state": "unknown", "remaining": None, "limit": None, "used": None, "message": ""},
-    )
-    with _post(base + "/api/auto/approve-voice", {}) as r:
-        assert r.status == 200
-        assert json.loads(r.read())["ok"] is True
 
-    assert pipe.auto.approved == [700, None]
+def test_voice_preference_persists_after_restart(tmp_path, monkeypatch):
+    from app.pipeline import Pipeline
+
+    base, _, server = _real_pipeline_server(tmp_path, monkeypatch)
+    try:
+        with urllib.request.urlopen(base + "/api/local-voice") as response:
+            assert json.load(response)["default_voice"] == "Eric"
+        with _post(base + "/api/local-voice/preference", {"voice": "Selin"}) as response:
+            assert json.load(response)["voice"] == "Selin"
+        assert Pipeline(tmp_path).voice_preference() == "Selin"
+        with pytest.raises(urllib.error.HTTPError) as error:
+            _post(base + "/api/local-voice/preference", {"voice": ["Duru"]})
+        assert error.value.code == 400
+    finally:
+        server.shutdown()
+        server.server_close()
 
 
 def test_manual_write_busy_during_auto(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -347,3 +349,126 @@ def test_status_has_auto(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+@pytest.fixture
+def local_voice_worker(tmp_path, monkeypatch):
+    from app import local_voice
+
+    script = tmp_path / "voice_worker.py"
+    script.write_text(
+        """
+import sys
+import wave
+
+assert sys.argv[1] == '--web'
+assert sys.argv[2] in ('Duru', 'Alp')
+spoken = sys.stdin.read()
+assert 'Kömür' in spoken
+assert '12' not in spoken
+with wave.open(sys.argv[3], 'wb') as target:
+    target.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+    target.writeframes(b'\\x01\\x00' * 2400)
+""",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(local_voice, "engine_script", lambda: script)
+    return script
+
+
+def test_local_voice_accepts_free_text_and_current_draft(served, local_voice_worker):
+    base, _, _ = served
+    with urllib.request.urlopen(base + "/api/local-voice") as response:
+        options = json.load(response)
+    assert options["available"]
+    assert {voice["name"] for voice in options["voices"]} == {
+        "Alp", "Eric", "George", "Duru", "Selin", "Ece", "Nermin",
+    }
+    urls = []
+    for body in [
+        {"voice": "Duru", "text": "Kömür 12 kez pencereye baktı."},
+        {"voice": "Alp", "draft": {"scenes": [{"text": "Yazı", "say": "Kömür 12 kez pencereye baktı."}]}},
+    ]:
+        with _post(base + "/api/local-voice", body) as response:
+            result = json.load(response)
+        assert result["ok"]
+        urls.append(result["url"])
+        req = urllib.request.Request(base + result["url"], headers={"Range": "bytes=0-3"})
+        with urllib.request.urlopen(req) as response:
+            assert response.status == 206
+            assert response.headers["Content-Type"] == "audio/wav"
+            assert response.read() == b"RIFF"
+    assert len(set(urls)) == 2
+
+
+@pytest.mark.parametrize("body", [
+    {"voice": "../Alp", "text": "metin"},
+    {"voice": [], "text": "metin"},
+    {"voice": "Alp", "text": "  "},
+    {"voice": "Alp", "text": "x" * 5001},
+    {"voice": "Alp", "text": "metin", "draft": {"scenes": []}},
+    {"voice": "Alp", "draft": {"scenes": [{"text": {}, "say": 12}]}},
+])
+def test_local_voice_rejects_invalid_input(served, local_voice_worker, body):
+    base, _, _ = served
+    with pytest.raises(urllib.error.HTTPError) as error:
+        _post(base + "/api/local-voice", body)
+    assert error.value.code == 400
+
+
+def test_local_voice_reports_unavailable(served, monkeypatch):
+    from app import local_voice
+
+    monkeypatch.setattr(local_voice, "engine_script", lambda: None)
+    base, _, _ = served
+    with pytest.raises(urllib.error.HTTPError) as error:
+        _post(base + "/api/local-voice", {"voice": "Alp", "text": "metin"})
+    assert error.value.code == 503
+
+
+@pytest.mark.parametrize("worker", ["raise SystemExit(5)", "from pathlib import Path; import sys; Path(sys.argv[3]).write_bytes(b'invalid')"])
+def test_local_voice_failed_worker_does_not_publish_file(served, local_voice_worker, worker):
+    base, pipe, _ = served
+    local_voice_worker.write_text(worker, encoding="utf-8")
+    with pytest.raises(urllib.error.HTTPError) as error:
+        _post(base + "/api/local-voice", {"voice": "Alp", "text": "metin"})
+    assert error.value.code == 502
+    assert not list((pipe.root / ".studio" / "local-voice").iterdir())
+
+
+def test_local_voice_files_reject_traversal(served):
+    base, _, _ = served
+    for target in ("/local-voice/..%2F.env", "/local-voice/..%5C.env"):
+        with pytest.raises(urllib.error.HTTPError) as error:
+            urllib.request.urlopen(base + target)
+        assert error.value.code == 404
+
+def test_local_voice_serializes_worker_calls(served, local_voice_worker, monkeypatch):
+    from app import local_voice
+
+    started, release = threading.Event(), threading.Event()
+    run = local_voice.subprocess.run
+
+    def slow_worker(*args, **kwargs):
+        started.set()
+        assert release.wait(5)
+        return run(*args, **kwargs)
+
+    monkeypatch.setattr(local_voice.subprocess, "run", slow_worker)
+    base, _, _ = served
+
+    def synthesize():
+        with _post(base + "/api/local-voice", {"voice": "Alp", "text": "Kömür bekliyordu."}) as response:
+            return json.load(response)
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor() as pool:
+        active = pool.submit(synthesize)
+        try:
+            assert started.wait(5)
+            with pytest.raises(urllib.error.HTTPError) as error:
+                synthesize()
+            assert error.value.code == 409
+        finally:
+            release.set()
+        assert active.result()["ok"]

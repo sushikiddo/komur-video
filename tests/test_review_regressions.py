@@ -14,7 +14,7 @@ from app.pipeline import Pipeline
 from app import procs
 from app.server import make_server
 from test_app_pipeline import pipeline_env
-from test_voice_tones import fake_net, preview_cfg
+from test_voice_tones import fake_local, preview_cfg
 
 
 def test_malformed_draft_still_has_readable_status(pipeline_env):
@@ -24,15 +24,15 @@ def test_malformed_draft_still_has_readable_status(pipeline_env):
     assert Pipeline(pipeline_env).status()['draft']['scenes']
 
 
-def test_punctuation_only_tokens_are_rejected_before_paid_generation(fake_net):
+def test_punctuation_only_tokens_are_rejected_before_generation(fake_local):
     cfg=preview_cfg()
     cfg['scenes'][0]['text']='Bir — iki.'
     with pytest.raises(ValueError,match='noktalama'):
         build.build_preview(cfg)
-    assert fake_net == []
+    assert fake_local == []
 
 
-def test_root_preview_music_writeback_is_isolated(fake_net,tmp_path,monkeypatch):
+def test_root_preview_music_writeback_is_isolated(fake_local,tmp_path,monkeypatch):
     cfg=preview_cfg()
     cfg['music']={'mood':'ambient'}
     committed=tmp_path/'scenes.json'
@@ -48,7 +48,7 @@ def test_root_preview_music_writeback_is_isolated(fake_net,tmp_path,monkeypatch)
     assert committed.read_bytes()==before
 
 
-def test_independent_previews_never_share_output_or_report(fake_net):
+def test_independent_previews_never_share_output_or_report(fake_local):
     cfg=preview_cfg()
     first=build.build_preview(cfg)
     before=first.read_bytes()
@@ -64,7 +64,7 @@ def test_scene_tone_changes_acting_without_changing_audio_energy():
     assert build.komur_js(cfg,2,[]) != first
 
 
-def test_invalid_json_cannot_dispatch_paid_preview():
+def test_invalid_json_cannot_dispatch_preview():
     class Pipe:
         called=0
         def start_preview(self,*a):
@@ -85,18 +85,14 @@ def test_invalid_json_cannot_dispatch_paid_preview():
         server.shutdown(); server.server_close()
 
 
-def test_macos_say_path_derives_energy_from_assembled_dry_audio(tmp_path,monkeypatch):
-    from array import array
-    monkeypatch.setattr(build.sys,'platform','darwin')
-    monkeypatch.setattr(build,'TMP',tmp_path/'.build')
-    monkeypatch.setattr(build,'ASSETS',tmp_path/'assets')
-    monkeypatch.setattr(build,'run',lambda *a:None)
-    monkeypatch.setattr(build,'duration',lambda p:1.0)
-    seen=[]
-    monkeypatch.setattr(build.speech_audio,'read_pcm',lambda p:seen.append(p) or array('h',[1000]*44100))
-    cfg={'engine':'say','voice':'Yelda','rate':'170','gap':.1,'scenes':[{'text':'Merhaba','say':'Merhaba'}]}
-    build.build_voice(cfg)
-    assert cfg['_envelope'] and seen==[tmp_path/'assets/voice.m4a']
+def test_legacy_say_build_uses_the_shared_local_voice_path(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "TMP", tmp_path / ".build")
+    monkeypatch.setattr(build, "ASSETS", tmp_path / "assets")
+    cfg = {'engine':'say','voice':'Yelda','rate':'170','gap':.1,'scenes':[{'text':'Merhaba','say':'Merhaba'}]}
+    calls = []
+    monkeypatch.setattr(build, 'build_voice_whole', lambda data: calls.append(data) or 1.3)
+    assert build.build_voice(cfg) == 1.3
+    assert calls == [cfg]
 
 
 def test_render_cleanup_preserves_preview_directories(tmp_path,monkeypatch):

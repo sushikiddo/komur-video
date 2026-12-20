@@ -11,6 +11,8 @@ import time
 import build
 import composition_preview
 import visuals
+from app.core import localize_voice
+from app.local_voice import VOICES, normalize_voice
 import draft_store
 import production
 from app import procs
@@ -56,6 +58,7 @@ class AutoFlow:
             "state": "idle",
             "step": "",
             "idea": "",
+            "voice": normalize_voice(None),
             "history": [],
             "preview_url": "",
             "characters": 0,
@@ -87,6 +90,7 @@ class AutoFlow:
             "state": self._state["state"],
             "step": self._state["step"],
             "idea": self._state["idea"],
+            "voice": self._state["voice"],
             "history": copy.deepcopy(self._state["history"]),
             "preview_url": self._state["preview_url"],
             "characters": self._state["characters"],
@@ -115,6 +119,7 @@ class AutoFlow:
                 "state": self._state["state"],
                 "step": self._state["step"],
                 "idea": self._state["idea"],
+                "voice": self._state["voice"],
                 "history": copy.deepcopy(self._state["history"]),
                 "preview_url": self._state["preview_url"],
                 "characters": self._state["characters"],
@@ -141,6 +146,7 @@ class AutoFlow:
                 "state": state,
                 "step": str(raw.get("step") or ""),
                 "idea": str(raw.get("idea") or ""),
+                "voice": normalize_voice(raw.get("voice") or (self.pipe._status.get("draft") or {}).get("voice")),
                 "history": list(raw.get("history")) if isinstance(raw.get("history"), list) else [],
                 "preview_url": str(raw.get("preview_url") or ""),
                 "characters": int(raw.get("characters") or 0),
@@ -171,7 +177,10 @@ class AutoFlow:
         else:
             threading.Thread(target=worker, daemon=True).start()
 
-    def start(self, idea: str) -> dict:
+    def start(self, idea: str, *, voice: str | None = None) -> dict:
+        if voice is not None and (not isinstance(voice, str) or voice not in VOICES):
+            return {"ok": False, "message": "Listeden bir ses seç."}
+        voice = self.pipe.voice_preference() if voice is None else voice
         clean_idea = str(idea or "").strip()
         if not clean_idea:
             return {"ok": False, "message": "Fikir boş."}
@@ -192,6 +201,7 @@ class AutoFlow:
                 self._state["state"] = "writing"
                 self._state["step"] = "writing"
                 self._state["idea"] = clean_idea
+                self._state["voice"] = voice
                 self._add_history_locked("writing", f"Fikir seçildi: {clean_idea[:120]}")
                 self._persist_locked()
         except Exception:
@@ -203,7 +213,7 @@ class AutoFlow:
 
     def _run_from_writing(self, idea: str) -> None:
         try:
-            self.pipe._run_write(idea)
+            self.pipe._run_write(idea, voice=self._state["voice"])
         finally:
             # Runner saklayıp geri koyar; yarıda kalan saklamayı yalnız başka Gemini işi yokken geri al.
             if not procs.gemini_busy():
@@ -261,7 +271,7 @@ class AutoFlow:
                 self._set_state("error", "preview", msg, note=msg)
                 return
 
-        # Görselsiz video sessizce render edilmesin: ses kredisinden önce dur.
+        # Görseller eksikse üretimden önce dur.
         if missing := visuals.missing_images(draft):
             msg = (f"{len(missing)} sahnenin görseli alınamadı ({', '.join(missing)}). "
                    "Yeniden dene; Gemini ve ChatGPT görsel kotasını kontrol et.")
@@ -293,6 +303,7 @@ class AutoFlow:
         with self._guard:
             self._state["preview_url"] = str(res.get("url") or "")
             self._state["characters"] = characters
+            self._state["voice"] = normalize_voice(draft.get("voice"))
             self._state["draft_hash"] = draft_hash
             self._state["state"] = "awaiting_voice"
             self._state["step"] = "awaiting_voice"
@@ -300,15 +311,17 @@ class AutoFlow:
             self._add_history_locked("preview", f"Sessiz prova hazır ({characters} karakter)")
             self._persist_locked()
 
-    def approve_voice(self, quota_remaining: int | None) -> dict:
-        with self._guard:
-            if self._state["state"] != "awaiting_voice":
-                return {"ok": False, "message": "Ses onayı beklenmiyor."}
-            stale = self._is_stale_locked()
-            characters = self._state["characters"]
-
+    def approve_voice(self, voice: str | None = None) -> dict:
+        if voice is not None and (not isinstance(voice, str) or voice not in VOICES):
+            return {"ok": False, "message": "Listeden bir ses seç."}
         if not self.pipe.lock.acquire(blocking=False):
             return {"ok": False, "message": "meşgul"}
+
+        with self._guard:
+            if self._state["state"] != "awaiting_voice":
+                self.pipe.lock.release()
+                return {"ok": False, "message": "Önce sessiz provayı hazırla."}
+            stale = self._is_stale_locked()
 
         if stale:
             self._cancel_requested = False
@@ -327,15 +340,13 @@ class AutoFlow:
                 self.pipe.lock.release()
                 return {"ok": False, "message": first}
 
-            if quota_remaining is not None and quota_remaining < characters:
-                self.pipe.lock.release()
-                return {
-                    "ok": False,
-                    "message": (
-                        f"ElevenLabs kredisi yetmiyor: kalan {quota_remaining} karakter, "
-                        f"gereken {characters} karakter."
-                    ),
-                }
+            draft = self.pipe._status.get("draft")
+            if voice is not None and isinstance(draft, dict) and voice != draft.get("voice"):
+                draft = localize_voice(draft, voice=voice)
+                draft_store.save(draft_path, draft, "Otomatik üretim sesi")
+                self.pipe._status["draft"] = draft
+            with self._guard:
+                self._state["voice"] = normalize_voice((draft or {}).get("voice"))
 
             self._cancel_requested = False
             self._set_state("rendering", "rendering", "")
@@ -380,13 +391,13 @@ class AutoFlow:
         with self._guard:
             state = self._state["state"]
             step = self._state["step"]
-            idea = self._state["idea"]
+            idea, voice = self._state["idea"], self._state["voice"]
 
         if state not in ("blocked", "error", "cancelled"):
             return {"ok": False, "message": "Yeniden denenecek durmuş bir akış yok."}
 
         if step in ("writing", ""):
-            return self.start(idea)
+            return self.start(idea, voice=voice)
 
         if not self.pipe.lock.acquire(blocking=False):
             return {"ok": False, "message": "meşgul"}

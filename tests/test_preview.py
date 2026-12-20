@@ -92,18 +92,15 @@ def test_preview_failure_sets_error_not_state(pipeline_env, monkeypatch):  # noq
     assert st["state"] == "ready" and st["preview"]["state"] == "error" and st["preview"]["message"]
 
 
-def test_preview_refused_without_env_or_busy_gemini(pipeline_env, monkeypatch):  # noqa: F811
+def test_local_preview_does_not_depend_on_credentials_or_gemini(pipeline_env, monkeypatch):
     monkeypatch.setattr(procs, "run_preview", lambda path, log, options=None, **kw: 0)
+    monkeypatch.setattr(procs, "restore_secrets", lambda: False)
+    monkeypatch.setattr(procs, "gemini_busy", lambda: True)
     pipe = Pipeline(pipeline_env, sync=True)
     _write_draft(pipeline_env)
     pipe._status["state"] = "ready"
-    monkeypatch.setattr(procs, "restore_secrets", lambda: False)
-    pipe.start_preview()
-    assert pipe.status()["preview"]["state"] == "error"
-    monkeypatch.setattr(procs, "restore_secrets", lambda: True)
-    monkeypatch.setattr(procs, "gemini_busy", lambda: True)
-    pipe.start_preview()
-    assert pipe.status()["preview"]["state"] == "error"
+    assert pipe.start_preview()
+    assert pipe.status()["preview"]["state"] == "ready"
 
 
 def test_preview_file_path(pipeline_env):  # noqa: F811

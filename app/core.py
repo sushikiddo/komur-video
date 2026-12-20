@@ -9,8 +9,9 @@ import layouts
 import tones
 import storytelling
 import brand
+from app.local_voice import normalize_voice
 
-FIXED_KEYS = ("engine", "voice", "model", "cover_at", "gap")
+FIXED_KEYS = ("cover_at", "gap")
 
 
 def next_number(out_dir: Path | None, git_log: str, current_slug: str) -> int:
@@ -69,29 +70,34 @@ def previous_videos(out_dir: Path | None, git_log: str) -> list[str]:
     return unique_items
 
 
-def apply_fixed(draft: dict, committed: dict) -> dict:
-    """
-    Kanal ayarlarını uygular. Eleven v4 sesi son bölümden bağımsızdır.
-    """
+def localize_voice(draft: dict, *, voice: str | None = None) -> dict:
+    """Upgrade older drafts and keep takes only for matching local requests."""
     result = dict(draft)
+    name = normalize_voice(draft.get("voice") if voice is None else voice)
+    if (draft.get("engine"), draft.get("model"), draft.get("voice")) != ("voicestudio", "omnivoice-q8", name):
+        result.pop("voice_take", None)
+    result.update(engine="voicestudio", model="omnivoice-q8", voice=name)
+    result.pop("voice_settings", None)
+    return result
+
+
+def apply_fixed(draft: dict, committed: dict) -> dict:
+    """Apply stable channel settings and the draft's chosen local voice."""
+    result = localize_voice(draft)
     for key in FIXED_KEYS:
         if key in committed:
             result[key] = committed[key]
-    # The studio's approved channel preset supersedes the last episode's voice.
-    if committed.get("engine") == "elevenlabs" and committed.get("model") == "eleven_v4":
-        result["voice"] = "cjVigY5qzO86Huf0OWal"  # Eric
-        result["voice_settings"] = {"stability": 0.35, "similarity_boost": 0.78, "speed": 0.96}
-        if draft.get("voice") != result["voice"]:
-            result.pop("voice_take", None)
-    for key in ("max_pause", "voice_settings", "pronunciations"):
+    for key in ("max_pause", "pronunciations"):
         if key not in result and key in committed:
             result[key] = committed[key]
     return result
 
 
-def prepare_story(draft: dict, committed: dict, idea: str) -> dict:
+def prepare_story(draft: dict, committed: dict, idea: str, *, voice: str | None = None) -> dict:
     """Preserve explicit studio direction across writer, repair and audit."""
     result = apply_fixed(draft, committed)
+    result["voice"] = normalize_voice(voice)
+    result.pop("voice_take", None)
     if idea.startswith("[Hareketli Kömür]"):
         import visuals
         bible = result.get("visual_bible")

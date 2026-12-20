@@ -7,11 +7,8 @@
     if (cls) n.className = cls;
     return n;
   };
-  const fmtNum = (n) => Number(n || 0).toLocaleString("tr-TR");
 
   let lastStatus = null;
-  let quotaData = null;
-  let quotaLoadedForState = "";
   let busyReq = false;
   let forceIdle = false;
   let shownPreviewUrl = "";
@@ -26,11 +23,16 @@
   let sharePollInFlight = false;
   let shareLoadedForDoneSlug = "";
 
+  function isStudioRoute() {
+    return location.hash === "#studio" || location.hash === "#studio/voice";
+  }
+
   function syncRoute() {
-    const inStudio = location.hash === "#studio";
+    const inStudio = isStudioRoute();
     byId("foy")?.classList.toggle("hidden", inStudio);
     byId("studioView")?.classList.toggle("hidden", !inStudio);
     document.body.classList.toggle("in-foy", !inStudio);
+    if (location.hash === "#studio/voice") window.setArea("voice");
   }
 
   async function postJson(path, body = {}) {
@@ -51,36 +53,6 @@
       return data;
     } finally {
       busyReq = false;
-    }
-  }
-
-  async function fetchQuota() {
-    try {
-      const r = await fetch("/api/auto/quota", { cache: "no-store" });
-      if (r.ok) quotaData = await r.json();
-    } catch (_) {
-      quotaData = { state: "unknown", remaining: null, message: "Kalan kredi okunamadı." };
-    }
-    renderQuotaBar();
-    if (lastStatus) renderFoy(lastStatus);
-  }
-
-  function renderQuotaBar() {
-    const box = byId("foyQuota");
-    if (!box) return;
-    box.replaceChildren();
-    if (!quotaData) {
-      box.textContent = "ElevenLabs kredisi kontrol ediliyor…";
-      return;
-    }
-    if (quotaData.state === "known" && typeof quotaData.remaining === "number") {
-      box.append(
-        document.createTextNode("ElevenLabs "),
-        el("b", fmtNum(quotaData.remaining), "foy-num"),
-        document.createTextNode(" karakter kaldı"),
-      );
-    } else {
-      box.textContent = "ElevenLabs kredisi okunamadı";
     }
   }
 
@@ -143,7 +115,7 @@
       if (!confirm("Kaydedilmemiş düzenlemeler kaybolacak. Devam edilsin mi?")) return;
     }
     byId("foyIdleStatus").textContent = "Akış başlatılıyor…";
-    const res = await postJson("/api/auto/start", { idea: byId("foyMotion")?.checked ? "[Hareketli Kömür] "+idea : idea });
+    const res = await postJson("/api/auto/start", { idea: byId("foyMotion")?.checked ? "[Hareketli Kömür] "+idea : idea, voice: byId("foyVoiceName").value });
     if (!res.ok) {
       byId("foyIdleStatus").textContent = res.message || "Akış başlatılamadı.";
       return;
@@ -218,17 +190,9 @@
       return "later";
     }
 
-    const chars = Number(auto.characters || 0);
-    let voiceNote = chars ? `Tahmini ${fmtNum(chars)} karakter` : "";
-    if (state === "awaiting_voice") {
-      if (auto.stale) {
-        voiceNote = "Taslak değişmiş; onay öncesi prova yenilenmeli.";
-      } else if (quotaData?.state === "known" && typeof quotaData.remaining === "number" && quotaData.remaining < chars) {
-        voiceNote = `Tahmini ${fmtNum(chars)} karakter · kalan ${fmtNum(quotaData.remaining)} karakter yetmiyor.`;
-      } else if (quotaData?.state === "unknown") {
-        voiceNote = (voiceNote ? voiceNote + " · " : "") + "kalan kredi okunamadı";
-      }
-    }
+    const voiceNote = auto.stale && state === "awaiting_voice"
+      ? "Taslak değişmiş. Provayı yenile."
+      : auto.voice ? auto.voice + " · VoiceStudio" : "";
 
     return [
       {
@@ -251,7 +215,7 @@
       },
       {
         status: rowState(3, "awaiting_voice"),
-        title: state === "awaiting_voice" ? "Seslendirme için onayın gerekiyor" : "Seslendirme onayı",
+        title: state === "awaiting_voice" ? "Sessiz provayı incele" : "Prova incelemesi",
         note: voiceNote,
         at: "",
       },
@@ -385,10 +349,6 @@
     const msg = byId("foyMsg");
     box.replaceChildren();
     const state = auto.state;
-    const chars = Number(auto.characters || 0);
-    const quotaShort =
-      quotaData?.state === "known" && typeof quotaData.remaining === "number" && quotaData.remaining < chars;
-
     msg.textContent = auto.message || "";
     msg.className = "foy-msg" + (state === "blocked" || state === "error" ? " is-err" : "");
 
@@ -406,17 +366,10 @@
     }
 
     if (state === "awaiting_voice") {
-      const approveBtn = el("button", auto.stale ? "Provayı yenile" : "Sesi üret ve bitir", "foy-btn");
+      const approveBtn = el("button", auto.stale ? "Provayı yenile" : "Videoyu hazırla", "foy-btn");
       approveBtn.type = "button";
-      approveBtn.disabled = busyReq || (!auto.stale && quotaShort);
-      if (quotaShort && !auto.stale) {
-        msg.textContent = `ElevenLabs kredisi yetmiyor: kalan ${fmtNum(quotaData.remaining)}, gereken ${fmtNum(chars)} karakter.`;
-        msg.className = "foy-msg is-err";
-      } else if (auto.stale) {
-        msg.textContent = "Metin stüdyoda değişmiş; ses öncesi prova yenilenmeli.";
-      } else if (quotaData?.state === "unknown") {
-        msg.textContent = "Kalan ElevenLabs kredisi okunamadı; istersen yine de devam edebilirsin.";
-      }
+      approveBtn.disabled = busyReq;
+      if (auto.stale) msg.textContent = "Taslak stüdyoda değişmiş. Provayı yenile.";
       approveBtn.onclick = async () => {
         const res = await postJson("/api/auto/approve-voice", {});
         if (!res.ok) {
@@ -577,13 +530,6 @@
       return;
     }
 
-    if (auto.state === "awaiting_voice" && quotaLoadedForState !== "awaiting_voice") {
-      quotaLoadedForState = "awaiting_voice";
-      fetchQuota();
-    } else if (auto.state !== "awaiting_voice") {
-      quotaLoadedForState = "";
-    }
-
     const numLabel = videoNumberLabel(st?.draft?.slug);
     const stText = stateLabel(auto.state);
     byId("foyKick").textContent = stText ? `${numLabel} · ${stText}` : numLabel;
@@ -655,7 +601,7 @@
   const seyloriSteps = [
     ["writing", "Hikâye yazımı"],
     ["visuals", "Plan görselleri"],
-    ["awaiting_voice", "Ses onayı"],
+    ["awaiting_voice", "Hikâye ve planları incele"],
     ["rendering", "Seslendirme ve render"],
     ["done", "Teslim"],
   ];
@@ -742,7 +688,7 @@
     if (st.state === "awaiting_voice") {
       byId("seyloriText").textContent = st.metin || "";
       byId("seyloriSource").textContent = st.kaynak ? "Kaynak · " + st.kaynak : "";
-      byId("seyloriApprove").textContent = `Sesi onayla (${fmtNum(st.characters)} karakter)`;
+      byId("seyloriApprove").textContent = st.voice ? `${st.voice} ile videoyu hazırla` : "Videoyu hazırla";
       byId("seyloriShots").replaceChildren(...(st.gorseller || []).map((url, i) => {
         const item = el("li");
         const link = el("a");
@@ -791,7 +737,7 @@
   }
 
   function pollSeylori() {
-    if (!seyloriFormat.checked || location.hash === "#studio") return;
+    if (!seyloriFormat.checked || isStudioRoute()) return;
     if (seyloriPoll) return seyloriPoll;
     seyloriPoll = (async () => {
       try {
@@ -873,6 +819,7 @@
     seyloriAction("/api/seylori/start", {
       idea: byId("seyloriIdea").value.trim(),
       hareket: byId("seyloriMotion").checked,
+      voice: byId("seyloriVoiceName").value,
     });
   });
   byId("seyloriApprove").addEventListener("click", () => seyloriAction("/api/seylori/approve-voice"));
@@ -901,7 +848,6 @@
   });
   syncRoute();
   renderFormat();
-  fetchQuota();
   pollShare();
   pollAuto();
   setInterval(pollAuto, 2000);

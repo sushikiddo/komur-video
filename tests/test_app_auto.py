@@ -12,6 +12,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import app.procs as procs
+from app import core
 from app.auto import AutoFlow
 from app.pipeline import Pipeline
 import composition_preview
@@ -85,9 +86,9 @@ def _wire_fakes(
 ) -> dict:
     calls = {"write": [], "preview": [], "render": [], "check": []}
 
-    def fake_write(idea: str) -> None:
+    def fake_write(idea: str, *, voice=None) -> None:
         calls["write"].append(idea)
-        draft = _make_draft(text=draft_text)
+        draft = core.localize_voice(_make_draft(text=draft_text), voice=voice)
         pipe.draft_dir.mkdir(parents=True, exist_ok=True)
         (pipe.draft_dir / "scenes.json").write_text(
             json.dumps(draft, ensure_ascii=False, indent=2),
@@ -210,29 +211,19 @@ def test_approve_rechecks_errors(auto_env: Path, monkeypatch: pytest.MonkeyPatch
     assert len(calls["render"]) == 0
 
 
-def test_approve_refused_when_quota_short(auto_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_approval_uses_selected_local_voice_after_reopen(auto_env, monkeypatch):
     pipe = Pipeline(auto_env, sync=True)
-    calls = _wire_fakes(pipe, monkeypatch, draft_text="a" * 1000)
+    _wire_fakes(pipe, monkeypatch)
+    assert pipe.auto.start("x", voice="Nermin")["ok"]
+    assert pipe.auto.snapshot()["voice"] == "Nermin"
 
-    pipe.auto.start("x")
-    snap = pipe.auto.snapshot()
-    assert snap["state"] == "awaiting_voice"
-    assert snap["characters"] == 1000
-
-    res = pipe.auto.approve_voice(500)
-    assert res["ok"] is False
-    assert pipe.auto.snapshot()["state"] == "awaiting_voice"
-    assert len(calls["render"]) == 0
-
-
-def test_quota_unknown_allows(auto_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    pipe = Pipeline(auto_env, sync=True)
-    calls = _wire_fakes(pipe, monkeypatch, draft_text="a" * 1000)
-
-    pipe.auto.start("x")
-    res = pipe.auto.approve_voice(None)
-    assert res["ok"] is True
-    assert pipe.auto.snapshot()["state"] == "done"
+    restarted = Pipeline(auto_env, sync=True)
+    calls = _wire_fakes(restarted, monkeypatch)
+    assert restarted.auto.snapshot()["voice"] == "Nermin"
+    assert restarted.auto.approve_voice(voice="Selin")["ok"]
+    draft = json.loads((restarted.draft_dir / "scenes.json").read_text(encoding="utf-8"))
+    assert draft["voice"] == "Selin"
+    assert restarted.auto.snapshot()["state"] == "done"
     assert len(calls["render"]) == 1
 
 
@@ -310,9 +301,9 @@ def test_retry_from_blocked_rewrites(auto_env: Path, monkeypatch: pytest.MonkeyP
     assert pipe.auto.snapshot()["state"] == "blocked"
     assert len(calls["write"]) == 1
 
-    def clean_write(idea: str) -> None:
+    def clean_write(idea: str, *, voice=None) -> None:
         calls["write"].append(idea)
-        draft = _make_draft()
+        draft = core.localize_voice(_make_draft(), voice=voice)
         (pipe.draft_dir / "scenes.json").write_text(
             json.dumps(draft, ensure_ascii=False, indent=2),
             encoding="utf-8",
@@ -357,9 +348,9 @@ def test_missing_visuals_block_before_voice_and_retry_regenerates(auto_env: Path
     calls = _wire_fakes(pipe, monkeypatch)
     plain_write = pipe._run_write
 
-    def write_with_plan(idea: str) -> None:
-        plain_write(idea)
-        draft = _planless_image_draft()
+    def write_with_plan(idea: str, *, voice=None) -> None:
+        plain_write(idea, voice=voice)
+        draft = core.localize_voice(_planless_image_draft(), voice=voice)
         (pipe.draft_dir / "scenes.json").write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
         pipe._status["draft"] = draft
 

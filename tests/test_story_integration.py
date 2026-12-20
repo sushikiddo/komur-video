@@ -9,6 +9,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 from app import core, procs
 from app.pipeline import Pipeline
 import build
+from app import local_voice
 import media_store
 from test_app_pipeline import pipeline_env
 
@@ -112,5 +113,5 @@ def test_upload_rejects_disguised_media_and_unsupported_browser_codec():
 def test_missing_media_stops_before_voice_request(tmp_path,monkeypatch):
     monkeypatch.setattr(build,'ROOT',tmp_path)
     data=cfg();data['scenes'][1]['support']={'kind':'image','src':'assets/missing.png','alt':'Örnek','credit':'Kaynak'}
-    monkeypatch.setattr(build,'_eleven_post',lambda *a:pytest.fail('must not spend credits'))
+    monkeypatch.setattr(local_voice,'synthesize',lambda *a:pytest.fail('must validate before synthesis'))
     with pytest.raises(ValueError):build.build_preview(data)

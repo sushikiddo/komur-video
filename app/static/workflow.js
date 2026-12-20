@@ -26,7 +26,7 @@
     next.textContent=labels[Math.max(0,index)];
     next.disabled=working||(index===0?!$('idea').value.trim():!draft)||(index===3&&$('btnRender').disabled);
     back.disabled=working||index<=0;
-    $('workflowHint').textContent=working?'İşlem sürüyor. Açık hikâyen korunuyor.':index===0?(ideaMode==='discover'?'Bir fikir seç veya kendi fikrini yaz. Bu adım ses üretmez.':'Gemini hikâyeyi yazar. Ses bu adımda üretilmez.'):index===1?'Metni düzenle, sonra görünümü ve sesi seç.':index===2?'Sessiz prova ses kredisi kullanmaz. Ses dinleme düğmeleri ayrıca işaretlidir.':cached?'Mevcut uygun ses kaydı kullanılacak.':sameSpeech?'Üretim uygun kayıt bulamazsa yeni ses oluşturur ve ses kredisi kullanır.':'Metin veya ses yönü değişti. Kaydettikten sonra ses kaydı durumu yeniden kontrol edilir.';
+    $('workflowHint').textContent=working?'İşlem sürüyor. Açık hikâyen korunuyor.':index===0?(ideaMode==='discover'?'Bir fikir seç veya kendi fikrini yaz. Bu adım ses üretmez.':'Gemini hikâyeyi yazar. Ses bu adımda üretilmez.'):index===1?'Metni düzenle, sonra görünümü ve sesi seç.':index===2?'Sesi seç, yerel okumayı dinle veya sessiz provayı aç.':cached?'Mevcut uygun ses kaydı kullanılacak.':sameSpeech?'Uygun kayıt yoksa VoiceStudio yeni bir okuma hazırlar.':'Metin veya ses yönü değişti. Kaydettikten sonra ses kaydı durumu yeniden kontrol edilir.';
     $('btnIdeas')&&($('btnIdeas').disabled=working);
     $('btnApplyPreset')&&($('btnApplyPreset').disabled=working||!draft||!$('narrationPreset').value);
     document.querySelectorAll('[data-workspace-action]').forEach(b=>b.disabled=working);
@@ -230,20 +230,6 @@
     if(edited&&!(await save()))return;
     try{const res=await api('/api/queue/save',{});if(!res.ok)throw new Error(res.message||'Kaydedilemedi.');queueKey='';notify(res.message,false);await poll();}
     catch(e){notify(e.message);}
-  });
-  $('btnFreePreview')&&($('btnFreePreview').onclick=async()=>{
-    if(busy())return;
-    if(edited&&!(await save()))return;
-    const btn=$('btnFreePreview'),msg=$('freePreviewMsg'),audio=$('freePreviewAudio');
-    btn.disabled=true;if(msg)msg.textContent='Ücretsiz taslak ses (Edge TTS) hazırlanıyor…';
-    try{
-      const res=await api('/api/preview-free',{});
-      if(!res.ok)throw new Error(res.message||'Ücretsiz prova hazırlanamadı.');
-      if(msg)msg.textContent=res.message;
-      if(audio){audio.src=res.url;audio.classList.remove('hidden');audio.load();audio.play().catch(()=>{});}
-      notify(res.message,false);
-    }catch(e){if(msg)msg.textContent=e.message;notify(e.message);}
-    finally{btn.disabled=false;}
   });
   Object.assign(window,{updateWorkflowButtons,renderWorkspace,appendSceneAssistant,appendWordTiming,renderAssistantProposal,refreshWordTiming:s=>timingViews.get(s.id)?.()});
   $('workflowBack')&&($('workflowBack').onclick=()=>{const index=steps.indexOf(currentArea==='voice'?'look':currentArea);if(index>0)setArea(steps[index-1]);});

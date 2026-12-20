@@ -1,7 +1,4 @@
 """Concrete studio actions coordinated by the existing Pipeline lock."""
-import json
-import os
-from pathlib import Path
 
 import channel
 import delivery
@@ -18,7 +15,6 @@ def snapshot(pipe,draft):
             errors.append(str(exc));return fallback
     if not hasattr(pipe,'_studio_preflight'):pipe._studio_preflight=production.preflight(pipe.root,pipe.out_dir())
     cost=production.cost(pipe.root,draft or {})
-    if hasattr(pipe,'_studio_quota'):cost['quota']=pipe._studio_quota
     return {'profile':read(lambda:channel.profile(pipe.root),{}),
         'episodes':read(lambda:channel.episodes(pipe.root),[]),'job':production.status(pipe.root),
         'preflight':pipe._studio_preflight,'cost':cost,'youtube':read(lambda:youtube_analytics.status(pipe.root),{'connected':False}),
@@ -33,11 +29,7 @@ def action(pipe,name,data,*,port=8765):
     if name=='resume':
         status=production.status(pipe.root)
         if status['state'] not in ('interrupted','cancelled','error'):return {'ok':False,'message':'Devam edilecek kesilmiş iş yok.'}
-        path=pipe.draft_dir/'scenes.json'
-        try:cfg=json.loads(path.read_text(encoding='utf-8'))
-        except (OSError,ValueError):return {'ok':False,'message':'Taslak okunamadı.'}
-        if not production.cost(pipe.root,cfg)['cached']:return {'ok':False,'message':'Devam için eşleşen kayıt yok; yeni ses üretimini açıkça seç.'}
-        return {'ok':pipe.start_render(),'message':'Eşleşen tamamlanmış adımlar ve saklanan kayıt yeniden kullanılacak.'}
+        return {'ok':pipe.start_render(),'message':'Eşleşen tamamlanmış adımlar yeniden kullanılacak.'}
     if not pipe.lock.acquire(blocking=False):return {'ok':False,'message':'meşgul'}
     try:
         if production.busy(pipe.root):return {'ok':False,'message':'meşgul'}
@@ -53,16 +45,6 @@ def action(pipe,name,data,*,port=8765):
         if name=='preflight':
             pipe._studio_preflight=production.preflight(pipe.root,pipe.out_dir())
             return {'ok':True,**pipe._studio_preflight,'message':'Başlangıç denetimi tamamlandı.'}
-        if name=='quota':
-            key=os.environ.get('ELEVENLABS_API_KEY')
-            if not key:
-                try:
-                    for line in (pipe.root/'.env').read_text(encoding='utf-8-sig').splitlines():
-                        setting_name='ELEVENLABS_API_KEY'
-                        if line.startswith(setting_name+'='):key=line.split('=',1)[1].strip().strip('"')
-                except OSError:pass
-            pipe._studio_quota=production.quota(key)
-            return {'ok':True,'quota':pipe._studio_quota,'message':pipe._studio_quota['message']}
         if name=='youtube-config':return youtube_analytics.configure(pipe.root,data.get('client'))
         redirect=f'http://127.0.0.1:{port}/oauth/youtube/callback'
         if name=='youtube-auth':return youtube_analytics.begin_auth(pipe.root,redirect)
@@ -80,8 +62,7 @@ def action(pipe,name,data,*,port=8765):
             import project_archive
             result=project_archive.restore(pipe.root,pipe.out_dir(),data.get('id'))
             if result.get('ok'):
-                path=pipe.draft_dir/'scenes.json'
-                pipe._status.update(draft=json.loads(path.read_text(encoding='utf-8')) if path.is_file() else None,
+                pipe._status.update(draft=pipe._read_active_draft(),
                                     state='ready',video=None,errors=[],warnings=[],message='Yedek geri yüklendi.')
                 idea=pipe.draft_dir/'idea.txt'
                 pipe.last_idea=idea.read_text(encoding='utf-8') if idea.is_file() else ''

@@ -19,7 +19,7 @@ def test_pronunciation_retains_punctuation_numbers_and_positional_counts():
     assert narration.spoken_word("5.6", cfg) == "beş nokta altı"
     assert narration.spoken_word("API'yi", cfg) == "API'yi"
     assert narration.spoken_text("[curious] Claude API, API.", cfg) == "[curious] Klod ey pi ay, ey pi ay."
-    assert build.spoken_scenes({**cfg, "scenes": [{"text": "Claude API."}]}, True) == ["Klod ey pi ay."]
+    assert build.spoken_scenes({**cfg, "scenes": [{"text": "Claude API."}]}) == ["Klod ey pi ay."]
 
 
 def test_delivery_validation_rejects_bad_input_before_network():

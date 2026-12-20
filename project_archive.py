@@ -364,6 +364,8 @@ def _collect(root, out, draft_path):
                 cfg = _json(raw)
                 if isinstance(cfg, dict) and cfg.get('scenes'):
                     keys.add(voice_cache.request_key(build.voice_request(cfg)))
+                    if cfg.get("engine") == "elevenlabs":
+                        keys.add(voice_cache.request_key(build.legacy_voice_request(cfg)))
             except (ValueError, KeyError, TypeError, AttributeError):
                 continue
     for key in sorted(keys):

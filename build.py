@@ -2,7 +2,7 @@
 """scenes.json -> assets/voice.m4a + index.html (HyperFrames composition).
 
 Kullanım:  python3 build.py --render   (Windows: python build.py --render)
-Sadece stdlib + ffmpeg/ffprobe + npx. Mac ve Windows'ta çalışır; "say" motoru yalnız macOS.
+VoiceStudio, ffmpeg/ffprobe ve npx ile Mac ve Windows'ta çalışır.
 """
 import html
 import json
@@ -18,7 +18,6 @@ import check_scenes
 import layouts
 import music
 import narration
-import sayi
 import sfx
 import tones
 import speech_audio
@@ -50,99 +49,31 @@ def duration(path):
 
 
 # ---------- ses ----------
-def _eleven_key():
-    """Anahtar: ortam değişkeni ELEVENLABS_API_KEY ya da .env dosyası."""
-    import os
-    key = os.environ.get("ELEVENLABS_API_KEY")
-    env = ROOT / ".env"
-    if not key and env.exists():
-        for line in env.read_text(encoding="utf-8").splitlines():
-            if line.startswith("ELEVENLABS_API_KEY="):
-                key = line.split("=", 1)[1].strip().strip('"')
-    if not key:
-        raise SystemExit("ELEVENLABS_API_KEY yok: .env dosyasına ELEVENLABS_API_KEY=... satırını ekle.")
-    return key
-
-
-def effective_voice_settings(cfg):
-    """Kökte voice_settings varsa o, yoksa düşük stability'li varsayılan (duygulu okuma)."""
-    return {**tones.DEFAULT_VOICE_SETTINGS, **(cfg.get("voice_settings") or {})}
-
-
-def _eleven_body(cfg, text):
-    return {"text": text, "model_id": cfg.get("model", "eleven_v4"), "language_code": "tr",
-            "voice_settings": effective_voice_settings(cfg)}
-
-
-def _eleven_post(cfg, text, endpoint):
-    """ElevenLabs'e istek atar; ham yanıt baytlarını döner."""
-    import urllib.error
-    import urllib.request
-    req = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{cfg['voice']}{endpoint}"
-        "?output_format=mp3_44100_128",
-        data=json.dumps(_eleven_body(cfg, text)).encode(),
-        headers={"xi-api-key": _eleven_key(), "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=300) as r:
-            return r.read()
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"ElevenLabs hatası {e.code}: {e.read()[:300].decode(errors='replace')}")
-
-
-def alignment_words(al):
-    """Harf zamanlarından kelime zamanı. Köşeli parantezli ses etiketleri ([excited]) kelime sayılmaz."""
-    words, cur, depth = [], None, 0
-    for ch, s, e in zip(al["characters"], al["character_start_times_seconds"],
-                        al["character_end_times_seconds"]):
-        if ch == "[":
-            depth += 1
-            cur = None
-            continue
-        if depth:
-            if ch == "]":
-                depth -= 1
-            continue
-        if ch.isspace():
-            cur = None
-            continue
-        if cur is None:
-            cur = {"w": "", "s": s, "e": e}
-            words.append(cur)
-        cur["w"] += ch
-        cur["e"] = e
-    return [w for w in words if re.search(r"\w", w["w"])]
-
-
-def elevenlabs_whole(cfg, text, mp3):
-    """ElevenLabs: tüm metni tek seferde seslendirir, harf zamanlarından kelime zamanı çıkarır."""
-    import base64
-    d = json.loads(_eleven_post(cfg, text, "/with-timestamps"))
-    Path(mp3).write_bytes(base64.b64decode(d["audio_base64"]))
-    return alignment_words(d["alignment"])
-
-
-def spoken_scenes(cfg, eleven):
-    """Sahne başına seslendirilecek metin; ElevenLabs'te sahnenin tonu varsa başına "[excited] " gibi etiket."""
-    out = []
-    for s in cfg["scenes"]:
-        # ElevenLabs İngilizce isimleri doğru okur: ekrandaki metni seslendir; rakamlar yazıyla okunur
-        if eleven:
-            # satır içi etiketler ([sighs]) yalnız ElevenLabs'e gider; metin ekrandaki kelimelerle birebir
-            text = narration.spoken_text(" ".join(re.sub(r"[“”\"]", "", s["text"]).split()), cfg)
-            t = None if text.lstrip().startswith("[") else tones.tag(s.get("tone"))
-            out.append(f"[{t}] {text}" if t else text)
-        else:
-            out.append(sayi.spoken(tones.strip_tags(s["say"])))
-    return out
-
-
-PREVIEW_SCENES = 2
+def spoken_scenes(cfg):
+    """Yerel sese giden metin, altyazıyla aynı yazımı ve telaffuz sözlüğünü kullanır."""
+    return [narration.spoken_text(" ".join(display_words(scene["text"])), cfg)
+            for scene in cfg["scenes"]]
 
 
 def voice_request(cfg):
-    text = " ".join(spoken_scenes(cfg, True))
-    return {"voice": cfg.get("voice"), **_eleven_body(cfg, text)}
+    from app.local_voice import normalize_voice
+
+    return {"engine": "voicestudio", "model": "omnivoice-q8",
+            "voice": normalize_voice(cfg.get("voice")), "text": " ".join(spoken_scenes(cfg))}
+
+
+def legacy_voice_request(cfg):
+    """Eski arşivlerin ses önbelleği anahtarı. Ses üretiminde kullanılmaz."""
+    if cfg.get("engine") != "elevenlabs":
+        raise ValueError("Taslak eski ses hesabını kullanmıyor.")
+    parts = []
+    for scene in cfg["scenes"]:
+        text = narration.spoken_text(" ".join(re.sub(r'[“”"]', "", scene["text"]).split()), cfg)
+        tag = None if text.lstrip().startswith("[") else tones.tag(scene.get("tone"))
+        parts.append(f"[{tag}] {text}" if tag else text)
+    return {"voice": cfg.get("voice"), "text": " ".join(parts),
+            "model_id": cfg.get("model", "eleven_v4"), "language_code": "tr",
+            "voice_settings": {"stability": 0.35, "similarity_boost": 0.75, **(cfg.get("voice_settings") or {})}}
 
 
 def build_preview(cfg, *, mode="final", start_scene=0, end_scene=None, new_take=False, scenes_path=None, preview_dir=None):
@@ -150,8 +81,6 @@ def build_preview(cfg, *, mode="final", start_scene=0, end_scene=None, new_take=
     import copy
     import tempfile
     import uuid
-    if cfg.get("engine") != "elevenlabs":
-        raise SystemExit("Ses önizlemesi yalnız ElevenLabs motorunda var.")
     errors = check_scenes.validate_scene_ids(cfg.get('scenes')) + narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg) + delivery.validate(cfg) + sfx.validate(cfg,ROOT)
     if errors:
         raise ValueError("\n".join(errors))
@@ -223,48 +152,45 @@ def tighten_pauses(src, words, max_pause, *, protected=(), scratch=None):
 
 
 def build_voice_whole(cfg, *, scratch=None, output=None, scenes_path=None, fresh=False):
-    """Tüm metni tek seferde seslendir: tonlama cümleler arasında kopmaz.
-    Sahne ve altyazı zamanları sesin kendi kelime zamanlarından gelir."""
+    """Tam metni VoiceStudio ile oku ve sahne zamanlarını tahmini kelime aralıklarından kur."""
     scratch = scratch or TMP
     scratch.mkdir(parents=True, exist_ok=True)
     errors = check_scenes.validate_scene_ids(cfg.get('scenes')) + narration.validate(cfg) + supporting.validate(cfg, root=ROOT) + blocking.validate(cfg) + storytelling.validate(cfg)[0] + direction.validate(cfg) + delivery.validate(cfg) + sfx.validate(cfg,ROOT)
     if errors:
         raise ValueError("\n".join(errors))
-    full, mp3, wj = scratch / "full.txt", scratch / "full.mp3", scratch / "words.json"
-    eleven = cfg.get("engine") == "elevenlabs"
-    spoken = spoken_scenes(cfg, eleven)
-    full.write_text(" ".join(spoken), encoding="utf-8")
-    if eleven:
-        def generate(path):
-            # Import an exact legacy cache once; never spend credits just for a cache migration.
-            legacy_key = json.dumps([" ".join(spoken), cfg["voice"], cfg.get("model"), effective_voice_settings(cfg)])
-            stamp, old_audio, old_words = TMP / "eleven.key", TMP / "full.mp3", TMP / "words.json"
-            if not fresh and stamp.is_file() and old_audio.is_file() and old_words.is_file() and stamp.read_text(encoding="utf-8") == legacy_key:
-                import shutil
-                shutil.copy2(old_audio, path)
-                result = json.loads(old_words.read_text(encoding="utf-8"))
-            else:
-                result = elevenlabs_whole(cfg, " ".join(spoken), path)
-            speech_audio.validate_words(result, duration(path))
-            expected = [narration.lower(re.sub(r"\W", "", w)) for w in narration.words(" ".join(spoken)) if re.search(r"\w", w)]
-            actual = [narration.lower(re.sub(r"\W", "", w["w"])) for w in result]
-            if expected != actual:
-                raise ValueError("Ses sağlayıcısının kelimeleri metinle eşleşmiyor; kayıt kullanılmadı.")
-            return result
-        take, mp3, words = voice_cache.obtain(ROOT / ".voice-cache", voice_request(cfg), generate,
-                                             selected=None if fresh else cfg.get("voice_take"), fresh=fresh)
-        cfg["voice_take"] = take
-    else:
-        py = ROOT / (".venv/Scripts/python.exe" if sys.platform == "win32" else ".venv/bin/python")
-        run(str(py), str(ROOT / "tts_edge.py"), cfg["voice"], cfg["rate"],
-            str(full), str(mp3), str(wj))
-        words = json.loads(wj.read_text(encoding="utf-8"))
-    speech_audio.validate_words(words, duration(mp3))
+    from app.local_voice import synthesize
+
+    request = voice_request(cfg)
+    text = request["text"]
+    (scratch / "full.txt").write_text(text, encoding="utf-8")
+    cache = ROOT / ".voice-cache"
+
+    def normalized_words(tokens):
+        return [narration.lower(re.sub(r"\W", "", token)) for token in tokens if re.search(r"\w", token)]
+
+    def validate_reading(path, words):
+        speech_audio.validate_words(words, duration(path))
+        if normalized_words(narration.words(text)) != normalized_words(row["w"] for row in words):
+            raise ValueError("Yerel sesin kelime zamanları metinle eşleşmiyor; kayıt kullanılmadı.")
+
+    def generate(path):
+        words = synthesize(request["voice"], text, path)
+        validate_reading(path, words)
+        return words
+
+    selected = None if fresh else cfg.get("voice_take")
+    if selected and cfg.get("engine") != request["engine"]:
+        # The prior provider's take cannot be used as a local reading.
+        if not any(take["id"] == selected for take in voice_cache.list_takes(cache, request)):
+            selected = None
+    take, mp3, words = voice_cache.obtain(cache, request, generate, selected=selected, fresh=fresh)
+    validate_reading(mp3, words)
+    cfg.update(engine=request["engine"], model=request["model"], voice=request["voice"], voice_take=take)
+    cfg.pop("voice_settings", None)
     cfg["_raw_voice"] = str(mp3)
     cfg["_raw_starts"] = []
     protected, offset = set(), 0
-    expected_counts = [[len(narration.spoken_tokens(token, cfg)) if eleven else
-                        len(re.findall(r"\w+(?:'\w+)?", sayi.spoken(token)))
+    expected_counts = [[len(narration.spoken_tokens(token, cfg))
                         for token in display_words(scene["text"])] for scene in cfg["scenes"]]
     expected = sum(sum(counts) for counts in expected_counts)
     if expected != len(words) or any(not counts or 0 in counts for counts in expected_counts):
@@ -279,11 +205,8 @@ def build_voice_whole(cfg, *, scratch=None, output=None, scenes_path=None, fresh
         raise ValueError(f"Ses/metin kelime eşleşmesi bozuk: {offset} bekleniyor, {len(words)} alındı.")
     mp3 = tighten_pauses(mp3, words, cfg.get("max_pause", MAX_PAUSE), protected=protected, scratch=scratch)
     k = 0
-    for s in cfg["scenes"]:
+    for s, counts in zip(cfg["scenes"], expected_counts):
         disp = display_words(s["text"])
-        # ekrandaki her kelime seste kaç kelime ("5.6" -> "beş nokta altı" = 3)
-        counts = [len(narration.spoken_tokens(d, cfg)) if eleven else len(re.findall(r"\w+(?:'\w+)?", sayi.spoken(d)))
-                  for d in disp]
         n = sum(counts)
         mine, k = words[k:k + n], k + n
         if len(mine) != n or 0 in counts:
@@ -348,38 +271,7 @@ def master_voice(cfg, mp3, total, *, output=None, scenes_path=None):
 def build_voice(cfg):
     TMP.mkdir(exist_ok=True)
     ASSETS.mkdir(exist_ok=True)
-    if cfg.get("engine") in ("edge", "elevenlabs"):
-        return build_voice_whole(cfg)
-    if sys.platform != "darwin":
-        raise SystemExit("\"say\" motoru sadece macOS'ta var; scenes.json'da \"engine\": \"elevenlabs\" kullan.")
-    gap = cfg["gap"]
-    silence = TMP / "gap.wav"
-    run("ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
-        "-t", str(gap), silence)
-    parts, t = [], 0.0
-    for i, s in enumerate(cfg["scenes"]):
-        raw, wav = TMP / f"s{i}.raw", TMP / f"s{i}.wav"
-        # macOS yerleşik ses (engine "say"), çevrimdışı
-        run("say", "-v", cfg["voice"], "-r", str(cfg["rate"]), "-o", str(raw) + ".aiff", sayi.spoken(tones.strip_tags(s["say"])))
-        raw = Path(str(raw) + ".aiff")
-        # baştaki/sondaki sessizliği kırp, sahneler arası boşluğu biz ekliyoruz
-        trim = "silenceremove=start_periods=1:start_threshold=-45dB,areverse," \
-               "silenceremove=start_periods=1:start_threshold=-45dB,areverse"
-        run("ffmpeg", "-y", "-i", raw, "-af", trim, "-ar", "44100", "-ac", "1", wav)
-        d = duration(wav)
-        s["start"], s["speech"] = round(t, 3), round(d, 3)
-        s["dur"] = round(d + gap, 3)
-        t += d + gap
-        parts += [wav, silence]
-    cfg["scenes"][-1]["dur"] = round(cfg["scenes"][-1]["dur"] + TAIL, 3)
-    total = round(t + TAIL, 3)
-    lst = TMP / "list.txt"
-    lst.write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
-    run("ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst,
-        "-af", f"apad=pad_dur={TAIL}", "-c:a", "aac", "-b:a", "160k",
-        ASSETS / "voice.m4a")
-    cfg["_envelope"] = speech_audio.envelope(speech_audio.read_pcm(ASSETS / "voice.m4a"))
-    return total
+    return build_voice_whole(cfg)
 
 
 # ---------- altyazı parçaları ----------
@@ -393,7 +285,7 @@ def timed_chunks(scene):
     hi = layouts.layout_of(scene) == "yakin"  # kart yok, Kömür büyük: altyazı yukarıda
     end = round(scene["start"] + scene["dur"], 3)
     max_words = 2 if layouts.layout_of(scene) == "sinema" else 5  # sinemada kelime kelime büyük altyazı
-    if "wt" in scene:  # gerçek kelime zamanları
+    if "wt" in scene:  # ses kaydına göre hesaplanan kelime zamanları
         groups = captions.group(scene["wt"], max_words)
         res = []
         for gi, g in enumerate(groups):
@@ -1407,8 +1299,7 @@ def produce(cfg):
     TMP.mkdir(parents=True,exist_ok=True);ASSETS.mkdir(parents=True,exist_ok=True)
     # Icons are free; fetch them before the job fingerprint so a resume sees the same inputs.
     bgart.ensure_icons(cfg,root=ROOT)
-    cached=production.cost(ROOT,cfg)['cached']
-    with production.Run(ROOT,cfg,out=out,cached=cached) as job:
+    with production.Run(ROOT,cfg,out=out) as job:
         timed_file=job.folder/'timed.json'
         if job.valid('package'):
             manifest=next((m for m in delivery.list_outputs(ROOT,out) if m['id']==job.data['meta'].get('delivery_id')),None)
@@ -1418,7 +1309,7 @@ def produce(cfg):
             cfg=json.loads(timed_file.read_text(encoding='utf-8'));total=job.data['meta']['duration']
             print('Tamamlanan ses ve kelime zamanları yeniden kullanılıyor.',flush=True)
         else:
-            job.begin('voice',spend_possible=not cached)
+            job.begin('voice')
             print('Tam metin ses ve kelime zamanları hazırlanıyor.',flush=True)
             total=build_voice_whole(cfg,scenes_path=ROOT/'scenes.json')
             production.atomic_json(timed_file,cfg)
@@ -1491,7 +1382,7 @@ def produce(cfg):
 
 
 def load_config(path):
-    """scenes.json'u okur; görsel dünya geçersizse ses (ElevenLabs kredisi) üretilmeden durur."""
+    """scenes.json'u okur; görsel dünya geçersizse yerel ses üretilmeden durur."""
     cfg = check_scenes.public_config(json.loads(Path(path).read_text(encoding="utf-8")))
     root_errors = check_scenes.validate_root(cfg)
     if root_errors:

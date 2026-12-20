@@ -108,8 +108,8 @@ def test_visual_suggestion_keeps_exact_speech_and_never_imports_media(tmp_path):
 
 
 def test_generated_cards_and_favorites_persist_without_changing_draft_or_request(pipeline_env,monkeypatch):
-    draft=prepare(pipeline_env);before=draft.read_bytes()
-    pipe=Pipeline(pipeline_env,sync=True);calls=[]
+    draft=prepare(pipeline_env);pipe=Pipeline(pipeline_env,sync=True)
+    before=draft.read_bytes();calls=[]
     def fake_gemini(prompt,model,timeout,working_root=None,**kwargs):
         assert model==ideas.MODEL and working_root!=pipeline_env
         assert working_root.resolve().is_relative_to((pipeline_env/'.build').resolve())
@@ -182,7 +182,7 @@ def test_saved_and_short_exact_titles_are_also_deduplicated(pipeline_env,monkeyp
 
 
 def test_assistant_is_a_proposal_without_implicit_save_or_voice(pipeline_env,monkeypatch):
-    draft=prepare(pipeline_env);before=draft.read_bytes();pipe=Pipeline(pipeline_env,sync=True)
+    draft=prepare(pipeline_env);pipe=Pipeline(pipeline_env,sync=True);before=draft.read_bytes()
     cfg=proposal_request()['draft']
     def fake(*a,working_root=None,**k):
         (working_root/'result.json').write_text(json.dumps({'text':'Film çantada korundu.','why':'Doğal Türkçe.'}),encoding='utf-8');return 0,''

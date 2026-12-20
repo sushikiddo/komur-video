@@ -36,9 +36,9 @@ import delivery
 import sfx
 import channel
 import draft_queue
-import edge_preview
 import visuals
 from app import studio
+from app.local_voice import VOICES, normalize_voice
 from app.auto import AutoFlow, MIDWAY_STATES
 from app.seylori_flow import SeyloriFlow
 from app.ideas import StudioAssistant
@@ -62,17 +62,13 @@ class Pipeline:
         idea_file = self.draft_dir / "idea.txt"
         self.last_idea: str = idea_file.read_text(encoding="utf-8") if idea_file.exists() else ""
 
-        draft_data = None
         draft_file = self.draft_dir / "scenes.json"
-        if draft_file.exists():
+        draft_data = self._read_active_draft()
+        if isinstance(draft_data, dict):
             try:
-                draft_data = json.loads(draft_file.read_text(encoding="utf-8"))
-            except Exception:
-                draft_data = None
-        try:
-            draft_store.remember(draft_file,'Açılan taslak')
-        except (OSError,ValueError):
-            pass
+                draft_store.remember(draft_file, "Açılan taslak")
+            except (OSError, ValueError):
+                pass
 
         self._status: dict = {
             "state": "ready" if isinstance(draft_data, dict) and draft_data.get("scenes") else "idle",
@@ -108,6 +104,37 @@ class Pipeline:
         if out_env:
             return Path(out_env)
         return self.root / "out"
+
+    def _read_active_draft(self) -> dict | None:
+        path = self.draft_dir / "scenes.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(data, dict):
+            return None
+        if not isinstance(data.get("scenes"), list):
+            return data
+        migrated = core.localize_voice(data)
+        if migrated != data:
+            # Keep the active and prior revisions. A legacy render must never reuse its old voice take.
+            draft_store.remember(path, "Yerel sese geçiş öncesi", data)
+            draft_store.remember(path, "Yerel ses ayarları", migrated)
+            draft_store._atomic(path, draft_store.encoded(migrated))
+        return migrated
+
+    def voice_preference(self) -> str:
+        path = self.root / ".studio" / "voice-preference.json"
+        try:
+            return normalize_voice(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            return normalize_voice(self.load_config().get("default_voice"))
+
+    def set_voice_preference(self, voice: str) -> None:
+        if not isinstance(voice, str) or voice not in VOICES:
+            raise ValueError("Listeden bir ses seç.")
+        path = self.root / ".studio" / "voice-preference.json"
+        draft_store._atomic(path, json.dumps(voice, ensure_ascii=False).encode("utf-8"))
 
     def read_committed(self) -> dict:
         try:
@@ -161,6 +188,7 @@ class Pipeline:
             "writer_model": "gemini-4-hydrogen-medium",
             "auditor_model": "gemini-4-neon-medium",
             "timeout": 600,
+            "default_voice": "Eric",
         }
         if cfg_path.exists():
             try:
@@ -273,7 +301,7 @@ class Pipeline:
         except (OSError,ValueError):
             st['queue']=[]
         draft = st.get("draft")
-        if isinstance(draft, dict) and not narration.validate(draft) and draft.get("engine") == "elevenlabs":
+        if isinstance(draft, dict) and not narration.validate(draft) and draft.get("engine") == "voicestudio":
             st["preview"]["takes"] = voice_cache.list_takes(self.root / ".voice-cache", build.voice_request(draft))
         slug = st["draft"].get("slug") if st.get("draft") else None
         st["rendered_before"] = self._status.get("rendered_before", False) or bool(
@@ -309,35 +337,6 @@ class Pipeline:
             return {'ok': True, 'warnings': warnings, 'logs': logs, 'message': 'Gemini görselleri yenilendi.' if not warnings else 'Bazı sahnelerde animasyon yedeği kullanıldı.'}
         except (OSError, ValueError) as exc:
             return {'ok': False, 'message': str(exc)}
-        finally:
-            self.lock.release()
-
-    def free_preview_file(self) -> Path | None:
-        path = self.root / '.build' / 'free-preview.mp3'
-        return path if path.is_file() else None
-
-    def preview_free(self, data: dict | None = None) -> dict:
-        if not self.lock.acquire(blocking=False):
-            return {'ok': False, 'message': 'meşgul'}
-        try:
-            draft = copy.deepcopy(self._status.get('draft'))
-            if not isinstance(draft, dict) or not draft.get('scenes'):
-                return {'ok': False, 'message': 'Önce bir taslak hazırla.'}
-            voice = (data or {}).get('voice', edge_preview.DEFAULT_VOICE)
-            rate = (data or {}).get('rate', '+4%')
-            target = self.root / '.build' / 'free-preview.mp3'
-            res = edge_preview.synthesize(draft, target, voice=voice, rate=rate)
-            return {
-                'ok': True,
-                'url': f'/preview-free.mp3?t={int(time.time() * 1000)}',
-                'duration': res['duration'],
-                'word_count': res['word_count'],
-                'voice_label': res['voice_label'],
-                'credits_used': 0,
-                'message': f"Ücretsiz prova hazır ({res['duration']} sn · {res['word_count']} kelime · 0 kredi).",
-            }
-        except (OSError, ValueError, RuntimeError) as exc:
-            return {'ok': False, 'message': f'Ücretsiz prova hazırlanamadı: {exc}'}
         finally:
             self.lock.release()
 
@@ -401,7 +400,7 @@ class Pipeline:
         if snapshot is not None:
             draft_path.write_bytes(snapshot)
             try:
-                self._status["draft"] = json.loads(snapshot.decode("utf-8"))
+                self._status["draft"] = self._read_active_draft()
             except Exception:
                 self._status["draft"] = None
         else:
@@ -557,13 +556,13 @@ class Pipeline:
         finally:
             self.lock.release()
 
-    def start_write(self, idea: str) -> bool:
+    def start_write(self, idea: str, *, voice: str | None = None) -> bool:
         if not self.lock.acquire(blocking=False):
             return False
 
         def worker():
             try:
-                self._run_write(idea)
+                self._run_write(idea, voice=voice)
             except Exception as e:  # beklenmeyen hata: durum "çalışıyor"da takılı kalmasın
                 self._fail(f"Beklenmeyen hata: {e}")
             finally:
@@ -579,9 +578,10 @@ class Pipeline:
     def start_rewrite(self) -> bool:
         if not self.last_idea.strip():
             return False
-        return self.start_write(self.last_idea)
+        return self.start_write(self.last_idea, voice=(self._status.get("draft") or {}).get("voice"))
 
-    def _run_write(self, idea: str) -> None:
+    def _run_write(self, idea: str, *, voice: str | None = None) -> None:
+        voice = voice if voice is not None else self.voice_preference()
         self.last_idea = idea
         self.draft_dir.mkdir(parents=True, exist_ok=True)
         (self.draft_dir / "idea.txt").write_text(idea, encoding="utf-8")
@@ -665,7 +665,7 @@ class Pipeline:
             self._status["message"] = f"Taslak geçerli bir JSON değil: {e}"
             return
 
-        draft_data = core.prepare_story(draft_data, committed, idea)
+        draft_data = core.prepare_story(draft_data, committed, idea, voice=voice)
         draft_path.write_text(json.dumps(draft_data, ensure_ascii=False, indent=2), encoding="utf-8")
         self._status["draft"] = draft_data
 
@@ -713,7 +713,7 @@ class Pipeline:
                 self._status["message"] = f"Onarılan taslak geçerli bir JSON değil: {e}"
                 return
 
-            draft_data = core.prepare_story(draft_data, committed, idea)
+            draft_data = core.prepare_story(draft_data, committed, idea, voice=voice)
             draft_path.write_text(json.dumps(draft_data, ensure_ascii=False, indent=2), encoding="utf-8")
             self._status["draft"] = draft_data
 
@@ -778,7 +778,7 @@ class Pipeline:
             self._status["message"] = f"Denetlenen taslak geçerli bir JSON değil: {e}"
             return
 
-        after_audit_data = core.prepare_story(after_audit_data, committed, idea)
+        after_audit_data = core.prepare_story(after_audit_data, committed, idea, voice=voice)
         draft_path.write_text(json.dumps(after_audit_data, ensure_ascii=False, indent=2), encoding="utf-8")
         self._status["draft"] = after_audit_data
 
@@ -869,11 +869,6 @@ class Pipeline:
         self._status["preview"] = {"state": state, "message": message, "version": version}
 
     def _run_preview(self, draft_path: Path, options: dict | None = None) -> None:
-        if procs.gemini_busy():
-            return self._set_preview(
-                "error", "Gemini şu an başka bir iş yapıyor ve .env'i geçici olarak sakladı; birkaç dakika sonra tekrar dene.")
-        if not procs.restore_secrets():
-            return self._set_preview("error", ".env dosyası bulunamadı.")
         tail: list[str] = []
 
         def keep(line: str) -> None:
@@ -948,11 +943,7 @@ class Pipeline:
             )
             return
 
-        if not procs.restore_secrets():
-            self._status["state"] = "error"
-            self._status["step"] = "Hata"
-            self._status["message"] = ".env dosyası bulunamadı."
-            return
+        procs.restore_secrets()
 
         draft_path = self.draft_dir / "scenes.json"
         root_scenes_path = self.root / "scenes.json"

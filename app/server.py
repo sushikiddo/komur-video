@@ -16,25 +16,17 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from time import monotonic
-import build
 import composition_preview
 import delivery
-import production
 import project_archive
 import source_fetch
+from app.local_voice import LocalVoice, VOICES, normalize_voice
 
 STATIC = Path(__file__).resolve().parent / "static"
 PORT = 8765
 REJECT_BODY_LIMIT = 64 * 1024
 REJECT_BODY_TIMEOUT = .25
 MEDIA_TYPES = {".mp4": "video/mp4", ".png": "image/png", ".mp3": "audio/mpeg", '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.webm':'video/webm', '.mov':'video/quicktime','.m4a':'audio/mp4','.wav':'audio/wav','.srt':'text/plain; charset=utf-8','.vtt':'text/vtt; charset=utf-8','.zip':'application/zip'}
-
-
-def _read_eleven_key() -> str | None:
-    try:
-        return build._eleven_key()
-    except (SystemExit, OSError, ValueError):
-        return None
 
 
 def _media_file(out_dir: Path, raw_name: str) -> Path | None:
@@ -140,10 +132,12 @@ class QuietServer(ThreadingHTTPServer):
 def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
     from app.share import Sharer
 
-    sharer = Sharer(getattr(pipeline, "root", Path(__file__).resolve().parent.parent), lambda: pipeline.out_dir())
+    root = getattr(pipeline, "root", Path(__file__).resolve().parent.parent)
+    sharer = Sharer(root, lambda: pipeline.out_dir())
+    local_voice = LocalVoice(root)
 
     def has_active_work() -> bool:
-        return pipeline.has_active_work() or any(
+        return local_voice.lock.locked() or pipeline.has_active_work() or any(
             session["state"] == "working" for session in sharer.status().values()
         )
 
@@ -239,10 +233,16 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 file=pipeline.root/'assets/fonts'/name
                 if not file.is_file():return self.send_error(404)
                 self._send_file(file)
+            elif path == "/api/local-voice":
+                selected_voice = getattr(pipeline, "voice_preference", lambda: normalize_voice(None))()
+                self._json({**local_voice.status(), "default_voice": selected_voice})
+            elif path.startswith("/local-voice/"):
+                file = local_voice.file(path[len("/local-voice/"):])
+                if file is None:
+                    return self.send_error(404)
+                self._send_file(file)
             elif path == "/api/status":
                 self._json(pipeline.status())
-            elif path == "/api/auto/quota":
-                self._json(production.quota(_read_eleven_key()))
             elif path == "/api/seylori/status":
                 self._json(pipeline.seylori.snapshot())
             elif path.startswith("/api/seylori/music-preview/"):
@@ -291,11 +291,6 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 if f is None:
                     return self.send_error(404)
                 self._send_file(Path(f))
-            elif path == "/preview-free.mp3":
-                f = pipeline.free_preview_file()
-                if f is None:
-                    return self.send_error(404)
-                self._send_file(Path(f))
             elif path.startswith(("/video/", "/cover/")):
                 self._send_media(path.split("/", 2)[2])
             elif path.startswith('/asset/'):
@@ -326,7 +321,7 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             if not self._local_host():
                 self._drain_rejected_body()
                 return self.send_error(403,'Local host required')
-            # Başka bir sitenin tarayıcı üzerinden istek atıp render (kredi) başlatmasını engelle:
+            # Başka bir sitenin tarayıcı üzerinden iş başlatmasını engelle:
             # yalnızca JSON (tarayıcı CORS ön kontrolü yapar) ve kendi adresimizden gelen istekler.
             path = urllib.parse.urlsplit(self.path).path
             origin = self.headers.get("Origin")
@@ -377,9 +372,17 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
             if path == '/api/visuals/retry':
                 res = pipeline.retry_visuals()
                 return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
-            if path == '/api/preview-free':
-                res = pipeline.preview_free(data)
-                return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
+            if path == "/api/local-voice":
+                result, code = local_voice.generate(data)
+                return self._json(result, code)
+            if path == "/api/local-voice/preference":
+                try:
+                    pipeline.set_voice_preference(data.get("voice"))
+                except ValueError as exc:
+                    return self._json({"ok": False, "message": str(exc)}, 400)
+                except OSError:
+                    return self._json({"ok": False, "message": "Ses tercihi kaydedilemedi."}, 500)
+                return self._json({"ok": True, "voice": data["voice"]})
             if path == '/api/queue/save':
                 res = pipeline.queue_save(data)
                 return self._json(res, 409 if res.get('message') == 'meşgul' else 200 if res.get('ok') else 400)
@@ -393,19 +396,17 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 idea = str(data.get("idea", "")).strip()
                 if not idea:
                     return self._json({"ok": False, "message": "Fikir boş."}, 400)
-                res = pipeline.auto.start(idea)
+                res = pipeline.auto.start(idea, voice=data.get("voice")) if "voice" in data else pipeline.auto.start(idea)
                 return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
             if path == "/api/seylori/start":
                 idea, hareket = data.get("idea", ""), data.get("hareket", False)
                 if not isinstance(idea, str) or not isinstance(hareket, bool):
                     return self._json({"ok": False, "message": "Fikir veya hareket seçimi geçersiz."}, 400)
-                res = pipeline.seylori.start(idea, hareket)
+                res = pipeline.seylori.start(idea, hareket, voice=data.get("voice"))
                 return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
             if path in ("/api/auto/approve-voice", "/api/seylori/approve-voice"):
-                q = production.quota(_read_eleven_key())
-                remaining = q.get("remaining") if isinstance(q, dict) and q.get("state") == "known" else None
                 flow = pipeline.seylori if path.startswith("/api/seylori/") else pipeline.auto
-                res = flow.approve_voice(remaining)
+                res = flow.approve_voice(data.get("voice"))
                 return self._json(res, 409 if res.get("message") == "meşgul" else 200 if res.get("ok") else 400)
             if path in ("/api/auto/cancel", "/api/auto/retry", "/api/seylori/cancel", "/api/seylori/retry"):
                 flow = pipeline.seylori if path.startswith("/api/seylori/") else pipeline.auto
@@ -430,7 +431,10 @@ def make_server(pipeline, port: int = PORT) -> ThreadingHTTPServer:
                 idea = str(data.get("idea", "")).strip()
                 if not idea:
                     return self._json({"ok": False, "message": "Fikir boş."}, 400)
-                ok = pipeline.start_write(idea)
+                voice = data.get("voice")
+                if voice is not None and (not isinstance(voice, str) or voice not in VOICES):
+                    return self._json({"ok": False, "message": "Listeden bir ses seç."}, 400)
+                ok = pipeline.start_write(idea) if voice is None else pipeline.start_write(idea, voice=voice)
             elif path == "/api/rewrite":
                 ok = pipeline.start_rewrite()
             elif path == "/api/render":

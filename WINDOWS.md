@@ -25,7 +25,7 @@ gh repo clone sushikiddo/komur-video $HOME\Projects\komur-video
 powershell -ExecutionPolicy Bypass -File $HOME\Projects\komur-video\windows\kurulum.ps1
 ```
 
-Betik ElevenLabs anahtarını sorar. Anahtarı elevenlabs.io → API Keys sayfasından al ve yapıştır (yazarken ekranda görünmez). İstersen Enter'a basıp sonra da girebilirsin.
+Seslendirme için bu Windows hesabında VoiceStudio ve `%USERPROFILE%\KomurSes\studio.py` yerel yürütücüsü gerekir. Mevcut Kömür PC’de kurulu yedi sesi `%USERPROFILE%\KomurSes\VoiceStudio-Oku.cmd` ile deneyebilirsin. Yeni bir makine hazırlıyorsan [VoiceStudio Windows kurulumuna](https://github.com/debpalash/VoiceStudio/blob/main/docs/install/windows.md) ve Kömür ses yürütücüsünün taşınması için Beyin’deki Kömür yerel ses notuna bak.
 
 Bitince Claude uygulamasını kapatıp aç. Code sekmesinde klasör olarak `Projects\komur-video`'yu seç.
 
@@ -41,7 +41,7 @@ Bitince Claude uygulamasını kapatıp aç. Code sekmesinde klasör olarak `Proj
 | `CLAUDE.md`'ye alt ajan kuralını ekler (varsa eklemez) | Alt ajanlar ucuz modelle, en fazla 2 tane |
 | `handoff` ve `teach` skill'lerini kopyalar | "bu konuşma uzadı" deyince kendiliğinden devretsin |
 | HyperFrames skill'lerini kurar (`npx hyperframes skills update`) | Claude yeni sahne/görsel tasarlarken `/hyperframes` kurallarını bilsin |
-| ElevenLabs anahtarını `.env`'e yazar | Seslendirme için; git'e asla girmez |
+| VoiceStudio yürütücüsünü kontrol eder | Yerel seslendirme için |
 
 Eklenen ayarlar:
 
@@ -67,8 +67,7 @@ Mac ile Windows arasında senkron kalmak için Claude'a işe başlarken *"önce 
 - **Yeni skill'ler (mattpocock/skills):** `handoff`, `teach` ve `git-guardrails` kuruldu. git-guardrails'in kancası istediğin gibi **kapalı** bırakıldı, Windows'a da taşınmadı.
 - **İş modeli:** Oturduğun yerden YouTube Shorts / Instagram Reels için Avenox tarzı Türkçe yapay zekâ anlatım videoları. Maskot Kömür.
 - **Video hattı:** HyperFrames (HTML + GSAP) ile 1080x1920 video, kelime zamanlamalı altyazı ve göz kırpan, konuşan Kömür. Tek komutla ses + render + kapak.
-- **Ses:** Önce macOS ve Edge sesleri denendi, düz ve tonlamasız bulundu. ElevenLabs'e geçildi, Starter planı alındı (ilk ay 1$, sonra 6$/ay, 26 Aralık'ta yenilenir, ayda 30 bin kredi). Ses **Alp**, model v4. Sayıların yutulması "Birincisi/İkincisi" yazımıyla çözüldü.
-- **Öğrenci planı:** ElevenLabs öğrenci planı Türkiye'yi kapsamıyor, GitHub Student Pack'te de ElevenLabs yok.
+- **Ses:** VoiceStudio ile yedi yerel ses kullanılıyor. Türkçe sayılar okunmadan önce yazıya çevriliyor.
 - **İlk video:** `out\01-kota-bitti.mp4` (33 sn, "Claude Code kotam 2 günde bitti") ve kapağı.
 - **Düzen:** Proje `Projects`'e taşındı, `.hyperframes` silindi. Render sonrası ara dosyalar kendiliğinden temizleniyor, sadece bitmiş videolar ve ses önbelleği kalıyor.
 - **Windows:** Kota ayarları rehberi claude.ai'de de duruyor: https://claude.ai/artifact/PSEonCCuNynVpacRt99M9B. Bu repo ve betik o rehberin otomatik hali.
@@ -76,8 +75,7 @@ Mac ile Windows arasında senkron kalmak için Claude'a işe başlarken *"önce 
 ## Bilinmesi gerekenler
 
 - Betik Windows'ta çalıştırıldı ve ayarlar doğrulandı (26 Kasım 2026). Hata verirse çıktısını Claude'a yapıştır.
-- Betiği Claude çalıştırırsa anahtar soramaz; `.env` dosyasını sen oluştur: `ELEVENLABS_API_KEY=...` (anahtarı sohbete yazma).
-- `build.py` Mac ve Windows'ta aynı çalışır: Windows'ta `python build.py --render`. Dosyalar UTF-8 okunur/yazılır. Tek fark: `"engine": "say"` yalnız macOS'ta var, Windows'ta `elevenlabs` kullan.
-- Ses önbelleği (`.build\`) git'e girmez. Mac'te seslendirilmiş bir videoyu Windows'ta yeniden kurmak ElevenLabs kredisi harcar; sadece yeniden render için `npx hyperframes render` yeterli (`index.html` + `assets\voice.m4a` repoda).
+- Windows’ta `python build.py --render` çalışır. Mac’ten yapılan seslendirme de SSH üzerinden Windows’taki VoiceStudio motorunu kullanır.
+- Kalıcı ses önbelleği (`.voice-cache/`) git’e girmez. Aynı ses ve metin yeniden işlendiğinde kayıt kullanılır. Hazır kompozisyonu yeniden render etmek için `npx hyperframes render` yeterli (`index.html` ve `assets\voice.m4a`).
 - Mac'teki Claude hafızası Windows'a geçmez; proje bilgisi bunun yerine repodaki `CLAUDE.md`'de duruyor.
 - `ANTHROPIC_BASE_URL` (Caveman proxy) ayarına dokunulmadı. Windows'ta Caveman zaten kurulu.

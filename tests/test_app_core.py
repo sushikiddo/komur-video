@@ -43,8 +43,8 @@ def test_next_number_without_out_dir(tmp_path):
 
 
 def test_apply_fixed_overrides_gemini_values():
-    """draft voice='X' -> committed voice değeri; FIXED_KEYS kopyalanır, diğer alanlar dokunulmaz."""
-    assert FIXED_KEYS == ("engine", "voice", "model", "cover_at", "gap")
+    """Kanal görünümü korunurken geçersiz ses ayarları yerel varsayılana taşınır."""
+    assert FIXED_KEYS == ("cover_at", "gap")
 
     draft = {
         "engine": "gemini-engine",
@@ -71,7 +71,7 @@ def test_apply_fixed_overrides_gemini_values():
     result = apply_fixed(draft, committed)
     for key in FIXED_KEYS:
         assert result[key] == committed[key]
-    assert result["voice"] == "komur_v2"
+    assert (result["engine"], result["model"], result["voice"]) == ("voicestudio", "omnivoice-q8", "Eric")
     assert result["title"] == "Yeni Başlık"
     assert result["slug"] == "06-yeni-slug"
     assert result["scenes"] == [{"id": "s1", "text": "yeni"}]
@@ -220,8 +220,20 @@ def test_eric_preset_survives_repair_and_save_without_old_take():
     committed = dict(engine="elevenlabs", model="eleven_v4", voice="older", voice_settings={"speed": 1.1})
     draft = dict(scenes=[], voice="older", voice_take="old-take")
     story = prepare_story(draft, committed, "Bir mesaj")
-    assert story["voice"] == "cjVigY5qzO86Huf0OWal"
-    assert story["voice_settings"] == dict(speed=.96, stability=.35, similarity_boost=.78)
+    assert (story["engine"], story["model"], story["voice"]) == ("voicestudio", "omnivoice-q8", "Eric")
+    assert "voice_settings" not in story
     assert "voice_take" not in story
     assert apply_fixed(story, committed) == story
     assert draft["voice_take"] == "old-take"
+
+def test_preserves_local_voice_and_migrates_known_older_voice():
+    local = dict(engine="voicestudio", model="omnivoice-q8", voice="Selin", voice_take="good")
+    assert apply_fixed(local, {"voice": "Alp"}) == local
+    archived = dict(engine="elevenlabs", model="eleven_v4", voice="cjVigY5qzO86Huf0OWal", voice_take="old")
+    assert apply_fixed(archived, {}) == dict(engine="voicestudio", model="omnivoice-q8", voice="Eric")
+
+def test_new_scenario_uses_explicit_voice_instead_of_writer_choice():
+    from app.core import prepare_story
+    story = prepare_story({"voice": "George", "voice_take": "writer-take"}, {}, "Yeni fikir", voice="Ece")
+    assert story["voice"] == "Ece"
+    assert "voice_take" not in story

@@ -209,11 +209,15 @@ def test_gemini_failure_restores_previous_draft(pipeline_env: Path, monkeypatch:
     monkeypatch.setattr(procs, "run_gemini", fake_failing_gemini)
 
     pipe = Pipeline(pipeline_env, sync=True)
+    migrated_bytes = draft_path.read_bytes()
+    import draft_store
+    older = json.loads(initial_bytes)
+    assert draft_store.load(draft_path, draft_store.revision_of(older)) == older
     pipe.start_write("Yeni fikir")
 
     status = pipe.status()
     assert status["state"] == "error"
-    assert draft_path.read_bytes() == initial_bytes
+    assert draft_path.read_bytes() == migrated_bytes
 
 
 def test_busy_lock_rejects_second_job(pipeline_env: Path) -> None:
@@ -292,7 +296,7 @@ def test_render_failure_does_not_commit(pipeline_env: Path, monkeypatch: pytest.
     assert commit_called is False
 
 
-def test_render_refuses_without_env(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_render_works_without_env(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     draft_path = pipeline_env / "app" / "draft" / "scenes.json"
     draft_path.write_text(
         json.dumps({
@@ -320,9 +324,8 @@ def test_render_refuses_without_env(pipeline_env: Path, monkeypatch: pytest.Monk
 
     pipe.start_render()
     status = pipe.status()
-    assert status["state"] == "error"
-    assert render_called is False
-    assert ".env" in status["message"]
+    assert status["state"] == "done"
+    assert render_called
 
 
 def test_save_draft_syncs_say_and_keeps_fixed_keys(pipeline_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -333,7 +336,7 @@ def test_save_draft_syncs_say_and_keeps_fixed_keys(pipeline_env: Path, monkeypat
     input_draft = {
         "title": "Kaydedilen Başlık",
         "slug": "06-kayit",
-        "voice": "yanlis_ses",
+        "voice": "Ece",
         "engine": "yanlis_motor",
         "cover_at": 99.0,
         "scenes": [
@@ -346,8 +349,9 @@ def test_save_draft_syncs_say_and_keeps_fixed_keys(pipeline_env: Path, monkeypat
     assert res.get("ok") is True
 
     saved = json.loads(draft_path.read_text(encoding="utf-8"))
-    assert saved["voice"] == "komur_v2"
-    assert saved["engine"] == "elevenlabs"
+    assert saved["voice"] == "Ece"
+    assert saved["engine"] == "voicestudio"
+    assert saved["model"] == "omnivoice-q8"
     assert saved["cover_at"] == 99.0  # editor owns the selected cover frame
     assert saved["max_pause"] == 0.4
     assert saved["gap"] == 0.25

@@ -94,3 +94,16 @@ Kapı denemesi (13 Aralık) — İkinci iç ses taslağı için daha fazla derin
 ### 15 Aralık 2026 — Seylori üretim modu
 
 [Üretim rehberi](seylori-uretim-rehberi.md) doğrultusunda föye Kömür ve Seylori seçimi eklendi. Seylori yazarı `gemini-4-neon-high` ile bir kez onarım deneyebilir. `app/seylori_flow.py` Kömür ile aynı iş kilidini kullanır. Hikâye, kaynak ve planlar gösterilir. Ses onayından önce sayıların okunuşu dahil karakter sayısı hesaplanır. Yeniden deneme tek başına seslendirme başlatmaz. İsteğe bağlı HeyGen hareketi alınamazsa duran planın efektleri kullanılır. Son 10 tamamlanan işin başlığı, kaynaktaki düşünür ve parça kimliği `app/draft/seylori/gecmis.json` içinde kalır. Teslimde üç dosya da `KOMUR_OUT` veya `out/` içine yazılır. Çevrimdışı testlerde 1.335 test geçti, 2 test atlandı. Canlı üretim ve sağlayıcı erişimi denenmedi.
+
+### 18 Aralık 2026 — Stüdyoda VoiceStudio
+
+- Ana sayfadaki **Yerel seslendir** bağlantısı veya **Görünüm ve ses → Ses ve okuma** üzerinden Alp, Eric, George, Duru, Selin, Ece ve Nermin ile yerel bir WAV hazırlanır. Kullanıcı serbest metni veya düzenlemeler dâhil açık senaryoyu seçebilir, sonucu dinleyebilir ve indirebilir. Aynı istekte 5000 karaktere kadar metin işlenir.
+- Yürütücü kullanıcı dizinindeki `KomurSes/studio.py --web` üzerinden çalışır. Sentez aynı anda bir istek işler. Tamamlanan WAV dosyaları `.studio/local-voice/` altında saklanır. Yerel seslendirme kredi kullanmaz. Mevcut OmniVoice modeli ticari olmayan kullanım içindir.
+- Bu WAV çıktıları bağımsız seslendirme dosyalarıdır. Video üretimi için mevcut kayıt seçici ve sağlayıcı akışı kullanılır.
+- Mac'te kullanıcı dizinindeki KomurSes/studio.py, SSH üzerinden winpc üzerindeki KomurSes/mac_voice.py aracılığıyla yerel Windows sunucusuna bağlanır. Windows oturumu açıkken sunucu durmuşsa KomurSesSite görevi başlar. Video Yap.bat mevcut sunucuya da bağlanır. Mac tarayıcısından Ece ve Alp ile gerçek WAV üretimi ve indirme doğrulandı.
+
+### 21 Aralık 2026 — Yerel video sesi
+
+- Önizleme, Kömür video üretimi ve Seylori, VoiceStudio kullanır. Anlatıcı tercihleri yedi yerel sesle sınırlı. Ücretli ses servisine geçiş ve kota sorgusu yok. Eski kayıtlar arşivde korunur.
+- OmniVoice kelime zamanı vermiyor. Altyazı zamanları kayıt süresi, ölçülen sessizlikler ve kelime uzunluklarından tahmin edilir. Ticari olmayan kullanım kısıtı geçerlidir.
+- Mac sunucusunda yedi ses ve kota sorgusunun kaldırıldığı doğrulandı. Windows uygulaması için ayrı dağıtım gerekir. Windows çevrimdışı olduğunda yeni kayıt üretilemez.

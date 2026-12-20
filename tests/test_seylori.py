@@ -155,7 +155,7 @@ def flow(tmp_path, monkeypatch, story):
 
     monkeypatch.setattr(uretim, "yaz", write)
     monkeypatch.setattr(uretim, "gorseller", visuals)
-    monkeypatch.setattr(uretim, "ses", lambda folder: calls.append(("voice",)))
+    monkeypatch.setattr(uretim, "ses", lambda folder, *, voice: calls.append(("voice", voice)))
     monkeypatch.setattr(uretim, "render", lambda folder: calls.append(("render",)))
     monkeypatch.setattr(uretim, "teslim", deliver)
     return pipe.seylori, calls
@@ -167,7 +167,7 @@ def test_happy_path_and_history(flow, story):
     past = [{"baslik": str(i), "dusunur": "Ad"} for i in range(11)]
     history = f.root / "gecmis.json"
     history.write_text(json.dumps(past), encoding="utf-8")
-    assert f.start("", True)["ok"]
+    assert f.start("", True, voice="Duru")["ok"]
     s = f.snapshot()
     assert s["state"] == "awaiting_voice" and not f.pipe.lock.locked()
     assert s["characters"] == len(ses.spoken(story["metin"]))
@@ -178,12 +178,12 @@ def test_happy_path_and_history(flow, story):
     assert not f.start("Yeni")["ok"]
     f = SeyloriFlow(f.pipe)
     assert f.snapshot() == s
-    assert f.approve_voice(s["characters"])["ok"]
+    assert f.approve_voice()["ok"]
     result = f.snapshot()
     assert result["state"] == "done" and result["video"] in result["message"]
     assert result["video_url"] == "/video/31-ayrilik.mp4"
     assert len(result["muzik_onerileri"]) == 3 and all(m["ad"] and m["sanatci"] for m in result["muzik_onerileri"])
-    assert calls[2:] == [("voice",), ("render",), ("deliver", f.pipe.out_dir())]
+    assert calls[2:] == [("voice", "Duru"), ("render",), ("deliver", f.pipe.out_dir())]
     assert len(read(history)) == 10 and read(history)[-1]["dusunur"] == "François de La Rochefoucauld"
     assert not f.approve_voice(None)["ok"]
     assert f.start("Başka")["ok"] and f.snapshot()["slug"] != s["slug"]
@@ -202,12 +202,12 @@ def test_blocked_retry(flow, monkeypatch):
     assert calls[0][1] == "Bir fikir"
 
 
-def test_busy_quota_cancel_and_stale_draft(flow):
+def test_invalid_voice_cancel_and_stale_draft(flow):
     f, calls = flow
     with f.pipe.lock:
         assert f.start("")["message"] == "meşgul"
     assert f.start("")["ok"]
-    assert not f.approve_voice(1)["ok"] and f.snapshot()["state"] == "awaiting_voice"
+    assert not f.approve_voice("invalid")["ok"] and f.snapshot()["state"] == "awaiting_voice"
     assert f.cancel()["ok"] and f.snapshot()["state"] == "cancelled"
     assert not f.approve_voice(None)["ok"]
     assert f.retry()["ok"] and f.snapshot()["state"] == "awaiting_voice"
@@ -229,7 +229,7 @@ def test_midway_restart(flow, step):
 def test_cancel_during_voice_requires_new_approval(flow, monkeypatch):
     f, calls = flow
     f.start("Fikir")
-    monkeypatch.setattr(uretim, "ses", lambda folder: f.cancel())
+    monkeypatch.setattr(uretim, "ses", lambda folder, *, voice: f.cancel())
     f.approve_voice(None)
     assert f.snapshot()["state"] == "cancelled"
     before = list(calls)
@@ -240,9 +240,6 @@ def test_cancel_during_voice_requires_new_approval(flow, monkeypatch):
 
 def test_server_routes_and_files(flow, monkeypatch, tmp_path):
     f, calls = flow
-    remaining = 0
-    monkeypatch.setattr(server, "_read_eleven_key", lambda: None)
-    monkeypatch.setattr(server.production, "quota", lambda key: {"state": "known", "remaining": remaining})
     with server.make_server(f.pipe, port=0) as srv:
         thread = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": .01}, daemon=True)
         thread.start()
@@ -288,9 +285,9 @@ def test_server_routes_and_files(flow, monkeypatch, tmp_path):
             else:
                 assert request(base + "link.png")[0] == 404
             assert request(api + "cancel", {})[0] == request(api + "retry", {})[0] == 200
-            assert request(api + "approve-voice", {})[0] == 400
-            remaining = 1000
-            assert request(api + "approve-voice", {})[0] == 200
+            assert request(api + "approve-voice", {"voice": "../Eric"})[0] == 400
+            assert request(api + "approve-voice", {"voice": "Nermin"})[0] == 200
+            assert ("voice", "Nermin") in calls
             assert request(f.snapshot()["video_url"]) == (200, b"mp4")
         finally:
             srv.shutdown()
