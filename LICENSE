@@ -1,15 +1,55 @@
-Copyright (c) 2026 sushikiddo. All rights reserved.
+KÖMÜR VIDEO: TÜM HAKLARI SAKLIDIR / ALL RIGHTS RESERVED
+Copyright (c) 2026 sushikiddo
 
-This repository and its original Kömür application code, original artwork,
-prompts and project materials are proprietary. No license is granted to copy,
-redistribute, publish, modify, sublicense, sell, or create derivative versions
-of those materials without the copyright owner's prior written permission.
-This includes using those materials to train or fine-tune AI models, or to
-generate a modified or competing application with an AI system.
+Bu depo açık kaynak değildir. Yalnız incelenmesi için herkese açıktır.
+Kodun ya da içeriğin görünür olması kullanım izni vermez.
 
-The copyright owner retains the right to use and modify the project and to
-authorize collaborators and tools to work on it.
+TÜRKÇE
 
-Third-party software, fonts, media and services retain their own copyrights
-and license terms. This notice does not claim ownership of or override those
-third-party licenses. Existing copyright notices must be retained.
+1. Hak sahibinin önceden verdiği yazılı izin olmadan bu depodaki özgün kod,
+   çizim, karakter (Kömür dahil), metin, komut, ses kaydı, video ve tasarımın
+   tamamı ya da bir bölümü:
+   a) kopyalanamaz, indirilerek kullanılamaz, çalıştırılamaz ya da kurulamaz;
+   b) değiştirilemez, çevrilemez, başka bir projeye eklenemez, bundan yeni
+      eser türetilemez;
+   c) dağıtılamaz, yayımlanamaz, satılamaz, kiralanamaz, alt lisansla verilemez
+      ya da başkasının işi gibi gösterilemez;
+   d) yapay zekâ modeli eğitmek, ince ayar yapmak ya da benzer bir uygulama
+      ürettirmek için kullanılamaz.
+2. Bu yasak ticari olmayan, kişisel ve eğitim amaçlı kullanımı da kapsar.
+3. Yasanın emredici hükümlerinin tanıdığı haklar ile GitHub Hizmet Şartları'nın
+   GitHub kullanıcılarına GitHub üzerinde görüntüleme ve çatallama (fork) için
+   tanıdığı sınırlı haklar saklıdır. Bunların dışında hiçbir hak verilmez.
+4. İzin istemek için bu depoda bir konu (issue) açın. Yanıt gelmemesi izin
+   sayılmaz.
+
+ENGLISH
+
+This repository is not open source. It is public for viewing only. Being able
+to see the code or content grants no right to use it.
+
+1. Without the copyright owner's prior written permission you may not, in whole
+   or in part, for the original code, artwork, characters (including Kömür),
+   text, prompts, recordings, videos and design in this repository:
+   a) copy, download for use, run or install them;
+   b) modify, translate, include them in another project or create derivative
+      works;
+   c) distribute, publish, sell, rent or sublicense them, or present them as
+      your own;
+   d) use them to train or fine-tune AI models, or to generate a similar or
+      competing application with an AI system.
+2. This also applies to non-commercial, personal and educational use.
+3. Rights that cannot be excluded by law, and the limited rights that the GitHub
+   Terms of Service give GitHub users to view and fork this repository on
+   GitHub, are unaffected. No other right is granted.
+4. To ask for permission, open an issue in this repository. No answer means no
+   permission.
+
+The copyright owner may authorize collaborators and tools to work on the
+project. If the two language versions differ, the Turkish version applies.
+
+THIRD-PARTY MATERIAL / ÜÇÜNCÜ TARAF İÇERİK
+
+Third-party software, fonts, media and services keep their own copyrights and
+license terms. This notice does not claim ownership of or override them.
+Existing copyright notices must be retained.
